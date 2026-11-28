@@ -1,11 +1,11 @@
 {
-  "version": "2.0.6.1",
+  "version": "2.0.6.2",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-208 / KAR-224 S07 ZIP and trash template reinsertion, manual review and inventory integration",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.6.0",
+  "directBasis": "2.0.6.1",
   "directBasisNativeGreen": false,
-  "directBasisObservation": "2.0.6.0 exact Work PR CI 3/3 GREEN, Chromium 9/9; native ZIP insertion and trash preparation/manual publication passed, three known single-capture handoffs failed with ReferenceError. Full native acceptance not achieved; partial-template native case unverified.",
+  "directBasisObservation": "2.0.6.1 exact Work PR CI 3/3 GREEN, Chromium 9/9; native published trash inventory capture passed with five images and no run warnings/errors, but the workflow edit tab remained open. Full native acceptance not achieved; partial-template native case unverified.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -19,7 +19,8 @@
     "KAR-222 S06: approved recovery and no-blind-replay corrections, same-document publication idempotence, exact returned IDs, local discard, reduced duplicate roster parsing and local TabRegistry metadata serialization. No updater, persistent journal, added remote calls or D2/S07 expansion.",
     "KAR-222 hotfix: permit bounded fresh Phase-4 retry only for explicit same-request pre-confirmation timeout, exact source ID, negative outcome flags and retired worker; preserve no replay on uncertain transport and independent absence before promotion.",
     "KAR-224 S07: retain complete ZIP/trash and existing attribute transfer; recover correlated already-submitted archives without publication replay; allow explicit owner-reviewed optional-attribute-only partial standalone publication without managed success or automatic inventory integration; coalesce passive trash recovery. No added runtime module, permissions or updater.",
-    "KAR-224 hotfix: single runtime-line correction after published trash template; no republish, permission, API or remote call change."
+    "KAR-224 hotfix: single runtime-line correction after published trash template; no republish, permission, API or remote call change.",
+    "KAR-224 cleanup hotfix: reuse existing registry close for the exact published trash workflow edit tab after saved inventory and persisted completion; preserve unrelated/navigated tabs and completed inventory on cleanup failure."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -42,7 +43,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "2.0.6.1 Work hotfix: correct known published trash inventory handoff to existing public controller; exact native RED, test-first GREEN; final gates and native retest pending.",
+  "releaseSummary": "2.0.6.2 Work hotfix: close the workflow-owned exact edit tab after successful trash inventory capture and terminal persistence. Focused test-first RED/GREEN; mandatory gates and native retest pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -55,7 +56,7 @@
     "S09: synthetic-only retention and IndexedDB fixtures until S03 data compatibility and S04 updater removal are accepted.",
     "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization."
   ],
-  "packageVersion": "2.0.6.1",
+  "packageVersion": "2.0.6.2",
   "directBasisNativePending": true,
   "architectureFiles": [
     {
@@ -553,6 +554,30 @@
         "path": "src/app/app.js",
         "before": "8b6a58eecabff1a014b2f2d345d50b64372dc90e",
         "after": "92da0a01864818e5bd8f898ca9feb7f929da4b17"
+      }
+    ]
+  },
+  "s07Cleanup": {
+    "issue": 224,
+    "directBasis": "2.0.6.1",
+    "sourceCommit": "4f68509ad2b2e48f3504d4f060821de0353748c8",
+    "archiveSha256": "347283ed328c32868311e5591c4a846ea9ade8813ef457abb975544853eb5297",
+    "fixCommit": "b70c291600589290b35f9baff507c7eab857fc9f",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "09e20881e2f71e63efd5c29b9d9c39ae7429e635",
+        "after": "7cbef68ee06250bc8743b9e52e276204582060c7"
+      },
+      {
+        "path": "src/background/background.js",
+        "before": "50adac79bb46c50cccf39c27ace2ee56b20be704",
+        "after": "d297144dc09948b61053820e5e9aa197f6aac7ae"
+      },
+      {
+        "path": "src/background/controllers/template-fill-controller.js",
+        "before": "c5df136f528117ee10e5a74501c1e3143a01b6ad",
+        "after": "9e6e08c7796e801f55b403c344007cbc13195149"
       }
     ]
   }
