@@ -8,7 +8,7 @@
         readFillSessions, writeFillSessions, withTemplateFillMutation,
                 isRecoverableTrashTemplateSession, resolvePublishedInventory,
                 broadcastInventoryChanged, getInventory, isTrashRecord, assertTemplateSourceReady,
-                createAutomationTab, deleteInventoryStorageRecord, delay, registerShadowTab, updateAutomationTab, logDiagnostic, correlationContext, sessionCorrelationContext,
+                createAutomationTab, deleteInventoryStorageRecord, delay, registerShadowTab, updateAutomationTab, logDiagnostic, correlationContext, sessionCorrelationContext, tabRegistry, closeRegistryTab,
                 assertSelectedProfileMatchesLiveAccount, getInsertionLockState, assertInsertionStartAvailable, withInsertionStartGate,
                 getRenewalConfiguration, normalizeRenewalMode, normalizeRenewalPhaseAttempts,
                 readRenewalSessions, writeRenewalSessions, createRenewalSkeleton, persistRenewalSession,
@@ -95,20 +95,47 @@ async function completeTrashTemplateFlow(message = {}) {
   const adId = String(message?.adId || '');
   if (!fillId || !/^\d+$/.test(adId)) return false;
   let changed = false;
+  let targetTabId = null;
   await withTemplateFillMutation(async () => {
     const sessions = await readFillSessions();
     const session = sessions[fillId];
-    if (!session?.templateOnly || String(session.newAdId || '') !== adId) return;
+    if (!session?.templateOnly || String(session.newAdId || '') !== adId || session.stage !== 'template-only-published') return;
+    const captured = await getInventory(adId);
+    if (!captured || String(captured.adId || '') !== adId || isTrashRecord(captured)) return;
     session.status = 'complete';
     session.stage = 'template-only-inventoried';
     session.inventoryCapturedAt = new Date().toISOString();
     session.updatedAt = session.inventoryCapturedAt;
     sessions[fillId] = session;
     await writeFillSessions(sessions);
+    targetTabId = Number(session.targetTabId || 0) || null;
     changed = true;
   });
-  if (changed) broadcastInventoryChanged('trash-template-inventoried', { fillId, newAdId: adId });
-  return changed;
+  if (!changed) return false;
+  broadcastInventoryChanged('trash-template-inventoried', { fillId, newAdId: adId });
+  // This is the workflow-created template target, not a generic single-capture source.
+  // Never close on a stale owner, missing tab or a different (including pending) navigation.
+  if (targetTabId && tabRegistry && typeof closeRegistryTab === 'function') {
+    try {
+      const entry = await tabRegistry.get(targetTabId);
+      if (entry?.role === TAB_ROLES.TEMPLATE_TARGET && entry.lifecycleState === 'active'
+          && entry.owner?.ownerType === 'trash-template' && entry.owner?.ownerId === fillId && entry.owner?.fillId === fillId) {
+        const tab = await chromeApi.tabs.get(targetTabId);
+        if (tab?.id === targetTabId && !tab.pendingUrl) {
+          const url = new URL(tab.url || '');
+          if (url.protocol === 'https:' && ['kleinanzeigen.de', 'www.kleinanzeigen.de'].includes(url.hostname)
+              && !url.port && !url.username && !url.password && url.pathname === '/p-anzeige-bearbeiten.html'
+              && url.searchParams.getAll('adId').length === 1 && url.searchParams.get('adId') === adId) {
+            await closeRegistryTab(targetTabId, 'trash-template-inventory-complete', 'Papierkorb-Vorlagentab');
+          }
+        }
+      }
+    } catch (error) {
+      // The inventory commit and terminal state are authoritative even if tab cleanup fails.
+      await logDiagnostic('info', 'TRASH_TEMPLATE_TARGET_CLEANUP_UNAVAILABLE', { fillId, targetTabId, message: String(error?.message || error).slice(0, 300) }).catch(() => {});
+    }
+  }
+  return true;
 }
 
 async function getTrashTemplateFillStatus(message = {}) {
