@@ -156,8 +156,7 @@ function requireTemplateFillController() {
   if (!templateFillController) templateFillController = TemplateFillController.create({
     readFillSessions, writeFillSessions, withTemplateFillMutation,
     isRecoverableTrashTemplateSession: session => requireTemplateFillService().isRecoverableTrashTemplateSession(session),
-    resolvePublishedInventory: input => requirePublishedInventoryResolver().resolve(input),
-    tabRegistry, closeRegistryTab,
+    resolvePublishedInventory: input => requirePublishedInventoryResolver().resolve(input), tabRegistry, closeRegistryTab,
     broadcastInventoryChanged, getInventory, isTrashRecord, assertTemplateSourceReady,
     createAutomationTab, deleteInventoryStorageRecord, delay, registerShadowTab, updateAutomationTab, logDiagnostic, correlationContext, sessionCorrelationContext,
     assertSelectedProfileMatchesLiveAccount, getInsertionLockState, assertInsertionStartAvailable, withInsertionStartGate,
