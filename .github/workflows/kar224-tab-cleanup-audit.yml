@@ -1,17 +1,35 @@
-name: KAR-224 tab cleanup focused audit
+name: KAR-224 cleanup hotfix audit (temporary)
 on:
   push:
     branches: [work/KAR-224]
 permissions:
   contents: read
 jobs:
-  focused:
+  audit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/kar224-trash-tab-cleanup.cjs
+      - run: npm ci
+      - name: Mandatory runtime coverage and architecture
+        run: time bash scripts/coverage-gate.sh
+      - name: Official build
+        run: time bash scripts/build.sh build
+      - name: Verify deterministic Chrome bytes
+        run: |
+          python3 scripts/package.py --out /tmp/kar224-repeat
+          python3 scripts/package.py --out /tmp/kar224-repeat2
+          cmp build/kleinanzeigen-renewal-chrome-v2.0.6.2.zip /tmp/kar224-repeat/kleinanzeigen-renewal-chrome-v2.0.6.2.zip
+          cmp build/kleinanzeigen-renewal-chrome-v2.0.6.2.zip /tmp/kar224-repeat2/kleinanzeigen-renewal-chrome-v2.0.6.2.zip
+          sha256sum build/kleinanzeigen-renewal-chrome-v2.0.6.2.zip
+          git hash-object build/kleinanzeigen-renewal-chrome-v2.0.6.2.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kar224-2.0.6.2-verified-chrome
+          path: build/kleinanzeigen-renewal-chrome-v2.0.6.2.zip
+          if-no-files-found: error

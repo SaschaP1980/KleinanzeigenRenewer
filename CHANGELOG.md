@@ -4,6 +4,11 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.6.2 — KAR-224 close the completed trash inventory workflow tab (Work)
+
+- Native v2.0.6.1 successfully captured the published trash listing and all five images, but left its workflow-owned edit tab open. Complete the persisted inventory workflow, then close only the matching registry-owned edit tab; preserve user tabs, different/pending navigation and successful inventory state if cleanup fails.
+- Focused behavioral RED [46154092284](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46154092284), GREEN [46154190789](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46154190789); full gates and native retest pending.
+
 ## v2.0.6.1 — KAR-224 native trash inventory handoff hotfix (Work)
 
 - Correct the app-to-inventory-controller handoff after a published trash template. Native 2.0.6.0 reached the known edit context three times, then raised a ReferenceError. Existing capture, identity and account checks remain unchanged; no republish.
