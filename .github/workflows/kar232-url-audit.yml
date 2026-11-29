@@ -1,0 +1,27 @@
+name: KAR-232 URL characterization (temporary)
+on:
+  push:
+    branches: [work/KAR-232]
+    paths:
+      - '.github/workflows/kar232-url-audit.yml'
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Baseline URL characterization
+        run: |
+          set -euo pipefail
+          git worktree add --detach "$RUNNER_TEMP/kar232-url-before" b334d63762fb66e94823b5a1ea4a6db60872ff77
+          cmp tests/kar232-listing-url-evidence.cjs "$RUNNER_TEMP/kar232-url-before/tests/kar232-listing-url-evidence.cjs"
+          (cd "$RUNNER_TEMP/kar232-url-before" && node tests/kar232-listing-url-evidence.cjs)
+          node tests/kar232-listing-url-evidence.cjs
