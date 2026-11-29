@@ -45,6 +45,7 @@ test('S10 ZIP export success, malformed, timeout and download error are bounded 
   const fx=fixture(async()=>mode==='timeout'?new Promise(()=>{}):mode==='invalid'?{files:[{name:'summary.txt'}]}:{filename:'fixture.zip',files:[{name:'summary.txt',text:'fixture'}]},mode==='delivery'?{objectUrlApi:{createObjectURL(){throw Error('delivery')},revokeObjectURL(){}}}:{});
   fx.elements.zipButton.fire('click');await tick(60);
   assert.deepEqual(fx.requests,['GET_DIAGNOSTIC_EXPORT']);assert.equal(fx.elements.zipButton.disabled,false);
+  assert.equal(fx.logs.filter(x=>x[0]==='USER_DIAGNOSTIC_ZIP_CLICK').length,1);
   if(mode==='success'){assert.deepEqual(fx.downloads,['fixture.zip']);const bytes=Buffer.from(await fx.urls[0].arrayBuffer());assert.equal(bytes.readUInt32LE(0),0x04034b50);assert.match(fx.elements.status.textContent,/ZIP erstellt/);}
   else{assert.equal(fx.downloads.length,0);assert.match(fx.elements.status.textContent,/fehlgeschlagen|nicht erstellt/);assert.doesNotMatch(fx.elements.status.textContent,/ZIP erstellt/);}
   if(mode==='timeout')assert.match(fx.elements.status.textContent,/Zeitüberschreitung/);

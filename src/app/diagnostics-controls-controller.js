@@ -194,6 +194,8 @@
         syncResetUi();
         setEmergencyStatus('Diagnosedaten werden erstellt …');
         let url = null, link = null;
+        // Record the user action once, without waiting on the diagnostic writer.
+        reportDiagnosticEvent('USER_DIAGNOSTIC_ZIP_CLICK', {});
         try {
           const exported = await boundedRequest({ type: 'GET_DIAGNOSTIC_EXPORT' }, exportTimeoutMs);
           if (!Array.isArray(exported?.files) || !exported.files.length) throw new Error('KR_DIAGNOSTIC_INVALID_EXPORT');

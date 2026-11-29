@@ -36,7 +36,7 @@
     {
       "path": "src/app/diagnostics-controls-controller.js",
       "before": "c1bc81088780eb534d57cb939f6a211e8b52ee68",
-      "after": "f4d59c8d1feaccf7a0860b7e30dfd6da277fb905"
+      "after": "735e49f9e50999045bd1a16ade8b23033eb403e9"
     },
     {
       "path": "src/background/background-message-router.js",
