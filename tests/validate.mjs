@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-const { isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch } = createRequire(import.meta.url)("./current-patch-policy.cjs");
+const { isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, isS04Version } = createRequire(import.meta.url)("./current-patch-policy.cjs");
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
@@ -37,7 +37,7 @@ if (isCurrentPatchVersion(manifest.version)) assertCompatibleCurrentPatch({
 });
 assert.ok(manifest.key, "Fester Manifest-Schlüssel fehlt");
 const reviewedPermissions = [...["activeTab", "storage", "unlimitedStorage", "scripting"],
-  ...((!["2.0.3.0","2.0.4.0","2.0.5.0","2.0.5.1","2.0.6.0","2.0.6.1","2.0.6.2"].includes(manifest.version) && (restored || approvedMinorFeature || (isCurrentPatchVersion(manifest.version) &&
+  ...((!isS04Version(manifest.version) && (restored || approvedMinorFeature || (isCurrentPatchVersion(manifest.version) &&
     (Number(manifest.version.split(".")[1]) >= 24 || Number(manifest.version.split(".")[2]) >= 30)))) ? ["nativeMessaging"] : [])];
 assert.deepEqual([...manifest.permissions].sort(), reviewedPermissions.sort());
 assert.ok(manifest.host_permissions.includes("https://www.kleinanzeigen.de/*"));
