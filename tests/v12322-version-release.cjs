@@ -52,7 +52,19 @@ assert.deepEqual(arch.runtime.changedVsV12320c1.sort(), ['src/content/template-f
 // rather than dropping the historical composition-root integrity invariant.
 const kar150App = fs.readFileSync('src/app/app.js', 'utf8');
 const kar150Ui = fs.readFileSync('src/app/mass-renewal-ui-controller.js', 'utf8');
-if (restoredBaseline) {
+if (restoredBaseline && require('./current-patch-policy.cjs').isS08Version(manifest.version)) {
+  assert.match(kar150App,/massRenewalStopOnError/);
+  assert.match(kar150App,/massRenewalSearchInput/);
+  assert.match(kar150Ui,/massRenewalStopOnErrorPreferenceV1/);
+  for(const test of ['kar150-stop-on-error.cjs','kar150-ui-preference.cjs','kar151-mass-title-search.cjs']) assert.ok(pkg.scripts.test.includes('tests/'+test));
+  const policy=require('./current-patch-policy.cjs');
+  const target=JSON.parse(fs.readFileSync('docs/maintenance/KAR210_BASELINE_TARGET.json','utf8'));
+  for(const file of ['src/app/app.js','src/app/mass-renewal-ui-controller.js']){
+    const bytes=fs.readFileSync(file);
+    const blob=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+    assert.equal(blob,policy.expectedRestoredBlob(manifest.version,file,target.expected.find(row=>row.path===file).sha));
+  }
+} else if (restoredBaseline) {
   assert.ok(!kar150App.includes('massRenewalStopOnError'));
   assert.ok(!kar150Ui.includes('massRenewalStopOnErrorPreferenceV1'));
 } else if (isFeature24) {
