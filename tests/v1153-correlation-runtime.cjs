@@ -11,10 +11,12 @@ const fields = bg.match(/const CORRELATION_CONTEXT_FIELDS = Object\.freeze\(\[[\
 const start = bg.indexOf('function correlationContext(...sources)');
 const end = bg.indexOf('\n}', start);
 assert.ok(fields && start >= 0 && end > start, 'original correlation context projection missing');
-const service = fs.readFileSync(path.join(root, historical.historicalBackgroundOwner(root, 'src/background/services/diagnostic-correlation-service.js')), 'utf8');
+const servicePath = 'src/background/services/diagnostic-correlation-service.js';
+const directOwner = /const \{ resolveClientDiagnosticCorrelation \} = DiagnosticCorrelationService\.create\(/.test(bg);
+const service = fs.readFileSync(path.join(root, directOwner ? servicePath : historical.historicalBackgroundOwner(root, servicePath)), 'utf8');
 const sandbox = {};
 sandbox.globalThis = sandbox;
-if (restored) {
+if (restored && !directOwner) {
   const binding = service.match(/function correlationContextFromBindings\(baseContext = \{\}, bindings = \{\}\) \{[\s\S]*?\n\}/)?.[0];
   const entry = service.match(/async function resolveClientDiagnosticCorrelation\(message = \{\}, sender = \{\}\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(binding && entry, 'actual historical correlation owner functions required');
@@ -22,9 +24,13 @@ if (restored) {
   vm.runInNewContext(fields + '\n' + bg.slice(start, end+2) + '\n' + binding + '\nglobalThis.__resolve = correlationContextFromBindings;', sandbox);
 } else {
   assert.ok(service.includes('function correlationContextFromBindings('), 'private multi-workflow correlation implementation must remain in its registered service');
-  assert.ok(bg.includes('requireDiagnosticCorrelationService().resolveClientDiagnosticCorrelation(message, sender)'), 'entrypoint must delegate to trusted owner');
+  if (directOwner) {
+    assert.match(bg, /const DiagnosticCorrelationService = KRDeps\.require\('KRDiagnosticCorrelationService'\);/);
+    assert.match(bg, /const \{ resolveClientDiagnosticCorrelation \} = DiagnosticCorrelationService\.create\(/);
+    assert.doesNotMatch(bg, /^function correlationContextFromBindings\(/m);
+  } else assert.ok(bg.includes('requireDiagnosticCorrelationService().resolveClientDiagnosticCorrelation(message, sender)'), 'entrypoint must delegate to trusted owner');
   const testOnly = service.replace(
-    'return Object.freeze({resolveClientDiagnosticCorrelation});',
+    directOwner ? 'return Object.freeze({ resolveClientDiagnosticCorrelation });' : 'return Object.freeze({resolveClientDiagnosticCorrelation});',
     'return Object.freeze({resolveClientDiagnosticCorrelation,correlationContextFromBindings});'
   );
   assert.notStrictEqual(testOnly, service, 'test-only private API exposure must not change production API');

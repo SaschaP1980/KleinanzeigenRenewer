@@ -35,6 +35,7 @@ core_tests=(
   tests/kar147-diagnostic-occupancy.cjs
   tests/kar210-diagnostic-reset-unknown.cjs
   tests/kar230-diagnostics.cjs
+  tests/kar232-diagnostic-correlation.cjs
   tests/kar230-successor-contract.cjs
   tests/kar224-s07.cjs
   tests/kar224-known-capture.cjs

@@ -2,8 +2,6 @@
 // preserves the historical zero-read fast path and one-read fallback.
 (() => {
   'use strict';
-  const deps = globalThis.KRDeps;
-  if (!deps) throw new Error('KRDeps must load before diagnostic-correlation-service');
   const API = Object.freeze({
     create({ correlationContext, storageLocal, RENEWAL_SESSIONS_KEY, MASS_RENEWAL_BATCH_KEY, ARCHIVE_INSERTION_SESSIONS_KEY }) {
       function correlationContextFromBindings(baseContext = {}, bindings = {}) {
@@ -77,5 +75,6 @@
       return Object.freeze({ resolveClientDiagnosticCorrelation });
     }
   });
-  deps.register('KRDiagnosticCorrelationService', API);
+  globalThis.KRDeps?.register?.('KRDiagnosticCorrelationService', API);
+  if (typeof module !== 'undefined' && module?.exports) module.exports = API;
 })();

@@ -37,7 +37,17 @@ test('actual historical diagnostic correlation early return, one read and safe s
  const events=[];let deny=false;
  const ctx={chrome:{storage:{local:{get:async keys=>{events.push(Array.from(keys));if(deny)throw Error('fixture read failure');return data;}}}},RENEWAL_SESSIONS_KEY:'renewalSessionsStore',MASS_RENEWAL_BATCH_KEY:'massRenewalBatch',ARCHIVE_INSERTION_SESSIONS_KEY:'archives'};
  const fieldSource=bg.match(/const CORRELATION_CONTEXT_FIELDS = Object\.freeze\(\[[\s\S]*?\]\);/);assert.ok(fieldSource);
- vm.runInNewContext(fieldSource[0],ctx);load(ctx,['correlationContext','correlationContextFromBindings','resolveClientDiagnosticCorrelation']);
+ const directOwner=/const \{ resolveClientDiagnosticCorrelation \} = DiagnosticCorrelationService\.create\(/.test(bg);
+ if(directOwner){
+   const registry=new Map();
+   ctx.KRDeps={register(name,value){registry.set(name,value);},require(name){return registry.get(name);}};
+   vm.runInNewContext(fieldSource[0],ctx);load(ctx,['correlationContext']);
+   vm.runInNewContext(fs.readFileSync('src/background/services/diagnostic-correlation-service.js','utf8'),ctx);
+   assert.ok(registry.has('KRDiagnosticCorrelationService'));
+   vm.runInNewContext("globalThis.resolveClientDiagnosticCorrelation=KRDeps.require('KRDiagnosticCorrelationService').create({correlationContext,storageLocal:chrome.storage.local,RENEWAL_SESSIONS_KEY,MASS_RENEWAL_BATCH_KEY,ARCHIVE_INSERTION_SESSIONS_KEY}).resolveClientDiagnosticCorrelation;",ctx);
+ }else{
+   vm.runInNewContext(fieldSource[0],ctx);load(ctx,['correlationContext','correlationContextFromBindings','resolveClientDiagnosticCorrelation']);
+ }
  const early=await ctx.resolveClientDiagnosticCorrelation({context:{operationId:'known'}},{tab:{id:77}});assert.equal(early.operationId,'known');assert.equal(events.length,0);
  const resolved=await ctx.resolveClientDiagnosticCorrelation({context:{fillId:'f1'}},{tab:{id:77}});assert.equal(resolved.renewalId,'r1');assert.equal(resolved.massBatchId,'batch1');assert.equal(resolved.bulkRunId,'bulkX');assert.equal(resolved.operationId,'op1');assert.equal(events.length,1);
  deny=true;const safe=await ctx.resolveClientDiagnosticCorrelation({context:{fillId:'f1'}},{tab:{id:77}});assert.equal(safe.fillId,'f1');assert.equal(safe.renewalId,undefined);assert.equal(events.length,2);
