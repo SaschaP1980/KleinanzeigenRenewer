@@ -6,7 +6,9 @@ const bg = fs.readFileSync(path.join(__dirname, '..', 'background.js'), 'utf8');
 const root = path.join(__dirname, '..');
 const historical = require('./kar210-historical-contract-context.cjs');
 let parse;
-if (historical.isRestored(root)) {
+const s11Owner=historical.loadS11ListingUrlEvidence(root,bg);
+if(s11Owner) parse=s11Owner.singleInventorySourceFromUrl;
+else if (historical.isRestored(root)) {
   const ownerSource = fs.readFileSync(path.join(root, historical.historicalBackgroundOwner(root, 'src/background/services/listing-url-evidence-service.js')), 'utf8');
   const method = ownerSource.match(/function singleInventorySourceFromUrl\(rawUrl\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(method, 'actual historical source router required');

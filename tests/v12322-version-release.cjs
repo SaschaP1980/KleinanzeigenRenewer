@@ -153,7 +153,7 @@ const kar175InventoryOwners = [
 ].filter(([file, provider]) => files.includes(file) &&
   fs.readFileSync('src/background/background.js','utf8').includes("KRDeps.require('"+provider+"')") &&
   fs.readFileSync('scripts/package.py','utf8').includes("'"+file+"'")).length;
-if(s04) assert.equal(files.length,require('./current-patch-policy.cjs').isS08Version(manifest.version)?102:101);
+if(s04) assert.equal(files.length,require('./current-patch-policy.cjs').isS11Version(manifest.version)?104:require('./current-patch-policy.cjs').isS08Version(manifest.version)?102:101);
 else if(restoredBaseline) assert.equal(files.length,require('./current-patch-policy.cjs').isS09Version(manifest.version)?104:103);
 else assert.equal(files.length, (reviewedAutoPublishIntent ? 109 : reviewedAtomicArbiter ? 108 : reviewedAdditionalOwners ? 107 : reviewedPhase4Journal ? 106 : reviewedPersistedObserver ? 105 : reviewedFence ? 104 : reviewedNative ? 103 : 100) + (reviewedTrustedOwner ? 1 : 0) + kar134SchemaRuntime + kar175InventoryOwners + (isFeature24 ? 2 : 0) + (files.includes('src/app/inventory-loading-state.js') ? 1 : 0));
 if(s04) {

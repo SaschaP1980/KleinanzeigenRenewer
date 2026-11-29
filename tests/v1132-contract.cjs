@@ -66,8 +66,10 @@ const confirmationAdIdFallback = detectViaContent(
 );
 assert.strictEqual(confirmationAdIdFallback.adId, '3513234570');
 
-const listingUrlEvidence = fs.readFileSync(path.join(root,require('./kar210-historical-contract-context.cjs').historicalBackgroundOwner(root,'src/background/services/listing-url-evidence-service.js')),'utf8');
-assert.ok(background.includes('function detectPublishedAdFromKnownUrl'));
+const s11Owner = require('./kar210-historical-contract-context.cjs').loadS11ListingUrlEvidence(root,fs.readFileSync(path.join(root,'background.js'),'utf8'));
+const listingUrlEvidence = fs.readFileSync(path.join(root,s11Owner?'src/background/services/listing-url-evidence-service.js':require('./kar210-historical-contract-context.cjs').historicalBackgroundOwner(root,'src/background/services/listing-url-evidence-service.js')),'utf8');
+if(s11Owner) assert.match(background,/const \{ singleInventorySourceFromUrl, detectPublishedAdFromKnownUrl, publishedAdCandidateFromUrl \} = ListingUrlEvidenceService\.create\(/);
+else assert.ok(background.includes('function detectPublishedAdFromKnownUrl'));
 if (!restored) assert.ok(background.includes('requireListingUrlEvidenceService().detectPublishedAdFromKnownUrl'));
 assert.ok(listingUrlEvidence.includes('function detectPublishedAdFromKnownUrl'));
 assert.ok(listingUrlEvidence.includes("url.searchParams.get('addId') || url.searchParams.get('adId')"));
@@ -83,7 +85,11 @@ const helperContext = { URL, KRDeps: { register(name, api) {
   this.listingApi = api;
 } } };
 helperContext.globalThis = helperContext;
-if (restored) {
+if (s11Owner) {
+  helperContext.detectPublishedAdFromKnownUrlForTest=s11Owner.detectPublishedAdFromKnownUrl;
+  assert.strictEqual(helperContext.detectPublishedAdFromKnownUrlForTest('https://example.invalid/p-anzeige-aufgeben-bestaetigung.html?addId=3513234569','3509738343'),null);
+  assert.strictEqual(helperContext.detectPublishedAdFromKnownUrlForTest('https://www.kleinanzeigen.de/p-anzeige-aufgeben-bestaetigung.html?adId=3513234570','3509738343').adId,'3513234570');
+} else if (restored) {
   const method = listingUrlEvidence.match(/function detectPublishedAdFromKnownUrl\(rawUrl, sourceAdId = ''\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(method, 'actual historical URL detector required');
   vm.runInNewContext(method + '\nglobalThis.detectPublishedAdFromKnownUrlForTest = detectPublishedAdFromKnownUrl;', helperContext);

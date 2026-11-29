@@ -20,7 +20,9 @@ function fixture(){
  ensureContentConnection:async()=>{if(failConnection)throw Error('fixture offline');},
  sendTabRequest:async(id,msg)=>{requests.push({id,...msg});if(failRequests)throw Error('fixture request failure');return msg.type==='PAGE_STATUS'?{adId:pageId,auth:{loggedIn,ownAd}}:{adId:detectedId,publicUrl:url};},
  logDiagnostic:async(_l,e)=>events.push(e),sessionCorrelationContext:()=>({}),broadcastInventoryChanged:(...args)=>notifications.push(args)};
- vm.runInNewContext(['publishedAdCandidateFromUrl','maybeDetectTrashTemplatePublishedAd'].map(declaration).join('\n'),ctx);
+ const owner=require('./kar210-historical-contract-context.cjs').loadS11ListingUrlEvidence(require('node:path').resolve(__dirname,'..'),bg);
+ if(owner){ctx.publishedAdCandidateFromUrl=owner.publishedAdCandidateFromUrl;vm.runInNewContext(declaration('maybeDetectTrashTemplatePublishedAd'),ctx);}
+ else vm.runInNewContext(['publishedAdCandidateFromUrl','maybeDetectTrashTemplatePublishedAd'].map(declaration).join('\n'),ctx);
  return {run:ctx.maybeDetectTrashTemplatePublishedAd,active,events,saved,notifications,requests,registered,session,setOwn:v=>ownAd=v,setLogin:v=>loggedIn=v,setPage:v=>pageId=v,setDetected:v=>detectedId=v,setFailConnection:v=>failConnection=v,setFailRequests:v=>failRequests=v,setChangeOwner:v=>changeOwner=v};
 }
 test('historical template publish detection rejects invalid tab/origin, unowned page, wrong/source ID and duplicate',async()=>{

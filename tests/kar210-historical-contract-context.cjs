@@ -79,4 +79,15 @@ function assertPendingS02Release(root) {
   assert.deepEqual(spec.coverage.publicFunctions,{covered:null,total:null,percent:null});
   return spec;
 }
-module.exports={isRestored,captureOwner,legacyPatchMetadata,historicalBackgroundOwner,assertPendingS02Release};
+function loadS11ListingUrlEvidence(root, background) {
+  const version=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version;
+  if(!isS11Version(version))return null;
+  assert.equal(assertRestoredBaselineVersion(root),version);
+  const rel='src/background/services/listing-url-evidence-service.js';
+  const data=fs.readFileSync(path.join(root,rel));
+  const pin=S11_SCOPE.runtimeChanges.find(r=>r.path===rel);
+  assert.ok(pin && pin.before===null && S11_SCOPE.addedRuntime.includes(rel));
+  assert.equal(crypto.createHash('sha1').update('blob '+data.length+'\0').update(data).digest('hex'),pin.after);
+  return require('./kar232-listing-url-evidence.cjs').load(background,data.toString('utf8'),URL);
+}
+module.exports={loadS11ListingUrlEvidence,isRestored,captureOwner,legacyPatchMetadata,historicalBackgroundOwner,assertPendingS02Release};

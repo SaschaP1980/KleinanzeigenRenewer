@@ -7,7 +7,9 @@ const source = fs.readFileSync('background.js','utf8');
 const root = require('node:path').resolve(__dirname, '..');
 const historical = require('./kar210-historical-contract-context.cjs');
 const context = {URL};
-if (historical.isRestored(root)) {
+const s11Owner=historical.loadS11ListingUrlEvidence(root,source);
+if(s11Owner) context.parsePublished=s11Owner.publishedAdCandidateFromUrl;
+else if (historical.isRestored(root)) {
   const ownerSource = fs.readFileSync(require('node:path').join(root,historical.historicalBackgroundOwner(root,'src/background/services/listing-url-evidence-service.js')),'utf8');
   const method = ownerSource.match(/function publishedAdCandidateFromUrl\(rawUrl, sourceAdId = ''\) \{[\s\S]*?\n\}/)?.[0];
   assert.ok(method);
