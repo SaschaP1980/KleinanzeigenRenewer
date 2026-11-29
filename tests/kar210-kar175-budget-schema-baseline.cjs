@@ -10,7 +10,7 @@ test('historical S02 source budget is measured and frozen; later nine-owner 30 p
  const version=assertRestoredBaselineVersion();
  assert.equal(blob,expectedRestoredBlob(version,path,target.expected.find(r=>r.path===path).sha));
  const delta=version==='2.0.0.1'?106:0;
- assert.deepEqual({chars,bytes,lines},version==='2.0.6.2'?{chars:S06_SCOPE.backgroundBudget.chars+31,bytes:S06_SCOPE.backgroundBudget.bytes+31,lines:S06_SCOPE.backgroundBudget.lines}:isS06Version(version)?S06_SCOPE.backgroundBudget:isS04Version(version)?S04_SCOPE.backgroundBudget:isS09Version(version)?S09_SCOPE.backgroundBudget:{chars:195459+delta,bytes:195584+delta,lines:3323});
+ assert.deepEqual({chars,bytes,lines},(version==='2.0.6.2'||version==='2.0.7.0')?{chars:S06_SCOPE.backgroundBudget.chars+31,bytes:S06_SCOPE.backgroundBudget.bytes+31,lines:S06_SCOPE.backgroundBudget.lines}:isS06Version(version)?S06_SCOPE.backgroundBudget:isS04Version(version)?S04_SCOPE.backgroundBudget:isS09Version(version)?S09_SCOPE.backgroundBudget:{chars:195459+delta,bytes:195584+delta,lines:3323});
  const modules=[
  'src/background/services/inventory-capture-service.js',
  'src/background/services/inventory-refresh-service.js',
