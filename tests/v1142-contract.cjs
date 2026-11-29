@@ -44,7 +44,7 @@ assert.match(bg, /MASS_RENEWAL_BATCH_STOP_REQUESTED/);
 assert.match(bg, /MASS_RENEWAL_BATCH_STOPPED/);
 
 // A stop request never cancels the active renewal; queued items are only cancelled before the next start.
-assert.match(bg, /if \(batch\.stopAfterCurrentRequested\)[\s\S]*stopMassRenewalBatchBeforeNext/);
+assert.match(bg, require('./current-patch-policy.cjs').isS08Version(manifest.version) ? /if \(batch\.stopAfterCurrentRequested \|\| batch\.stopOnErrorTriggered\) return stopMassRenewalBatchBeforeNext\(id\)/ : /if \(batch\.stopAfterCurrentRequested\)[\s\S]*stopMassRenewalBatchBeforeNext/);
 assert.doesNotMatch(bg, /REQUEST_MASS_RENEWAL_STOP_AFTER_CURRENT[\s\S]{0,1200}(discardRenewalDraft|chrome\.tabs\.remove|cancel)/);
 
 const digest = crypto.createHash('sha256').update(Buffer.from(manifest.key, 'base64')).digest('hex');
