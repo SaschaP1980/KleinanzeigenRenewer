@@ -15,14 +15,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify unchanged S07 runtime and original category tests RED
+      - name: W2 original tests GREEN
+        run: |
+          node tests/kar148-article-type.cjs
+          node tests/kar158-compact-category.cjs
+      - name: W3 retained historical selection and batch characterization
+        run: |
+          export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
+          node --test tests/kar210-kar150-mass-baseline.cjs tests/kar210-kar151-selection-baseline.cjs
+      - name: W3 original tests expected RED
         shell: bash
         run: |
           set -euo pipefail
-          BASE=2a1d243707b9765cf0858a46b4fab2dd9cd34703
-          git fetch --no-tags origin "$BASE"
-          git diff --exit-code "$BASE" -- src manifest.json package.json tests
-          for test in kar148-article-type kar158-compact-category; do
+          export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
+          for test in kar151-mass-title-search kar150-ui-preference kar150-stop-on-error; do
             set +e
             node "tests/$test.cjs" >"/tmp/$test.log" 2>&1
             rc=$?
@@ -30,10 +36,5 @@ jobs:
             cat "/tmp/$test.log"
             test "$rc" -ne 0
             grep -q 'AssertionError' "/tmp/$test.log"
-            grep -Eq 'owner-proven bathrobe|owner shoe: full category' "/tmp/$test.log"
-            echo "EXPECTED RED $test on $BASE"
+            echo "EXPECTED RED $test"
           done
-      - name: Characterize historical selection and batch behavior
-        run: |
-          export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
-          node --test tests/kar210-kar150-mass-baseline.cjs tests/kar210-kar151-selection-baseline.cjs tests/kar210-kar158-compact-baseline.cjs
