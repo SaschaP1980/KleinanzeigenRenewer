@@ -13,11 +13,17 @@ test('actual historical profile-scoped refresh renders persisted 61/90 and retai
  let fail='',calls=[],renders=[];
  const context={currentRecords:[],currentTrashRecords:[],currentInsertionLock:{},currentAppNotice:null,currentView:'inventory',selectedProfileId:'p',massRenewalUiController:null,archiveTrashInsertionUiController:null,inventoryHeaderCount:{textContent:'0'},trashHeaderCount:{textContent:'0'},renderProfileSwitcher:()=>{},scopedProfileMessage:type=>({type,profileId:'p'}),
  runtimeMessage:async m=>{calls.push(m);if(m.type===fail)throw Error('fixture unavailable');if(m.type in saved){assert.equal(m.profileId,'p');return copy(saved[m.type]);}if(m.type==='GET_PROFILE_STATE')return {selectedProfileId:'p'};if(m.type==='GET_APP_NOTICE')return null;if(m.type==='GET_INSERTION_LOCK_STATE')return {locked:false};throw Error('Unexpected request '+m.type);},syncArchiveInsertionUiFromLock(){},syncActionsActivityIndicator(){},renderAppNotice(){},syncRenewalProgressUi(){},renderInventories:r=>renders.push(['inventory',r.length]),renderTrash:r=>renders.push(['trash',r.length])};
+ const s08=require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version);
+ if(s08){context.performance={now:()=>100};context.logAppEvent=()=>{};context.inventoryLoadState=require('../src/app/inventory-loading-state.js').create({onChange(kind,state){
+   if(state.phase!=='ready')return;
+   if(kind==='inventory'){context.inventoryHeaderCount.textContent=String(state.lastVerifiedCount);context.renderInventories(context.currentRecords);}
+   else{context.trashHeaderCount.textContent=String(state.lastVerifiedCount);context.renderTrash(context.currentTrashRecords);}
+ }});}
  vm.runInNewContext(source.slice(a,b),context);
  await context.refreshInventories();
- assert.equal(context.inventoryHeaderCount.textContent,'61');assert.equal(context.trashHeaderCount.textContent,'90');assert.deepEqual(renders,[['inventory',61]]);
+ assert.equal(context.inventoryHeaderCount.textContent,'61');assert.equal(context.trashHeaderCount.textContent,'90');assert.deepEqual(renders,s08?[['inventory',61],['trash',90]]:[['inventory',61]]);
  const before=copy([context.currentRecords,context.currentTrashRecords]);
- for(const type of ['LIST_INVENTORIES','LIST_TRASH']){fail=type;await assert.rejects(context.refreshInventories(),/fixture unavailable/);assert.deepEqual([context.currentRecords,context.currentTrashRecords],before);assert.equal(context.inventoryHeaderCount.textContent,'61');assert.equal(context.trashHeaderCount.textContent,'90');assert.equal(renders.length,1);}
+ for(const type of ['LIST_INVENTORIES','LIST_TRASH']){fail=type;await assert.rejects(context.refreshInventories(),/fixture unavailable/);assert.deepEqual([context.currentRecords,context.currentTrashRecords],before);assert.equal(context.inventoryHeaderCount.textContent,'61');assert.equal(context.trashHeaderCount.textContent,'90');if(!s08)assert.equal(renders.length,1);else assert.equal(context.inventoryLoadState.snapshot(type==='LIST_TRASH'?'trash':'inventory').phase,'error');}
  fail='';context.currentView='trash';await context.refreshInventories();assert.deepEqual(renders.at(-1),['trash',90]);
  saved.LIST_INVENTORIES=[];saved.LIST_TRASH=[];await context.refreshInventories();assert.equal(context.inventoryHeaderCount.textContent,'0');assert.equal(context.trashHeaderCount.textContent,'0');assert.deepEqual(renders.at(-1),['trash',0]);
  assert.ok(calls.every(m=>['GET_PROFILE_STATE','LIST_INVENTORIES','LIST_TRASH','GET_APP_NOTICE','GET_INSERTION_LOCK_STATE'].includes(m.type)));

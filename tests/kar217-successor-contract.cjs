@@ -31,7 +31,7 @@ for(const row of scope.removedRuntime){
 }
 assert.ok(policy.isS04Version(policy.assertRestoredBaselineVersion(root)));
 const pack=read('scripts/package.py').toString().split('\n').find(l=>l.startsWith('runtime='));
-assert.deepEqual([...pack.matchAll(/'([^']+)'/g)].map(m=>m[1]),policy.expectedRestoredPackage('2.0.3.0',target));
+assert.deepEqual([...pack.matchAll(/'([^']+)'/g)].map(m=>m[1]),policy.expectedRestoredPackage(j('manifest.json').version,target));
 assert.equal(policy.expectedRestoredPackage('2.0.3.0',target).length,122);
 const workflow=read('.github/workflows/kar-work-pr.yml').toString();
 assert.ok(workflow.includes('if [[ "$GITHUB_HEAD_REF" == "work/KAR-213" || "$GITHUB_HEAD_REF" == "work/KAR-217" ]]; then'));

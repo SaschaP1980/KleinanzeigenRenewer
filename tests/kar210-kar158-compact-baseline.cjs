@@ -64,7 +64,10 @@ test('historical compact inventory and trash preserve layout, exact saved leaf a
  [record('Legacy',null,[],{categoryPath:['Familie, Kind & Baby','Kinderkleidung']}),'Kinderkleidung']
  ]){
  const unchanged=JSON.stringify(entry),inventory=compactCategory(entry),trash=compactCategory(entry,true);
- assert.equal(inventory.text,expected);assert.equal(trash.text,expected);
+ const s08=require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version);
+ const fullExpected={'Damenschuhe':'Mode & Beauty › Damenschuhe › Sneaker & Sportschuhe','Baby- & Kinderkleidung':'Familie, Kind & Baby › Baby- & Kinderkleidung › Unterwäsche','–':'–','Kinderkleidung':'Familie, Kind & Baby › Kinderkleidung'};
+ const expectedText=s08?fullExpected[expected]:expected;
+ assert.equal(inventory.text,expectedText);assert.equal(trash.text,expectedText);if(s08){assert.equal(inventory.tooltip,expectedText);assert.equal(trash.tooltip,expectedText);}
  assert.ok(!inventory.row.className.includes('trash-card'));assert.ok(trash.row.className.includes('trash-card'));
  assert.equal(JSON.stringify(entry),unchanged);
  }

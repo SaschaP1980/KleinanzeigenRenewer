@@ -23,6 +23,15 @@ core_tests=(
   tests/kar220-field-transfer.cjs
   tests/kar222-successor-contract.cjs
   tests/kar224-successor-contract.cjs
+  tests/kar148-article-type.cjs
+  tests/kar150-stop-on-error.cjs
+  tests/kar150-ui-preference.cjs
+  tests/kar151-mass-title-search.cjs
+  tests/kar158-compact-category.cjs
+  tests/kar185-startup-inventory-regression.cjs
+  tests/kar188-loading-state.cjs
+  tests/kar228-startup-isolation.cjs
+  tests/kar228-successor-contract.cjs
   tests/kar224-s07.cjs
   tests/kar224-known-capture.cjs
   tests/kar224-trash-tab-cleanup.cjs

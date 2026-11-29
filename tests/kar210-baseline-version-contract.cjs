@@ -6,7 +6,8 @@ const {assertPendingS02Release}=require('./kar210-historical-contract-context.cj
 const root=path.resolve(__dirname,'..');
 const metadata=['manifest.json','package.json','package-lock.json','release/release-spec.json'];
 const active=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version;
-const s07Hotfix=active==='2.0.6.1'||active==='2.0.6.2';
+const s08=active==='2.0.7.0';
+const s07Hotfix=active==='2.0.6.1'||active==='2.0.6.2'||s08;
 const s07=active==='2.0.6.0'||s07Hotfix;
 const s06Hotfix=active==='2.0.5.1'||s07;
 const s06=active==='2.0.5.0'||s06Hotfix;
@@ -32,7 +33,7 @@ try {
     ['manifest.json',m=>m.version='2.0.0'],
     ['package.json',p=>p.version='2.0.0.0'],
     ['package.json',p=>p.displayVersion='2.0.0'],
-    ['package-lock.json',l=>l.packages[''].version=s07?'2.0.7':s06?'2.0.6':s05?'2.0.5':s04?'2.0.4':s03?'2.0.3':s09?'2.0.2':'2.0.1'],
+    ['package-lock.json',l=>l.packages[''].version=s08?'2.0.8':s07?'2.0.7':s06?'2.0.6':s05?'2.0.5':s04?'2.0.4':s03?'2.0.3':s09?'2.0.2':'2.0.1'],
     ['release/release-spec.json',s=>s.packageVersion=s09?'2.0.1.1':'2.0.1.0'],
     ['manifest.json',m=>m.key='ZmFrZQ=='],
     ['manifest.json',m=>m.permissions.push('tabs')],
@@ -50,8 +51,8 @@ try {
   assertPendingS02Release(fixture);
   const releaseMutations=[
     s=>s.validationStatus='RELEASE_GREEN',
-    s=>s.directBasisNativeGreen=!((s07&&!s07Hotfix)||(s09&&!s06)),
-    s=>s.directBasisNativePending=(s07&&!s07Hotfix)||(s09&&!s06),
+    s=>s.directBasisNativeGreen=!(s08||(s07&&!s07Hotfix)||(s09&&!s06)),
+    s=>s.directBasisNativePending=s08||(s07&&!s07Hotfix)||(s09&&!s06),
     s=>s.nativeSmokeRequired=false,
     s=>s.nextPlannedBuild='2.0.0.1',
     s=>s.nextPlannedBuildGoal='Automatically start next step',
@@ -117,7 +118,7 @@ try {
     const spec=read('release/release-spec.json');spec.s07Hotfix.runtimeChanges[1].after='0'.repeat(40);write('release/release-spec.json',spec);
     assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;
   }
-  if(active==='2.0.6.2') {
+  if(active==='2.0.6.2'||s08) {
     for(const f of metadata)fs.copyFileSync(path.join(root,f),path.join(fixture,f));
     const spec=read('release/release-spec.json');spec.s07Cleanup.runtimeChanges[1].after='0'.repeat(40);write('release/release-spec.json',spec);
     assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;

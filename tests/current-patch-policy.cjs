@@ -173,7 +173,17 @@ const S07_VERSION='2.0.6.0';
 const S07_SCOPE=Object.freeze({"issue":224,"directBasis":"2.0.5.1","sourceCommit":"6b1e8442c88791b87b826101a66d44fc8053ae09","archiveSha256":"91cd8e6b9219daac26560c5d78ba260d62a34b062b52245a51e451ff81f05f10","fixCommit":"d513b1fe6085799850cd434219f7f5892181c470","runtimeChanges":[{"path":"manifest.json","before":"3631798c04bdfa1cc2f0a829f7a41f95e4c1906f","after":"913d19148f2012a412161e9873b1ff2addd78a95"},{"path":"src/app/archive-insertion-ui-controller.js","before":"08688155593fff5fadf7ea4add280909b7724bac","after":"3c40e94a7763ccc0b6aa74da4ca116df5692163f"},{"path":"src/app/trash-template-ui-controller.js","before":"d8a1858f647e893c02d2bddc94b8bc48fa164677","after":"74762e2da0069716883d084afb959518f6a808ad"},{"path":"src/background/controllers/template-fill-controller.js","before":"cea111834e279b8a3cd6b6e1bfbcc65975a2d97e","after":"c5df136f528117ee10e5a74501c1e3143a01b6ad"},{"path":"src/background/services/archive-insertion-recovery-service.js","before":"5b1e64993f0039465d05da8bdfae44844903ac30","after":"234dbffe0d0f1c4586b15b08f01ac81359399657"},{"path":"src/background/services/template-fill-service.js","before":"50425d9923131ff17ddfb5075c1cab87cb1c8e37","after":"df41d6cb7837fe8153c22043233430580611f894"},{"path":"src/content/template-filler.js","before":"0ff704a8f14a8b700a0de7d62ebe42327cc8ec50","after":"1281e2c514cc7a412bbd5f6fca45d0454cd2d445"},{"path":"src/content/template-publish-flow.js","before":"f4dd2a6b7b0965d8d5a2e28039a40350df9e958b","after":"4b0a100e546113624339c28f762f6d979e896825"}]});
 const S07_HOTFIX=Object.freeze({"issue":224,"directBasis":"2.0.6.0","sourceCommit":"9a5b658a42b204268e92011bf3a43ceb6701db71","archiveSha256":"9ba8b73976143c1e86f899583eece95a6b4fd6db1025c832a13e03d1ebb58609","fixCommit":"a459a30f9dead03c9cd49904ea78a6063506eb8a","runtimeChanges":[{"path":"manifest.json","before":"913d19148f2012a412161e9873b1ff2addd78a95","after":"09e20881e2f71e63efd5c29b9d9c39ae7429e635"},{"path":"src/app/app.js","before":"8b6a58eecabff1a014b2f2d345d50b64372dc90e","after":"92da0a01864818e5bd8f898ca9feb7f929da4b17"}]});
 const S07_CLEANUP=Object.freeze({"issue":224,"directBasis":"2.0.6.1","sourceCommit":"4f68509ad2b2e48f3504d4f060821de0353748c8","archiveSha256":"347283ed328c32868311e5591c4a846ea9ade8813ef457abb975544853eb5297","fixCommit":"b70c291600589290b35f9baff507c7eab857fc9f","runtimeChanges":[{"path":"manifest.json","before":"09e20881e2f71e63efd5c29b9d9c39ae7429e635","after":"7cbef68ee06250bc8743b9e52e276204582060c7"},{"path":"src/background/background.js","before":"50adac79bb46c50cccf39c27ace2ee56b20be704","after":"d297144dc09948b61053820e5e9aa197f6aac7ae"},{"path":"src/background/controllers/template-fill-controller.js","before":"c5df136f528117ee10e5a74501c1e3143a01b6ad","after":"9e6e08c7796e801f55b403c344007cbc13195149"}]});
-function isS07CleanupVersion(version) { return version === '2.0.6.2'; }
+const S08_SCOPE = require('../docs/maintenance/KAR228_SUCCESSOR_SCOPE.json');
+const S08_METADATA = Object.freeze({"issue":228,"step":"S08","directBasis":"2.0.6.2","sourceCommit":"2a1d243707b9765cf0858a46b4fab2dd9cd34703","archiveSha256":"23ad712693192932028b87a87ad184a112e4f4f935a57b78502b60a3ff540cf2"});
+assert.equal(S08_SCOPE.schemaVersion,1);
+assert.equal(S08_SCOPE.version,'2.0.7.0');
+for(const [key,value] of Object.entries(S08_METADATA))assert.equal(S08_SCOPE[key],value);
+assert.deepEqual(S08_SCOPE.runtimeChanges.map(r=>r.path).sort(),["manifest.json","src/app/app-elements.js","src/app/app.css","src/app/app.html","src/app/app.js","src/app/inventory-card-renderer.js","src/app/inventory-loading-state.js","src/app/mass-renewal-ui-controller.js","src/app/record-card-view.js","src/app/shared-ui-helpers.js","src/background/controllers/mass-renewal-controller.js","src/background/controllers/mass-renewal-workflow-controller.js","src/background/services/mass-renewal-watchdog-service.js"]);
+assert.deepEqual(S08_SCOPE.addedRuntime,['src/app/inventory-loading-state.js']);
+assert.deepEqual(S08_SCOPE.removedRuntime,[]);
+assert.deepEqual(S08_SCOPE.reactivatedTests,["tests/kar148-article-type.cjs","tests/kar150-stop-on-error.cjs","tests/kar150-ui-preference.cjs","tests/kar151-mass-title-search.cjs","tests/kar158-compact-category.cjs","tests/kar185-startup-inventory-regression.cjs","tests/kar188-loading-state.cjs"]);
+function isS08Version(version) { return version === '2.0.7.0'; }
+function isS07CleanupVersion(version) { return version === '2.0.6.2' || isS08Version(version); }
 function isS07HotfixVersion(version) { return version === '2.0.6.1' || isS07CleanupVersion(version); }
 function isS07Version(version) { return version === S07_VERSION || isS07HotfixVersion(version); }
 function isS06HotfixVersion(version) { return version === S06_HOTFIX_VERSION || isS07Version(version); }
@@ -190,14 +200,25 @@ function expectedRestoredPackage(version,target) {
   const paths=[...target.packaged], index=paths.indexOf('src/app/renewal-settings-controller.js');
   assert.ok(index>=0&&!paths.includes(S09_ADDED));
   paths.splice(index+1,0,S09_ADDED);
-  return isS04Version(version)?paths.filter(p=>!S04_REMOVED.includes(p)):paths;
+  const restored = isS04Version(version)?paths.filter(p=>!S04_REMOVED.includes(p)):paths;
+  if(isS08Version(version)) restored.splice(restored.indexOf('src/app/inventory-render-controller.js')+1,0,...S08_SCOPE.addedRuntime);
+  return restored;
 }
 function expectedRestoredAbsent(version,target) {
   const paths=isS09Version(version)?target.absent.filter(p=>p!==S09_ADDED):target.absent;
-  return isS04Version(version)?[...paths,...S04_REMOVED]:paths;
+  const restored = isS04Version(version)?[...paths,...S04_REMOVED]:paths;
+  return isS08Version(version)?restored.filter(p=>!S08_SCOPE.addedRuntime.includes(p)):restored;
 }
 function expectedRestoredBlob(version, file, historicalBlob) {
   assert.ok(isReviewedRestoreVersion(version), 'unreviewed restored runtime');
+  if(isS08Version(version)) {
+    const before=expectedRestoredBlob('2.0.6.2',file,historicalBlob);
+    const entry=S08_SCOPE.runtimeChanges.find(row=>row.path===file);
+    if(!entry)return before;
+    assert.equal(entry.before,before??null,'S08 exact predecessor blob changed: '+file);
+    assert.match(entry.after,/^[a-f0-9]{40}$/);
+    return entry.after;
+  }
   if(isS07CleanupVersion(version)) {
     const before=expectedRestoredBlob('2.0.6.1',file,historicalBlob);
     const entry=S07_CLEANUP.runtimeChanges.find(row=>row.path===file);
@@ -307,12 +328,14 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   else assert.equal(spec.s07Hotfix,undefined,'earlier source must not carry S07 hotfix metadata');
   if(isS07CleanupVersion(actual)) assert.deepEqual(spec.s07Cleanup,S07_CLEANUP);
   else assert.equal(spec.s07Cleanup,undefined,'earlier source must not carry S07 cleanup metadata');
+  if(isS08Version(actual)) assert.deepEqual(spec.s08,S08_METADATA);
+  else assert.equal(spec.s08,undefined,'earlier source must not carry S08 metadata');
   assert.equal(manifest.version,actual);
   assert.equal(manifest.manifest_version,3);
   assert.equal(manifest.version_name,undefined);
-  assert.equal(pkg.version,isS07Version(actual)?'2.0.6':isS06Version(actual)?'2.0.5':isS05Version(actual)?'2.0.4':isS04Version(actual)?'2.0.3':isS03Version(actual)?'2.0.2':isS09Version(actual)?'2.0.1':'2.0.0');
+  assert.equal(pkg.version,isS08Version(actual)?'2.0.7':isS07Version(actual)?'2.0.6':isS06Version(actual)?'2.0.5':isS05Version(actual)?'2.0.4':isS04Version(actual)?'2.0.3':isS03Version(actual)?'2.0.2':isS09Version(actual)?'2.0.1':'2.0.0');
   assert.equal(pkg.displayVersion,actual);
-  assert.equal(spec.directBasis,isS07CleanupVersion(actual)?'2.0.6.1':isS07HotfixVersion(actual)?'2.0.6.0':isS07Version(actual)?'2.0.5.1':isS06HotfixVersion(actual)?'2.0.5.0':isS06Version(actual)?'2.0.4.0':isS05Version(actual)?'2.0.3.0':isS04Version(actual)?'2.0.2.0':isS03Version(actual)?'2.0.1.0':isS09Version(actual)?'2.0.0.1':'1.23.48');
+  assert.equal(spec.directBasis,isS08Version(actual)?'2.0.6.2':isS07CleanupVersion(actual)?'2.0.6.1':isS07HotfixVersion(actual)?'2.0.6.0':isS07Version(actual)?'2.0.5.1':isS06HotfixVersion(actual)?'2.0.5.0':isS06Version(actual)?'2.0.4.0':isS05Version(actual)?'2.0.3.0':isS04Version(actual)?'2.0.2.0':isS03Version(actual)?'2.0.1.0':isS09Version(actual)?'2.0.0.1':'1.23.48');
   assert.equal(spec.goldBaseline,'1.21.15');
   assert.equal(spec.performanceRunRequired,true);
   assert.deepEqual([...manifest.permissions].sort(),(isS04Version(actual)?[...PERMISSIONS]:[...PERMISSIONS,'nativeMessaging']).sort());
@@ -327,4 +350,4 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   return actual;
 }
 
-module.exports = { S07_CLEANUP, isS07CleanupVersion, S07_HOTFIX, isS07HotfixVersion, S07_SCOPE, isS07Version, S06_HOTFIX, isS06HotfixVersion, S06_SCOPE, isS06Version, S05_SCOPE, isS05Version, S04_SCOPE, isS04Version, S03_SCOPE, isS03Version, S09_SCOPE, isS09Version, expectedRestoredPackage, expectedRestoredAbsent, isReviewedRestoreVersion, expectedRestoredBlob, assertRestoredBaselineVersion, isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, includesSupportedRelease, expectedManifestPermissions };
+module.exports = { S08_SCOPE, isS08Version, S07_CLEANUP, isS07CleanupVersion, S07_HOTFIX, isS07HotfixVersion, S07_SCOPE, isS07Version, S06_HOTFIX, isS06HotfixVersion, S06_SCOPE, isS06Version, S05_SCOPE, isS05Version, S04_SCOPE, isS04Version, S03_SCOPE, isS03Version, S09_SCOPE, isS09Version, expectedRestoredPackage, expectedRestoredAbsent, isReviewedRestoreVersion, expectedRestoredBlob, assertRestoredBaselineVersion, isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, includesSupportedRelease, expectedManifestPermissions };

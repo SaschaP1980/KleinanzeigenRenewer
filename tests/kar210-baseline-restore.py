@@ -35,15 +35,18 @@ S07_HOTFIX = {"issue":224,"directBasis":"2.0.6.0","sourceCommit":"9a5b658a42b204
 S07_HOTFIX_CHANGES = {row['path']: row for row in S07_HOTFIX['runtimeChanges']}
 S07_CLEANUP = {"issue":224,"directBasis":"2.0.6.1","sourceCommit":"4f68509ad2b2e48f3504d4f060821de0353748c8","archiveSha256":"347283ed328c32868311e5591c4a846ea9ade8813ef457abb975544853eb5297","fixCommit":"b70c291600589290b35f9baff507c7eab857fc9f","runtimeChanges":[{"path":"manifest.json","before":"09e20881e2f71e63efd5c29b9d9c39ae7429e635","after":"7cbef68ee06250bc8743b9e52e276204582060c7"},{"path":"src/background/background.js","before":"50adac79bb46c50cccf39c27ace2ee56b20be704","after":"d297144dc09948b61053820e5e9aa197f6aac7ae"},{"path":"src/background/controllers/template-fill-controller.js","before":"c5df136f528117ee10e5a74501c1e3143a01b6ad","after":"9e6e08c7796e801f55b403c344007cbc13195149"}]}
 S07_CLEANUP_CHANGES = {row['path']: row for row in S07_CLEANUP['runtimeChanges']}
-HAS_S07_CLEANUP = VERSION == '2.0.6.2'
-HAS_S07_HOTFIX = VERSION in ('2.0.6.1', '2.0.6.2')
-HAS_S07 = VERSION in ('2.0.6.0', '2.0.6.1', '2.0.6.2')
-HAS_S06_HOTFIX = VERSION in ('2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2')
-HAS_S06 = VERSION in ('2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2')
-HAS_S05 = VERSION in ('2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2')
-HAS_S04 = VERSION in ('2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2')
-HAS_S03 = VERSION in ('2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2')
-HAS_S09 = VERSION in ('2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2')
+S08 = json.loads((ROOT / 'docs/maintenance/KAR228_SUCCESSOR_SCOPE.json').read_text(encoding='utf-8'))
+S08_CHANGES = {row['path']: row for row in S08['runtimeChanges']}
+HAS_S08 = VERSION == '2.0.7.0'
+HAS_S07_CLEANUP = VERSION in ('2.0.6.2', '2.0.7.0')
+HAS_S07_HOTFIX = VERSION in ('2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S07 = VERSION in ('2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S06_HOTFIX = VERSION in ('2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S06 = VERSION in ('2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S05 = VERSION in ('2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S04 = VERSION in ('2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S03 = VERSION in ('2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
+HAS_S09 = VERSION in ('2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0')
 S09_ADDED = 'src/app/trash-retention-settings-controller.js'
 S09_PATHS = ["manifest.json","src/app/app-elements.js","src/app/app.css","src/app/app.html","src/app/app.js","src/app/inventory-card-renderer.js","src/app/inventory-formatting.js","src/app/inventory-view.js","src/app/record-card-view.js","src/app/renewal-dialog-controller.js","src/app/trash-card-renderer.js","src/app/trash-retention-settings-controller.js","src/background/background-message-router.js","src/background/background.js","src/background/repositories/inventory-repository.js","src/background/services/bulk-reconciliation-service.js","src/background/services/remote-delete-replacement-service.js","src/background/services/trash-service.js","src/shared/message-contract-registry.js"]
 
@@ -58,7 +61,7 @@ class BaselineRestore(unittest.TestCase):
         for row in TARGET['expected']:
             with self.subTest(path=row['path']):
                 path = ROOT / row['path']
-                self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2'))
+                self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0'))
                 expected = row['sha']
                 if VERSION == '2.0.0.1' and row['path'] in HOTFIX:
                     before, after = HOTFIX[row['path']]
@@ -104,6 +107,10 @@ class BaselineRestore(unittest.TestCase):
                     expected = entry['after']
                 if HAS_S07_CLEANUP and row['path'] in S07_CLEANUP_CHANGES:
                     entry = S07_CLEANUP_CHANGES[row['path']]
+                    self.assertEqual(entry['before'], expected)
+                    expected = entry['after']
+                if HAS_S08 and row['path'] in S08_CHANGES:
+                    entry = S08_CHANGES[row['path']]
                     self.assertEqual(entry['before'], expected)
                     expected = entry['after']
                 self.assertTrue(path.is_file())
@@ -170,6 +177,18 @@ class BaselineRestore(unittest.TestCase):
             self.assertEqual(sorted(S07_CHANGES), ["manifest.json","src/app/archive-insertion-ui-controller.js","src/app/trash-template-ui-controller.js","src/background/controllers/template-fill-controller.js","src/background/services/archive-insertion-recovery-service.js","src/background/services/template-fill-service.js","src/content/template-filler.js","src/content/template-publish-flow.js"])
             self.assertTrue(set(S07_CHANGES) <= {row['path'] for row in TARGET['expected']})
 
+        if HAS_S08:
+            self.assertEqual(S08['issue'], 228)
+            self.assertEqual(S08['version'], '2.0.7.0')
+            self.assertEqual(S08['directBasis'], '2.0.6.2')
+            self.assertEqual(sorted(S08_CHANGES), ["manifest.json","src/app/app-elements.js","src/app/app.css","src/app/app.html","src/app/app.js","src/app/inventory-card-renderer.js","src/app/inventory-loading-state.js","src/app/mass-renewal-ui-controller.js","src/app/record-card-view.js","src/app/shared-ui-helpers.js","src/background/controllers/mass-renewal-controller.js","src/background/controllers/mass-renewal-workflow-controller.js","src/background/services/mass-renewal-watchdog-service.js"])
+            self.assertEqual(S08['addedRuntime'], ['src/app/inventory-loading-state.js'])
+            self.assertEqual(S08['removedRuntime'], [])
+            self.assertTrue(set(S08_CHANGES) <= ({row['path'] for row in TARGET['expected']} | set(S08['addedRuntime'])))
+            for added in S08['addedRuntime']:
+                self.assertIsNone(S08_CHANGES[added]['before'])
+                self.assertEqual(blob(ROOT / added), S08_CHANGES[added]['after'])
+
     def test_exact_package_and_active_js_scope(self):
         tree = ast.parse((ROOT / 'scripts/package.py').read_text(encoding='utf-8'))
         runtime = next(node for node in tree.body if isinstance(node, ast.Assign)
@@ -181,6 +200,8 @@ class BaselineRestore(unittest.TestCase):
             expected.insert(expected.index('src/app/renewal-settings-controller.js') + 1, S09_ADDED)
         if HAS_S04:
             expected = [p for p in expected if p not in S04_REMOVED]
+        if HAS_S08:
+            expected.insert(expected.index('src/app/inventory-render-controller.js') + 1, S08['addedRuntime'][0])
         self.assertEqual(paths, expected)
         for path in paths:
             self.assertTrue((ROOT / path).is_file(), path)
@@ -188,7 +209,7 @@ class BaselineRestore(unittest.TestCase):
                   for p in (ROOT / folder).rglob('*.js')}
         self.assertEqual(active, {p for p in paths if p.endswith('.js')})
         for path in TARGET['absent']:
-            if HAS_S09 and path == S09_ADDED:
+            if (HAS_S09 and path == S09_ADDED) or (HAS_S08 and path in S08['addedRuntime']):
                 self.assertTrue((ROOT / path).is_file(), path)
             else:
                 self.assertFalse((ROOT / path).exists(), path)
@@ -199,7 +220,7 @@ class BaselineRestore(unittest.TestCase):
         import product_version
         documents = {p: json.loads((ROOT / p).read_text(encoding='utf-8')) for p in product_version.META}
         self.assertEqual(TARGET['version'], '2.0.0.0')
-        self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2'))
+        self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0'))
         self.assertEqual(product_version.validate_metadata(documents), VERSION)
         if VERSION == '2.0.0.1':
             self.assertEqual(documents['release/release-spec.json']['hotfix'], {"issue":212,"directBasis":"2.0.0.0","sourceCommit":"f659c85d704d641f07cdd5b1cb89de685c5f0a5d","archiveSha256":"cc9ec37d0e9bf3c7688438ad04e9df0983a71d54b0802833906d8580d5902839","runtimeBlob":"f75e6e9dfb1bb2491c8a7d9bd5932c53baf99998","manifestBlob":"a7376f5782888fac78d51c567cd7699e82705a2c"})
@@ -207,7 +228,7 @@ class BaselineRestore(unittest.TestCase):
             self.assertNotIn('hotfix', documents['release/release-spec.json'])
         if HAS_S09:
             self.assertEqual(documents['release/release-spec.json']['s09'], {"issue":214,"step":"S09","directBasis":"2.0.0.1","sourceCommit":"3457cc52fbd90515d47fa4a4c180fde6361b1f27","archiveSha256":"e4ec9da3cb6604e807b640169dd2df849a9a444eb95f268c627e835f8dfe1383"})
-            self.assertEqual(documents['release/release-spec.json']['directBasis'], '2.0.6.1' if HAS_S07_CLEANUP else '2.0.6.0' if HAS_S07_HOTFIX else '2.0.5.1' if HAS_S07 else '2.0.5.0' if HAS_S06_HOTFIX else '2.0.4.0' if HAS_S06 else '2.0.3.0' if HAS_S05 else '2.0.2.0' if HAS_S04 else '2.0.1.0' if HAS_S03 else '2.0.0.1')
+            self.assertEqual(documents['release/release-spec.json']['directBasis'], '2.0.6.2' if HAS_S08 else '2.0.6.1' if HAS_S07_CLEANUP else '2.0.6.0' if HAS_S07_HOTFIX else '2.0.5.1' if HAS_S07 else '2.0.5.0' if HAS_S06_HOTFIX else '2.0.4.0' if HAS_S06 else '2.0.3.0' if HAS_S05 else '2.0.2.0' if HAS_S04 else '2.0.1.0' if HAS_S03 else '2.0.0.1')
             if HAS_S03:
                 self.assertEqual(documents['release/release-spec.json']['s03'], {k:S03[k] for k in ('issue','step','directBasis','sourceCommit','archiveSha256')})
             else:
@@ -248,6 +269,10 @@ class BaselineRestore(unittest.TestCase):
         else:
             self.assertNotIn('s07Cleanup', documents['release/release-spec.json'])
 
+        if HAS_S08:
+            self.assertEqual(documents['release/release-spec.json']['s08'], {k:S08[k] for k in ('issue','step','directBasis','sourceCommit','archiveSha256')})
+        else:
+            self.assertNotIn('s08', documents['release/release-spec.json'])
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -2,7 +2,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {harness}=require('./kar210-kar150-mass-fixture.cjs');
 test('historical ordinary failure advances in order, paid checkout always stops before another item',async()=>{
- const h=harness({failures:['one']});const created=await h.workflow.startMassRenewalBatch({inventoryIds:['one','two','two','three']});
+ const h=harness({failures:['one'],...(require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version)?{preference:false}:{})});const created=await h.workflow.startMassRenewalBatch({inventoryIds:['one','two','two','three']});
  assert.deepEqual(Array.from(created.items,x=>x.inventoryId),['one','two','three']);
  await h.workflow.startNextMassRenewalItem(created.batchId);
  let batch=await h.controller.readMassRenewalBatch();assert.equal(batch.status,'running');assert.deepEqual(batch.items.map(x=>x.status),['error','queued','queued']);

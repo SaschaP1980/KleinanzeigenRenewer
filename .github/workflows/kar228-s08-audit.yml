@@ -5,28 +5,66 @@ on:
 permissions:
   contents: read
 jobs:
-  focused:
+  audit:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
-          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: W2 original tests GREEN
+      - name: Audit prospective clean source and build
         run: |
-          node tests/kar148-article-type.cjs
-          node tests/kar158-compact-category.cjs
-      - name: W3 original tests GREEN
+          set -euo pipefail
+          test "$(python3 scripts/product_version.py)" = 2.0.7.0
+          npm ci
+          rm .github/workflows/kar228-s08-audit.yml
+          python3 tests/kar210-baseline-restore.py
+          node tests/kar228-successor-contract.cjs
+          node tests/kar210-baseline-version-contract.cjs
+          python3 scripts/package.py "$RUNNER_TEMP/kar-s08-a"
+          python3 scripts/package.py "$RUNNER_TEMP/kar-s08-b"
+          ZIP=kleinanzeigen-renewal-chrome-v2.0.7.0.zip
+          cmp "$RUNNER_TEMP/kar-s08-a/$ZIP" "$RUNNER_TEMP/kar-s08-b/$ZIP"
+          test ! -e "release/$ZIP"
+          cp "$RUNNER_TEMP/kar-s08-a/$ZIP" "release/$ZIP"
+          sha256sum "release/$ZIP"
+          time bash scripts/coverage-gate.sh
+          time bash scripts/build.sh "$RUNNER_TEMP/kar-s08-official"
+          cmp "release/$ZIP" "$RUNNER_TEMP/kar-s08-official/$ZIP"
+      - name: Preserve prospective candidate bytes
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kar228-s08-prospective
+          path: release/kleinanzeigen-renewal-chrome-v2.0.7.0.zip
+          if-no-files-found: error
+  transfer:
+    needs: audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: kar228-s08-prospective
+          path: candidate
+      - name: Attest and expose exact tested ZIP bytes for a leased Work commit
         run: |
-          export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
-          node tests/kar151-mass-title-search.cjs
-          node tests/kar150-ui-preference.cjs
-          node tests/kar150-stop-on-error.cjs
-      - name: W4 loading and startup GREEN
-        run: |
-          node tests/kar228-startup-isolation.cjs
-          node tests/kar188-loading-state.cjs
-          node tests/kar185-startup-inventory-regression.cjs
+          python3 - <<'PY'
+          import base64, hashlib, io, json, zipfile
+          from pathlib import Path
+          p=Path('candidate/kleinanzeigen-renewal-chrome-v2.0.7.0.zip')
+          data=p.read_bytes()
+          with zipfile.ZipFile(io.BytesIO(data)) as z:
+              assert z.testzip() is None
+              assert json.loads(z.read('manifest.json'))['version']=='2.0.7.0'
+              assert len(z.namelist())==123
+          encoded=base64.b64encode(data).decode('ascii')
+          chunks=[encoded[i:i+4096] for i in range(0,len(encoded),4096)]
+          print('KAR228_ZIP_ATTEST '+json.dumps({'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest(),'blob':hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest(),'chunks':len(chunks)}))
+          for i,chunk in enumerate(chunks):
+              print('KAR228_ZIP_CHUNK_%04d %s' % (i,chunk))
+          PY
