@@ -216,3 +216,17 @@ test('A mass phase4 unknown projection and retry label match B16; missing sessio
  assert.notEqual(fn({...row,stage:'recovery-session-missing',sourceDeleteVerificationOnly:false}),'Neu inserieren erneut starten');
  assert.match(code,/verificationOnly:\s*true/);
 });
+
+// KAR-228: a legacy policy is not permission to resume siblings after a safe, explicit retry.
+test('S08 legacy explicit retry admits only the selected proven pre-publish item',async()=>{
+ if(!require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version))return;
+ const first={...baseItem,status:'error',stage:'start-failed',renewalId:null,renewalStatus:null,newAdId:null,operationId:null};
+ const sibling={...first,index:1,inventoryId:'two',sourceAdId:'102',status:'queued',stage:'queued'};
+ const h=harness({savedBatch:batch(first,{items:[first,sibling]})});
+ await h.workflow.retryMassRenewalItem(retry);
+ assert.deepEqual(h.calls,[['start','one']]);
+ await h.workflow.markMassRenewalItemSucceeded({massBatchId:'b',massBatchItemIndex:0,renewalId:'renewal-one',newAdId:'200'},{inventoryId:'saved-one'});
+ await h.workflow.startNextMassRenewalItem('b');
+ assert.deepEqual(h.calls,[['start','one']]);
+ assert.equal((await h.controller.readMassRenewalBatch()).items[1].status,'cancelled');
+});

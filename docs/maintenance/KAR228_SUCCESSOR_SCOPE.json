@@ -66,7 +66,7 @@
     {
       "path": "src/background/controllers/mass-renewal-workflow-controller.js",
       "before": "207e1abd0228e9e4667c493fd7ee171d497c4f81",
-      "after": "4f08aaa91af4c8a79c4a10ea62061eb8df1ab4cd"
+      "after": "47bdb5140575fff1ad861dd064b732e50cdb9c29"
     },
     {
       "path": "src/background/services/mass-renewal-watchdog-service.js",

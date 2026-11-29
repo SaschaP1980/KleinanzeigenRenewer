@@ -131,7 +131,10 @@ async function startNextMassRenewalItem(batchId) {
       // A retry only admits the explicitly chosen item, never unrelated siblings.
       const failure = batch.retryOnlyIndex == null ? (batch.items || []).find(entry => ['error', 'needs-review'].includes(String(entry.status || ''))) : null;
       if (batch.stopOnError === true && failure) applyTerminalFailureStop(batch, failure);
-      if (typeof batch.stopOnError !== 'boolean' && (batch.items || []).some(entry => entry.status === 'queued')) {
+      // A legacy batch without a frozen policy may never advance automatically.
+      // An explicitly admitted, exact single-item retry is separate from resuming the old queue.
+      const explicitRetryQueued = Number.isInteger(batch.retryOnlyIndex) && (batch.items || []).some(entry => entry.index === batch.retryOnlyIndex && entry.status === 'queued' && entry.stage === 'queued' && !entry.renewalId && !entry.newAdId && !entry.startAttemptId);
+      if (typeof batch.stopOnError !== 'boolean' && !explicitRetryQueued && (batch.items || []).some(entry => entry.status === 'queued')) {
         batch.stopAfterCurrentRequested = true;
         batch.stopRequestedAt = batch.stopRequestedAt || new Date().toISOString();
       }
