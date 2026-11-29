@@ -31,7 +31,7 @@
     {
       "path": "src/app/app.js",
       "before": "92da0a01864818e5bd8f898ca9feb7f929da4b17",
-      "after": "243b9c1a3b4b67e23a4284bad916f770aa086990"
+      "after": "2e9b1bb212edf95835cf58436c3c0aa141911213"
     },
     {
       "path": "src/app/inventory-card-renderer.js",
@@ -41,7 +41,7 @@
     {
       "path": "src/app/inventory-loading-state.js",
       "before": null,
-      "after": "103fa6b631487e5f98c73b4c8c98cd4f26a2d0bf"
+      "after": "93244c5bf3e395d3bb3efb12c314e2dc6b273048"
     },
     {
       "path": "src/app/mass-renewal-ui-controller.js",

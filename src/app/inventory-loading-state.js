@@ -14,7 +14,7 @@
       };
       function snapshot(kind) {
         if (!KINDS.includes(kind)) throw new Error('Unknown inventory view');
-        return Object.freeze({ ...views[kind], profileId });
+        return Object.freeze({ ...views[kind], profileId, generation });
       }
       function begin(nextProfileId) {
         const next = normalize(nextProfileId);

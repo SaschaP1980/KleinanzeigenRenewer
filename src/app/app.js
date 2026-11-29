@@ -2625,14 +2625,21 @@ async function refreshInventories({ profileState = null, source = 'refresh' } = 
 }
 
 async function refreshRenewalProgressOnly() {
+  const ticket = inventoryLoadState.snapshot('inventory');
+  const current = () => inventoryLoadState.isCurrent(ticket) && ticket.profileId === String(selectedProfileId || '__no_profile_selected__');
+  if (ticket.phase !== 'ready' || !current()) return;
   const resolvedProfileState = await runtimeMessage({ type: 'GET_PROFILE_STATE' }).catch(() => currentProfileState);
+  if (!current()) return;
   renderProfileSwitcher(resolvedProfileState);
+  if (!current()) return;
   const [records, notice, insertionLock] = await Promise.all([
     runtimeMessage(scopedProfileMessage('LIST_INVENTORIES')),
     runtimeMessage({ type: 'GET_APP_NOTICE' }).catch(() => null),
     runtimeMessage({ type: 'GET_INSERTION_LOCK_STATE' }).catch(() => ({ locked: false }))
   ]);
-  currentRecords = Array.isArray(records) ? records : [];
+  if (!current()) return;
+  if (!Array.isArray(records)) throw new TypeError('Inventory progress read must return a verified array');
+  currentRecords = records;
   currentInsertionLock = insertionLock && typeof insertionLock === 'object' ? insertionLock : { locked: false };
   syncArchiveInsertionUiFromLock();
   syncActionsActivityIndicator();
