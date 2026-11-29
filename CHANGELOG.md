@@ -4,6 +4,17 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.8.0 — KAR-230 S10 diagnostics and operational recovery (Work source)
+
+- Restore the compact accessible diagnostic occupancy bar with actual configured capacity, truthful unavailable/retry state and event-driven updates. No periodic diagnostic polling or logging feedback.
+- Bound diagnostic ZIP/export and reset requests, validate export members and reset boundary acknowledgement, preserve existing blockers and distinguish unknown outcomes without automatic replay. Retain the historical recovery scripts unchanged; document supported Generation 2.0 recovery.
+- Focused behavioral validation [46278402875](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46278402875) GREEN. Full mandatory gates and native acceptance pending.
+
+## v2.0.7.0 — KAR-228 S08 inventory and mass selection (accepted Work)
+
+- Category-aware saved article type and full compact category path, case-insensitive mass title search with retained selection/order, persisted default-ON stop-on-error, independent truthful inventory/trash loading and stale-profile response protection.
+- Exact Work PR #229 CI [46273504590](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46273504590) 3/3 GREEN, packaged Chromium 9/9; owner native T01–T06 28/28 PASS. T07 actual batch failure scenarios automated only. No official release.
+
 ## v2.0.6.2 — KAR-224 close the completed trash inventory workflow tab (Work)
 
 - Native v2.0.6.1 successfully captured the published trash listing and all five images, but left its workflow-owned edit tab open. Complete the persisted inventory workflow, then close only the matching registry-owned edit tab; preserve user tabs, different/pending navigation and successful inventory state if cleanup fails.

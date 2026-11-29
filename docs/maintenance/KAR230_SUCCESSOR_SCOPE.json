@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "version": "2.0.8.0",
+  "issue": 230,
+  "step": "S10",
+  "directBasis": "2.0.7.0",
+  "sourceCommit": "0855e649f29a60c63b0a39843a6a70023e29c2a2",
+  "archiveSha256": "0202965b5d89c79095f446325719da7a1687e9cdfcfd815dadc2b74e655925f8",
+  "sourceCheckpoint": "bfca9cd0e34ad796e1adf59872f4bc3bb9d8ab1d",
+  "runtimeChanges": [
+    {
+      "path": "manifest.json",
+      "before": "36b781e06ccee7831dac6f64610ff4818a0f9de2",
+      "after": "1f9d339e6137e7e5621ad6032abbfadd54a25b3a"
+    },
+    {
+      "path": "src/app/app-elements.js",
+      "before": "80fa4b706c16269ca25678ff3e12e746c58a91f0",
+      "after": "4359e8b5b911b80de4db1139b4f64325c9eb18bf"
+    },
+    {
+      "path": "src/app/app.css",
+      "before": "2bd1ad672b4f9afb22d872c90730e611ca92ed31",
+      "after": "8e33f9044e0ce188e983fe8113fea510523c788b"
+    },
+    {
+      "path": "src/app/app.html",
+      "before": "10ff17ecab8e61d2be6f77612ea580347ad2ef39",
+      "after": "7beb417815b2a937b92fde70d5c8cf621ce92491"
+    },
+    {
+      "path": "src/app/app.js",
+      "before": "2e9b1bb212edf95835cf58436c3c0aa141911213",
+      "after": "3fa8dda7f2c08fa7503b5b31c4105fecf41bccb3"
+    },
+    {
+      "path": "src/app/diagnostics-controls-controller.js",
+      "before": "c1bc81088780eb534d57cb939f6a211e8b52ee68",
+      "after": "f4d59c8d1feaccf7a0860b7e30dfd6da277fb905"
+    },
+    {
+      "path": "src/background/background-message-router.js",
+      "before": "a64a1efb5fbbfd643e7241a137579eb360dcf1b3",
+      "after": "4c1c59c4d47129d149b2d932ff0d37d4ca290c22"
+    },
+    {
+      "path": "src/background/background.js",
+      "before": "d297144dc09948b61053820e5e9aa197f6aac7ae",
+      "after": "4b20fda2e41e952610180a71bc249909772110e4"
+    },
+    {
+      "path": "src/background/services/diagnostics-service.js",
+      "before": "5c7f8f8d74a9fdbb47843a69a70a32fc1e7a7d94",
+      "after": "1094a660ab964047fe6f043e6d32c9caae757f6d"
+    },
+    {
+      "path": "src/shared/message-contract-registry.js",
+      "before": "c895efeeaaa7d7c918c7c1367d5a62eed7d861f4",
+      "after": "f57e256f7de15fcfcbcc990f12cf6e46d41a77d4"
+    }
+  ],
+  "addedRuntime": [],
+  "removedRuntime": [],
+  "reactivatedTests": [
+    "tests/kar147-diagnostic-occupancy.cjs"
+  ],
+  "reactivatedPartialTests": [
+    "tests/kar210-diagnostic-reset-unknown.cjs"
+  ],
+  "retainedAffectedTests": [
+    "tests/kar165-trash-retention-warning.cjs"
+  ],
+  "splitExcludedTests": [
+    "tests/kar191-diagnostic-recovery.cjs",
+    "tests/kar191-diagnostic-zip-integrity.cjs",
+    "tests/kar193-diagnostic-reset.cjs"
+  ]
+}

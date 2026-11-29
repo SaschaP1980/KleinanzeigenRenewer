@@ -1339,7 +1339,7 @@ function validateDispositions(root) {
   const read = rel => fs.readFileSync(file(rel));
   const json = rel => JSON.parse(read(rel));
   const version = execFileSync('python3',[file('scripts/product_version.py'),'--root',root],{encoding:'utf8'}).trim();
-  const {assertRestoredBaselineVersion,expectedRestoredBlob,expectedRestoredPackage,isS09Version,S09_SCOPE,isS03Version,S03_SCOPE,isS04Version,S04_SCOPE,isS06Version,S06_SCOPE,isS07Version,isS08Version,S08_SCOPE}=require('./current-patch-policy.cjs');
+  const {assertRestoredBaselineVersion,expectedRestoredBlob,expectedRestoredPackage,isS09Version,S09_SCOPE,isS03Version,S03_SCOPE,isS04Version,S04_SCOPE,isS06Version,S06_SCOPE,isS07Version,isS08Version,S08_SCOPE,isS10Version,S10_SCOPE}=require('./current-patch-policy.cjs');
   assert.equal(assertRestoredBaselineVersion(root),version,'Only reviewed restored baseline or exact hotfix');
   const ledger=json(LEDGER);
   assert.equal(ledger.schema,2);
@@ -1369,6 +1369,20 @@ function validateDispositions(root) {
     for(const test of [...s08Active,'tests/kar228-startup-isolation.cjs','tests/kar228-successor-contract.cjs']){
       assert.ok(commands.includes('node '+test),'S08 test must run in mandatory npm test: '+test);
       assert.ok(ownerRefs.get('scripts/build.sh').has(test),'S08 test must run in build: '+test);
+    }
+  }
+  const s10Active=new Set(isS10Version(version)?S10_SCOPE.reactivatedTests:[]);
+  const s10Partial=new Set(isS10Version(version)?S10_SCOPE.reactivatedPartialTests:[]);
+  if(isS10Version(version)){
+    assert.deepEqual(json('docs/maintenance/KAR230_SUCCESSOR_SCOPE.json'),S10_SCOPE,'S10 exact successor ledger changed');
+    const changed=new Set(S10_SCOPE.runtimeChanges.map(r=>r.path));
+    assert.deepEqual(ledger.entries.filter(e=>changed.has(e.module)).map(e=>e.test).sort(),[...s10Active,...S10_SCOPE.retainedAffectedTests,...S10_SCOPE.splitExcludedTests].sort(),'Every affected S10 historical disposition reviewed');
+    for(const test of S10_SCOPE.retainedAffectedTests)assert.ok(reactivated.has(test),'S10 must preserve affected S09 witness');
+    for(const test of [...s10Active,'tests/kar230-successor-contract.cjs']){
+      assert.ok(commands.includes('node '+test));assert.ok(ownerRefs.get('scripts/build.sh').has(test));
+    }
+    for(const test of [...s10Partial,'tests/kar230-diagnostics.cjs']){
+      assert.ok(commands.includes('node --test '+test));assert.ok(ownerRefs.get('scripts/build.sh').has(test));
     }
   }
   const s06Active = new Set(isS06Version(version)?S06_SCOPE.reactivatedTests:[]);
@@ -1405,7 +1419,7 @@ function validateDispositions(root) {
     assert.match(e.blob,/^[a-f0-9]{40}$/);
     assert.equal(gitBlob(read(e.test)),e.blob,'Historical test source changed');
     assert.deepEqual(e.featureAbsence,expected.featureAbsence,'Unreviewed feature absence evidence');
-    if(s08Active.has(e.test)){
+    if(s08Active.has(e.test)||s10Active.has(e.test)){
       assert.ok(packaged.includes(e.module),'S08 reactivated capability must be packaged');
       const historical=target.expected.find(r=>r.path===e.module)?.sha;
       assert.equal(gitBlob(read(e.module)),expectedRestoredBlob(version,e.module,historical),'S08 exact capability source changed');
@@ -1436,7 +1450,10 @@ function validateDispositions(root) {
       assert.equal(target.expected.find(r=>r.path===e.module)?.sha,proof.baselineBlob,'Missing exact historical feature source');
       assert.equal(gitBlob(read(e.module)),expectedRestoredBlob(version,e.module,proof.baselineBlob),'Baseline capability source changed; re-evaluate disposition');
       assert.ok(packaged.includes(e.module)&&!target.absent.includes(e.module));
-      if(isS07Version(version)&&e.test==='tests/kar201-manual-standalone.cjs') {
+      if(isS10Version(version)&&S10_SCOPE.splitExcludedTests.includes(e.test)) {
+        assert.equal(read(e.module).toString().includes(proof.marker),e.test!=='tests/kar191-diagnostic-recovery.cjs','S10 only restores product capability, not updater admission');
+        assert.ok(commands.includes('node --test tests/kar230-diagnostics.cjs'));
+      } else if(isS07Version(version)&&e.test==='tests/kar201-manual-standalone.cjs') {
         // S07 implements the behavior independently of the donor's token/schema contracts.
         assert.ok(read(e.module).toString().includes(proof.marker));
         assert.ok(commands.includes('node --test tests/kar224-s07.cjs'));
@@ -1484,7 +1501,7 @@ function validateDispositions(root) {
   assert.deepEqual(ledger.scopeResetDeferred,SCOPE_RESET_DEFERRED,'Unreviewed post-baseline disposition');
   for(const e of ledger.scopeResetDeferred) {
     assert.equal(gitBlob(read(e.test)),e.blob,'Deferred RED evidence changed: '+e.test);
-    if(s06Active.has(e.test))continue;
+    if(s06Active.has(e.test)||s10Partial.has(e.test))continue;
     assert.ok(!inactive.has(e.test),'Duplicate disposition: '+e.test);
     assert.ok(!safety.apis.some(api=>api.tests.includes(e.test)),'Historical safety-critical negative cannot be deferred');
     for(const [owner,refs] of ownerRefs) assert.ok(!refs.has(e.test),'Deferred witness still active: '+owner+' '+e.test);
@@ -1501,6 +1518,6 @@ if(require.main===module) {
   const inactive=validateDispositions(path.resolve(__dirname,'..'));
   const retired=[...inactive.values()].filter(e=>e.status==='retired-updater-S04').length;
   const coalescingActive=!inactive.has(WITNESS);
-  console.log('PASS KAR-210 inactive suite scope: '+(inactive.size-(coalescingActive?13:14)-retired)+' reviewed historical suites, '+(coalescingActive?0:1)+' earlier and 13 post-baseline deferred witnesses, '+retired+' S04 retired updater tests; no product execution credit');
+  console.log('PASS KAR-210 inactive suite scope: '+inactive.size+' reviewed inactive entries including '+retired+' S04 retired updater tests; no product execution credit');
 }
 module.exports={validateDispositions};

@@ -20,7 +20,7 @@ test('actual historical reset respects workflow blocker and executes once for su
   const controller=Controls.create({elements:ui,insertionLockActive:()=>kind==='blocked',runtimeMessage:async m=>{requests.push(m.type);if(kind==='rejected')throw Error('fixture reset failed');return {reset:true,diagnosticBoundaryId:'fixture-boundary'};},logEvent:async(...args)=>events.push(args)});
   await controller.resetDiagnostics();
   if(kind==='blocked'){assert.equal(ui.resetButton.disabled,true);assert.deepEqual(requests,[]);assert.match(ui.resetBlockReason.textContent,/blockiert/);}
-  else{assert.deepEqual(requests,['RESET_DIAGNOSTICS']);assert.equal(ui.resetButton.disabled,false);assert.equal(ui.zipButton.disabled,false);assert.match(ui.status.textContent,kind==='success'?/^Diagnose zurückgesetzt/:/fixture reset failed/);}
+  else{assert.deepEqual(requests,['RESET_DIAGNOSTICS']);assert.equal(ui.resetButton.disabled,false);assert.equal(ui.zipButton.disabled,false);assert.match(ui.status.textContent,kind==='success'?/^Diagnose zurückgesetzt/:require('./current-patch-policy.cjs').isS10Version(require('../manifest.json').version)?/nicht bestätigt/:/fixture reset failed/);}
   assert.equal(events.filter(x=>x[0]==='USER_DIAGNOSTIC_RESET_SUCCEEDED').length,kind==='success'?1:0);
  }
 });

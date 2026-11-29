@@ -1,11 +1,11 @@
 {
-  "version": "2.0.7.0",
+  "version": "2.0.8.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-208 / KAR-228 S08 inventory and mass selection quality of life",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.6.2",
+  "directBasis": "2.0.7.0",
   "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact Work 2.0.6.2 on 2026-11-29; PR #225 exact CI 3/3 GREEN, native checklist 5/5 owner-reported; independent partial-template native evidence not established.",
+  "directBasisObservation": "Owner accepted exact Work 2.0.7.0 on 2026-11-29; PR #229 exact CI 3/3 GREEN, native checklist 28/28 owner-reported; T07 actual batch error/paid/uncertain-outcome/retry scenarios automated only.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -21,7 +21,8 @@
     "KAR-224 S07: retain complete ZIP/trash and existing attribute transfer; recover correlated already-submitted archives without publication replay; allow explicit owner-reviewed optional-attribute-only partial standalone publication without managed success or automatic inventory integration; coalesce passive trash recovery. No added runtime module, permissions or updater.",
     "KAR-224 hotfix: single runtime-line correction after published trash template; no republish, permission, API or remote call change.",
     "KAR-224 cleanup hotfix: reuse existing registry close for the exact published trash workflow edit tab after saved inventory and persisted completion; preserve unrelated/navigated tabs and completed inventory on cleanup failure.",
-    "KAR-228 S08: B01/B02/B03/B04/B08, retain A16 and all accepted S03–S07/S09 safeguards. No updater, new IPC, or remote mutation path."
+    "KAR-228 S08: B01/B02/B03/B04/B08, retain A16 and all accepted S03–S07/S09 safeguards. No updater, new IPC, or remote mutation path.",
+    "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -44,7 +45,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "S08 restores saved article type/full category path, mass title search and persisted stop-on-error, independent verified inventory/trash loading. Mandatory and native acceptance gates pending.",
+  "releaseSummary": "S10 restores authoritative diagnostic occupancy and bounded truthful diagnostic ZIP/reset outcomes; preserves existing reset blockers, retention, redaction and emergency recovery. Mandatory and native acceptance gates pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -57,7 +58,7 @@
     "S09: synthetic-only retention and IndexedDB fixtures until S03 data compatibility and S04 updater removal are accepted.",
     "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization."
   ],
-  "packageVersion": "2.0.7.0",
+  "packageVersion": "2.0.8.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -430,7 +431,7 @@
       }
     }
   },
-  "validationStatus": "S08_GATES_PENDING",
+  "validationStatus": "S10_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
@@ -588,5 +589,12 @@
     "directBasis": "2.0.6.2",
     "sourceCommit": "2a1d243707b9765cf0858a46b4fab2dd9cd34703",
     "archiveSha256": "23ad712693192932028b87a87ad184a112e4f4f935a57b78502b60a3ff540cf2"
+  },
+  "s10": {
+    "issue": 230,
+    "step": "S10",
+    "directBasis": "2.0.7.0",
+    "sourceCommit": "0855e649f29a60c63b0a39843a6a70023e29c2a2",
+    "archiveSha256": "0202965b5d89c79095f446325719da7a1687e9cdfcfd815dadc2b74e655925f8"
   }
 }

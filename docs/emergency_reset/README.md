@@ -14,6 +14,14 @@ The two scripts are preserved **unchanged** from the original supplied files. SH
 - v1.23.48: `ce0000e182c39bd54461889940ebcb7ddbf067f3059c321b4d020a0cbdb2e043` — 10,567 bytes
 - v1.25.12: `4d4aaf59955fa54a0174452f2812f072b11e5d10b32a5b5eaeacd10007fedcd9` — 10,179 bytes
 
+## Supported recovery in Generation 2.0 (S10)
+
+Use the existing application command **Diagnose → Laufende Vorgänge zurücksetzen** for a stuck local workflow. It requires a second click within ten seconds. Before confirming, stop automation and inspect the correct account's `Meine Anzeigen` for the actual source and possible replacement; an unknown remote outcome is not permission to repeat a publication or deletion. The application preserves inventory, trash, images, profiles and settings. After the operation, recheck the account binding and current listings; if still uncertain, stop and retain the evidence. Never run either archived script against 2.x by changing its version constant.
+
+For a diagnostic measurement, **Diagnosedaten herunterladen** exports the current diagnostic boundary without resetting it. The occupancy bar counts retained entries, not bytes; a dash is unavailable, not zero. **Diagnose zurücksetzen** is a distinct local diagnostic action; it remains blocked during existing active workflows. A reset is confirmed only by a successful response with a boundary ID. If the result is unconfirmed or times out, inspect occupancy/export before deciding whether to reset again. The UI never automatically retries an uncertain reset. A reset marker and subsequent diagnostic entries can make the post-reset count nonzero.
+
+Generation 2.0 intentionally does not restore updater-related P8 admission or lock-retry mechanisms. The two archived scripts below remain unchanged and outside the Chrome runtime.
+
 ## Before running anything
 
 1. **Stop all current automatic posting, renewing and deleting workflows.** Close or stop the relevant automation forms/tabs. A workflow that has already crossed the remote publish/delete boundary may still have an uncertain remote outcome.

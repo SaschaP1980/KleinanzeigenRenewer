@@ -32,6 +32,10 @@ core_tests=(
   tests/kar188-loading-state.cjs
   tests/kar228-startup-isolation.cjs
   tests/kar228-successor-contract.cjs
+  tests/kar147-diagnostic-occupancy.cjs
+  tests/kar210-diagnostic-reset-unknown.cjs
+  tests/kar230-diagnostics.cjs
+  tests/kar230-successor-contract.cjs
   tests/kar224-s07.cjs
   tests/kar224-known-capture.cjs
   tests/kar224-trash-tab-cleanup.cjs
