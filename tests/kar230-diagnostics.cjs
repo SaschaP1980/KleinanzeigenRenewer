@@ -1,5 +1,6 @@
 'use strict';
 const test=require('node:test'), assert=require('node:assert/strict');
+require('../src/shared/runtime-deps.js');
 const Controls=require('../src/app/diagnostics-controls-controller.js');
 const Router=require('../src/background/background-message-router.js');
 const Service=require('../src/background/services/diagnostics-service.js');

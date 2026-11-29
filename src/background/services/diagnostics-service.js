@@ -205,6 +205,13 @@
         return Promise.resolve();
       }
 
+      // Only a user-facing read: no new events or periodic flushing.
+      async function occupancy() {
+        await flush();
+        const retained = await loadStoredCache();
+        return { current: Math.min(retained.length, config.maxDiagnostics), maximum: config.maxDiagnostics };
+      }
+
       async function read() {
         await flush().catch(() => {});
         const current = await loadStoredCache();
@@ -307,6 +314,7 @@
         sanitize,
         representedEventCount,
         read,
+        occupancy,
         flush,
         log,
         storeGallery,

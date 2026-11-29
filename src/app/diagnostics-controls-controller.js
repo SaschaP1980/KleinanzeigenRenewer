@@ -8,12 +8,125 @@
       const runtimeMessage = typeof options.runtimeMessage === 'function' ? options.runtimeMessage : async () => ({});
       const logEvent = typeof options.logEvent === 'function' ? options.logEvent : async () => {};
       const DiagnosticZip = options.DiagnosticZip;
+      const objectUrlApi = options.objectUrlApi || globalThis.URL;
       const profileTransferLocked = typeof options.profileTransferLocked === 'function' ? options.profileTransferLocked : () => false;
       const insertionLockActive = typeof options.insertionLockActive === 'function' ? options.insertionLockActive : () => false;
       const getInsertionLock = typeof options.getInsertionLock === 'function' ? options.getInsertionLock : () => ({ locked: false });
       const getBulkState = typeof options.getBulkState === 'function' ? options.getBulkState : () => ({ startInFlight: false, state: null });
       const singleInventoryBusy = typeof options.singleInventoryBusy === 'function' ? options.singleInventoryBusy : () => false;
       const onEmergencyReset = typeof options.onEmergencyReset === 'function' ? options.onEmergencyReset : async () => {};
+      const occupancy = elements.occupancy || doc?.getElementById?.('diagnosticOccupancy');
+      const occupancyFill = elements.occupancyFill || doc?.getElementById?.('diagnosticOccupancyFill');
+      const occupancyText = elements.occupancyText || doc?.getElementById?.('diagnosticOccupancyText');
+      const occupancyRetry = elements.occupancyRetry || doc?.getElementById?.('diagnosticOccupancyRetry');
+      const occupancyStatus = elements.occupancyStatus || doc?.getElementById?.('diagnosticOccupancyStatus');
+      const accordion = elements.accordion || doc?.getElementById?.('diagnosticsAccordion');
+      let occupancyMaximum = null;
+      let occupancyRevision = 0;
+      let occupancyRequest = null;
+      let pendingStorageCount = null;
+      const occupancyTimeoutMs = Number.isSafeInteger(options.occupancyTimeoutMs) && options.occupancyTimeoutMs > 0 ? options.occupancyTimeoutMs : 12000;
+      const exportTimeoutMs = Number.isSafeInteger(options.exportTimeoutMs) && options.exportTimeoutMs > 0 ? options.exportTimeoutMs : 45000;
+      const resetTimeoutMs = Number.isSafeInteger(options.resetTimeoutMs) && options.resetTimeoutMs > 0 ? options.resetTimeoutMs : 45000;
+
+      function reportDiagnosticEvent(...args) {
+        try { Promise.resolve(logEvent(...args)).catch(() => {}); } catch {}
+      }
+
+      function diagnosticFailure(error) {
+        const code = String(error?.code || error?.message || '');
+        if (code.includes('KR_DIAGNOSTIC_RESET_OUTCOME_UNVERIFIED')) return 'Reset-Ergebnis unbestätigt (KR_DIAGNOSTIC_RESET_OUTCOME_UNVERIFIED)';
+        if (code.includes('KR_DIAGNOSTIC_REQUEST_TIMEOUT')) return 'Zeitüberschreitung (KR_DIAGNOSTIC_REQUEST_TIMEOUT)';
+        if (code.includes('KR_DIAGNOSTIC_RESET_BUSY')) return 'Ein laufender Vorgang blockiert den Diagnose-Reset (KR_DIAGNOSTIC_RESET_BUSY)';
+        if (code.includes('KR_DIAGNOSTIC_INVALID_EXPORT')) return 'Ungültige Exportdaten (KR_DIAGNOSTIC_INVALID_EXPORT)';
+        if (code.includes('KR_DIAGNOSTIC_INVALID_OCCUPANCY')) return 'Ungültige Belegungsdaten (KR_DIAGNOSTIC_INVALID_OCCUPANCY)';
+        if (/Extension context invalidated|Receiving end does not exist|Could not establish connection/i.test(code)) return 'Verbindung zum Erweiterungsdienst unterbrochen';
+        const safeCode = code.match(/\bKR_[A-Z0-9_]{3,64}\b/)?.[0];
+        return safeCode ? `Fehlercode: ${safeCode}` : 'Diagnosedienst nicht erreichbar oder Antwort ungültig';
+      }
+
+      function boundedTask(task, timeoutMs) {
+        let timer;
+        const deadline = new Promise((_, reject) => {
+          timer = setTimeout(() => reject(Object.assign(new Error('KR_DIAGNOSTIC_REQUEST_TIMEOUT'), { code: 'KR_DIAGNOSTIC_REQUEST_TIMEOUT' })), timeoutMs);
+        });
+        return Promise.race([Promise.resolve().then(task), deadline]).finally(() => {
+          if (typeof clearTimeout === 'function') clearTimeout(timer);
+        });
+      }
+
+      function boundedRequest(message, timeoutMs) {
+        return boundedTask(() => runtimeMessage(message), timeoutMs);
+      }
+
+      function displayOccupancy(current, maximum) {
+        const valid = Number.isSafeInteger(current) && Number.isSafeInteger(maximum) && maximum > 0 && current >= 0;
+        occupancyMaximum = valid ? maximum : null;
+        const used = valid ? Math.min(current, maximum) : null;
+        if (occupancyText) occupancyText.textContent = valid
+          ? `${used.toLocaleString('de-DE')} / ${maximum.toLocaleString('de-DE')} Einträge`
+          : '— / — Einträge';
+        if (occupancyFill) occupancyFill.style.width = valid ? `${(used / maximum) * 100}%` : '0%';
+        if (occupancyRetry) occupancyRetry.hidden = valid;
+        if (occupancyStatus && valid) occupancyStatus.textContent = '';
+        if (occupancy) {
+          if (valid) {
+            occupancy.setAttribute('aria-valuenow', String(used));
+            occupancy.setAttribute('aria-valuemax', String(maximum));
+            occupancy.setAttribute('aria-valuetext', `${used} von ${maximum} Diagnoseeinträgen belegt`);
+          } else {
+            occupancy.removeAttribute('aria-valuenow');
+            occupancy.removeAttribute('aria-valuemax');
+            occupancy.setAttribute('aria-valuetext', 'Diagnosespeicher nicht verfügbar');
+          }
+          occupancy.setAttribute('aria-busy', 'false');
+        }
+      }
+
+      function refreshOccupancy() {
+        if (!occupancy) return Promise.resolve();
+        if (occupancyRequest) return occupancyRequest;
+        const revision = ++occupancyRevision;
+        pendingStorageCount = null;
+        occupancy.setAttribute('aria-busy', 'true');
+        occupancyRequest = (async () => {
+          try {
+            const result = await boundedRequest({ type: 'GET_DIAGNOSTIC_OCCUPANCY' }, occupancyTimeoutMs);
+            if (!Number.isSafeInteger(result?.current) || !Number.isSafeInteger(result?.maximum) || result.current < 0 || result.maximum <= 0)
+              throw new Error('KR_DIAGNOSTIC_INVALID_OCCUPANCY');
+            if (revision === occupancyRevision) displayOccupancy(pendingStorageCount ?? result.current, result.maximum);
+          } catch (error) {
+            if (revision === occupancyRevision) {
+              displayOccupancy(null, null);
+              if (occupancyStatus) occupancyStatus.textContent = `Diagnosebelegung konnte nicht geladen werden: ${diagnosticFailure(error)}. Erneut prüfen.`;
+            }
+          } finally {
+            if (revision === occupancyRevision) occupancy.setAttribute('aria-busy', 'false');
+            pendingStorageCount = null;
+            occupancyRequest = null;
+          }
+        })();
+        return occupancyRequest;
+      }
+
+      function onDiagnosticStorageChanged(changes) {
+        if (!occupancy || !Object.prototype.hasOwnProperty.call(changes || {}, 'diagnosticsV2')) return;
+        const next = changes.diagnosticsV2?.newValue;
+        if (!Array.isArray(next)) {
+          occupancyRevision += 1;
+          displayOccupancy(null, null);
+          if (occupancyStatus) occupancyStatus.textContent = 'Diagnosebelegung nicht verfügbar. Erneut prüfen.';
+          return;
+        }
+        // Once the configured cap is known, storage events update the count directly.
+        // Never start a read/flush/log loop in response to our own storage event.
+        if (Number.isSafeInteger(occupancyMaximum)) {
+          occupancyRevision += 1;
+          displayOccupancy(next.length, occupancyMaximum);
+        } else if (occupancyRequest) pendingStorageCount = next.length;
+      }
+
+      let exportInFlight = false;
       let resetInFlight = false;
       let emergencyConfirmUntil = 0;
       let emergencyConfirmationRevision = 0;
@@ -25,6 +138,7 @@
 
       function resetBlockReason() {
         if (resetInFlight) return 'Diagnose-Reset läuft bereits.';
+        if (exportInFlight) return 'Diagnose-Reset blockiert: Ein Diagnoseexport läuft.';
         if (profileTransferLocked()) return 'Diagnose-Reset blockiert: Eine Profilübertragung läuft.';
         if (insertionLockActive()) {
           const lock = getInsertionLock() || {};
@@ -74,30 +188,45 @@
       }
 
       async function exportZip() {
-        if (!elements.zipButton) return;
+        if (!elements.zipButton || exportInFlight || resetInFlight) return;
+        exportInFlight = true;
         elements.zipButton.disabled = true;
-        if (elements.status) elements.status.textContent = 'Diagnosedaten werden erstellt …';
-        void logEvent('USER_DIAGNOSTIC_ZIP_CLICK', {});
+        syncResetUi();
+        setEmergencyStatus('Diagnosedaten werden erstellt …');
+        let url = null, link = null;
         try {
-          const exported = await runtimeMessage({ type: 'GET_DIAGNOSTIC_EXPORT' });
-          const entries = (exported.files || []).map(file => ({ name: file.name, data: file.text }));
-          if (!entries.length) throw new Error('Diagnoseexport enthält keine Dateien.');
-          const blob = await DiagnosticZip.createZip(entries);
-          const url = URL.createObjectURL(blob);
-          const link = doc.createElement('a');
+          const exported = await boundedRequest({ type: 'GET_DIAGNOSTIC_EXPORT' }, exportTimeoutMs);
+          if (!Array.isArray(exported?.files) || !exported.files.length) throw new Error('KR_DIAGNOSTIC_INVALID_EXPORT');
+          const names = new Set();
+          const entries = exported.files.map(file => {
+            if (typeof file?.name !== 'string' || !file.name.trim() || /[\\/]/.test(file.name) || file.name === '.' || file.name === '..' || names.has(file.name) || typeof file.text !== 'string')
+              throw new Error('KR_DIAGNOSTIC_INVALID_EXPORT');
+            names.add(file.name);
+            return { name: file.name, data: file.text };
+          });
+          const blob = await boundedTask(() => DiagnosticZip.createZip(entries), exportTimeoutMs);
+          url = objectUrlApi.createObjectURL(blob);
+          link = doc.createElement('a');
           link.href = url;
-          link.download = exported.filename || `kleinanzeigen-renewal-diagnose-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`;
+          link.download = typeof exported.filename === 'string' && exported.filename.trim() ? exported.filename : `kleinanzeigen-renewal-diagnose-${new Date().toISOString().replace(/[:.]/g, '-')}.zip`;
           doc.body.append(link);
           link.click();
           link.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 5000);
-          if (elements.status) elements.status.textContent = `${entries.length} Diagnosedateien als ZIP erstellt.`;
-          void logEvent('USER_DIAGNOSTIC_ZIP_SUCCEEDED', { fileCount: entries.length, bytes: blob.size });
+          link = null;
+          const downloadUrl = url;
+          setTimeout(() => objectUrlApi.revokeObjectURL(downloadUrl), 5000);
+          url = null;
+          setEmergencyStatus(`${entries.length} Diagnosedateien als ZIP erstellt.`);
+          reportDiagnosticEvent('USER_DIAGNOSTIC_ZIP_SUCCEEDED', { fileCount: entries.length, bytes: blob.size });
         } catch (error) {
-          if (elements.status) elements.status.textContent = 'Diagnosedaten konnten nicht erstellt werden. Bitte versuche es erneut.';
-          void logEvent('USER_DIAGNOSTIC_ZIP_FAILED', { message: error?.message || String(error) }, 'error');
+          setEmergencyStatus(`Diagnosedaten konnten nicht erstellt werden: ${diagnosticFailure(error)}. Erneut versuchen; die Diagnose wurde nicht zurückgesetzt.`);
+          reportDiagnosticEvent('USER_DIAGNOSTIC_ZIP_FAILED', { code: String(error?.code || 'UNKNOWN').slice(0, 80) }, 'error');
         } finally {
+          if (link) { try { link.remove(); } catch {} }
+          if (url) { try { objectUrlApi.revokeObjectURL(url); } catch {} }
+          exportInFlight = false;
           elements.zipButton.disabled = false;
+          syncResetUi();
         }
       }
 
@@ -106,14 +235,22 @@
         resetInFlight = true;
         syncResetUi();
         if (elements.zipButton) elements.zipButton.disabled = true;
-        if (elements.status) elements.status.textContent = 'Diagnose wird zurückgesetzt …';
+        setEmergencyStatus('Diagnose wird zurückgesetzt …');
         try {
-          await runtimeMessage({ type: 'RESET_DIAGNOSTICS' });
-          if (elements.status) elements.status.textContent = 'Diagnose zurückgesetzt. Der nächste Export enthält nur Daten ab jetzt.';
-          void logEvent('USER_DIAGNOSTIC_RESET_SUCCEEDED', {});
+          const result = await boundedRequest({ type: 'RESET_DIAGNOSTICS' }, resetTimeoutMs);
+          if (result?.reset !== true || typeof result.diagnosticBoundaryId !== 'string' || !result.diagnosticBoundaryId.trim())
+            throw Object.assign(new Error('KR_DIAGNOSTIC_RESET_OUTCOME_UNVERIFIED'), { code: 'KR_DIAGNOSTIC_RESET_OUTCOME_UNVERIFIED' });
+          setEmergencyStatus('Diagnose zurückgesetzt. Der nächste Export enthält nur Daten ab jetzt.');
+          reportDiagnosticEvent('USER_DIAGNOSTIC_RESET_SUCCEEDED', {});
+          // Do not allow an earlier in-flight count to overwrite the reset boundary.
+          if (occupancyRequest) { occupancyRevision += 1; await occupancyRequest; }
+          await refreshOccupancy();
         } catch (error) {
-          if (elements.status) elements.status.textContent = String(error?.message || 'Diagnose konnte nicht zurückgesetzt werden.');
-          void logEvent('USER_DIAGNOSTIC_RESET_FAILED', { message: error?.message || String(error) }, 'error');
+          const knownBlocked = String(error?.code || error?.message || '').includes('KR_DIAGNOSTIC_RESET_BUSY');
+          setEmergencyStatus(knownBlocked
+            ? `Diagnose nicht zurückgesetzt: ${diagnosticFailure(error)}. Später erneut versuchen.`
+            : `Diagnose-Reset nicht bestätigt: ${diagnosticFailure(error)}. Bitte erst die Belegung oder ein Diagnose-ZIP prüfen, bevor du erneut zurücksetzt.`);
+          reportDiagnosticEvent('USER_DIAGNOSTIC_RESET_FAILED', { code: String(error?.code || 'UNKNOWN').slice(0, 80) }, 'error');
         } finally {
           resetInFlight = false;
           if (elements.zipButton) elements.zipButton.disabled = false;
@@ -155,12 +292,15 @@
         }
       }
 
+      accordion?.addEventListener('toggle', () => { if (accordion.open) void refreshOccupancy(); });
+      occupancyRetry?.addEventListener('click', () => { void refreshOccupancy(); });
+      if (accordion?.open) void refreshOccupancy();
       elements.zipButton?.addEventListener('click', () => { void exportZip(); });
       elements.resetButton?.addEventListener('click', () => { void resetDiagnostics(); });
       elements.emergencyButton?.addEventListener('click', () => { void emergencyReset(); });
       syncEmergencyUi();
       syncResetUi();
-      return Object.freeze({ resetBlockReason, syncResetUi, resetDiagnostics });
+      return Object.freeze({ resetBlockReason, syncResetUi, resetDiagnostics, refreshOccupancy, onDiagnosticStorageChanged });
     }
   });
 

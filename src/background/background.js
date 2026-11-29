@@ -3163,6 +3163,7 @@ const backgroundMessageRouter = BackgroundMessageRouter.create({
   "LOG_DIAGNOSTIC_EVENT": (message, sender) => logClientDiagnostic(message, sender),
   "SET_ACCOUNT_GATE_DIAGNOSTIC_STATE": (message, sender) => setAccountGateDiagnosticState(message),
   "STORE_GALLERY_DIAGNOSTIC": (message, sender) => storeGalleryDiagnostic(message, sender),
+  "GET_DIAGNOSTIC_OCCUPANCY": (message, sender) => requireDiagnosticsService().occupancy(),
   "GET_DIAGNOSTIC_EXPORT": (message, sender) => requireDiagnosticExportService().buildDiagnosticExport(),
   "RESET_DIAGNOSTICS": (message, sender) => resetDiagnostics(),
   "RESET_ACTIVE_WORKFLOWS": (message, sender) => resetActiveWorkflows(),
