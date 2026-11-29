@@ -1,0 +1,146 @@
+# KAR-235: owner-authorized one-shot standalone stable historical release.
+# Never merge the publisher, rebuild the archive, or promote latest.
+name: KAR-235 publish stable v2.0.8.0
+on:
+  push:
+    branches: [work/KAR-235]
+    paths: [.github/workflows/kar235-stable-v2-0-8-0.yml]
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: kar235-stable-v2-0-8-0
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify original source and ZIP, publish and read back exact release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          readonly BASE='d1250624275477018f011f319fc444f76fd7369b'
+          readonly TARGET='c1afce60ec11b5eb4237cb9e50ff336b5508d823'
+          readonly TAG='v2.0.8.0'
+          readonly ZIP_NAME='kleinanzeigen-renewal-chrome-v2.0.8.0.zip'
+          readonly ZIP_BYTES='808811'
+          readonly ZIP_SHA256='2b0af0e08abd3ae6de1f3e6b226adf1faf62fb0478f86463f776f75ef9bbf922'
+          readonly WORKFLOW='.github/workflows/kar235-stable-v2-0-8-0.yml'
+          readonly ZIP="$RUNNER_TEMP/$ZIP_NAME"
+          test "$GITHUB_REF" = 'refs/heads/work/KAR-235'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse "$GITHUB_SHA^")" = "$BASE"
+          test "$(git diff --name-status "$BASE" "$GITHUB_SHA")" = "$(printf 'A\t%s' "$WORKFLOW")"
+          test -z "$(git status --porcelain)"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          git fetch --no-tags origin refs/heads/work/KAR-230
+          test "$(git rev-parse FETCH_HEAD)" = "$TARGET"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/46282781056" > "$RUNNER_TEMP/source-ci.json"
+          jq -e --arg sha "$TARGET" '.head_sha == $sha and .status == "completed" and .conclusion == "success"' "$RUNNER_TEMP/source-ci.json" >/dev/null
+          test "$(git rev-parse "$TARGET:release/$ZIP_NAME")" = '47e0bb7d87eb11761694cad66d2f90ddfd3d8e1a'
+          git show "$TARGET:release/$ZIP_NAME" > "$ZIP"
+          test "$(wc -c < "$ZIP" | tr -d '[:space:]')" = "$ZIP_BYTES"
+          test "$(sha256sum "$ZIP" | cut -d' ' -f1)" = "$ZIP_SHA256"
+          unzip -t "$ZIP" >/dev/null
+          for p in manifest.json package.json package-lock.json release/release-spec.json APP_ID.txt; do
+            git show "$TARGET:$p" > "$RUNNER_TEMP/$(basename "$p")"
+          done
+          python3 - <<'PY'
+          import base64, hashlib, json, os, zipfile
+          from pathlib import Path
+          d = Path(os.environ["RUNNER_TEMP"])
+          manifest = (d / "manifest.json").read_bytes()
+          m = json.loads(manifest)
+          assert m["version"] == "2.0.8.0"
+          assert json.loads((d / "package.json").read_bytes())["version"] == "2.0.8"
+          lock = json.loads((d / "package-lock.json").read_bytes())
+          assert lock["version"] == lock["packages"][""]["version"] == "2.0.8"
+          assert json.loads((d / "release-spec.json").read_bytes())["version"] == "2.0.8.0"
+          assert m["key"] == json.loads(Path("manifest.json").read_bytes())["key"]
+          keyhash = hashlib.sha256(base64.b64decode(m["key"])).hexdigest()
+          assert keyhash == "70507977688f3465a60227cd0261bd07d92fad620625cd7ebff8f0856d9c5ed3"
+          extension_id = "".join(chr(ord("a") + int(c,16)) for c in keyhash[:32])
+          assert extension_id == "hafahjhhgiipdegfkgacchmnacgblnah"
+          assert (d / "APP_ID.txt").read_bytes() == Path("APP_ID.txt").read_bytes()
+          with zipfile.ZipFile(d / "kleinanzeigen-renewal-chrome-v2.0.8.0.zip") as z:
+              assert len(z.infolist()) == 123 and z.testzip() is None
+              assert z.read("manifest.json") == manifest
+          print("KAR235_ORIGINAL_ZIP_IDENTITY_VERIFIED")
+          PY
+          # Refuse collisions and API errors other than explicit not found.
+          absent() {
+            local result rc
+            set +e
+            result="$(gh api -i "repos/$GITHUB_REPOSITORY/$1" 2>&1)"
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ] || ! printf '%s\n' "$result" | grep -Eq 'HTTP/[0-9.]+ 404'; then
+              echo "FAIL: resource absence not established: $1" >&2
+              exit 1
+            fi
+          }
+          absent "git/ref/tags/$TAG"
+          absent "releases/tags/$TAG"
+          readonly LATEST_BEFORE="$(curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | jq -er .tag_name)"
+          test "$LATEST_BEFORE" != "$TAG"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          # The annotation and ref are new; never move or force-update any tag.
+          jq -n --arg tag "$TAG" --arg target "$TARGET" \
+            '{tag:$tag,message:"Owner-validated stable reference: 69 successful reinsertions, zero errors reported (2026-11-29). Original sealed KAR-230 source.",object:$target,type:"commit",tagger:{name:"github-actions[bot]",email:"41898282+github-actions[bot]@users.noreply.github.com"}}' > "$RUNNER_TEMP/tag.json"
+          readonly TAG_OBJECT="$(gh api -X POST "repos/$GITHUB_REPOSITORY/git/tags" --input "$RUNNER_TEMP/tag.json" --jq .sha)"
+          [[ "$TAG_OBJECT" =~ ^[0-9a-f]{40}$ ]]
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$TAG_OBJECT" >/dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$TAG_OBJECT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.type)" = tag
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_OBJECT" --jq .object.sha)" = "$TARGET"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_OBJECT" --jq .object.type)" = commit
+          echo "KAR235_ANNOTATED_TAG_VERIFIED tag=$TAG object=$TAG_OBJECT target=$TARGET"
+
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          ## Owner-validated stable reference
+
+          The owner reported **69 successfully re-inserted advertisements and zero errors** using v2.0.8.0 on 2026-11-29. This is native owner-reported stability evidence, not independent per-Ad-ID diagnostics or a claim that hosted CI exercised a real account.
+
+          - Exact accepted S10 source: c1afce60ec11b5eb4237cb9e50ff336b5508d823
+          - Development path: Work, KAR-230 / draft PR #231; standalone publication explicitly authorized without merging Generation 2.0 into main.
+          - Chrome ZIP: kleinanzeigen-renewal-chrome-v2.0.8.0.zip
+          - Bytes: 808811; entries: 123
+          - SHA-256: 2b0af0e08abd3ae6de1f3e6b226adf1faf62fb0478f86463f776f75ef9bbf922
+          - Original byte-identical archive; not rebuilt.
+          - Exact Work CI: [46282781056](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46282781056), 3/3 successful; packaged Chromium 9/9, dynamic public functions 825/825, architecture reachability 102/102.
+          - Native S10 acceptance: 23/23, [KAR-230](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/230).
+
+          This is a standalone stable reference from the accepted intermediate 2.0 generation. It is not the final 2.0 Epic acceptance, does not include subsequent S11 changes, does not replace the current latest Release selection, and does not authorize an updater, data migration, or downgrade. Final S12/S13 gates remain separate. Only the original installable Chrome ZIP is attached. Source and archive are retained under the exact version tag.
+
+          Publication provenance: [KAR-235](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/235).
+          EOF
+          jq -n --arg tag "$TAG" --arg target "$TARGET" --rawfile body "$RUNNER_TEMP/release-notes.md" \
+            '{tag_name:$tag,target_commitish:$target,name:"kleinanzeigen Manager v2.0.8.0 — Owner-validated stable",body:$body,draft:true,prerelease:false,make_latest:"false",generate_release_notes:false}' > "$RUNNER_TEMP/release-create.json"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/releases" --input "$RUNNER_TEMP/release-create.json" > "$RUNNER_TEMP/release-draft.json"
+          readonly RELEASE_ID="$(jq -er .id "$RUNNER_TEMP/release-draft.json")"
+          [[ "$RELEASE_ID" =~ ^[0-9]+$ ]]
+          jq -e --arg tag "$TAG" '.tag_name == $tag and .draft == true' "$RUNNER_TEMP/release-draft.json" >/dev/null
+          gh release upload "$TAG" "$ZIP"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets" > "$RUNNER_TEMP/assets.json"
+          jq -e --arg name "$ZIP_NAME" --argjson size "$ZIP_BYTES" --arg digest "sha256:$ZIP_SHA256" 'length == 1 and .[0].name == $name and .[0].size == $size and .[0].state == "uploaded" and ((.[0].digest // $digest) == $digest)' "$RUNNER_TEMP/assets.json" >/dev/null
+          mkdir -p "$RUNNER_TEMP/verify-download"
+          gh release download "$TAG" --pattern "$ZIP_NAME" --dir "$RUNNER_TEMP/verify-download"
+          cmp "$ZIP" "$RUNNER_TEMP/verify-download/$ZIP_NAME"
+          test "$(sha256sum "$RUNNER_TEMP/verify-download/$ZIP_NAME" | cut -d' ' -f1)" = "$ZIP_SHA256"
+          printf '%s\n' '{"draft":false,"make_latest":"false"}' > "$RUNNER_TEMP/release-publish.json"
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --input "$RUNNER_TEMP/release-publish.json" > "$RUNNER_TEMP/release-published.json"
+          jq -e --arg tag "$TAG" '.tag_name == $tag and .draft == false and .prerelease == false' "$RUNNER_TEMP/release-published.json" >/dev/null
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$TAG" --jq .id)" = "$RELEASE_ID"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" --jq .object.sha)" = "$TAG_OBJECT"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$TAG_OBJECT" --jq .object.sha)" = "$TARGET"
+          test "$(curl -fsSL -H 'Accept: application/vnd.github+json' "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/latest" | jq -er .tag_name)" = "$LATEST_BEFORE"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$BASE"
+          echo "KAR235_STABLE_RELEASE_PUBLISHED tag=$TAG release_id=$RELEASE_ID tag_object=$TAG_OBJECT target=$TARGET asset=$ZIP_NAME bytes=$ZIP_BYTES sha256=$ZIP_SHA256 latest_unchanged=$LATEST_BEFORE"
