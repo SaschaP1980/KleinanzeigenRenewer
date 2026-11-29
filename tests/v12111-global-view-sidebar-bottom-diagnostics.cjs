@@ -25,8 +25,9 @@ check('header owns one global tile/list/refresh control set', () => {
   assert.doesNotMatch(html, /id="inventoryViewDetailed"|id="inventoryViewCompact"|id="trashViewDetailed"|id="trashViewCompact"/);
 });
 check('inventory tab has a count badge matching trash semantics', () => {
-  assert.match(html, /Inventar\s*<span id="inventoryHeaderCount">0<\/span>/);
-  assert.match(html, /Papierkorb\s*<span id="trashHeaderCount">0<\/span>/);
+  const s08=require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version);
+  assert.match(html, s08 ? /Inventar\s*<span id="inventoryHeaderCount">…<\/span>/ : /Inventar\s*<span id="inventoryHeaderCount">0<\/span>/);
+  assert.match(html, s08 ? /Papierkorb\s*<span id="trashHeaderCount">…<\/span>/ : /Papierkorb\s*<span id="trashHeaderCount">0<\/span>/);
 });
 check('one global persisted list view mode migrates legacy per-tab modes', () => {
   assert.match(js, /GLOBAL_LIST_VIEW_MODE_KEY\s*=\s*'globalListViewModeV1'/);

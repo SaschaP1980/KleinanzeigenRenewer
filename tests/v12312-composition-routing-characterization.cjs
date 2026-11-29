@@ -34,7 +34,9 @@ assert.equal(addedRetention,3,'all seven-stop retention slider DOM bindings exis
 assert.equal(addedDescriptionTargets,2,'both dynamic trash explanatory texts are centrally bound');
 assert.equal(addedTrashSort, 2, 'KAR-164 exact selector registry includes both sort directions');
 }
-if(restored){for(const key of [...diagnosticOccupancySelectors,...stopOnErrorSelectors,...massSearchSelectors,...(s09?[]:[...retentionSelectors,...descriptions,...trashSortSelectors])])assert.equal(selectors.has(key),false,'deferred binding '+key);ok(selectors.size===(s09?242:235),'exact historical DOM bindings plus seven S09-only selectors');}else ok(addedStopOnError === 2 && addedMassSearch === 2 && selectors.size === 235 + addedOccupancy + addedStopOnError + addedMassSearch + addedRetention + addedDescriptionTargets + addedTrashSort,
+const s08=require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version);
+if(s08){assert.equal(addedStopOnError,2);assert.equal(addedMassSearch,2);}
+if(restored){for(const key of [...diagnosticOccupancySelectors,...(s08?[]:[...stopOnErrorSelectors,...massSearchSelectors]),...(s09?[]:[...retentionSelectors,...descriptions,...trashSortSelectors])])assert.equal(selectors.has(key),false,'deferred binding '+key);ok(selectors.size===(s08?246:s09?242:235),'exact historical DOM bindings plus seven S09-only selectors');}else ok(addedStopOnError === 2 && addedMassSearch === 2 && selectors.size === 235 + addedOccupancy + addedStopOnError + addedMassSearch + addedRetention + addedDescriptionTargets + addedTrashSort,
   `DOM binding contract retains 235 historical selectors plus ${addedOccupancy} occupancy, ${addedStopOnError} stop-on-error and ${addedMassSearch} mass-search plus ${addedTrashSort} trash-sort bindings (got ${selectors.size})`);
 const routeSource=bg+'\n'+router;
 const routeTypes=[...routeSource.matchAll(/(?:message\?\.type\s*===\s*|['"])(['"])?([A-Z][A-Z0-9_]+)(?:\1)?/g)].map(m=>m[2]);

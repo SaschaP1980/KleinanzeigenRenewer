@@ -44,7 +44,7 @@ if (bg.includes("withAutonomousAdmission('mass-renewal-next-item'")) {
 } else {
   assert.match(bg, /queueMicrotask(?:Fn)?\(\(\) => \{ void startNextMassRenewalItem\(batchId\)/);
 }
-assert.match(bg, /if \(batch\.stopAfterCurrentRequested\)[\s\S]*stopMassRenewalBatchBeforeNext/);
+assert.match(bg, require('./current-patch-policy.cjs').isS08Version(manifest.version) ? /if \(batch\.stopAfterCurrentRequested \|\| batch\.stopOnErrorTriggered\) return stopMassRenewalBatchBeforeNext\(id\)/ : /if \(batch\.stopAfterCurrentRequested\)[\s\S]*stopMassRenewalBatchBeforeNext/);
 assert.match(bg, /stopped-with-attention/);
 assert.match(bg, /not-started-after-stop/);
 

@@ -38,7 +38,7 @@ if (restoredBaseline) {
 } else assert.equal(assertCompatibleCurrentPatch({ manifest, pkg, lock, spec }), manifest.version);
 assert.equal(manifest.version_name, undefined);
 
-assert.equal(spec.directBasis, restoredBaseline ? (manifest.version==='2.0.6.2'?'2.0.6.1':require('./current-patch-policy.cjs').isS07HotfixVersion(manifest.version)?'2.0.6.0':require('./current-patch-policy.cjs').isS07Version(manifest.version)?'2.0.5.1':require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version)?'2.0.5.0':require('./current-patch-policy.cjs').isS06Version(manifest.version)?'2.0.4.0':s05?'2.0.3.0':s04?'2.0.2.0':manifest.version==='2.0.2.0'?'2.0.1.0':manifest.version==='2.0.1.0'?'2.0.0.1':'1.23.48') : '1.23.20_c1');
+assert.equal(spec.directBasis, restoredBaseline ? (manifest.version==='2.0.7.0'?'2.0.6.2':manifest.version==='2.0.6.2'?'2.0.6.1':require('./current-patch-policy.cjs').isS07HotfixVersion(manifest.version)?'2.0.6.0':require('./current-patch-policy.cjs').isS07Version(manifest.version)?'2.0.5.1':require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version)?'2.0.5.0':require('./current-patch-policy.cjs').isS06Version(manifest.version)?'2.0.4.0':s05?'2.0.3.0':s04?'2.0.2.0':manifest.version==='2.0.2.0'?'2.0.1.0':manifest.version==='2.0.1.0'?'2.0.0.1':'1.23.48') : '1.23.20_c1');
 assert.equal(spec.nextPlannedBuild, restoredBaseline || isFeature24 ? 'TBD' : '1.24.0');
 assert.equal(arch.packageVersion, '1.23.22');
 assert.equal(arch.fix.newRuntimeBoundary, false);
@@ -141,7 +141,7 @@ const kar175InventoryOwners = [
 ].filter(([file, provider]) => files.includes(file) &&
   fs.readFileSync('src/background/background.js','utf8').includes("KRDeps.require('"+provider+"')") &&
   fs.readFileSync('scripts/package.py','utf8').includes("'"+file+"'")).length;
-if(s04) assert.equal(files.length,101);
+if(s04) assert.equal(files.length,require('./current-patch-policy.cjs').isS08Version(manifest.version)?102:101);
 else if(restoredBaseline) assert.equal(files.length,require('./current-patch-policy.cjs').isS09Version(manifest.version)?104:103);
 else assert.equal(files.length, (reviewedAutoPublishIntent ? 109 : reviewedAtomicArbiter ? 108 : reviewedAdditionalOwners ? 107 : reviewedPhase4Journal ? 106 : reviewedPersistedObserver ? 105 : reviewedFence ? 104 : reviewedNative ? 103 : 100) + (reviewedTrustedOwner ? 1 : 0) + kar134SchemaRuntime + kar175InventoryOwners + (isFeature24 ? 2 : 0) + (files.includes('src/app/inventory-loading-state.js') ? 1 : 0));
 if(s04) {
