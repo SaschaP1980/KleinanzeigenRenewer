@@ -19,6 +19,7 @@ jobs:
           rc=0
           node --require ./tests/v12222-vm-legacy-bridge.cjs --test tests/kar230-diagnostics.cjs || rc=1
           node --require ./tests/v12222-vm-legacy-bridge.cjs tests/kar147-diagnostic-occupancy.cjs || rc=1
+          node --test tests/kar210-diagnostic-reset-unknown.cjs || rc=1
           node --test tests/kar210-diagnostic-zip-integrity.cjs || rc=1
           node --require ./tests/v12222-vm-legacy-bridge.cjs tests/v1226-diagnostics-actions-runtime.cjs || rc=1
           exit "$rc"

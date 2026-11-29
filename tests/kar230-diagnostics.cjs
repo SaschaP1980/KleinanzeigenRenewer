@@ -36,11 +36,11 @@ test('S10 truthful occupancy, safe explicit retry, stale responses cannot overwr
 });
 test('S10 router occupancy keeps contract and platform safety, only read handler runs',async()=>{
  const seen=[];let allow=false;
- const router=Router.create({MessageContractRegistry:{route:()=>({action:'accept'})},assertPlatformAccessAllowedForRequest:async()=>{if(!allow)throw Error('denied')},handlers:{GET_DIAGNOSTIC_OCCUPANCY:async()=>{seen.push('read');return {current:0,maximum:2500}}}});
+ const router=Router.create({MessageContractRegistry:require('../src/shared/message-contract-registry.js'),assertPlatformAccessAllowedForRequest:async()=>{if(!allow)throw Error('denied')},handlers:{GET_DIAGNOSTIC_OCCUPANCY:async()=>{seen.push('read');return {current:0,maximum:2500}}}});
  await assert.rejects(router.dispatch({type:'GET_DIAGNOSTIC_OCCUPANCY'},{}),/denied/);assert.deepEqual(seen,[]);allow=true;assert.deepEqual(await router.dispatch({type:'GET_DIAGNOSTIC_OCCUPANCY'},{}),{current:0,maximum:2500});assert.deepEqual(seen,['read']);
 });
 test('S10 ZIP export success, malformed, timeout and download error are bounded and non-destructive',async()=>{
- for(const mode of ['success','invalid','timeout','delivery']){
+ for(const mode of ['timeout','invalid','delivery','success']){
   const fx=fixture(async()=>mode==='timeout'?new Promise(()=>{}):mode==='invalid'?{files:[{name:'summary.txt'}]}:{filename:'fixture.zip',files:[{name:'summary.txt',text:'fixture'}]},mode==='delivery'?{objectUrlApi:{createObjectURL(){throw Error('delivery')},revokeObjectURL(){}}}:{});
   fx.elements.zipButton.fire('click');await tick(60);
   assert.deepEqual(fx.requests,['GET_DIAGNOSTIC_EXPORT']);assert.equal(fx.elements.zipButton.disabled,false);
@@ -50,7 +50,7 @@ test('S10 ZIP export success, malformed, timeout and download error are bounded 
  }
 });
 test('S10 reset requires confirmed boundary, no replay after timeout or malformed response',async()=>{
- for(const mode of ['success','invalid','timeout','blocked']){
+ for(const mode of ['invalid','timeout','blocked','success']){
   const fx=fixture(async m=>{if(m.type==='GET_DIAGNOSTIC_OCCUPANCY')return {current:1,maximum:2500};if(mode==='timeout')return new Promise(()=>{});if(mode==='blocked')throw Object.assign(Error('busy'),{code:'KR_DIAGNOSTIC_RESET_BUSY'});return mode==='success'?{reset:true,diagnosticBoundaryId:'boundary'}:{reset:true};});
   await Promise.race([fx.controller.resetDiagnostics(),tick(100).then(()=>{throw Error('reset hung')})]);
   assert.equal(fx.requests.filter(x=>x==='RESET_DIAGNOSTICS').length,1);assert.equal(fx.elements.resetButton.disabled,false);assert.equal(fx.elements.zipButton.disabled,false);
