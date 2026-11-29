@@ -87,6 +87,10 @@ function massRenewalPublicSnapshot(batch) {
     startedAt: batch.startedAt || null,
     completedAt: batch.completedAt || null,
     stopAfterCurrentRequested: batch.stopAfterCurrentRequested === true,
+    stopOnError: batch.stopOnError === true ? true : batch.stopOnError === false ? false : null,
+    stopOnErrorTriggered: batch.stopOnErrorTriggered === true,
+    stopOnErrorFailureIndex: Number.isInteger(batch.stopOnErrorFailureIndex) ? batch.stopOnErrorFailureIndex : null,
+    stopOnErrorReason: batch.stopOnErrorReason || null,
     stopRequestedAt: batch.stopRequestedAt || null,
     stoppedAt: batch.stoppedAt || null,
     counts: massRenewalBatchCounts(batch),
@@ -214,7 +218,7 @@ function touchMassRenewalItemProgress(item, now = new Date().toISOString()) {
 }
 
 function applyMassRenewalStopState(batch) {
-  if (!batch?.stopAfterCurrentRequested) return { stopped: false, cancelled: 0, counts: massRenewalBatchCounts(batch) };
+  if (!batch || !(batch.stopAfterCurrentRequested || batch.stopOnErrorTriggered || (batch.retryOnlyIndex != null && (batch.items || []).some(item => item.status === 'queued')))) return { stopped: false, cancelled: 0, counts: massRenewalBatchCounts(batch) };
   if ((batch.items || []).some(item => ['running', 'retrying'].includes(String(item.status || '')))) {
     return { stopped: false, cancelled: 0, counts: massRenewalBatchCounts(batch) };
   }
@@ -238,7 +242,7 @@ function applyMassRenewalStopState(batch) {
 }
 
 function applyMassRenewalFinalState(batch) {
-  if (batch?.stopAfterCurrentRequested) return applyMassRenewalStopState(batch);
+  if (batch?.stopAfterCurrentRequested || batch?.stopOnErrorTriggered || (batch?.retryOnlyIndex != null && (batch.items || []).some(item => item.status === 'queued'))) return applyMassRenewalStopState(batch);
   const counts = massRenewalBatchCounts(batch);
   if (counts.queued || counts.running) return { completed: false, counts };
   batch.currentIndex = null;
@@ -267,7 +271,7 @@ async function finalizeMassRenewalBatchIfDone(batchId) {
   const id = String(batchId || '');
   const batch = await readMassRenewalBatch();
   if (batch && String(batch.batchId || '') === id) {
-    if (batch.stopAfterCurrentRequested) return stopMassRenewalBatchBeforeNext(id);
+    if (batch.stopAfterCurrentRequested || batch.stopOnErrorTriggered) return stopMassRenewalBatchBeforeNext(id);
   }
   let result = null;
   const mutation = await mutateMassRenewalBatch(id, batch => {

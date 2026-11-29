@@ -19,22 +19,21 @@ jobs:
         run: |
           node tests/kar148-article-type.cjs
           node tests/kar158-compact-category.cjs
-      - name: W3 retained historical selection and batch characterization
+      - name: W3 original tests GREEN
         run: |
           export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
-          node --test tests/kar210-kar150-mass-baseline.cjs tests/kar210-kar151-selection-baseline.cjs
-      - name: W3 original tests expected RED
+          node tests/kar151-mass-title-search.cjs
+          node tests/kar150-ui-preference.cjs
+          node tests/kar150-stop-on-error.cjs
+      - name: W4 real startup regression expected RED
         shell: bash
         run: |
           set -euo pipefail
-          export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
-          for test in kar151-mass-title-search kar150-ui-preference kar150-stop-on-error; do
-            set +e
-            node "tests/$test.cjs" >"/tmp/$test.log" 2>&1
-            rc=$?
-            set -e
-            cat "/tmp/$test.log"
-            test "$rc" -ne 0
-            grep -q 'AssertionError' "/tmp/$test.log"
-            echo "EXPECTED RED $test"
-          done
+          set +e
+          node tests/kar228-startup-isolation.cjs >/tmp/startup.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/startup.log
+          test "$rc" -ne 0
+          grep -q 'AssertionError.*B08: optional settings failure cannot prevent local inventory reads' /tmp/startup.log
+          echo 'EXPECTED RED KAR-228 startup isolation'

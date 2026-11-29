@@ -7,7 +7,7 @@
       const {readMassRenewalBatch,readRenewalSessions,readFillSessions,findMassRenewalSessionForItem,startNextMassRenewalItem,
         classifyKleinanzeigenInsertionErrorUrl,terminalizeTemplateFillOnPlatformError,terminalizeTemplateFillForWatchdog,persistRenewalSession,
         mutateMassRenewalBatch,touchMassRenewalItemProgress,logDiagnostic,sessionCorrelationContext,chromeApi,queueMicrotaskFn,setTimeoutFn,clearTimeoutFn,
-        MASS_RENEWAL_WATCHDOG_STALE_MS,MASS_RENEWAL_WATCHDOG_TICK_MS}=options;
+        MASS_RENEWAL_WATCHDOG_STALE_MS,MASS_RENEWAL_WATCHDOG_TICK_MS,applyTerminalFailureStop}=options;
       const required={readMassRenewalBatch,readRenewalSessions,readFillSessions,findMassRenewalSessionForItem,startNextMassRenewalItem,classifyKleinanzeigenInsertionErrorUrl,terminalizeTemplateFillOnPlatformError,terminalizeTemplateFillForWatchdog,persistRenewalSession,mutateMassRenewalBatch,touchMassRenewalItemProgress,logDiagnostic,sessionCorrelationContext,chromeApi,queueMicrotaskFn,setTimeoutFn,clearTimeoutFn};
       for(const [name,value] of Object.entries(required)) if(value==null) throw new Error(`mass renewal watchdog dependency missing: ${name}`);
       let massRenewalWatchdogTimer=null;
@@ -81,6 +81,7 @@ async function runMassRenewalWatchdog({ trigger = 'manual', fillId = null } = {}
         const currentItem = current.items?.find(entry => Number(entry.index) === Number(item.index));
         if (!currentItem || !['running', 'retrying'].includes(String(currentItem.status || ''))) return { changed: false };
         currentItem.status = 'needs-review'; currentItem.stage = 'progress-watchdog-timeout'; currentItem.lastError = issue; currentItem.completedAt = new Date().toISOString(); touchMassRenewalItemProgress(currentItem, currentItem.completedAt); current.currentIndex = null;
+        if (typeof applyTerminalFailureStop === 'function') applyTerminalFailureStop(current, currentItem);
         return { changed: true };
       });
       queueMicrotaskFn(() => { void startNextMassRenewalItem(batch.batchId).catch(() => {}); });
