@@ -8,7 +8,8 @@ const { spawnSync } = require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const {validateDispositions}=require('./kar210-test-disposition.cjs');
 const LEDGER='docs/maintenance/KAR210_ACTIVE_TEST_DISPOSITIONS.json';
-const {isS09Version,S09_SCOPE,isS04Version,isS06Version,S06_SCOPE,isS07Version,isS08Version,S08_SCOPE,isS10Version,S10_SCOPE}=require('./current-patch-policy.cjs');
+const {isS09Version,S09_SCOPE,isS04Version,isS06Version,S06_SCOPE,isS07Version,isS08Version,S08_SCOPE,isS10Version,S10_SCOPE,isS11Version,S11_SCOPE}=require('./current-patch-policy.cjs');
+const s11=isS11Version(JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version);
 const s10=isS10Version(JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version);
 const s08=isS08Version(JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version);
 const s07=isS07Version(JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version);
@@ -68,7 +69,7 @@ const put=(p,v)=>{const dst=path.join(fixture,p);fs.mkdirSync(path.dirname(dst),
 let negatives=0;
 const deny=()=>{assert.throws(()=>validateDispositions(fixture));negatives++;};
 try {
-  for(const p of new Set([...OWNERS,'manifest.json','package-lock.json','release/release-spec.json','scripts/product_version.py','scripts/package.py','coverage/safety-critical-public-apis.json','docs/maintenance/KAR210_BASELINE_RESTORE_LEDGER.json','docs/maintenance/KAR210_BASELINE_TARGET.json',LEDGER,...(s04?[S04_LEDGER]:[]),...(s06?['docs/maintenance/KAR222_SUCCESSOR_SCOPE.json',...S06_SCOPE.reactivatedTests,...S06_SCOPE.partialTests.map(e=>e.path)]:[]),...(s08?['docs/maintenance/KAR228_SUCCESSOR_SCOPE.json','tests/kar228-startup-isolation.cjs','tests/kar228-successor-contract.cjs',...S08_SCOPE.reactivatedTests,...S08_SCOPE.addedRuntime]:[]),...(s10?['docs/maintenance/KAR230_SUCCESSOR_SCOPE.json','tests/kar230-diagnostics.cjs','tests/kar230-successor-contract.cjs',...S10_SCOPE.reactivatedTests,...S10_SCOPE.reactivatedPartialTests]:[]),...inactive.keys(),...data.deferredWitnesses.map(e=>e.test),...data.entries.map(e=>e.test),...data.entries.flatMap(e=>e.retained),...data.entries.filter(e=>e.featureAbsence||(s09&&S09_SCOPE.reactivatedTests.includes(e.test))).map(e=>e.module)])) copy(p);
+  for(const p of new Set([...OWNERS,'manifest.json','package-lock.json','release/release-spec.json','scripts/product_version.py','scripts/package.py','coverage/safety-critical-public-apis.json','docs/maintenance/KAR210_BASELINE_RESTORE_LEDGER.json','docs/maintenance/KAR210_BASELINE_TARGET.json',LEDGER,...(s04?[S04_LEDGER]:[]),...(s06?['docs/maintenance/KAR222_SUCCESSOR_SCOPE.json',...S06_SCOPE.reactivatedTests,...S06_SCOPE.partialTests.map(e=>e.path)]:[]),...(s08?['docs/maintenance/KAR228_SUCCESSOR_SCOPE.json','tests/kar228-startup-isolation.cjs','tests/kar228-successor-contract.cjs',...S08_SCOPE.reactivatedTests,...S08_SCOPE.addedRuntime]:[]),...(s10?['docs/maintenance/KAR230_SUCCESSOR_SCOPE.json','tests/kar230-diagnostics.cjs','tests/kar230-successor-contract.cjs',...S10_SCOPE.reactivatedTests,...S10_SCOPE.reactivatedPartialTests]:[]),...(s11?['docs/maintenance/KAR232_SUCCESSOR_SCOPE.json','tests/kar232-successor-contract.cjs',...S11_SCOPE.replacementWitnesses.map(r=>r.witness),...S11_SCOPE.addedRuntime]:[]),...inactive.keys(),...data.deferredWitnesses.map(e=>e.test),...data.entries.map(e=>e.test),...data.entries.flatMap(e=>e.retained),...data.entries.filter(e=>e.featureAbsence||(s09&&S09_SCOPE.reactivatedTests.includes(e.test))).map(e=>e.module)])) copy(p);
   assert.equal(validateDispositions(fixture).size,inactive.size);
   if(s04){const l=JSON.parse(read(S04_LEDGER));l.entries.pop();put(S04_LEDGER,l);deny();copy(S04_LEDGER);}
   const entry=data.entries[0];
@@ -117,6 +118,15 @@ try {
     const scopePath='docs/maintenance/KAR228_SUCCESSOR_SCOPE.json',wrong=JSON.parse(read(scopePath));
     wrong.reactivatedTests.pop();put(scopePath,wrong);deny();copy(scopePath);
     put(S08_SCOPE.addedRuntime[0],'// altered loading module');deny();copy(S08_SCOPE.addedRuntime[0]);
+  }
+  if(s11){
+    const owner=S11_SCOPE.addedRuntime[0];
+    put(owner,'// altered extracted owner');deny();copy(owner);
+    const pkg=JSON.parse(read('package.json'));
+    pkg.scripts.test=pkg.scripts.test.replace('node '+S11_SCOPE.replacementWitnesses[0].witness+' && ','');
+    put('package.json',pkg);deny();copy('package.json');
+    const sp='docs/maintenance/KAR232_SUCCESSOR_SCOPE.json',scope=JSON.parse(read(sp));
+    scope.replacementWitnesses.pop();put(sp,scope);deny();copy(sp);
   }
   assert.equal(validateDispositions(fixture).size,inactive.size);
 } finally {fs.rmSync(fixture,{recursive:true,force:true});}

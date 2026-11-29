@@ -6,7 +6,8 @@ const {assertPendingS02Release}=require('./kar210-historical-contract-context.cj
 const root=path.resolve(__dirname,'..');
 const metadata=['manifest.json','package.json','package-lock.json','release/release-spec.json'];
 const active=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version;
-const s10=active==='2.0.8.0';
+const s11=active==='2.0.9.0';
+const s10=active==='2.0.8.0'||s11;
 const s08=active==='2.0.7.0'||s10;
 const s07Hotfix=active==='2.0.6.1'||active==='2.0.6.2'||s08;
 const s07=active==='2.0.6.0'||s07Hotfix;
@@ -34,7 +35,7 @@ try {
     ['manifest.json',m=>m.version='2.0.0'],
     ['package.json',p=>p.version='2.0.0.0'],
     ['package.json',p=>p.displayVersion='2.0.0'],
-    ['package-lock.json',l=>l.packages[''].version=s10?'2.0.9':s08?'2.0.8':s07?'2.0.7':s06?'2.0.6':s05?'2.0.5':s04?'2.0.4':s03?'2.0.3':s09?'2.0.2':'2.0.1'],
+    ['package-lock.json',l=>l.packages[''].version=s11?'2.0.10':s10?'2.0.9':s08?'2.0.8':s07?'2.0.7':s06?'2.0.6':s05?'2.0.5':s04?'2.0.4':s03?'2.0.3':s09?'2.0.2':'2.0.1'],
     ['release/release-spec.json',s=>s.packageVersion=s09?'2.0.1.1':'2.0.1.0'],
     ['manifest.json',m=>m.key='ZmFrZQ=='],
     ['manifest.json',m=>m.permissions.push('tabs')],

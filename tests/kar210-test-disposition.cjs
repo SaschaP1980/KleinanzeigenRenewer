@@ -1339,7 +1339,7 @@ function validateDispositions(root) {
   const read = rel => fs.readFileSync(file(rel));
   const json = rel => JSON.parse(read(rel));
   const version = execFileSync('python3',[file('scripts/product_version.py'),'--root',root],{encoding:'utf8'}).trim();
-  const {assertRestoredBaselineVersion,expectedRestoredBlob,expectedRestoredPackage,isS09Version,S09_SCOPE,isS03Version,S03_SCOPE,isS04Version,S04_SCOPE,isS06Version,S06_SCOPE,isS07Version,isS08Version,S08_SCOPE,isS10Version,S10_SCOPE}=require('./current-patch-policy.cjs');
+  const {assertRestoredBaselineVersion,expectedRestoredBlob,expectedRestoredPackage,isS09Version,S09_SCOPE,isS03Version,S03_SCOPE,isS04Version,S04_SCOPE,isS06Version,S06_SCOPE,isS07Version,isS08Version,S08_SCOPE,isS10Version,S10_SCOPE,isS11Version,S11_SCOPE}=require('./current-patch-policy.cjs');
   assert.equal(assertRestoredBaselineVersion(root),version,'Only reviewed restored baseline or exact hotfix');
   const ledger=json(LEDGER);
   assert.equal(ledger.schema,2);
@@ -1384,6 +1384,14 @@ function validateDispositions(root) {
     for(const test of [...s10Partial,'tests/kar230-diagnostics.cjs']){
       assert.ok(commands.includes('node --test '+test));assert.ok(ownerRefs.get('scripts/build.sh').has(test));
     }
+  }
+  if(isS11Version(version)){
+    assert.deepEqual(json('docs/maintenance/KAR232_SUCCESSOR_SCOPE.json'),S11_SCOPE,'S11 exact successor ledger changed');
+    for(const test of [...S11_SCOPE.replacementWitnesses.map(r=>r.witness),'tests/kar232-successor-contract.cjs']){
+      assert.ok(commands.includes('node '+test),'S11 witness must run in mandatory npm test');
+      assert.ok(ownerRefs.get('scripts/build.sh').has(test),'S11 witness must run in build');
+    }
+    assert.deepEqual(ledger.entries.filter(e=>S11_SCOPE.addedRuntime.includes(e.module)).map(e=>e.test).sort(),S11_SCOPE.replacementWitnesses.map(r=>r.original).sort(),'Every restored owner disposition reviewed');
   }
   const s06Active = new Set(isS06Version(version)?S06_SCOPE.reactivatedTests:[]);
   if(isS06Version(version)){
@@ -1461,6 +1469,10 @@ function validateDispositions(root) {
       } else assert.ok(!read(e.module).toString().includes(proof.marker),'Deferred capability already present');
       assert.match(proof.donorBlob,/^[a-f0-9]{40}$/);
       assert.equal(proof.donorCommit,'4d7ae5130730776927748e2517fdf9aadaf098cd');
+    } else if(isS11Version(version)&&S11_SCOPE.replacementWitnesses.some(r=>r.original===e.test&&r.module===e.module)) {
+      assert.ok(target.absent.includes(e.module)&&packaged.includes(e.module),'S11 reviewed extracted owner must be packaged');
+      assert.equal(gitBlob(read(e.module)),expectedRestoredBlob(version,e.module,undefined),'S11 exact extracted owner changed');
+      // Original donor structural tests remain immutable and inactive; equivalent actual-owner behavior witnesses are mandatory.
     } else {
       assert.ok(target.absent.includes(e.module)&&source.laterPackageEntries.some(r=>r.path===e.module),'Excluded implementation lacks exact source disposition');
       assert.ok(!fs.existsSync(file(e.module))&&!packaged.includes(e.module),'Excluded or deferred implementation present');
