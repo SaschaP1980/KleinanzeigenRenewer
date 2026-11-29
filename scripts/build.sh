@@ -37,6 +37,7 @@ core_tests=(
   tests/kar230-diagnostics.cjs
   tests/kar232-diagnostic-correlation.cjs
   tests/kar232-listing-url-evidence.cjs
+  tests/kar232-successor-contract.cjs
   tests/kar230-successor-contract.cjs
   tests/kar224-s07.cjs
   tests/kar224-known-capture.cjs

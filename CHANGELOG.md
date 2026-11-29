@@ -4,6 +4,11 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.9.0 — KAR-232 S11 architecture and documentation (Work source)
+
+- Extract existing diagnostic correlation and listing URL evidence into two in-process services, preserving exact function bodies, caller behavior, storage and parser costs. Test-first focused hosted audits [46308228629](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46308228629) and [46309776210](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46309776210) GREEN.
+- Distinguish current 2.x documentation from historical updater requirements; retain historic sources and original test evidence. Full successor gates and matched native performance comparison pending; no release claimed.
+
 ## v2.0.8.0 — KAR-230 S10 diagnostics and operational recovery (Work source)
 
 - Restore the compact accessible diagnostic occupancy bar with actual configured capacity, truthful unavailable/retry state and event-driven updates. No periodic diagnostic polling or logging feedback.

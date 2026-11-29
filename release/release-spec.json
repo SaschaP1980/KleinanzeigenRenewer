@@ -1,11 +1,11 @@
 {
-  "version": "2.0.8.0",
+  "version": "2.0.9.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
-  "epic": "KAR-208 / KAR-228 S08 inventory and mass selection quality of life",
+  "epic": "KAR-208 / KAR-232 S11 retained architecture and documentation",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.7.0",
+  "directBasis": "2.0.8.0",
   "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact Work 2.0.7.0 on 2026-11-29; PR #229 exact CI 3/3 GREEN, native checklist 28/28 owner-reported; T07 actual batch error/paid/uncertain-outcome/retry scenarios automated only.",
+  "directBasisObservation": "Owner accepted exact Work 2.0.8.0 on 2026-11-29; PR #231 exact CI 3/3 GREEN, native checklist 23/23 owner-reported and three independent diagnostic exports inspected. S11 matched performance baseline not yet supplied.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -22,13 +22,14 @@
     "KAR-224 hotfix: single runtime-line correction after published trash template; no republish, permission, API or remote call change.",
     "KAR-224 cleanup hotfix: reuse existing registry close for the exact published trash workflow edit tab after saved inventory and persisted completion; preserve unrelated/navigated tabs and completed inventory on cleanup failure.",
     "KAR-228 S08: B01/B02/B03/B04/B08, retain A16 and all accepted S03–S07/S09 safeguards. No updater, new IPC, or remote mutation path.",
-    "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route."
+    "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route.",
+    "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
   "nativeSmokeRequired": true,
   "performanceRunRequired": true,
-  "performanceRule": "Owner-approved S12 Fast-mode mean budgets: 25 s/ad faster hardware (Fast-3 <=75 s), 45 s/ad slower hardware (Fast-3 <=135 s). Comparable fixtures and separately authorized native operations only after S03/S04/S05. Historical Goldlines retained as historical evidence; no new measurement.",
+  "performanceRule": "Owner-approved S12 Fast-mode mean budgets: 25 s/ad faster hardware (Fast-3 <=75 s), 45 s/ad slower hardware (Fast-3 <=135 s). Comparable fixtures and separately authorized native operations only after S03/S04/S05. Historical Goldlines retained as historical evidence; no new measurement. S11 additionally requires matched pre/post Fast-3 on exact 2.0.8.0 and 2.0.9.0; no unresolved regression before acceptance.",
   "safety": {
     "runtimeSubmitCalls": 0,
     "runtimeRequestSubmitCalls": 0,
@@ -45,7 +46,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "S10 restores authoritative diagnostic occupancy and bounded truthful diagnostic ZIP/reset outcomes; preserves existing reset blockers, retention, redaction and emergency recovery. Mandatory and native acceptance gates pending.",
+  "releaseSummary": "S11 preserves the existing runtime behavior while extracting read-only correlation and pure listing URL evidence, and reconciles documentation and exact source/package lineage. Mandatory and native matched performance gates pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -56,9 +57,10 @@
     "After separately authorized native acceptance, verify Chrome identity, boot, profile/locks, actual current form compatibility and matched Fast-3 budgets.",
     "KAR-212: repeat native Fast-3 after explicit authorization; no Phase-4 failed attempt due to exact BFCache error, independent absence evidence still required.",
     "S09: synthetic-only retention and IndexedDB fixtures until S03 data compatibility and S04 updater removal are accepted.",
-    "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization."
+    "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization.",
+    "S11: compare matched native Fast-3 on accepted S10 and exact S11 candidate before S11 acceptance; preserve baseline and candidate diagnostic evidence."
   ],
-  "packageVersion": "2.0.8.0",
+  "packageVersion": "2.0.9.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -431,7 +433,7 @@
       }
     }
   },
-  "validationStatus": "S10_GATES_PENDING",
+  "validationStatus": "S11_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
@@ -596,5 +598,12 @@
     "directBasis": "2.0.7.0",
     "sourceCommit": "0855e649f29a60c63b0a39843a6a70023e29c2a2",
     "archiveSha256": "0202965b5d89c79095f446325719da7a1687e9cdfcfd815dadc2b74e655925f8"
+  },
+  "s11": {
+    "issue": 232,
+    "step": "S11",
+    "directBasis": "2.0.8.0",
+    "sourceCommit": "c1afce60ec11b5eb4237cb9e50ff336b5508d823",
+    "archiveSha256": "2b0af0e08abd3ae6de1f3e6b226adf1faf62fb0478f86463f776f75ef9bbf922"
   }
 }

@@ -195,7 +195,20 @@ assert.deepEqual(S10_SCOPE.reactivatedTests,["tests/kar147-diagnostic-occupancy.
 assert.deepEqual(S10_SCOPE.reactivatedPartialTests,["tests/kar210-diagnostic-reset-unknown.cjs"]);
 assert.deepEqual(S10_SCOPE.retainedAffectedTests,["tests/kar165-trash-retention-warning.cjs"]);
 assert.deepEqual(S10_SCOPE.splitExcludedTests,["tests/kar191-diagnostic-recovery.cjs","tests/kar191-diagnostic-zip-integrity.cjs","tests/kar193-diagnostic-reset.cjs"]);
-function isS10Version(version) { return version === '2.0.8.0'; }
+const S11_SCOPE=require('../docs/maintenance/KAR232_SUCCESSOR_SCOPE.json');
+const S11_METADATA=Object.freeze({"issue":232,"step":"S11","directBasis":"2.0.8.0","sourceCommit":"c1afce60ec11b5eb4237cb9e50ff336b5508d823","archiveSha256":"2b0af0e08abd3ae6de1f3e6b226adf1faf62fb0478f86463f776f75ef9bbf922"});
+assert.equal(S11_SCOPE.schemaVersion,1);
+assert.equal(S11_SCOPE.version,'2.0.9.0');
+for(const [key,value] of Object.entries(S11_METADATA))assert.equal(S11_SCOPE[key],value);
+assert.deepEqual(S11_SCOPE.runtimeChanges,[{"path":"manifest.json","before":"1f9d339e6137e7e5621ad6032abbfadd54a25b3a","after":"06c4b94ce149cddf335aa7c2e0ab5b15a14f9fba"},{"path":"src/background/background.js","before":"4b20fda2e41e952610180a71bc249909772110e4","after":"eb58b52b993048abae52b11ae3eb4763342b9b0d"},{"path":"src/background/services/diagnostic-correlation-service.js","before":null,"after":"20d34540ce17244359310997b09ba12ad54881ce"},{"path":"src/background/services/listing-url-evidence-service.js","before":null,"after":"f9af29aa563a2eec17a5453e73a5ee8a5e3273bc"}]);
+assert.deepEqual(S11_SCOPE.addedRuntime,["src/background/services/diagnostic-correlation-service.js","src/background/services/listing-url-evidence-service.js"]);
+assert.deepEqual(S11_SCOPE.removedRuntime,[]);
+assert.deepEqual(S11_SCOPE.replacementWitnesses,[{"original":"tests/kar175-diagnostic-correlation.cjs","module":"src/background/services/diagnostic-correlation-service.js","witness":"tests/kar232-diagnostic-correlation.cjs"},{"original":"tests/kar175-listing-url-evidence.cjs","module":"src/background/services/listing-url-evidence-service.js","witness":"tests/kar232-listing-url-evidence.cjs"}]);
+assert.deepEqual(S11_SCOPE.backgroundBudget,{"chars":190753,"bytes":190881,"lines":3197});
+assert.equal(S11_SCOPE.publicFunctionDelta,6);
+assert.deepEqual(S11_SCOPE.performance,{"status":"pending","baseline":"2.0.8.0","candidate":"2.0.9.0","mode":"fast","comparison":"matched native Fast-3 per hardware line; no unresolved regression"});
+function isS11Version(version) { return version === '2.0.9.0'; }
+function isS10Version(version) { return version === '2.0.8.0' || isS11Version(version); }
 function isS08Version(version) { return version === '2.0.7.0' || isS10Version(version); }
 function isS07CleanupVersion(version) { return version === '2.0.6.2' || isS08Version(version); }
 function isS07HotfixVersion(version) { return version === '2.0.6.1' || isS07CleanupVersion(version); }
@@ -216,15 +229,24 @@ function expectedRestoredPackage(version,target) {
   paths.splice(index+1,0,S09_ADDED);
   const restored = isS04Version(version)?paths.filter(p=>!S04_REMOVED.includes(p)):paths;
   if(isS08Version(version)) restored.splice(restored.indexOf('src/app/inventory-render-controller.js')+1,0,...S08_SCOPE.addedRuntime);
+  if(isS11Version(version)) restored.splice(restored.indexOf('src/background/services/diagnostics-service.js')+1,0,...S11_SCOPE.addedRuntime);
   return restored;
 }
 function expectedRestoredAbsent(version,target) {
   const paths=isS09Version(version)?target.absent.filter(p=>p!==S09_ADDED):target.absent;
   const restored = isS04Version(version)?[...paths,...S04_REMOVED]:paths;
-  return isS08Version(version)?restored.filter(p=>!S08_SCOPE.addedRuntime.includes(p)):restored;
+  const s08=isS08Version(version)?restored.filter(p=>!S08_SCOPE.addedRuntime.includes(p)):restored;
+  return isS11Version(version)?s08.filter(p=>!S11_SCOPE.addedRuntime.includes(p)):s08;
 }
 function expectedRestoredBlob(version, file, historicalBlob) {
   assert.ok(isReviewedRestoreVersion(version), 'unreviewed restored runtime');
+  if(isS11Version(version)) {
+    const before=expectedRestoredBlob('2.0.8.0',file,historicalBlob);
+    const entry=S11_SCOPE.runtimeChanges.find(row=>row.path===file);
+    if(!entry)return before;
+    assert.equal(entry.before,before??null,'S11 exact predecessor blob changed: '+file);
+    return entry.after;
+  }
   if(isS10Version(version)) {
     const before=expectedRestoredBlob('2.0.7.0',file,historicalBlob);
     const entry=S10_SCOPE.runtimeChanges.find(row=>row.path===file);
@@ -349,6 +371,8 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   else assert.equal(spec.s07Hotfix,undefined,'earlier source must not carry S07 hotfix metadata');
   if(isS07CleanupVersion(actual)) assert.deepEqual(spec.s07Cleanup,S07_CLEANUP);
   else assert.equal(spec.s07Cleanup,undefined,'earlier source must not carry S07 cleanup metadata');
+  if(isS11Version(actual)) assert.deepEqual(spec.s11,S11_METADATA);
+  else assert.equal(spec.s11,undefined,'earlier source must not carry S11 metadata');
   if(isS10Version(actual)) assert.deepEqual(spec.s10,S10_METADATA);
   else assert.equal(spec.s10,undefined,'earlier source must not carry S10 metadata');
   if(isS08Version(actual)) assert.deepEqual(spec.s08,S08_METADATA);
@@ -356,9 +380,9 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   assert.equal(manifest.version,actual);
   assert.equal(manifest.manifest_version,3);
   assert.equal(manifest.version_name,undefined);
-  assert.equal(pkg.version,isS10Version(actual)?'2.0.8':isS08Version(actual)?'2.0.7':isS07Version(actual)?'2.0.6':isS06Version(actual)?'2.0.5':isS05Version(actual)?'2.0.4':isS04Version(actual)?'2.0.3':isS03Version(actual)?'2.0.2':isS09Version(actual)?'2.0.1':'2.0.0');
+  assert.equal(pkg.version,isS11Version(actual)?'2.0.9':isS10Version(actual)?'2.0.8':isS08Version(actual)?'2.0.7':isS07Version(actual)?'2.0.6':isS06Version(actual)?'2.0.5':isS05Version(actual)?'2.0.4':isS04Version(actual)?'2.0.3':isS03Version(actual)?'2.0.2':isS09Version(actual)?'2.0.1':'2.0.0');
   assert.equal(pkg.displayVersion,actual);
-  assert.equal(spec.directBasis,isS10Version(actual)?'2.0.7.0':isS08Version(actual)?'2.0.6.2':isS07CleanupVersion(actual)?'2.0.6.1':isS07HotfixVersion(actual)?'2.0.6.0':isS07Version(actual)?'2.0.5.1':isS06HotfixVersion(actual)?'2.0.5.0':isS06Version(actual)?'2.0.4.0':isS05Version(actual)?'2.0.3.0':isS04Version(actual)?'2.0.2.0':isS03Version(actual)?'2.0.1.0':isS09Version(actual)?'2.0.0.1':'1.23.48');
+  assert.equal(spec.directBasis,isS11Version(actual)?'2.0.8.0':isS10Version(actual)?'2.0.7.0':isS08Version(actual)?'2.0.6.2':isS07CleanupVersion(actual)?'2.0.6.1':isS07HotfixVersion(actual)?'2.0.6.0':isS07Version(actual)?'2.0.5.1':isS06HotfixVersion(actual)?'2.0.5.0':isS06Version(actual)?'2.0.4.0':isS05Version(actual)?'2.0.3.0':isS04Version(actual)?'2.0.2.0':isS03Version(actual)?'2.0.1.0':isS09Version(actual)?'2.0.0.1':'1.23.48');
   assert.equal(spec.goldBaseline,'1.21.15');
   assert.equal(spec.performanceRunRequired,true);
   assert.deepEqual([...manifest.permissions].sort(),(isS04Version(actual)?[...PERMISSIONS]:[...PERMISSIONS,'nativeMessaging']).sort());
@@ -373,4 +397,4 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   return actual;
 }
 
-module.exports = { S10_SCOPE, isS10Version, S08_SCOPE, isS08Version, S07_CLEANUP, isS07CleanupVersion, S07_HOTFIX, isS07HotfixVersion, S07_SCOPE, isS07Version, S06_HOTFIX, isS06HotfixVersion, S06_SCOPE, isS06Version, S05_SCOPE, isS05Version, S04_SCOPE, isS04Version, S03_SCOPE, isS03Version, S09_SCOPE, isS09Version, expectedRestoredPackage, expectedRestoredAbsent, isReviewedRestoreVersion, expectedRestoredBlob, assertRestoredBaselineVersion, isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, includesSupportedRelease, expectedManifestPermissions };
+module.exports = { S11_SCOPE, isS11Version, S10_SCOPE, isS10Version, S08_SCOPE, isS08Version, S07_CLEANUP, isS07CleanupVersion, S07_HOTFIX, isS07HotfixVersion, S07_SCOPE, isS07Version, S06_HOTFIX, isS06HotfixVersion, S06_SCOPE, isS06Version, S05_SCOPE, isS05Version, S04_SCOPE, isS04Version, S03_SCOPE, isS03Version, S09_SCOPE, isS09Version, expectedRestoredPackage, expectedRestoredAbsent, isReviewedRestoreVersion, expectedRestoredBlob, assertRestoredBaselineVersion, isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, includesSupportedRelease, expectedManifestPermissions };
