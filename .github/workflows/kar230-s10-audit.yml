@@ -1,0 +1,24 @@
+name: KAR-230 S10 focused audit (temporary)
+on:
+  push:
+    branches: [work/KAR-230]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Focused S10 witnesses
+        shell: bash
+        run: |
+          set -uo pipefail
+          rc=0
+          node --require ./tests/v12222-vm-legacy-bridge.cjs --test tests/kar230-diagnostics.cjs || rc=1
+          node --require ./tests/v12222-vm-legacy-bridge.cjs tests/kar147-diagnostic-occupancy.cjs || rc=1
+          node --test tests/kar210-diagnostic-zip-integrity.cjs || rc=1
+          node --require ./tests/v12222-vm-legacy-bridge.cjs tests/v1226-diagnostics-actions-runtime.cjs || rc=1
+          exit "$rc"
