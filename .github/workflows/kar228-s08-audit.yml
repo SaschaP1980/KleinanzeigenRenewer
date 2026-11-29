@@ -1,0 +1,39 @@
+name: KAR-228 S08 audit (temporary)
+on:
+  push:
+    branches: [work/KAR-228]
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify unchanged S07 runtime and original category tests RED
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=2a1d243707b9765cf0858a46b4fab2dd9cd34703
+          git fetch --no-tags origin "$BASE"
+          git diff --exit-code "$BASE" -- src manifest.json package.json tests
+          for test in kar148-article-type kar158-compact-category; do
+            set +e
+            node "tests/$test.cjs" >"/tmp/$test.log" 2>&1
+            rc=$?
+            set -e
+            cat "/tmp/$test.log"
+            test "$rc" -ne 0
+            grep -q 'AssertionError' "/tmp/$test.log"
+            grep -Eq 'owner-proven bathrobe|owner shoe: full category' "/tmp/$test.log"
+            echo "EXPECTED RED $test on $BASE"
+          done
+      - name: Characterize historical selection and batch behavior
+        run: |
+          export NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs'
+          node --test tests/kar210-kar150-mass-baseline.cjs tests/kar210-kar151-selection-baseline.cjs tests/kar210-kar158-compact-baseline.cjs
