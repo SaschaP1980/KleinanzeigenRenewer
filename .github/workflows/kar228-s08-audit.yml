@@ -26,6 +26,7 @@ jobs:
           node tests/kar150-ui-preference.cjs
           node tests/kar150-stop-on-error.cjs
       - name: W4 real startup regression expected RED
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
