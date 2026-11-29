@@ -1,4 +1,4 @@
-# Kleinanzeigen Renewer — Documentation map
+# kleinanzeigen Manager — Documentation map
 
 Use [INITIAL_PROMPT.md](INITIAL_PROMPT.md) as the authoritative new-chat entry point. This index is navigational; it does not replace normative policies, the GitHub Issue backlog or historical evidence.
 
@@ -12,7 +12,9 @@ Use [INITIAL_PROMPT.md](INITIAL_PROMPT.md) as the authoritative new-chat entry p
 - [Rolling Comment template](templates/WORK_PATH_ROLLING_COMMENT.md) — mandatory exact field/headings scaffold
 - [DEV_OPS configuration record](DEV_OPS.md) — historical ruleset configuration evidence, **not** a substitute for live ruleset readback
 
-## Windows update documentation
+## Historical Windows update documentation (1.x only)
+
+Generation 2.0 uses verified manual Chrome ZIP delivery. The updater/NativeHost instructions below are historical and must not be used to configure or operate a Generation 2.0 installation.
 
 - [Windows technical documentation index](windows/README.md) — grouped manuals, status/IPC boundaries and historic phases
 
@@ -34,9 +36,9 @@ Use [INITIAL_PROMPT.md](INITIAL_PROMPT.md) as the authoritative new-chat entry p
 
 Historical QA and Windows documents now have **one canonical location** in `docs/history/qa/` or `docs/windows/`. Their original paths remain as **short, non-authoritative compatibility pointers** to preserve existing Issue/PR links without duplicating instructions. See the [old→new relocation map](maintenance/DOCS_RELOCATION_MATRIX.md).
 
-## Emergency local workflow recovery (historical, manual)
+## Emergency local workflow recovery
 
-- [Version-pinned emergency recovery scripts](emergency_reset/README.md) — archival v1.23.48 (owner-confirmed) and v1.25.12 (unverified) DevTools-only snippets; backup, safety constraints and known limitations. **Not part of the normal runtime or Chrome package.**
+- [Version-pinned emergency recovery scripts](emergency_reset/README.md) — supported Generation 2.0 in-app recovery plus archival v1.23.48 (owner-confirmed) and v1.25.12 (unverified) DevTools-only snippets; backup, safety constraints and known limitations. The snippets are not compatible with 2.x. **Not part of the normal runtime or Chrome package.**
 
 ## Evidence and maintenance
 
