@@ -86,5 +86,8 @@
     "tests/kar158-compact-category.cjs",
     "tests/kar185-startup-inventory-regression.cjs",
     "tests/kar188-loading-state.cjs"
+  ],
+  "retainedAffectedTests": [
+    "tests/kar165-trash-retention-warning.cjs"
   ]
 }

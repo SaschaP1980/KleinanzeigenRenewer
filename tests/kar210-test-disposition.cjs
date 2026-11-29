@@ -1364,7 +1364,8 @@ function validateDispositions(root) {
   if(isS08Version(version)){
     assert.deepEqual(json('docs/maintenance/KAR228_SUCCESSOR_SCOPE.json'),S08_SCOPE,'S08 exact successor ledger changed');
     const changed=new Set(S08_SCOPE.runtimeChanges.map(r=>r.path));
-    assert.deepEqual(ledger.entries.filter(e=>changed.has(e.module)).map(e=>e.test).sort(),[...s08Active].sort(),'Every affected historical disposition reviewed');
+    assert.deepEqual(ledger.entries.filter(e=>changed.has(e.module)).map(e=>e.test).sort(),[...s08Active,...S08_SCOPE.retainedAffectedTests].sort(),'Every affected historical disposition reviewed');
+    for(const test of S08_SCOPE.retainedAffectedTests)assert.ok(reactivated.has(test),'S08 must preserve affected S09 witness');
     for(const test of [...s08Active,'tests/kar228-startup-isolation.cjs','tests/kar228-successor-contract.cjs']){
       assert.ok(commands.includes('node '+test),'S08 test must run in mandatory npm test: '+test);
       assert.ok(ownerRefs.get('scripts/build.sh').has(test),'S08 test must run in build: '+test);

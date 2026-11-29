@@ -182,6 +182,7 @@ assert.deepEqual(S08_SCOPE.runtimeChanges.map(r=>r.path).sort(),["manifest.json"
 assert.deepEqual(S08_SCOPE.addedRuntime,['src/app/inventory-loading-state.js']);
 assert.deepEqual(S08_SCOPE.removedRuntime,[]);
 assert.deepEqual(S08_SCOPE.reactivatedTests,["tests/kar148-article-type.cjs","tests/kar150-stop-on-error.cjs","tests/kar150-ui-preference.cjs","tests/kar151-mass-title-search.cjs","tests/kar158-compact-category.cjs","tests/kar185-startup-inventory-regression.cjs","tests/kar188-loading-state.cjs"]);
+assert.deepEqual(S08_SCOPE.retainedAffectedTests,['tests/kar165-trash-retention-warning.cjs']);
 function isS08Version(version) { return version === '2.0.7.0'; }
 function isS07CleanupVersion(version) { return version === '2.0.6.2' || isS08Version(version); }
 function isS07HotfixVersion(version) { return version === '2.0.6.1' || isS07CleanupVersion(version); }
