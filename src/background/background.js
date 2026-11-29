@@ -1,4 +1,4 @@
-importScripts("../shared/runtime-deps.js", "../shared/message-contract-registry.js", "../shared/renewal-policy.js", "background-message-router.js", "repositories/profile-repository.js", "repositories/inventory-repository.js", "repositories/inventory-image-store.js", "services/trash-service.js", "services/diagnostics-service.js", "services/diagnostic-correlation-service.js", "services/tab-registry.js", "services/managed-tab-worker-service.js", "services/content-connection-manager.js", "services/account-probe-service.js", "controllers/profile-management-controller.js", "controllers/account-session-controller.js", "controllers/platform-safety-controller.js", "controllers/tab-lifecycle-observer.js", "controllers/workflow-emergency-reset-controller.js", "lib/bulk-run-guard.js", "controllers/single-inventory-controller.js", "services/bulk-worker-service.js", "services/bulk-reconciliation-service.js", "controllers/bulk-inventory-controller.js", "controllers/mass-renewal-controller.js", "services/mass-renewal-watchdog-service.js", "controllers/mass-renewal-workflow-controller.js", "services/renewal-verification-flow.js", "services/renewal-reinventory-flow.js", "services/paid-checkout-recovery-service.js", "controllers/renewal-workflow-controller.js", "services/renewal-verification-service.js", "repositories/renewal-state-repository.js", "services/template-fill-service.js", "services/insertion-lock-service.js", "controllers/template-fill-controller.js", "services/archive-insertion-service.js", "services/archive-insertion-verification-service.js", "services/archive-insertion-recovery-service.js", "controllers/archive-insertion-controller.js", "services/remote-delete-replacement-service.js", "services/published-inventory-resolver.js", "services/diagnostic-export-service.js", "services/public-listing-evidence-service.js", "../shared/managed-navigation.js", "lib/inventory-reconciliation.js", "../shared/my-ads-readiness.js", "lib/inventory-scope.js", "../shared/platform-hardening.js", "services/tab-load-coordinator.js");
+importScripts("../shared/runtime-deps.js", "../shared/message-contract-registry.js", "../shared/renewal-policy.js", "background-message-router.js", "repositories/profile-repository.js", "repositories/inventory-repository.js", "repositories/inventory-image-store.js", "services/trash-service.js", "services/diagnostics-service.js", "services/diagnostic-correlation-service.js", "services/listing-url-evidence-service.js", "services/tab-registry.js", "services/managed-tab-worker-service.js", "services/content-connection-manager.js", "services/account-probe-service.js", "controllers/profile-management-controller.js", "controllers/account-session-controller.js", "controllers/platform-safety-controller.js", "controllers/tab-lifecycle-observer.js", "controllers/workflow-emergency-reset-controller.js", "lib/bulk-run-guard.js", "controllers/single-inventory-controller.js", "services/bulk-worker-service.js", "services/bulk-reconciliation-service.js", "controllers/bulk-inventory-controller.js", "controllers/mass-renewal-controller.js", "services/mass-renewal-watchdog-service.js", "controllers/mass-renewal-workflow-controller.js", "services/renewal-verification-flow.js", "services/renewal-reinventory-flow.js", "services/paid-checkout-recovery-service.js", "controllers/renewal-workflow-controller.js", "services/renewal-verification-service.js", "repositories/renewal-state-repository.js", "services/template-fill-service.js", "services/insertion-lock-service.js", "controllers/template-fill-controller.js", "services/archive-insertion-service.js", "services/archive-insertion-verification-service.js", "services/archive-insertion-recovery-service.js", "controllers/archive-insertion-controller.js", "services/remote-delete-replacement-service.js", "services/published-inventory-resolver.js", "services/diagnostic-export-service.js", "services/public-listing-evidence-service.js", "../shared/managed-navigation.js", "lib/inventory-reconciliation.js", "../shared/my-ads-readiness.js", "lib/inventory-scope.js", "../shared/platform-hardening.js", "services/tab-load-coordinator.js");
 
 const KRDeps = globalThis.KRDeps;
 if (!KRDeps) throw new Error('runtime-deps.js must load before background.js');
@@ -7,6 +7,8 @@ const RenewalPolicy = KRDeps.require('KRRenewalPolicy');
 const BackgroundMessageRouter = KRDeps.require('KRBackgroundMessageRouter');
 const DiagnosticsService = KRDeps.require('KRDiagnosticsService');
 const DiagnosticCorrelationService = KRDeps.require('KRDiagnosticCorrelationService');
+const ListingUrlEvidenceService = KRDeps.require('KRListingUrlEvidenceService');
+const { singleInventorySourceFromUrl, detectPublishedAdFromKnownUrl, publishedAdCandidateFromUrl } = ListingUrlEvidenceService.create({ URL });
 const TabRegistry = KRDeps.require('KRTabRegistry');
 const ManagedNavigation = KRDeps.require('KRManagedNavigation');
 const InventoryReconciliation = KRDeps.require('KRInventoryReconciliation');
@@ -1642,19 +1644,6 @@ function publicAvailabilityPending(record) { return requirePublicListingEvidence
 
 function publicAvailabilitySnapshot(options = {}) { return requirePublicListingEvidenceService().publicAvailabilitySnapshot(options); }
 
-function singleInventorySourceFromUrl(rawUrl) {
-  try {
-    const url = new URL(String(rawUrl || ''));
-    if (url.protocol !== 'https:' || !/^(?:www\.)?kleinanzeigen\.de$/i.test(url.hostname)) return null;
-    if (/\/p-anzeige-bearbeiten\.html$/i.test(url.pathname)) {
-      const adId = String(url.searchParams.get('adId') || '');
-      return /^\d+$/.test(adId) ? { adId, mode: 'edit', publicUrl: '' } : null;
-    }
-    const publicMatch = url.pathname.match(/\/s-anzeige\/[^/]+\/(\d+)-\d+-\d+(?:\/)?$/i);
-    if (publicMatch) return { adId: publicMatch[1], mode: 'public', publicUrl: `${url.origin}${url.pathname}` };
-  } catch { /* invalid URL */ }
-  return null;
-}
 
 async function extractSingleInventoryEdit(tabId, adId, correlation = {}, { ownedWorker = false } = {}) {
   const id = Number(tabId || 0);
@@ -1683,31 +1672,6 @@ async function extractSingleInventoryEdit(tabId, adId, correlation = {}, { owned
   throw new Error(lastReason || 'Die Bearbeiten-Ansicht wurde nicht rechtzeitig vollständig inventarisierbar.');
 }
 
-function detectPublishedAdFromKnownUrl(rawUrl, sourceAdId = '') {
-  try {
-    const url = new URL(String(rawUrl || ''));
-    if (!/(^|\.)kleinanzeigen\.de$/i.test(url.hostname)) return null;
-    let adId = '';
-    let publicUrl = '';
-    let kind = '';
-    const publicMatch = url.pathname.match(/\/s-anzeige\/[^/]+\/(\d+)-\d+-\d+(?:\/)?$/i);
-    if (publicMatch) {
-      adId = publicMatch[1];
-      publicUrl = `${url.origin}${url.pathname}`;
-      kind = 'public';
-    } else if (/\/p-anzeige-bearbeiten\.html$/i.test(url.pathname)) {
-      adId = String(url.searchParams.get('adId') || '');
-      kind = 'edit';
-    } else if (/\/p-anzeige-aufgeben-bestaetigung\.html$/i.test(url.pathname)) {
-      adId = String(url.searchParams.get('addId') || url.searchParams.get('adId') || '');
-      kind = 'confirmation';
-    }
-    if (!/^\d+$/.test(adId) || adId === String(sourceAdId || '')) return null;
-    return { adId, publicUrl: publicUrl || null, candidateCount: 1, kind, detectionSource: 'tab-url' };
-  } catch {
-    return null;
-  }
-}
 
 async function detectPublishedAdForFill(tabId, sourceAdId) {
   const tab = await chrome.tabs.get(Number(tabId)).catch(() => null);
@@ -2733,31 +2697,6 @@ function insertionLockMessage(lock) { return requireInsertionLockService().inser
 
 async function assertInsertionStartAvailable(request = {}) { return await requireInsertionLockService().assertInsertionStartAvailable(request); }
 
-function publishedAdCandidateFromUrl(rawUrl, sourceAdId = '') {
-  try {
-    const url = new URL(String(rawUrl || ''));
-    if (url.protocol !== 'https:' || !/(^|\.)kleinanzeigen\.de$/i.test(url.hostname)) return null;
-    let adId = '';
-    let kind = '';
-    let publicUrl = '';
-    const publicMatch = url.pathname.match(/\/s-anzeige\/[^/]+\/(\d+)-\d+-\d+(?:\/)?$/i);
-    if (publicMatch) {
-      adId = publicMatch[1];
-      kind = 'public';
-      publicUrl = `${url.origin}${url.pathname}`;
-    } else if (/\/p-anzeige-bearbeiten\.html$/i.test(url.pathname)) {
-      adId = String(url.searchParams.get('adId') || '');
-      kind = 'edit';
-    } else if (/\/p-anzeige-aufgeben-bestaetigung\.html$/i.test(url.pathname)) {
-      adId = String(url.searchParams.get('addId') || url.searchParams.get('adId') || '');
-      kind = 'confirmation';
-    }
-    if (!/^\d+$/.test(adId) || adId === String(sourceAdId || '')) return null;
-    return { adId, kind, publicUrl, url: url.href };
-  } catch {
-    return null;
-  }
-}
 
 
 function recoverableTrashTemplateFill(session) { return requireTemplateFillController().recoverableTrashTemplateFill(session); }

@@ -10,7 +10,10 @@ function declaration(name){
 function load(ctx,names){vm.runInNewContext(names.map(declaration).join('\n'),ctx);}
 
 test('actual historical URL owner, unchanged KAR-175 assertion body',()=>{
- const service={URL};load(service,['singleInventorySourceFromUrl','detectPublishedAdFromKnownUrl','publishedAdCandidateFromUrl']);
+ const service=/const \{ singleInventorySourceFromUrl, detectPublishedAdFromKnownUrl, publishedAdCandidateFromUrl \} = ListingUrlEvidenceService\.create\(/.test(bg)
+   ? require('./kar232-listing-url-evidence.cjs').load(bg,fs.readFileSync('src/background/services/listing-url-evidence-service.js','utf8'),URL)
+   : {URL};
+ if(!service.singleInventorySourceFromUrl)load(service,['singleInventorySourceFromUrl','detectPublishedAdFromKnownUrl','publishedAdCandidateFromUrl']);
 const edit=service.singleInventorySourceFromUrl('https://www.kleinanzeigen.de/p-anzeige-bearbeiten.html?adId=123');
 assert.equal(edit?.adId,'123');assert.equal(edit?.mode,'edit');
 const publicUrl='https://www.kleinanzeigen.de/s-anzeige/demo/456-12-34';
