@@ -83,6 +83,18 @@ If the work is larger, split it into **internal Phase/Wave checklists within the
 Create a separate Issue **only** for a separately valuable feature, independently reproducible defect, materially distinct scope/ownership/lifecycle/priority, or the owner's explicit request. When a Work Issue spans intermediate PRs, use `Refs #N` (nonclosing) rather than `Closes #N` until final Issue acceptance; every PR must still pass exact issue/branch/HEAD and quality gates. Historical multiple-Issue projects are legitimate provenance, **not** a template to copy: do not mass-close, rewrite, reassign or auto-migrate them without an independently approved no-loss evidence plan (KAR-141 covers only the named KAR-99 descendants).
 
 
+### Native GitHub Issue status — Backlog versus active implementation
+
+Use GitHub's native Issue status field (not a label, a Project-only surrogate, or the Rolling Comment's agent-state) to make actual implementation work visible in the repository.
+
+- **Backlog:** Newly captured or unstarted Issues remain in `Backlog`. Discussion, requirements clarification, planning, prioritization, read-only analysis, diagnostic findings and additions to Issue bodies/comments alone do not start implementation and must not promote a Backlog Issue. Restore Backlog if an incidental automatic status change incorrectly suggests implementation has begun.
+- **In progress:** When the owner explicitly authorizes implementation (for example, “Implementiere Issue #N”) and the agent begins the authorized work, set the owning Issue to `In progress` as part of intake, before implementation/Work branch creation. This includes authorized characterization, test-first RED, coding, validation and CI/recovery work within that implementation scope. Apply this rule to both Issue-backed development paths. Resume interrupted authorized work under the same Issue and verify its status again. Merely discussing an already active Issue does not demote it.
+- Read back the actual native status after each deliberate change and check it on recovery. GitHub may update status automatically on assignment, PR linking/review or closure; do not rely on those side effects as evidence that the owner authorized implementation. A status is a visibility aid, not authorization or proof of acceptance.
+- Use `In review` only for genuine review handoff when applicable, and `Done` only on actual completed acceptance/closure under the existing project gates. Do not mark unfinished work Done. Preserve existing explicit owner decisions on other statuses; no blanket migration of historical Issues is implied.
+- If the native status operation is not exposed by the connected GitHub tooling, investigate an approved, narrowly scoped GitHub-native alternative (see [GitHub Issue statuses](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)). Record the actual blocker and unverified status transparently; never claim an unwritten status change or silently substitute a label. Do not introduce a workflow, new credentials or broader permissions solely as a workaround without appropriate authorization.
+
+The existing canonical Rolling Comment, heartbeat cadence, exact-head CI, scope and release/acceptance rules remain independently mandatory. This status rule applies prospectively to Issue intake and authorized implementation, not to ordinary read-only backlog discussions.
+
 ## 3. Canonical Rolling Comment
 
 Every Issue-backed development run has exactly one canonical comment containing:
