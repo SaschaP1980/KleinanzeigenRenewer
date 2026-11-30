@@ -30,12 +30,14 @@
     return bytes;
   }
 
-  async function loadLocalImage(fillId, image) {
+  async function loadLocalImage(fillId, image, isStopped = () => false) {
+    if (isStopped()) throw uploadInterruptedError();
     const expected = Number(image.size || 0);
     if (!image.imageKey || !expected) throw new Error(`Lokale Metadaten für Bild ${Number(image.position) + 1} fehlen.`);
     const chunks = [];
     let offset = 0;
     while (offset < expected) {
+      if (isStopped()) throw uploadInterruptedError();
       const result = await runtimeMessage({
         type: 'GET_TEMPLATE_IMAGE_CHUNK',
         fillId,
@@ -43,6 +45,9 @@
         offset,
         length: Math.min(CHUNK_SIZE, expected - offset)
       });
+      // A sent chunk cannot be recalled. Do not retain it or request another
+      // chunk once the local upload/prefetch has lost its authority.
+      if (isStopped()) throw uploadInterruptedError();
       if (Number(result.offset) !== offset || !result.base64) throw new Error(`Bild ${Number(image.position) + 1}: ungültiger Datenblock.`);
       const bytes = base64ToBytes(result.base64);
       chunks.push(bytes);
@@ -367,11 +372,39 @@
     const markPageHidden = () => { pageHidden = true; };
     const isStopped = () => pageHidden || uploadInterrupted();
     globalThis.addEventListener?.('pagehide', markPageHidden);
+    const previewTasks = [];
+    let previewsJoined = false;
+    let lookAhead = null, prefetchCancelled = false;
+
+    const discardPrefetch = () => {
+      prefetchCancelled = true;
+      // The outcome handler is attached at creation; a late response is
+      // discarded and the chunk loader stops before requesting another chunk.
+      lookAhead = null;
+    };
+    const prepareNext = index => {
+      if (index >= images.length || isStopped() || prefetchCancelled) return;
+      if (lookAhead) throw new Error('Bilder-Prefetch: unerwartete zweite vorbereitete Position.');
+      const pending = loadLocalImage(fillId, images[index], () => prefetchCancelled || isStopped())
+        .then(file => ({ ok: true, file }), error => ({ ok: false, error }));
+      lookAhead = { index, pending };
+    };
+    const takeFile = async index => {
+      if (isStopped()) throw uploadInterruptedError();
+      if (!lookAhead) return loadLocalImage(fillId, images[index], isStopped);
+      const entry = lookAhead;
+      lookAhead = null;
+      if (entry.index !== index) throw new Error('Bilder-Prefetch: unerwartete Bildposition.');
+      const outcome = await entry.pending;
+      if (isStopped()) throw uploadInterruptedError();
+      if (!outcome.ok) throw outcome.error;
+      return outcome.file;
+    };
+
     try {
     const files = [];
     const states = [];
     const issues = [];
-    const previewTasks = [];
     let input = await waitFor(() => imageUploadInput(), {
       timeout: 10000,
       description: 'Bilder-Upload'
@@ -383,9 +416,9 @@
     }
 
     for (let index = 0; index < images.length; index += 1) {
-      if (isStopped()) { issues.push(uploadInterruptedError().message); break; }
+      if (isStopped()) { discardPrefetch(); issues.push(uploadInterruptedError().message); break; }
       const image = images[index];
-      const file = await loadLocalImage(fillId, image);
+      const file = await takeFile(index);
       files.push(file);
       const state = { index, position: Number(image.position), status: 'pending' };
       states.push(state);
@@ -404,6 +437,9 @@
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.dispatchEvent(new Event('change', { bubbles: true }));
 
+          // Only local transfer overlaps this image's server confirmation.
+          // There is exactly one look-ahead slot and one ordered consumer.
+          prepareNext(index + 1);
           await waitForServerImageConfirmation(() => serverImageInputs().length >= index + 1, {
             timeout: 90000,
             interval: 250,
@@ -441,6 +477,7 @@
           }
         })());
       } catch (error) {
+        if (confirmationPending || isStopped() || serverImageInputs().length <= index) discardPrefetch();
         state.status = 'failed';
         const issue = `Bild ${index + 1}/${images.length}: ${error.message}`;
         issues.push(issue);
@@ -449,7 +486,10 @@
         // positions and make image-order verification ambiguous.
         // A timeout/interruption remains ambiguous even if a late object appears
         // during error reporting. Never advance or repeat that native dispatch.
-        if (confirmationPending || isStopped() || serverImageInputs().length <= index) break;
+        if (confirmationPending || isStopped() || serverImageInputs().length <= index) {
+          discardPrefetch();
+          break;
+        }
       }
     }
 
@@ -457,6 +497,7 @@
     // for already server-created images may overlap with later uploads. Join all
     // pending checks before the aggregate and final image gates below.
     await Promise.all(previewTasks);
+    previewsJoined = true;
 
     // Retain the v1.1.5 aggregate guard after the sequential upload flow. It
     // should be a no-op for already terminal previews and therefore cannot
@@ -481,12 +522,20 @@
     const finalStable = !isStopped() && actualServerCount >= expectedFinal
       && states.length === expectedFinal
       && states.every(state => ['cdn-loaded', 'blob-fallback'].includes(state.status))
-      && await waitForAllImagePreviewsStable(input, expectedFinal);
+      && await waitForAllImagePreviewsStable(input, expectedFinal)
+      && !isStopped();
 
     if (!finalStable) issues.push('Bilder sind noch nicht vollständig und stabil dargestellt.');
     return { issues: [...new Set(issues)], complete: finalStable, states };
     } finally {
-      globalThis.removeEventListener?.('pagehide', markPageHidden);
+      discardPrefetch();
+      // A later local failure must not leave earlier confirmed preview tasks
+      // updating a completed/failed invocation. Preserve their existing gates.
+      try {
+        if (!previewsJoined) await Promise.allSettled(previewTasks);
+      } finally {
+        globalThis.removeEventListener?.('pagehide', markPageHidden);
+      }
     }
   }
 

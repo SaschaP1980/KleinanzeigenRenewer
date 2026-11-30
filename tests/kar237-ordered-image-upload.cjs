@@ -146,7 +146,7 @@ async function scenario(source, config = {}) {
     time,pendingTimers:timers.size,activeObservers:observers.size,peakObservers,callbacksAfterDisconnect,
     activeLifecycleListeners:[...events.values()].reduce((n,s)=>n+s.size,0)};
 }
-async function characterize(source, assert, expectEvent = false) {
+async function characterize(source, assert, expectEvent = false, expectPrefetch = false) {
   const cases = [];
   const ok = (condition, name) => { assert.ok(condition,name); cases.push(name); };
   const main = await scenario(source,{delays:[40,110,0],unrelated:true});
@@ -186,13 +186,38 @@ async function characterize(source, assert, expectEvent = false) {
   ok(Boolean(broken.failure) && broken.dispatches.length===0,'short/invalid chunk prevents dispatch');
   const transferFailure=await scenario(source,{failPosition:0});
   ok(Boolean(transferFailure.failure) && transferFailure.dispatches.length===0 && transferFailure.activeTransfers===0,'local failure prevents dispatch');
-  return {cases,residual,dispatches:main.dispatches.map(x=>x.at),confirmationTimes:main.confirmations.map(x=>x.at),fixtureTotalMs:main.time,timeoutMs:timeout.time};
+  const perf=await scenario(source,{delays:[200,200,0],transferDelay:80});
+  const prefetchTiming = {
+    dispatches:perf.dispatches.map(x=>x.at), confirmations:perf.confirmations.map(x=>x.at),
+    transfers:perf.transfers, fixtureTotalMs:perf.time, maxTransfers:perf.maxTransfers
+  };
+  if(expectEvent) {
+    assert.deepEqual(prefetchTiming.dispatches,expectPrefetch?[80,280,480]:[80,360,720]);
+    ok(perf.result?.complete && perf.dispatches.every(x=>x.position===x.serverCount),'transfer timing witness preserves authoritative sequential dispatch');
+  }
+  if(expectPrefetch) {
+    ok(perf.transfers.find(x=>x.position===1).at<perf.confirmations[0].at
+      && perf.transfers.find(x=>x.position===2).at<perf.confirmations[1].at,'next local transfer overlaps current confirmation');
+    ok(perf.maxTransfers===1 && perf.activeTransfers===0 && perf.transfers.length===4,'one bounded look-ahead, no duplicate chunk reads');
+    const syncSlow=await scenario(source,{delays:[0,0,0],transferDelay:80});
+    ok(syncSlow.result?.complete && syncSlow.dispatches.length===3 && syncSlow.transfers.length===4,'slow local transfer after synchronous confirmation waits without duplicate reads');
+    const failed=await scenario(source,{failPosition:1,transferDelay:20,delays:[100,0,0]});
+    ok(Boolean(failed.failure) && failed.dispatches.length===1 && failed.confirmations.length===1 && failed.activeTransfers===0 && failed.activeObservers===0 && failed.pendingTimers===0 && failed.activeLifecycleListeners===0,'prefetch rejection observed, no next dispatch, previous preview joined');
+    const cancelled=await scenario(source,{cancelAt:10,transferDelay:100,delays:[150,0,0],drainLate:true,
+      images:[{position:0,imageKey:'first',bytes:[1,2]},{position:1,imageKey:'next',bytes:[3,4,5,6,7]},{position:2,imageKey:'third',bytes:[8,9]}]});
+    ok(cancelled.result?.complete===false && cancelled.dispatches.length===1 && cancelled.transfers.filter(x=>x.position===1).length===1
+      && !cancelled.transfers.some(x=>x.position===2) && cancelled.activeTransfers===0 && cancelled.activeObservers===0
+      && cancelled.activeLifecycleListeners===0 && cancelled.pendingTimers===0,'cancelled in-flight prefetch stops before another chunk or later position');
+    const stoppedLate=await scenario(source,{cancelAt:100,delays:[0,0,0],drainLate:true});
+    ok(stoppedLate.result?.complete===false && stoppedLate.activeObservers===0,'lifecycle stop during final preview stability cannot return success');
+  }
+  return {cases,residual,dispatches:main.dispatches.map(x=>x.at),confirmationTimes:main.confirmations.map(x=>x.at),fixtureTotalMs:main.time,timeoutMs:timeout.time,prefetchTiming};
 }
 module.exports={scenario,characterize};
 if(typeof require!=='undefined' && require.main===module){
   const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
   const source=fs.readFileSync(path.join(__dirname,'../src/content/template-image-upload.js'),'utf8');
-  characterize(source,assert,process.argv.includes('--event')).then(result=>{
+  characterize(source,assert,process.argv.includes('--event'),process.argv.includes('--prefetch')).then(result=>{
     console.log(JSON.stringify(result));console.log('PASS KAR-237 '+result.cases.length+' deterministic public upload contracts');
   },error=>{console.error(error);process.exitCode=1;});
 }
