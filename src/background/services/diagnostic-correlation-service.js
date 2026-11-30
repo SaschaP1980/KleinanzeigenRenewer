@@ -1,15 +1,9 @@
-// In-process enrichment of diagnostics using scoped persisted workflow
-// correlations. This is evidence-only: never writes or starts work.
+// In-process diagnostic correlation owner. The resolver is read-only and
+// preserves the historical zero-read fast path and one-read fallback.
 (() => {
   'use strict';
-  const deps=globalThis.KRDeps;if(!deps)throw Error('KRDeps must load before diagnostic-correlation-service');
-  const API=Object.freeze({
-    create(options={}) {
-      const {correlationContext,storageLocal,RENEWAL_SESSIONS_KEY,
-        MASS_RENEWAL_BATCH_KEY,ARCHIVE_INSERTION_SESSIONS_KEY}=options;
-      if (typeof correlationContext!=='function' || typeof storageLocal?.get!=='function')
-        throw Error('KRDiagnosticCorrelationService requires correlation and read-only storage ports');
-
+  const API = Object.freeze({
+    create({ correlationContext, storageLocal, RENEWAL_SESSIONS_KEY, MASS_RENEWAL_BATCH_KEY, ARCHIVE_INSERTION_SESSIONS_KEY }) {
       function correlationContextFromBindings(baseContext = {}, bindings = {}) {
         let result = correlationContext(baseContext);
         const fillSessions = Object.values(bindings.fillSessions || {}).filter(Boolean);
@@ -78,9 +72,9 @@
           archiveSessions: stored?.[ARCHIVE_INSERTION_SESSIONS_KEY] || {}
         });
       }
-
-      return Object.freeze({resolveClientDiagnosticCorrelation});
+      return Object.freeze({ resolveClientDiagnosticCorrelation });
     }
   });
-  deps.register('KRDiagnosticCorrelationService',API);
+  globalThis.KRDeps?.register?.('KRDiagnosticCorrelationService', API);
+  if (typeof module !== 'undefined' && module?.exports) module.exports = API;
 })();

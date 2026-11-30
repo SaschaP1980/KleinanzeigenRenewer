@@ -2,7 +2,7 @@ const AppElements = globalThis.KRDeps?.require?.('KRAppElements');
 if (!AppElements) throw new Error('app-elements.js must load before app.js');
 const InventoryLoadingState = globalThis.KRDeps?.require?.('KRInventoryLoadingState');
 if (!InventoryLoadingState?.create) throw new Error('inventory-loading-state.js must load before app.js');
-const { appVersion, controlStatus, statusDot, statusTitle, statusText, statusFacts, statusTime, statusAction, statusDismiss, messageHistoryOpen, messageHistoryDialog, messageHistoryClose, messageHistoryDone, messageHistoryClear, messageHistoryList, messageHistoryEmpty, profileSelect, profileManageButton, profileDetectedText, profileAccountStatusDot, profileManagerDialog, profileManagerClose, profileManagerDone, profileManagerList, profileManagerStatus, profileImportButton, profileBackupFileInput, renewalModeIndicator, renewalModeSafeButton, renewalModeFastButton, renewalModeDescription, renewalRetryRange, renewalRetryValue, diagnosticZipButton, diagnosticResetButton, emergencyWorkflowResetButton, diagnosticZipStatus, diagnosticResetBlockReasonElement, actionAvailability, actionAvailabilityTitle, actionAvailabilityText, actionsAccordion, configurationAccordion, trashRetentionRange, trashRetentionValue, trashRetentionDescription, trashIntroFull, trashIntroSticky, diagnosticsAccordion, actionsActivityIndicator, inventoryButton, fullInventoryButton, archiveInsertButton, massRenewalButton, clearInventoryButton, refreshButton, inventoryList, progress, bulkRunStatus, inventoryCount, inventorySearchInput, inventorySortKey, inventorySortAsc, inventorySortDesc, inventorySection, trashSection, inventoryViewButton, trashViewButton, inventoryHeaderCount, trashHeaderCount, trashCount, trashList, trashSortAsc, trashSortDesc, globalViewDetailed, globalViewCompact, appHeader, controlPanel, inventoryStickySentinel, trashStickySentinel, inventoryStickyHeader, trashStickyHeader, inventoryStickySlot, trashStickySlot, inventoryStickyOcclusion, trashStickyOcclusion, primaryActions, appNotice, appNoticeTitle, appNoticeText, appNoticeTime, appNoticeDismiss, renewalStartDialog, renewalStartClose, renewalStartCancel, renewalStartConfirm, renewalStartCover, renewalStartTitle, renewalStartSourceId, renewalStartKicker, renewalStartDialogTitle, renewalStartDialogText, renewalStartSource, renewalStartSourceLabel, renewalStartSafety, renewalStartSafetyTitle, renewalStartSafetyText, renewalPhase1Label, renewalPhase2Label, renewalPhase3Label, renewalPhase4Label, renewalStartSteps, renewalStartActions, renewalProgressMessage, renewalProgressMessageTitle, renewalProgressMessageText, renewalBackgroundHint, renewalProgressActions, renewalProgressClose, renewalProgressView, renewalProgressEdit, renewalProgressShortcut, renewalProgressShortcutTitle, renewalProgressShortcutText, actionConfirmDialog, actionConfirmTitle, actionConfirmText, actionConfirmDetail, actionConfirmClose, actionConfirmCancel, actionConfirmSubmit, archiveInsertDialog, archiveInsertClose, archiveInsertCancel, archiveInsertConfirm, archiveInsertKicker, archiveInsertTitle, archiveInsertIntro, archiveDropzone, archiveFileInput, archiveChooseFile, archiveValidationStatus, archivePreview, archivePreviewCover, archivePreviewTitle, archivePreviewMeta, archiveInsertSafety, archiveInsertSteps, archivePhase3Label, archiveProgressMessage, archiveProgressMessageTitle, archiveProgressMessageText, archiveBackgroundHint, archiveInsertActions, archiveProgressActions, archiveProgressClose, archiveProgressView, archiveProgressEdit, trashTemplateDialog, trashTemplateClose, trashTemplateCancel, trashTemplateConfirm, trashTemplateCover, trashTemplateTitle, trashTemplateSourceTitle, trashTemplateSourceMeta, trashTemplateIntro, trashTemplateSteps, trashTemplateProgressMessage, trashTemplateProgressTitle, trashTemplateProgressText, trashTemplateConfirmActions, trashTemplateProgressActions, trashTemplateDone, trashTemplateRestart, trashTemplateTarget, trashTemplateInventory, massRenewalDialog, massRenewalClose, massRenewalCancel, massRenewalBack, massRenewalNext, massRenewalStart, massRenewalStopAfterCurrent, massRenewalDone, massRenewalKicker, massRenewalIntro, massRenewalSelectionPanel, massRenewalOrderPanel, massRenewalOrderList, massRenewalStopOnError, massRenewalStopOnErrorStatus, massRenewalProgressPanel, massRenewalSummaryPanel, massRenewalSelectionBody, massRenewalSelectionCount, massRenewalSearchInput, massRenewalSearchClear, massRenewalProgressTitle, massRenewalProgressCount, massRenewalProgressList, massRenewalSummaryCount, massRenewalSummaryList, inventoryCaptureDialog, inventoryCaptureClose, inventoryCaptureKicker, inventoryCaptureTitle, inventoryCaptureIntro, inventoryCaptureOptions, inventoryCaptureScopeAll, inventoryCaptureScopeNewOnly, inventoryCaptureScopeDescription, inventoryCaptureVerificationFast, inventoryCaptureVerificationSafe, inventoryCaptureVerificationDescription, inventoryCaptureModeNotice, inventoryCaptureModeScope, inventoryCaptureModeVerification, inventoryCaptureModeText, inventoryCaptureConfirmPanel, inventoryCaptureConfirmTitle, inventoryCaptureConfirmText, inventoryCaptureConfirmMeta, inventoryCaptureCandidateSection, inventoryCaptureCandidateList, inventoryCaptureSelectedCandidate, inventoryCaptureBulkCurrentCandidate, inventoryCaptureProgressPanel, inventoryCaptureProgressTitle, inventoryCaptureProgressText, inventoryCaptureProgressTrack, inventoryCaptureProgressFill, inventoryCaptureProgressCount, inventoryCaptureResultPanel, inventoryCaptureResult, inventoryCaptureResultTitle, inventoryCaptureResultText, inventoryCaptureResultMeta, inventoryCaptureResultDetails, inventoryCaptureCancel, inventoryCaptureStart, inventoryCaptureStopAfterCurrent, inventoryCaptureDone, inventoryCaptureProgressShortcut, inventoryCaptureProgressShortcutTitle, inventoryCaptureProgressShortcutText } = AppElements.collect(document).flat;
+const { appVersion, controlStatus, statusDot, statusTitle, statusText, statusFacts, statusTime, statusAction, statusDismiss, messageHistoryOpen, messageHistoryDialog, messageHistoryClose, messageHistoryDone, messageHistoryClear, messageHistoryList, messageHistoryEmpty, profileSelect, profileManageButton, profileDetectedText, profileAccountStatusDot, profileManagerDialog, profileManagerClose, profileManagerDone, profileManagerList, profileManagerStatus, profileImportButton, profileBackupFileInput, renewalModeIndicator, renewalModeSafeButton, renewalModeFastButton, renewalModeDescription, renewalRetryRange, renewalRetryValue, diagnosticOccupancy, diagnosticOccupancyFill, diagnosticOccupancyText, diagnosticZipButton, diagnosticResetButton, emergencyWorkflowResetButton, diagnosticZipStatus, diagnosticResetBlockReasonElement, actionAvailability, actionAvailabilityTitle, actionAvailabilityText, actionsAccordion, configurationAccordion, trashRetentionRange, trashRetentionValue, trashRetentionDescription, trashIntroFull, trashIntroSticky, diagnosticsAccordion, actionsActivityIndicator, inventoryButton, fullInventoryButton, archiveInsertButton, massRenewalButton, clearInventoryButton, refreshButton, inventoryList, progress, bulkRunStatus, inventoryCount, inventorySearchInput, inventorySortKey, inventorySortAsc, inventorySortDesc, inventorySection, trashSection, inventoryViewButton, trashViewButton, inventoryHeaderCount, trashHeaderCount, trashCount, trashList, trashSortAsc, trashSortDesc, globalViewDetailed, globalViewCompact, appHeader, controlPanel, inventoryStickySentinel, trashStickySentinel, inventoryStickyHeader, trashStickyHeader, inventoryStickySlot, trashStickySlot, inventoryStickyOcclusion, trashStickyOcclusion, primaryActions, appNotice, appNoticeTitle, appNoticeText, appNoticeTime, appNoticeDismiss, renewalStartDialog, renewalStartClose, renewalStartCancel, renewalStartConfirm, renewalStartCover, renewalStartTitle, renewalStartSourceId, renewalStartKicker, renewalStartDialogTitle, renewalStartDialogText, renewalStartSource, renewalStartSourceLabel, renewalStartSafety, renewalStartSafetyTitle, renewalStartSafetyText, renewalPhase1Label, renewalPhase2Label, renewalPhase3Label, renewalPhase4Label, renewalStartSteps, renewalStartActions, renewalProgressMessage, renewalProgressMessageTitle, renewalProgressMessageText, renewalBackgroundHint, renewalProgressActions, renewalProgressClose, renewalProgressView, renewalProgressEdit, renewalProgressShortcut, renewalProgressShortcutTitle, renewalProgressShortcutText, actionConfirmDialog, actionConfirmTitle, actionConfirmText, actionConfirmDetail, actionConfirmClose, actionConfirmCancel, actionConfirmSubmit, archiveInsertDialog, archiveInsertClose, archiveInsertCancel, archiveInsertConfirm, archiveInsertKicker, archiveInsertTitle, archiveInsertIntro, archiveDropzone, archiveFileInput, archiveChooseFile, archiveValidationStatus, archivePreview, archivePreviewCover, archivePreviewTitle, archivePreviewMeta, archiveInsertSafety, archiveInsertSteps, archivePhase3Label, archiveProgressMessage, archiveProgressMessageTitle, archiveProgressMessageText, archiveBackgroundHint, archiveInsertActions, archiveProgressActions, archiveProgressClose, archiveProgressView, archiveProgressEdit, trashTemplateDialog, trashTemplateClose, trashTemplateCancel, trashTemplateConfirm, trashTemplateCover, trashTemplateTitle, trashTemplateSourceTitle, trashTemplateSourceMeta, trashTemplateIntro, trashTemplateSteps, trashTemplateProgressMessage, trashTemplateProgressTitle, trashTemplateProgressText, trashTemplateConfirmActions, trashTemplateProgressActions, trashTemplateDone, trashTemplateRestart, trashTemplateTarget, trashTemplateInventory, massRenewalDialog, massRenewalClose, massRenewalCancel, massRenewalBack, massRenewalNext, massRenewalStart, massRenewalStopAfterCurrent, massRenewalDone, massRenewalKicker, massRenewalIntro, massRenewalSelectionPanel, massRenewalOrderPanel, massRenewalOrderList, massRenewalStopOnError, massRenewalStopOnErrorStatus, massRenewalProgressPanel, massRenewalSummaryPanel, massRenewalSelectionBody, massRenewalSelectionCount, massRenewalSearchInput, massRenewalSearchClear, massRenewalProgressTitle, massRenewalProgressCount, massRenewalProgressList, massRenewalSummaryCount, massRenewalSummaryList, inventoryCaptureDialog, inventoryCaptureClose, inventoryCaptureKicker, inventoryCaptureTitle, inventoryCaptureIntro, inventoryCaptureOptions, inventoryCaptureScopeAll, inventoryCaptureScopeNewOnly, inventoryCaptureScopeDescription, inventoryCaptureVerificationFast, inventoryCaptureVerificationSafe, inventoryCaptureVerificationDescription, inventoryCaptureModeNotice, inventoryCaptureModeScope, inventoryCaptureModeVerification, inventoryCaptureModeText, inventoryCaptureConfirmPanel, inventoryCaptureConfirmTitle, inventoryCaptureConfirmText, inventoryCaptureConfirmMeta, inventoryCaptureCandidateSection, inventoryCaptureCandidateList, inventoryCaptureSelectedCandidate, inventoryCaptureBulkCurrentCandidate, inventoryCaptureProgressPanel, inventoryCaptureProgressTitle, inventoryCaptureProgressText, inventoryCaptureProgressTrack, inventoryCaptureProgressFill, inventoryCaptureProgressCount, inventoryCaptureResultPanel, inventoryCaptureResult, inventoryCaptureResultTitle, inventoryCaptureResultText, inventoryCaptureResultMeta, inventoryCaptureResultDetails, inventoryCaptureCancel, inventoryCaptureStart, inventoryCaptureStopAfterCurrent, inventoryCaptureDone, inventoryCaptureProgressShortcut, inventoryCaptureProgressShortcutTitle, inventoryCaptureProgressShortcutText } = AppElements.collect(document).flat;
 const DISMISSED_UI_MESSAGES_KEY = 'dismissedUiMessagesV1';
 const LEGACY_ARCHIVE_INSERT_STATUS_ID = 'status:Anzeige aus ZIP wird inseriert';
 const UI_ACTIVITY_CURRENT_KEY = 'uiCurrentActivityV1';
@@ -301,6 +301,8 @@ const profileAccountUiController = ProfileAccountUiController.create({
 });
 let inventoryViewState = { query: '', sortKey: 'endDate', direction: 'asc' };
 let trashViewState = { direction: 'desc' };
+let trashRetentionSettingsController = null;
+let currentTrashRetentionDays = null;
 let globalListViewMode = 'detailed';
 let inventorySearchTimer = null;
 let inventoryLiveRefreshTimer = null;
@@ -314,8 +316,6 @@ let currentRenewalConfiguration = { renewalMode: RENEWAL_MODE_SAFE, fastModeAckn
 let controlAccordionController = null;
 let diagnosticsControlsController = null;
 let renewalSettingsController = null;
-let trashRetentionSettingsController = null;
-let currentTrashRetentionDays = null;
 let currentBulkRunState = null;
 let bulkStartInFlight = false;
 let currentStatusAction = '';
@@ -700,7 +700,7 @@ async function startKnownSingleInventoryCapture({ fillId, tabId, adId }) {
   requireInventoryCaptureController().setKnownSingleCandidate(preview, sourceTabId, expectedAdId);
   if (trashTemplateDialog?.open) trashTemplateDialog.close('inventory-started');
   requireInventoryCaptureController().showDialog();
-  return startSingleInventoryCapture();
+  return requireInventoryCaptureController().startSingle();
 }
 
 function friendlyErrorMessage(error, fallback = 'Der Vorgang konnte nicht abgeschlossen werden. Bitte versuche es erneut.') {
@@ -945,7 +945,6 @@ function requireRenewalSettingsController() {
     safeMode: RENEWAL_MODE_SAFE, fastMode: RENEWAL_MODE_FAST, defaultAttempts: RENEWAL_PHASE_ATTEMPTS_DEFAULT,
     elements: { indicator: renewalModeIndicator, safeButton: renewalModeSafeButton, fastButton: renewalModeFastButton, description: renewalModeDescription, retryRange: renewalRetryRange, retryValue: renewalRetryValue },
     runtimeMessage, logEvent: logAppEvent, confirmAction,
-    getTrashRetentionLabel: () => trashRetentionDurationLabel(currentTrashRetentionDays),
     onError(title, error) { setStatus('error', title, friendlyErrorMessage(error)); },
     onConfigurationChanged(configuration) {
       currentRenewalConfiguration = configuration;
@@ -1035,26 +1034,14 @@ function requireTrashRetentionSettingsController() {
   return trashRetentionSettingsController;
 }
 
-async function refreshTrashRetentionConfiguration() {
-  const controller = requireTrashRetentionSettingsController();
-  try {
-    return await controller.refresh();
-  } catch (error) {
-    // One bounded delayed recovery for a transient MV3 admission denial.
-    // Never bypass the fence or run an unbounded background poll.
-    if ((String(error?.code || '') + ' ' + String(error?.message || '')).includes('KR_UPDATE_FENCE_ATOMIC_BUSY')) {
-      setTimeout(() => {
-        if (controller.status() === 'unavailable') void controller.refresh().catch(() => {});
-      }, 2000);
-    }
-    throw error;
-  }
-}
+async function refreshTrashRetentionConfiguration() { return requireTrashRetentionSettingsController().refresh(); }
 
 function retryUnavailableTrashRetentionConfiguration() {
   const controller = trashRetentionSettingsController;
   if (controller?.status?.() === 'unavailable') void controller.refresh().catch(() => {});
 }
+
+
 
 
 function profileById(profileId, state = currentProfileState) { return profileAccountUiController.profileById(profileId, state); }
@@ -1607,7 +1594,14 @@ function renewalProgressModel(record) {
   if (safePhase2Done) states[2] = 'success';
   if (phase3Done) states[3] = 'success';
 
-  if (renewal.autoReplacementFailedAt && phase3Done) {
+  if (stage === 'source-delete-status-unverified' || stage === 'source-delete-outcome-unverified'
+      || renewal.sourceDeleteVerificationOnly === true) {
+    states[4] = 'error'; title = 'Austausch ungeklärt';
+    text = 'Neue Anzeige bestätigt; alte Anzeige noch nicht nachweislich gelöscht oder lokaler Austausch nicht abgeschlossen. Kein erneuter Löschbefehl. ' + (renewal.sourceDeleteVerificationOnly === true ? 'Löschung im Inventar prüfen.' : 'Bitte beide Anzeigen unabhängig prüfen.');
+    kind = 'error';
+    return { states, title, text, kind, mode, newAdId: String(record?.adId || renewal.newAdId || '') };
+  }
+  if ((renewal.autoReplacementFailedAt || renewal.phase4AttemptsExhaustedAt) && phase3Done) {
     states[4] = 'error';
     title = 'Austausch nicht abgeschlossen';
     text = 'Die neue Anzeige ist bestätigt, aber der Austausch konnte noch nicht abgeschlossen werden. Die bisherige Anzeige bleibt geschützt.';
@@ -1641,7 +1635,7 @@ function renewalProgressModel(record) {
   if (stage.startsWith('source-delete')) {
     states[4] = 'active';
     title = stage === 'source-delete-verification-pending' ? 'Löschung der bisherigen Anzeige wird geprüft …' : 'Bisherige Anzeige wird ersetzt …';
-    text = 'Die neue Anzeige wurde gemäß dem gewählten Modus bestätigt. Die bisherige Anzeige wird gelöscht und ihre Abwesenheit anschließend unabhängig geprüft.';
+    text = 'Die neue Anzeige wurde gemäß dem gewählten Modus bestätigt. Der Status der bisherigen Anzeige wird geprüft; der lokale Austausch erfolgt erst nach unabhängig bestätigter Abwesenheit.';
     return { states, title, text, kind, mode, newAdId: String(record?.adId || renewal.newAdId || '') };
   }
 
@@ -1723,10 +1717,10 @@ function requireMassRenewalUiController() {
   massRenewalUiController = MassRenewalUiController.create({
     document,
     storageLocal: chrome.storage.local,
+    inventoryView: InventoryView,
     maxItems: MASS_RENEWAL_MAX_ITEMS,
     fastMode: RENEWAL_MODE_FAST,
     normalizeRenewalMode,
-    inventoryView: InventoryView,
     templateReady,
     displayPrice,
     endDateWithRelativeLabel,
@@ -2181,6 +2175,7 @@ function requireInventoryRenderController() {
       document,
       Element,
       InventoryView,
+      getTrashRetentionDays: () => currentTrashRetentionDays,
       formatting: inventoryFormatting,
       sharedUiHelpers,
       fastMode: RENEWAL_MODE_FAST,
@@ -2192,7 +2187,6 @@ function requireInventoryRenderController() {
       requireAccountBoundAction,
       confirmAction,
       confirmAutomatedRenewalStart,
-      getTrashRetentionDays: () => currentTrashRetentionDays,
       runtimeMessage,
       renderAppNotice,
       setStatus,
@@ -2631,14 +2625,21 @@ async function refreshInventories({ profileState = null, source = 'refresh' } = 
 }
 
 async function refreshRenewalProgressOnly() {
+  const ticket = inventoryLoadState.snapshot('inventory');
+  const current = () => inventoryLoadState.isCurrent(ticket) && ticket.profileId === String(selectedProfileId || '__no_profile_selected__');
+  if (ticket.phase !== 'ready' || !current()) return;
   const resolvedProfileState = await runtimeMessage({ type: 'GET_PROFILE_STATE' }).catch(() => currentProfileState);
+  if (!current()) return;
   renderProfileSwitcher(resolvedProfileState);
+  if (!current()) return;
   const [records, notice, insertionLock] = await Promise.all([
     runtimeMessage(scopedProfileMessage('LIST_INVENTORIES')),
     runtimeMessage({ type: 'GET_APP_NOTICE' }).catch(() => null),
     runtimeMessage({ type: 'GET_INSERTION_LOCK_STATE' }).catch(() => ({ locked: false }))
   ]);
-  currentRecords = Array.isArray(records) ? records : [];
+  if (!current()) return;
+  if (!Array.isArray(records)) throw new TypeError('Inventory progress read must return a verified array');
+  currentRecords = records;
   currentInsertionLock = insertionLock && typeof insertionLock === 'object' ? insertionLock : { locked: false };
   syncArchiveInsertionUiFromLock();
   syncActionsActivityIndicator();
@@ -3386,22 +3387,18 @@ appNoticeDismiss.addEventListener('click', async () => {
 });
 
 clearInventoryButton.addEventListener('click', async () => {
-  if (!currentRecords.length) return;
-  if (currentTrashRetentionDays == null) {
-    setStatus('error', 'Papierkorb-Aufbewahrung nicht verfügbar',
-      'Die Aufbewahrungsdauer muss vor dem Verschieben bestätigt werden. Fenster erneut aktivieren, um die Einstellung zu prüfen.');
-    return;
-  }
+  if (!currentRecords.length || currentTrashRetentionDays == null) return;
   void logAppEvent('USER_CLEAR_INVENTORY_CLICK', { count: currentRecords.length });
-  if (!await confirmAction({ title: 'Alle Anzeigen in den Papierkorb?', text: `Alle ${currentRecords.length} gespeicherten Anzeigen werden ${currentTrashRetentionDays === 'infinite' ? 'unbegrenzt' : 'für ' + trashRetentionDurationLabel()} im Papierkorb aufbewahrt.`, detail: 'Die Anzeigen bei Kleinanzeigen bleiben unverändert. Gespeicherte Bilder bleiben bis zur gewählten Löschung erhalten.', confirmLabel: 'Alle in Papierkorb', danger: true })) {
+  if (!await confirmAction({ title: 'Alle Anzeigen in den Papierkorb?', text: `Alle ${currentRecords.length} gespeicherten Anzeigen werden entsprechend der gespeicherten Aufbewahrungsdauer (${trashRetentionDurationLabel()}) in den Papierkorb verschoben.`, detail: 'Die Anzeigen bei Kleinanzeigen bleiben unverändert. Gespeicherte Bilder bleiben bis zum Ablauf erhalten.', confirmLabel: 'Alle in Papierkorb', danger: true })) {
     void logAppEvent('USER_CLEAR_INVENTORY_CANCELLED', { count: currentRecords.length });
     return;
   }
+  if (currentTrashRetentionDays == null) return;
   clearInventoryButton.disabled = true;
   try {
     await runtimeMessage(scopedProfileMessage('CLEAR_INVENTORIES'));
     void logAppEvent('USER_CLEAR_INVENTORY_SUCCEEDED', {});
-    setStatus('ready', 'Alle Einträge in Papierkorb verschoben', `Die Einträge bleiben ${trashRetentionDurationLabel()} als Vorlagen erhalten.`);
+    setStatus('ready', 'Alle Einträge in Papierkorb verschoben', 'Die Einträge bleiben entsprechend der gespeicherten Aufbewahrungsdauer als Vorlagen erhalten.');
     await refreshInventories();
   } catch (error) {
     void logAppEvent('USER_CLEAR_INVENTORY_FAILED', { message: error.message }, 'error');
@@ -3459,7 +3456,7 @@ function requireDiagnosticsControlsController() {
   if (!DiagnosticsControlsController?.create) throw new Error('diagnostics-controls-controller.js must load before diagnostic controls are used');
   diagnosticsControlsController = DiagnosticsControlsController.create({
     document, DiagnosticZip,
-    elements: { zipButton: diagnosticZipButton, resetButton: diagnosticResetButton, emergencyButton: emergencyWorkflowResetButton, status: diagnosticZipStatus, resetBlockReason: diagnosticResetBlockReasonElement },
+    elements: { occupancy: diagnosticOccupancy, occupancyFill: diagnosticOccupancyFill, occupancyText: diagnosticOccupancyText, accordion: diagnosticsAccordion, zipButton: diagnosticZipButton, resetButton: diagnosticResetButton, emergencyButton: emergencyWorkflowResetButton, status: diagnosticZipStatus, resetBlockReason: diagnosticResetBlockReasonElement },
     runtimeMessage, logEvent: logAppEvent, profileTransferLocked, insertionLockActive,
     getInsertionLock: () => currentInsertionLock,
     getBulkState: () => ({ startInFlight: bulkStartInFlight, state: currentBulkRunState }),
@@ -3526,6 +3523,8 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     return;
   }
   if (areaName !== 'local') return;
+  if (Object.prototype.hasOwnProperty.call(changes, 'diagnosticsV2')) requireDiagnosticsControlsController().onDiagnosticStorageChanged(changes);
+  if (changes.trashRetentionDaysV1) void refreshTrashRetentionConfiguration().catch(() => {});
   if (changes[BULK_RUN_STORAGE_KEY]) {
     void ensureDismissedUiMessagesLoaded().then(() => {
       renderBulkState(changes[BULK_RUN_STORAGE_KEY].newValue || null);

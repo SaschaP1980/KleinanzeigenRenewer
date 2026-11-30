@@ -1,4 +1,4 @@
-# Kleinanzeigen Renewer – Initial Prompt
+# kleinanzeigen Manager – Initial Prompt
 
 > **Single entry point for a new ChatGPT chat**
 >

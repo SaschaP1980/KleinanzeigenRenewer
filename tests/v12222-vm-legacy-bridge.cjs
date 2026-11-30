@@ -158,6 +158,8 @@ function ensureTestRegistry(context) {
   const compatModules = Object.freeze({
     KRRenewalPolicy: path.join(projectRoot, 'src/shared/renewal-policy.js'),
     KRBackgroundMessageRouter: path.join(projectRoot, 'src/background/background-message-router.js'),
+    KRDiagnosticCorrelationService: path.join(projectRoot, 'src/background/services/diagnostic-correlation-service.js'),
+    KRListingUrlEvidenceService: path.join(projectRoot, 'src/background/services/listing-url-evidence-service.js'),
     KRAppElements: path.join(projectRoot, 'src/app/app-elements.js'),
     KRProfileAccountUiController: path.join(projectRoot, 'src/app/profile-account-ui-controller.js'),
     KRRecordCardView: path.join(projectRoot, 'src/app/record-card-view.js'),

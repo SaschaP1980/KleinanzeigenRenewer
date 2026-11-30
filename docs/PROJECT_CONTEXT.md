@@ -4,7 +4,7 @@ This document captures durable project facts needed by a fresh engineering sessi
 
 ## Product
 
-- Product: **kleinanzeigen Manager / Kleinanzeigen Renewer**
+- Product: **kleinanzeigen Manager** (historical product name: Kleinanzeigen Renewer; the repository slug and `KAR` prefix retain their original identity).
 - Repository: `SaschaP1980/KleinanzeigenRenewer`
 - Prefix: `KAR`
 - Platform: Chrome Manifest V3 extension
@@ -88,13 +88,21 @@ Emergency reset may terminate local workflow state/locks, but must not fabricate
 - Trusted URL/CDN policy, MIME/dimension/size validation and hashing remain safety boundaries.
 - Inventory commits involving metadata/images are atomic where defined by current repository contracts.
 
-## Diagnostic read versus durable MV3 owner admission (KAR-191)
+## Generation 2.0 scope and diagnostic safety
+
+Generation 2.0 follows the owner-approved [KAR-208](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/208) and [KAR-209](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/209) Baseline First matrix: v1.23.48 is the primary runtime/product-safety reference; v1.25.36 is a selective donor, not the target architecture. The updater/NativeHost, P8 cross-worker admission/owner census, update fences and updater-coupled journals are explicitly excluded by the owner-approved matrix. Automatic form fingerprint/version monitoring and schema-reference adoption are also excluded. Preserve actual form/value compatibility and existing product-level identity, lock, paid-insertion, publication, deletion, recovery and data-safety boundaries. Do not introduce new IPC or additional safety mechanisms merely to restore a donor implementation. New safeguards require the recorded relevant defect, test-first evidence, simpler alternatives, performance assessment and explicit owner approval.
+
+For Generation 2.0, local diagnostic occupancy is read-only and distinguishes unavailable data from an authoritative zero; ZIP export is non-destructive, bounded and truthfully reports failure; diagnostic reset preserves the existing active-workflow blockers, requires explicit user intent, and reports success only with the verified new diagnostic boundary. Unknown outcomes are not automatically replayable; use read-only verification and an explicit subsequent decision. Reset must not modify inventory, images, trash, profiles or unrelated workflow state. Supported local emergency recovery is documented in [emergency_reset/README.md](emergency_reset/README.md). These are the retained S10 product contracts, not authorization to reinstate updater-specific machinery.
+
+## Historical 1.x diagnostic read versus durable MV3 owner admission (KAR-191)
+
+The following two subsections document the historical 1.x updater-linked implementation only. Their P8 admission, receipt, fence and retry requirements do not apply to Generation 2.0. Preserve this history as evidence, not as current 2.x engineering instructions.
 
 Local diagnostic occupancy (`GET_DIAGNOSTIC_OCCUPANCY`) is a strictly read-only observation and must remain accessible during transient contention for the updater/workflow admission Web Lock. It still passes the normal platform/extension message-contract checks and must distinguish a failed or unavailable read from an authoritative zero retained events. A denied read must never erase the diagnostic buffer or fabricate a healthy zero.
 
 The diagnostic ZIP export (`GET_DIAGNOSTIC_EXPORT`) is **not** equivalent to a free read: it is already a durable, P8-journaled `diagnosticExport` owner. Keep its exact origin-worker start/finish receipts and the fail-closed lease safety barrier; do not exempt its handler from admission to make the download appear to work. The UI may retry only brief `KR_UPDATE_FENCE_ATOMIC_BUSY` contention a bounded number of times, without pre-export logging that competes for the same lock. Any other unavailable, timed-out or corrupt state remains explicit and recoverable without clearing diagnostic data. These constraints preserve KAR-99/KAR-171 update safety while fixing KAR-191.
 
-## Diagnostic reset admission and outcome uncertainty (KAR-193)
+## Historical 1.x diagnostic reset admission and outcome uncertainty (KAR-193)
 
 A manually requested `RESET_DIAGNOSTICS` clears local diagnostic entries and starts a new persisted diagnostic boundary; it is **not** a read-only route. Keep the exact P8 cross-worker atomic admission, durable owner receipts, existing active-workflow blockers and updater lease safety. Do not exempt this route from admission, force-release its lock or use the unrelated emergency workflow reset as a workaround.
 

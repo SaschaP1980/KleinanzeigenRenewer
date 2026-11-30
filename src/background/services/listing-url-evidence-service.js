@@ -1,13 +1,8 @@
-// Pure listing URL evidence and source classification shared by single
-// inventory capture and publishing detectors; does not fetch or mutate.
+// Pure synchronous listing URL evidence; classification only, not remote authority.
 (() => {
   'use strict';
-  const deps=globalThis.KRDeps;if(!deps)throw Error('KRDeps must load before listing-url-evidence-service');
-  const API=Object.freeze({
-    create(options={}) {
-      const {URL}=options;
-      if (typeof URL!=='function') throw Error('KRListingUrlEvidenceService requires a trusted URL constructor');
-
+  const API = Object.freeze({
+    create({ URL }) {
       function singleInventorySourceFromUrl(rawUrl) {
         try {
           const url = new URL(String(rawUrl || ''));
@@ -73,9 +68,9 @@
           return null;
         }
       }
-
-      return Object.freeze({singleInventorySourceFromUrl,detectPublishedAdFromKnownUrl,publishedAdCandidateFromUrl});
+      return Object.freeze({ singleInventorySourceFromUrl, detectPublishedAdFromKnownUrl, publishedAdCandidateFromUrl });
     }
   });
-  deps.register('KRListingUrlEvidenceService',API);
+  globalThis.KRDeps?.register?.('KRListingUrlEvidenceService', API);
+  if (typeof module !== 'undefined' && module?.exports) module.exports = API;
 })();

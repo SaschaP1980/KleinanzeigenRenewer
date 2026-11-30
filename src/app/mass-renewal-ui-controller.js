@@ -539,7 +539,7 @@ function massRenewalActivePhase(phaseModel) {
 function massRenewalItemDetail(item, batch, phaseModel = massRenewalPhaseModel(item, batch)) {
   const status = String(item?.status || 'queued');
   if (String(item?.stage || '') === 'paid-insertion-required') return 'Kleinanzeigen verlangt eine kostenpflichtige Einstellung – manuelle Entscheidung erforderlich.';
-  if (['needs-review', 'error'].includes(status)) return String(item?.lastError || 'Weitere Prüfung erforderlich.');
+  if (['needs-review', 'error'].includes(status)) return 'Weitere Prüfung erforderlich.';
   if (status === 'success' && item?.newAdId) return `Neue Anzeigen-ID ${item.newAdId}`;
   if (status === 'queued') return 'Wartet auf Start';
   if (status === 'cancelled') return 'Nicht ausgeführt – der Vorgang wurde vorher beendet.';
@@ -570,6 +570,8 @@ function massRenewalRetryActionLabel(item) {
   const renewalStatus = String(item?.renewalStatus || '');
   const hasRenewal = Boolean(item?.renewalId);
   const hasNewId = /^\d+$/.test(String(item?.newAdId || ''));
+  if (stage === 'recovery-session-missing') return 'Status prüfen';
+  if (item?.sourceDeleteVerificationOnly === true) return 'Löschung prüfen';
   if (stage === 'paid-insertion-required') return 'Später erneut versuchen';
   if (hasRenewal && hasNewId && (stage === 'replacement-ready' || stage.startsWith('source-delete') || renewalStatus === 'verified')) return 'Austausch abschließen';
   if (hasRenewal && hasNewId) return 'Erneut prüfen';
@@ -658,7 +660,7 @@ function renderMassRenewalItems(container, batch, { summary = false } = {}) {
         retry.disabled = true;
         retry.textContent = 'Prüfung läuft …';
         try {
-          currentMassRenewalBatch = await runtimeMessage({ type: 'RETRY_MASS_RENEWAL_ITEM', batchId: batch.batchId, index: item.index });
+          currentMassRenewalBatch = await runtimeMessage({ type: 'RETRY_MASS_RENEWAL_ITEM', batchId: batch.batchId, index: item.index, ...(item.sourceDeleteVerificationOnly === true ? { verificationOnly: true } : {}) });
           massRenewalRetryInFlight.delete(retryKey);
           setMassRenewalStep(3);
           renderMassRenewalBatch(currentMassRenewalBatch);

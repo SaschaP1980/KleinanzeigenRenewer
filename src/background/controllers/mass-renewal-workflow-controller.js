@@ -2,6 +2,8 @@
   'use strict';
   const KRDeps = globalThis.KRDeps;
   if (!KRDeps) throw new Error('runtime-deps.js must load before mass-renewal-workflow-controller.js');
+  const legacyOutcomeBlocked = row => ['source-delete-outcome-unverified', 'source-delete-status-unverified', 'publish-intent-blocked'].includes(String(row?.stage || '')) || String(row?.status || '') === 'publish-blocked';
+  const legacyBatchBlocked = batch => legacyOutcomeBlocked(batch) || (Array.isArray(batch?.items) ? batch.items : []).some(legacyOutcomeBlocked);
   const API = Object.freeze({
     create(options = {}) {
       const {
@@ -17,7 +19,6 @@
         publicAvailabilityPending, readFillSessions, classifyKleinanzeigenInsertionErrorUrl,
         terminalizeTemplateFillOnPlatformError, terminalizeTemplateFillForWatchdog, persistRenewalSession,
         cryptoApi, chromeApi, queueMicrotaskFn, setTimeoutFn, clearTimeoutFn,
-        withAutonomousAdmission = () => Promise.reject(Object.assign(new Error('KR_UPDATE_FENCE_UNAVAILABLE'), { code: 'KR_UPDATE_FENCE_UNAVAILABLE' })),
         MASS_RENEWAL_MAX_ITEMS, MASS_RENEWAL_WATCHDOG_STALE_MS, MASS_RENEWAL_WATCHDOG_TICK_MS,
         UNASSIGNED_PROFILE_ID
       } = options;
@@ -31,7 +32,7 @@
         getRenewalConfiguration, normalizeRenewalMode, finishRenewalReplacement, retryRenewalVerification,
         discardRenewalDraft, publicAvailabilityPending, readFillSessions, classifyKleinanzeigenInsertionErrorUrl,
         terminalizeTemplateFillOnPlatformError, terminalizeTemplateFillForWatchdog, persistRenewalSession,
-        cryptoApi, chromeApi, queueMicrotaskFn, setTimeoutFn, clearTimeoutFn, withAutonomousAdmission
+        cryptoApi, chromeApi, queueMicrotaskFn, setTimeoutFn, clearTimeoutFn
       };
       for (const [name, value] of Object.entries(required)) {
         if (value == null) throw new Error(`Mass renewal workflow dependency missing: ${name}`);
@@ -49,8 +50,55 @@ async function findMassRenewalSessionForItem(batchId, itemIndex) {
     String(session?.massBatchId || '') === String(batchId || '') &&
     Number(session?.massBatchItemIndex) === Number(itemIndex)
   );
-  matches.sort((a, b) => Date.parse(b?.updatedAt || b?.createdAt || '') - Date.parse(a?.updatedAt || a?.createdAt || ''));
-  return matches[0] || null;
+  return matches.length === 1 ? matches[0] : null;
+}
+
+// Recovery uses the existing stored identities, never a newest-session guess.
+function massRecoverySession(renewals, batch, item) {
+  const values = Object.values(renewals || {});
+  const matches = values.filter(row => String(row?.massBatchId || '') === String(batch.batchId || '')
+    && row?.massBatchItemIndex != null && Number(row.massBatchItemIndex) === Number(item.index));
+  const named = item.renewalId ? renewals?.[item.renewalId] : null;
+  if (!matches.length && !named) return { session: null, conflict: false };
+  const row = matches.length === 1 ? matches[0] : null;
+  const valid = row && row.renewalId && String(row.massBatchId) === String(batch.batchId)
+    && String(row.profileId || '') === String(batch.profileId || '') && Boolean(batch.profileId)
+    && String(row.sourceInventoryId || '') === String(item.inventoryId || '')
+    && String(row.sourceAdId || '') === String(item.sourceAdId || '')
+    && Boolean(item.inventoryId) && /^\d+$/.test(String(item.sourceAdId || ''))
+    && (!item.renewalId || (named && String(row.renewalId) === String(item.renewalId)))
+    && (!item.newAdId || String(row.newAdId || '') === String(item.newAdId));
+  return valid ? { session: row, conflict: false } : { session: null, conflict: true };
+}
+
+function massDeleteVerificationOnly(session) {
+  return String(session?.stage || '').startsWith('source-delete')
+    || Boolean(session?.sourceDeleteTransportInterrupted || session?.sourceDeleteAction
+      || session?.sourceDeleteVerificationPendingAt || session?.sourceDeletedAt);
+}
+
+function massCanRestartWithoutSession(item) {
+  return item?.stage === 'start-failed' && !item.renewalId && !item.newAdId
+    && !item.renewalStatus && !item.operationId;
+}
+
+async function massCompletedExchangeEvidence(batch, item) {
+  const newId = String(item.newAdId || '');
+  if (!/^\d+$/.test(newId) || !item.renewalId || !item.inventoryId || !batch.profileId
+      || !/^\d+$/.test(String(item.sourceAdId || '')) || newId === String(item.sourceAdId)) return null;
+  const target = await getInventory(newId).catch(() => null);
+  if (!target || isTrashRecord(target) || target.recordKind !== 'inventory' || target.renewal
+      || target.recovery?.kind === 'emergency-reset-candidate'
+      || String(target.inventoryId || '') !== newId || String(target.adId || '') !== newId
+      || String(target.profileId || '') !== String(batch.profileId)) return null;
+  const source = await getInventory(String(item.inventoryId)).catch(() => null);
+  const proof = source?.trash?.context;
+  return source && isTrashRecord(source) && String(source.inventoryId || '') === String(item.inventoryId)
+    && String(source.adId || '') === String(item.sourceAdId) && String(source.profileId || '') === String(batch.profileId)
+    && source.trash?.reason === 'renewal-replaced'
+    && String(proof?.renewalId || '') === String(item.renewalId)
+    && String(proof?.sourceAdId || '') === String(item.sourceAdId)
+    && String(proof?.replacementAdId || '') === newId ? target : null;
 }
 
 function applyTerminalFailureStop(batch, item) {
@@ -78,12 +126,19 @@ async function startNextMassRenewalItem(batchId) {
     let selected = null;
     let terminalDecision = null;
     const mutation = await mutateMassRenewalBatch(id, batch => {
-      if (batch.status !== 'running') return { changed: false };
+      if (batch.status !== 'running' || legacyBatchBlocked(batch)) return { changed: false };
       if ((batch.items || []).some(item => ['running', 'retrying'].includes(String(item.status || '')))) return { changed: false };
-      // Stop decision and next-item admission share one serialized storage mutation.
-      const failure = (batch.items || []).find(entry => ['error', 'needs-review'].includes(String(entry.status || '')));
+      // A retry only admits the explicitly chosen item, never unrelated siblings.
+      const failure = batch.retryOnlyIndex == null ? (batch.items || []).find(entry => ['error', 'needs-review'].includes(String(entry.status || ''))) : null;
       if (batch.stopOnError === true && failure) applyTerminalFailureStop(batch, failure);
-      if (batch.stopAfterCurrentRequested || batch.stopOnErrorTriggered || typeof batch.stopOnError !== 'boolean') {
+      // A legacy batch without a frozen policy may never advance automatically.
+      // An explicitly admitted, exact single-item retry is separate from resuming the old queue.
+      const explicitRetryQueued = Number.isInteger(batch.retryOnlyIndex) && (batch.items || []).some(entry => entry.index === batch.retryOnlyIndex && entry.status === 'queued' && entry.stage === 'queued' && !entry.renewalId && !entry.newAdId && !entry.startAttemptId);
+      if (typeof batch.stopOnError !== 'boolean' && !explicitRetryQueued && (batch.items || []).some(entry => entry.status === 'queued')) {
+        batch.stopAfterCurrentRequested = true;
+        batch.stopRequestedAt = batch.stopRequestedAt || new Date().toISOString();
+      }
+      if (batch.stopAfterCurrentRequested || batch.stopOnErrorTriggered) {
         terminalDecision = applyMassRenewalStopState(batch);
         return { changed: terminalDecision.stopped };
       }
@@ -170,7 +225,7 @@ async function startNextMassRenewalItem(batchId) {
           batchId: id, index: selected.index, inventoryId: selected.inventoryId, status: 'error', stage: failed.stage, message: failed.lastError
         }, { module: 'background', operation: 'mass-renewal', context: sessionCorrelationContext(batch, { massBatchId: id, adId: selected.sourceAdId || null }) }).catch(() => {});
       }
-      queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(id)).catch(() => {}); });
+      queueMicrotaskFn(() => { void startNextMassRenewalItem(id).catch(() => {}); });
     }
     return massRenewalPublicSnapshot(await readMassRenewalBatch());
   } finally {
@@ -180,21 +235,23 @@ async function startNextMassRenewalItem(batchId) {
 
 async function reconcileMassRenewalBatchSession(session, options = {}) {
   const batchId = String(session?.massBatchId || '');
-  if (!batchId) return false;
+  if (!batchId || legacyOutcomeBlocked(session)) return false;
   let terminalized = false;
   let snapshot = null;
   const mutation = await mutateMassRenewalBatch(batchId, batch => {
+    if (legacyBatchBlocked(batch)) return { changed: false };
     const item = (batch.items || []).find(entry => String(entry.renewalId || '') === String(session.renewalId || '') || Number(entry.index) === Number(session.massBatchItemIndex));
     if (!item) return { changed: false };
     if (options.progressOnly === true && !['running', 'retrying'].includes(String(item.status || ''))) return { changed: false };
-    const before = JSON.stringify([item.renewalId, item.renewalStatus, item.stage, item.newAdId, item.publicAvailabilityPending, item.lastError]);
+    const before = JSON.stringify([item.renewalId, item.renewalStatus, item.stage, item.newAdId, item.publicAvailabilityPending, item.lastError, item.sourceDeleteVerificationOnly]);
     item.renewalId = session.renewalId || item.renewalId || null;
     item.renewalStatus = session.status || null;
     item.stage = session.stage || item.stage || null;
     item.newAdId = session.newAdId || item.newAdId || null;
     item.publicAvailabilityPending = session.publicAvailabilityPending === true;
     if (session.lastError) item.lastError = session.lastError;
-    const after = JSON.stringify([item.renewalId, item.renewalStatus, item.stage, item.newAdId, item.publicAvailabilityPending, item.lastError]);
+    item.sourceDeleteVerificationOnly = session.stage === 'replacement-ready' && massDeleteVerificationOnly(session);
+    const after = JSON.stringify([item.renewalId, item.renewalStatus, item.stage, item.newAdId, item.publicAvailabilityPending, item.lastError, item.sourceDeleteVerificationOnly]);
     if (before !== after) touchMassRenewalItemProgress(item);
     const terminal = massRenewalTerminalOutcome(session);
     if (terminal && ['running', 'retrying'].includes(String(item.status || ''))) {
@@ -232,13 +289,13 @@ async function reconcileMassRenewalBatchSession(session, options = {}) {
     batchId, index: snapshot.index, inventoryId: snapshot.inventoryId, renewalId: session.renewalId,
     status: snapshot.status, stage: snapshot.stage, newAdId: snapshot.newAdId || null, message: snapshot.lastError
   }, { module: 'background', operation: 'mass-renewal', context: sessionCorrelationContext(session, { massBatchId: batchId, renewalId: session.renewalId, adId: snapshot.newAdId || snapshot.sourceAdId || null }) }).catch(() => {});
-  queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batchId)).catch(() => {}); });
+  queueMicrotaskFn(() => { void startNextMassRenewalItem(batchId).catch(() => {}); });
   return true;
 }
 
 async function markMassRenewalItemSucceeded(session, result = {}) {
   const batchId = String(session?.massBatchId || '');
-  if (!batchId) return false;
+  if (!batchId || legacyOutcomeBlocked(session)) return false;
   dropMassRenewalProgress(session);
   let snapshot = null;
   let finalState = null;
@@ -246,6 +303,7 @@ async function markMassRenewalItemSucceeded(session, result = {}) {
   let batchStatusBefore = null;
   let batchStatusAfter = null;
   const mutation = await mutateMassRenewalBatch(batchId, batch => {
+    if (legacyBatchBlocked(batch)) return { changed: false };
     const item = (batch.items || []).find(entry => String(entry.renewalId || '') === String(session.renewalId || '') || Number(entry.index) === Number(session.massBatchItemIndex));
     if (!item) return { changed: false };
     const previousBatchStatus = String(batch.status || '');
@@ -289,7 +347,7 @@ async function markMassRenewalItemSucceeded(session, result = {}) {
       success: finalState.counts.success, attention: finalState.counts.attention, cancelled: finalState.counts.cancelled
     }, { module: 'background', operation: 'mass-renewal', context: sessionCorrelationContext(mutation.batch, { massBatchId: batchId }) }).catch(() => {});
   } else {
-    queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batchId)).catch(() => {}); });
+    queueMicrotaskFn(() => { void startNextMassRenewalItem(batchId).catch(() => {}); });
   }
   return true;
 }
@@ -297,6 +355,7 @@ async function markMassRenewalItemSucceeded(session, result = {}) {
 async function startMassRenewalBatch(message) {
   return withInsertionStartGate(async () => {
     await assertInsertionStartAvailable({ kind: 'mass-renewal' });
+    if (legacyBatchBlocked(await readMassRenewalBatch())) throw Object.assign(new Error('Ein früherer Massen-Vorgang ist ungeklärt.'), { code: 'KR_LEGACY_OUTCOME_UNRESOLVED' });
     const ids = [...new Set((Array.isArray(message?.inventoryIds) ? message.inventoryIds : []).map(value => String(value || '')).filter(Boolean))];
     if (!ids.length) throw new Error('Wähle mindestens eine Anzeige aus.');
     if (ids.length > MASS_RENEWAL_MAX_ITEMS) throw new Error(`Pro Durchlauf können maximal ${MASS_RENEWAL_MAX_ITEMS} Anzeigen ausgewählt werden.`);
@@ -349,7 +408,7 @@ async function startMassRenewalBatch(message) {
       operationId: batch.operationId, batchId: batch.batchId, profileId, profileName: batch.profileName, renewalMode: batch.renewalMode, maxPhaseAttempts: batch.maxPhaseAttempts, itemCount: batch.items.length
     }, { module: 'background', operation: 'mass-renewal', context: sessionCorrelationContext(batch, { massBatchId: batch.batchId }) }).catch(() => {});
     armMassRenewalWatchdog();
-    queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batch.batchId)).catch(() => {}); });
+    queueMicrotaskFn(() => { void startNextMassRenewalItem(batch.batchId).catch(() => {}); });
     return massRenewalPublicSnapshot(batch);
   });
 }
@@ -388,6 +447,7 @@ async function normalizeMassRenewalBatchTopLevelStatus(batchId = '', trigger = '
   let normalizedStatus = null;
   let finalState = null;
   const mutation = await mutateMassRenewalBatch(requestedId, batch => {
+    if (legacyBatchBlocked(batch)) return { changed: false };
     const counts = massRenewalBatchCounts(batch);
     if (counts.queued || counts.running) return { changed: false };
     previousStatus = String(batch.status || '');
@@ -423,6 +483,7 @@ async function retryMassRenewalItem(message) {
   const index = Number(message?.index);
   let snapshot = null;
   const initial = await mutateMassRenewalBatch(batchId, batch => {
+    if (legacyBatchBlocked(batch)) throw Object.assign(new Error('Ein früherer Massen-Vorgang ist ungeklärt.'), { code: 'KR_LEGACY_OUTCOME_UNRESOLVED' });
     if (batch.status === 'running') throw new Error('Das Neu-Inserieren verarbeitet noch weitere Anzeigen. Wiederholungen sind erst in der Übersicht möglich.');
     const item = (batch.items || []).find(entry => Number(entry.index) === index);
     if (!item || !['needs-review', 'error'].includes(String(item.status || ''))) throw new Error('Diese Anzeige benötigt aktuell keine Wiederholung.');
@@ -433,36 +494,50 @@ async function retryMassRenewalItem(message) {
   });
   if (!initial.batch) throw new Error('Der Vorgang zum Neu-Inserieren wurde nicht gefunden.');
   armMassRenewalWatchdog();
-  const renewals = await readRenewalSessions();
-  const session = snapshot?.renewalId ? renewals[snapshot.renewalId] : null;
+  let sessionReadCompleted = false;
+  let admittedSessionId = null;
+  let admissionRejected = false;
   try {
+    const renewals = await readRenewalSessions();
+    sessionReadCompleted = true;
+    const resolved = massRecoverySession(renewals, initial.batch, snapshot);
+    const session = resolved.session;
+    const verificationOnly = message?.verificationOnly === true;
+    if (resolved.conflict || (session && (legacyOutcomeBlocked(session) || ['cancelled', 'replaced'].includes(String(session.status || ''))))
+        || (!session && !massCanRestartWithoutSession(snapshot))
+        || (verificationOnly && (!session || !/^\d+$/.test(String(session.newAdId || '')) || !massDeleteVerificationOnly(session)))) {
+      admissionRejected = true;
+      throw new Error('Der Einzelvorgang ist nicht eindeutig fortsetzbar. Bitte vorhandene Anzeigen und den Status prüfen; kein erneutes Neu-Inserieren.');
+    }
+    admittedSessionId = session?.renewalId || null;
     if (session && /^\d+$/.test(String(session.newAdId || ''))) {
       session.massBatchTerminal = false;
       const all = await readRenewalSessions(); all[session.renewalId] = session; await writeRenewalSessions(all);
-      if ((String(session.status || '') === 'verified' || String(session.stage || '') === 'replacement-ready') && session.lastError) await finishRenewalReplacement({ renewalId: session.renewalId, automatic: false, massBatchRetry: true });
+      const readOnly = massDeleteVerificationOnly(session);
+      if (readOnly || ((String(session.status || '') === 'verified' || String(session.stage || '') === 'replacement-ready') && session.lastError)) await finishRenewalReplacement({ renewalId: session.renewalId, automatic: false, massBatchRetry: true, ...(readOnly ? { verificationOnly: true } : {}) });
       else await retryRenewalVerification({ renewalId: session.renewalId, massBatchRetry: true });
     } else {
       if (session?.renewalId) await discardRenewalDraft({ renewalId: session.renewalId });
       await mutateMassRenewalBatch(batchId, batch => {
         const item = batch.items?.find(entry => Number(entry.index) === index);
         if (!item) return { changed: false };
-        item.operationId = null; item.parentOperationId = batch.operationId || null; item.renewalId = null; item.renewalStatus = null; item.newAdId = null; item.publicAvailabilityPending = false; item.stage = 'queued'; item.status = 'queued'; item.startAttemptId = null; batch.currentIndex = null; touchMassRenewalItemProgress(item);
+        item.operationId = null; item.parentOperationId = batch.operationId || null; item.renewalId = null; item.renewalStatus = null; item.newAdId = null; item.publicAvailabilityPending = false; item.sourceDeleteVerificationOnly = false; item.stage = 'queued'; item.status = 'queued'; item.startAttemptId = null; batch.currentIndex = null; touchMassRenewalItemProgress(item);
         return { changed: true };
       });
-      await withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batchId));
+      await startNextMassRenewalItem(batchId);
     }
   } catch (error) {
     await mutateMassRenewalBatch(batchId, batch => {
       const item = batch.items?.find(entry => Number(entry.index) === index);
       if (!item || !['retrying', 'running'].includes(String(item.status || ''))) return { changed: false };
-      item.status = 'needs-review'; item.stage = 'retry-failed'; item.lastError = String(error.message || error).slice(0, 800); item.completedAt = new Date().toISOString(); touchMassRenewalItemProgress(item, item.completedAt); batch.currentIndex = null; applyTerminalFailureStop(batch, item); applyMassRenewalFinalState(batch);
+      item.status = 'needs-review'; item.stage = admissionRejected ? 'recovery-session-missing' : sessionReadCompleted ? 'retry-failed' : snapshot.stage || 'retry-failed'; item.lastError = String(error.message || error).slice(0, 800); item.completedAt = new Date().toISOString(); touchMassRenewalItemProgress(item, item.completedAt); batch.currentIndex = null; applyTerminalFailureStop(batch, item); applyMassRenewalFinalState(batch);
       return { changed: true };
     });
     const latest = await readMassRenewalBatch().catch(() => null);
     const latestItem = latest?.items?.find(entry => Number(entry.index) === index);
     const latestRenewals = await readRenewalSessions().catch(() => ({}));
     const retrySession = latestItem?.renewalId ? latestRenewals[latestItem.renewalId] : null;
-    if (retrySession) { retrySession.massBatchTerminal = true; latestRenewals[retrySession.renewalId] = retrySession; await writeRenewalSessions(latestRenewals).catch(() => {}); }
+    if (retrySession && admittedSessionId && String(retrySession.renewalId) === String(admittedSessionId) && !massRecoverySession(latestRenewals, latest, latestItem).conflict) { retrySession.massBatchTerminal = true; latestRenewals[retrySession.renewalId] = retrySession; await writeRenewalSessions(latestRenewals).catch(() => {}); }
     throw error;
   }
   return getMassRenewalBatchStatus();
@@ -470,56 +545,41 @@ async function retryMassRenewalItem(message) {
 
 async function resumeMassRenewalBatch() {
   const batch = await readMassRenewalBatch();
-  if (!batch || batch.status !== 'running') return massRenewalPublicSnapshot(batch);
+  if (!batch || batch.status !== 'running' || legacyBatchBlocked(batch)) return massRenewalPublicSnapshot(batch);
   armMassRenewalWatchdog();
   const running = (batch.items || []).find(item => ['running', 'retrying'].includes(String(item.status || '')));
   if (running) {
-    let session = null;
-    if (running.renewalId) {
-      const renewals = await readRenewalSessions(); session = renewals[running.renewalId] || null;
-    } else {
-      session = await findMassRenewalSessionForItem(batch.batchId, running.index);
-      if (session?.renewalId) {
-        await mutateMassRenewalBatch(batch.batchId, current => {
-          const item = current.items?.find(entry => Number(entry.index) === Number(running.index));
-          if (!item || !['running', 'retrying'].includes(String(item.status || '')) || item.renewalId) return { changed: false };
-          item.operationId = session.operationId || item.operationId || null; item.parentOperationId = session.parentOperationId || batch.operationId || item.parentOperationId || null; item.renewalId = session.renewalId; item.renewalStatus = session.status || item.renewalStatus || null; item.stage = session.stage || item.stage; touchMassRenewalItemProgress(item, session.updatedAt || new Date().toISOString());
-          return { changed: true };
-        });
-        await logDiagnostic('info', 'MASS_RENEWAL_RECOVERY_RENEWAL_REBOUND', { batchId: batch.batchId, index: running.index, renewalId: session.renewalId }, { module: 'background', operation: 'mass-renewal-recovery', context: sessionCorrelationContext(session, { massBatchId: batch.batchId, renewalId: session.renewalId }) }).catch(() => {});
-      }
+    let resolved;
+    try {
+      resolved = massRecoverySession(await readRenewalSessions(), batch, running);
+    } catch (error) {
+      // A failed read is not proof of an absent session.
+      resolved = { session: null, conflict: true };
     }
-    if (session) { await reconcileMassRenewalBatchSession(session); return getMassRenewalBatchStatus(); }
-
-    if (!running.renewalId && String(running.stage || '') === 'starting') {
-      let requeued = false;
+    const session = resolved.session;
+    if (session && !running.renewalId) {
       await mutateMassRenewalBatch(batch.batchId, current => {
         const item = current.items?.find(entry => Number(entry.index) === Number(running.index));
         if (!item || !['running', 'retrying'].includes(String(item.status || '')) || item.renewalId) return { changed: false };
-        if (current.stopOnError !== false) {
-          item.status = 'needs-review'; item.stage = 'recovery-start-uncertain'; item.lastError = 'Der Startzustand ist nach dem Neustart nicht eindeutig. Eine erneute Veröffentlichung muss manuell geprüft werden.'; item.completedAt = new Date().toISOString(); current.currentIndex = null; touchMassRenewalItemProgress(item, item.completedAt); applyTerminalFailureStop(current, item);
-        } else {
-          item.status = 'queued'; item.stage = 'recovery-starting-requeued'; item.startedAt = null; item.completedAt = null; item.startAttemptId = null; item.lastError = null; touchMassRenewalItemProgress(item); current.currentIndex = null; requeued = true;
-        }
+        item.operationId = session.operationId || item.operationId || null; item.parentOperationId = session.parentOperationId || batch.operationId || item.parentOperationId || null; item.renewalId = session.renewalId; item.renewalStatus = session.status || item.renewalStatus || null; item.stage = session.stage || item.stage; touchMassRenewalItemProgress(item, session.updatedAt || new Date().toISOString());
         return { changed: true };
       });
-      if (requeued) {
-        await logDiagnostic('warning', 'MASS_RENEWAL_RECOVERY_STARTING_REQUEUED', { batchId: batch.batchId, index: running.index, inventoryId: running.inventoryId, reason: 'running-without-renewal-id-and-no-matching-session' }, { module: 'background', operation: 'mass-renewal-recovery', context: sessionCorrelationContext(running, { parentOperationId: running.parentOperationId || batch.operationId || null, massBatchId: batch.batchId, adId: running.sourceAdId || null }) }).catch(() => {});
-        queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batch.batchId)).catch(() => {}); });
-        return getMassRenewalBatchStatus();
-      }
+      await logDiagnostic('info', 'MASS_RENEWAL_RECOVERY_RENEWAL_REBOUND', { batchId: batch.batchId, index: running.index, renewalId: session.renewalId }, { module: 'background', operation: 'mass-renewal-recovery', context: sessionCorrelationContext(session, { massBatchId: batch.batchId, renewalId: session.renewalId }) }).catch(() => {});
     }
+    if (legacyOutcomeBlocked(session)) return massRenewalPublicSnapshot(batch);
+    if (session && !['cancelled', 'replaced'].includes(String(session.status || ''))) { await reconcileMassRenewalBatchSession(session); return getMassRenewalBatchStatus(); }
 
     if (/^\d+$/.test(String(running.newAdId || ''))) {
-      const existing = await getInventory(String(running.newAdId)).catch(() => null);
-      if (existing && !isTrashRecord(existing)) {
+      const existing = !resolved.conflict && (!session || session.status === 'replaced')
+        ? await massCompletedExchangeEvidence(batch, running) : null;
+      if (existing) {
         await mutateMassRenewalBatch(batch.batchId, current => {
           const item = current.items?.find(entry => Number(entry.index) === Number(running.index));
           if (!item || !['running', 'retrying'].includes(String(item.status || ''))) return { changed: false };
           item.status = 'success'; item.stage = 'complete'; item.newInventoryId = String(existing.inventoryId || running.newAdId); item.publicAvailabilityPending = publicAvailabilityPending(existing); item.completedAt = new Date().toISOString(); touchMassRenewalItemProgress(item, item.completedAt); current.currentIndex = null;
           return { changed: true };
         });
-        queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batch.batchId)).catch(() => {}); });
+        queueMicrotaskFn(() => { void startNextMassRenewalItem(batch.batchId).catch(() => {}); });
         return getMassRenewalBatchStatus();
       }
     }
@@ -527,11 +587,12 @@ async function resumeMassRenewalBatch() {
     await mutateMassRenewalBatch(batch.batchId, current => {
       const item = current.items?.find(entry => Number(entry.index) === Number(running.index));
       if (!item || !['running', 'retrying'].includes(String(item.status || ''))) return { changed: false };
-      item.status = 'needs-review'; item.stage = 'recovery-session-missing'; item.lastError = 'Der Einzelvorgang konnte nach dem Neustart nicht eindeutig fortgesetzt werden.'; item.completedAt = new Date().toISOString(); touchMassRenewalItemProgress(item, item.completedAt); current.currentIndex = null; applyTerminalFailureStop(current, item);
+      item.status = 'needs-review'; item.stage = 'recovery-session-missing'; item.lastError = 'Der Einzelvorgang konnte nach dem Neustart nicht eindeutig fortgesetzt werden. Kein erneutes Neu-Inserieren ohne eindeutige Zuordnung.'; item.completedAt = new Date().toISOString(); touchMassRenewalItemProgress(item, item.completedAt); current.currentIndex = null;
+      applyTerminalFailureStop(current, item);
       return { changed: true };
     });
   }
-  queueMicrotaskFn(() => { void withAutonomousAdmission('mass-renewal-next-item', () => startNextMassRenewalItem(batch.batchId)).catch(() => {}); });
+  queueMicrotaskFn(() => { void startNextMassRenewalItem(batch.batchId).catch(() => {}); });
   return getMassRenewalBatchStatus();
 }
 

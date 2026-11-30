@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "version": "2.0.9.0",
+  "issue": 232,
+  "step": "S11",
+  "directBasis": "2.0.8.0",
+  "sourceCommit": "c1afce60ec11b5eb4237cb9e50ff336b5508d823",
+  "archiveSha256": "2b0af0e08abd3ae6de1f3e6b226adf1faf62fb0478f86463f776f75ef9bbf922",
+  "runtimeChanges": [
+    {
+      "path": "manifest.json",
+      "before": "1f9d339e6137e7e5621ad6032abbfadd54a25b3a",
+      "after": "06c4b94ce149cddf335aa7c2e0ab5b15a14f9fba"
+    },
+    {
+      "path": "src/background/background.js",
+      "before": "4b20fda2e41e952610180a71bc249909772110e4",
+      "after": "eb58b52b993048abae52b11ae3eb4763342b9b0d"
+    },
+    {
+      "path": "src/background/services/diagnostic-correlation-service.js",
+      "before": null,
+      "after": "20d34540ce17244359310997b09ba12ad54881ce"
+    },
+    {
+      "path": "src/background/services/listing-url-evidence-service.js",
+      "before": null,
+      "after": "f9af29aa563a2eec17a5453e73a5ee8a5e3273bc"
+    }
+  ],
+  "addedRuntime": [
+    "src/background/services/diagnostic-correlation-service.js",
+    "src/background/services/listing-url-evidence-service.js"
+  ],
+  "removedRuntime": [],
+  "backgroundBudget": {
+    "chars": 190753,
+    "bytes": 190881,
+    "lines": 3197
+  },
+  "replacementWitnesses": [
+    {
+      "original": "tests/kar175-diagnostic-correlation.cjs",
+      "module": "src/background/services/diagnostic-correlation-service.js",
+      "witness": "tests/kar232-diagnostic-correlation.cjs"
+    },
+    {
+      "original": "tests/kar175-listing-url-evidence.cjs",
+      "module": "src/background/services/listing-url-evidence-service.js",
+      "witness": "tests/kar232-listing-url-evidence.cjs"
+    }
+  ],
+  "publicFunctionDelta": 6,
+  "performance": {
+    "status": "pending",
+    "baseline": "2.0.8.0",
+    "candidate": "2.0.9.0",
+    "mode": "fast",
+    "comparison": "matched native Fast-3 per hardware line; no unresolved regression"
+  }
+}

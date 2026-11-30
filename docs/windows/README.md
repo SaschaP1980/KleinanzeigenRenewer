@@ -1,4 +1,6 @@
-# Windows updater and Native Messaging documentation
+# Historical 1.x Windows updater and Native Messaging documentation
+
+**Generation 2.0:** These documents are retained for historical provenance only. The updater and NativeHost are excluded from Generation 2.0 under KAR-208; use the verified manual Chrome ZIP installation guidance in the [product README](../../README.md). Do not apply these historical setup or IPC instructions to 2.x.
 
 ## For users
 
