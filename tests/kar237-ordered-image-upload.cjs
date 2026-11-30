@@ -97,7 +97,9 @@ async function scenario(source, config = {}) {
   const module = { exports: {} };
   const VirtualDate = { now: () => time };
   // Only the pinned, reviewed upload module is loaded; all browser primitives are local fixtures.
-  new Function('globalThis','module','document','MutationObserver','DataTransfer','Event','File','Blob','Date','setTimeout','clearTimeout','atob','URL', source)(
+  const params=['globalThis','module','document','MutationObserver','DataTransfer','Event','File','Blob','Date','setTimeout','clearTimeout','atob','URL'];
+  const compile=typeof require==='function' ? require('node:vm').compileFunction(source,params,{filename:require('node:path').resolve(__dirname,'../src/content/template-image-upload.js')}) : new Function(...params,source);
+  compile(
     world, module, doc, config.noObserver ? undefined : Observer, Transfer, FakeEvent, FakeFile, FakeBlob, VirtualDate, schedule, cancel, decode, FakeURL);
   for (let i=0;i<(config.existing||0);i++) { serverCount++; previews.push(makePreview()); }
   const api = module.exports.create({
@@ -217,7 +219,8 @@ module.exports={scenario,characterize};
 if(typeof require!=='undefined' && require.main===module){
   const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
   const source=fs.readFileSync(path.join(__dirname,'../src/content/template-image-upload.js'),'utf8');
-  characterize(source,assert,process.argv.includes('--event'),process.argv.includes('--prefetch')).then(result=>{
+  const baseline=process.argv.includes('--baseline'), eventOnly=process.argv.includes('--event')&&!process.argv.includes('--prefetch');
+  characterize(source,assert,!baseline,!baseline&&!eventOnly).then(result=>{
     console.log(JSON.stringify(result));console.log('PASS KAR-237 '+result.cases.length+' deterministic public upload contracts');
   },error=>{console.error(error);process.exitCode=1;});
 }
