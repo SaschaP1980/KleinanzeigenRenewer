@@ -1,0 +1,128 @@
+name: KAR-237 W4 scoped sealing
+on:
+  push:
+    branches: ['work/KAR-237']
+permissions:
+  contents: write
+  issues: read
+jobs:
+  seal:
+    if: github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-237): scoped W4 seal on exact successor'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Verify exact branch, parent, scope and owner Issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/work/KAR-237
+          test "$(git rev-parse HEAD^)" = 086501f3710b44ee0096074b33adac0d7bf983de
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 418498e0adfbacc5221dce5d3ab5875c9a127bb6
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$(gh api repos/$GITHUB_REPOSITORY/issues/237 --jq '.state')" = open
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = '.github/workflows/kar237-w4-seal.yml'
+          test "$(python3 scripts/product_version.py)" = 2.0.10.0
+          test ! -e release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip
+          test "$(git rev-parse HEAD:src/content/template-image-upload.js)" = 4351840a41040d4387d3d7d279dc8863b63b0fce
+          test "$(git rev-parse HEAD:manifest.json)" = e1ab6378da634ae9101f576d8d96850c96b9690d
+      - name: Install dependencies
+        run: npm ci
+      - name: Package exact A+B and remove temporary workflow
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kar237-ab"
+          /usr/bin/time -p python3 scripts/package.py "$RUNNER_TEMP/kar237-ab"
+          cp "$RUNNER_TEMP/kar237-ab/kleinanzeigen-renewal-chrome-v2.0.10.0.zip" release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip
+          git rm .github/workflows/kar237-w4-seal.yml
+          git add -f release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build(KAR-237): seal 2.0.10.0 Chrome ZIP and retire scoped helper'
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar237-w4-seal.yml' 'release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip' | sort)"
+          /usr/bin/time -p python3 scripts/verify_committed_chrome_zip.py --base-sha 418498e0adfbacc5221dce5d3ab5875c9a127bb6 --report "$RUNNER_TEMP/kar237-ab/parity.json"
+          echo "KAR237_SEAL_HEAD=$(git rev-parse HEAD)"
+          sha256sum release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip
+      - name: Full exact sealed source validation
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -p bash scripts/coverage-gate.sh
+          python3 tests/kar210-baseline-restore.py
+          node tests/kar237-successor-contract.cjs
+          cat coverage/coverage-summary.json
+      - name: Build independently identifiable A-only comparison archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          A="$RUNNER_TEMP/kar237-a-source"
+          OUT="$RUNNER_TEMP/kar237-a"
+          mkdir -p "$OUT"
+          git worktree add --detach "$A" af3f95e92a3c971dbf5838a2b24f7597ceeef7f0
+          cd "$A"
+          test "$(git rev-parse HEAD:src/content/template-image-upload.js)" = f6870a458d327e711992a7ac212348d0203bb0b6
+          node tests/kar237-ordered-image-upload.cjs --event | tee "$OUT/a-focused.txt"
+          # The distinct hotfix-shaped version is an isolated comparison artifact,
+          # not an admitted production successor or an archive in main/release.
+          python3 - <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,'scripts')
+          import product_version as pv
+          meta = {p:json.loads(Path(p).read_text()) for p in pv.META}
+          future = pv.bump_metadata(meta,'hotfix')
+          assert pv.validate_metadata(future)=='2.0.9.1'
+          for path, obj in future.items():
+              Path(path).write_text(json.dumps(obj,indent=2,ensure_ascii=False)+'\n',encoding='utf-8')
+          p=Path('CHANGELOG.md')
+          p.write_text(p.read_text().replace('## v2.0.9.0 —','## v2.0.9.1 — KAR-237 A-only isolated benchmark package (not a release)\n\n- Event confirmation only; no prefetch. Source checkpoint af3f95e92a3c971dbf5838a2b24f7597ceeef7f0. Full production successor acceptance not granted.\n\n## v2.0.9.0 —',1),encoding='utf-8')
+          PY
+          test "$(python3 scripts/product_version.py)" = 2.0.9.1
+          python3 scripts/package.py "$OUT/first"
+          python3 scripts/package.py "$OUT/second"
+          NAME=kleinanzeigen-renewal-chrome-v2.0.9.1.zip
+          cmp "$OUT/first/$NAME" "$OUT/second/$NAME"
+          cp "$OUT/first/$NAME" "$OUT/$NAME"
+          unzip -t "$OUT/$NAME" >/dev/null
+          python3 - "$OUT/$NAME" <<'PY'
+          import json,sys,zipfile,hashlib
+          from pathlib import Path
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              m=json.loads(z.read('manifest.json'))
+              assert m['version']=='2.0.9.1'
+              assert len(z.namelist())==125 and z.testzip() is None
+              assert z.read('src/content/template-image-upload.js')==Path('src/content/template-image-upload.js').read_bytes()
+              assert hashlib.sha256(__import__('base64').b64decode(m['key'])).hexdigest()=='70507977688f3465a60227cd0261bd07d92fad620625cd7ebff8f0856d9c5ed3'
+          PY
+          echo "A-only source=af3f95e92a3c971dbf5838a2b24f7597ceeef7f0; comparison version=2.0.9.1; NOT a release" | tee "$OUT/provenance.txt"
+          sha256sum "$OUT/$NAME" | tee -a "$OUT/provenance.txt"
+          stat -c 'bytes=%s' "$OUT/$NAME" | tee -a "$OUT/provenance.txt"
+      - name: Preserve A-only benchmark package
+        uses: actions/upload-artifact@v4
+        with:
+          name: kar237-a-only-2.0.9.1
+          path: |
+            ${{ runner.temp }}/kar237-a/kleinanzeigen-renewal-chrome-v2.0.9.1.zip
+            ${{ runner.temp }}/kar237-a/provenance.txt
+            ${{ runner.temp }}/kar237-a/a-focused.txt
+          if-no-files-found: error
+          retention-days: 14
+      - name: Guard and push only tested ZIP commit to Work branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 418498e0adfbacc5221dce5d3ab5875c9a127bb6
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/work/KAR-237
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          echo "KAR237_VERIFIED_PUSH=$(git rev-parse HEAD)"
