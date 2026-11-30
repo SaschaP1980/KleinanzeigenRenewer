@@ -62,3 +62,30 @@ Directly compared the donor v1.25.36 source with the current exact background. A
 | Publish-intent authorization | No corresponding owner in current background | Excluded C; donor contains publish-intent journal/update-fence mechanisms. Do not restore. |
 
 Remaining work: explicit successor version/scope/test policy (2.0.9.0), active disposition and public API/coverage reconciliation, evidence-based selection of remaining candidates, full technical gates and native matched performance acceptance. Current Work still identifies as 2.0.8.0 for the unsealed development intermediate; historical version-bound full tests must be updated before full validation; do not build, distribute or install this intermediate as 2.0.8.0. The accepted S10 ZIP remains unchanged.
+
+
+## S11 prospective technical closure and bounded scope (2026-11-30)
+
+The second test-first extraction moves three synchronous listing URL parsers unchanged to the in-process listing-url-evidence service. Baseline test commit b334d63762fb66e94823b5a1ea4a6db60872ff77; [baseline CI 46309643293](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46309643293), 51/51; [post-extraction CI 46309776210](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46309776210), unchanged 51/51 before and after, correlation 12/12 and retained URL/correlation 2/2. One URL parse per call, no new I/O/async/IPC. Exact runtime scope is pinned by KAR232_SUCCESSOR_SCOPE.json and mandatory lineage and disposition tests. S11 source is now 2.0.9.0; earlier intermediate-version caution above is historical. S10 remains immutable.
+
+### Selective D05 decision for the candidate, subject to owner acceptance
+
+D05 explicitly retains useful ownership principles rather than the donor's full partition. The two extracted owners are cohesive read-only/pure responsibilities with bounded characterization. Current entrypoint 190753 JS units / 190881 UTF-8 bytes / 3197 split lines versus S10 196696 / 196824 / 3321; no claim that the historical KAR-175 30% target or <150000/<2500 target is satisfied. No measured tooling ceiling has been established here. Do not equate source size with runtime speed.
+
+The remaining current functions were inspected on the exact candidate. Keep them unchanged for this candidate rather than make unneeded hot-path or authority changes before the owner-requested matched performance comparison.
+
+| Retained current responsibility | Observed coupling and rationale |
+| --- | --- |
+| Inventory capture | downloadInventoryImage (63 lines) performs fetch/blob/decode/hash; saveInventory (51) downloads, commits and broadcasts. Existing repository/image-store ownership; moving the coupled sequence is not needed to restore behavior. |
+| Inventory refresh | checkInventoryOnlineStatus (80), readInventoryRefreshOwnAdsEndDate (60), refreshInventoryRecord (139) bind profile/account, bulk/session state, fresh tab/navigation/connection, persistence and cleanup. Avoid new orchestration until a concrete need. |
+| Public verification | resolveRenewalPublicEvidence (78) calls fresh public URL probing, fresh My Ads lookup and diagnostic logging; retain existing verification and evidence boundaries. |
+| Phase 1 retry | restartRenewalPhase1Attempt (91) coordinates persisted renewal/fill state and owned tab create/update/close, plus shadow-tab registration. Do not re-partition mutation-sensitive retry just for size. |
+| Trash-template publication detection | maybeDetectTrashTemplatePublishedAd (56) uses the in-flight lock, page evidence, mutation callback, fill persistence, registration and notification. Keep established authority and ordering. |
+| Manual navigation | openEditAd (11), openReadOnlyAd (54) use actual tab/window operations, inventory, logging and navigation wait; no independent new product capability from relocation. |
+| Publish-intent authorization | Excluded updater-linked C; not reinstated. |
+
+These are explicit selective-scope decisions, not assertions that remaining historical refactor targets are completed. If the owner wants broader size reduction, characterize each additional responsibility and repeat full gates and matched benchmark on the final candidate. No legacy issue closure; S13 remains last. The KAR-183 tooltip remains unchanged (optional config-only candidate); historical technical names/slug/KAR prefix remain intact. S11 applies already approved current documentation branding only, not the full separate KAR-183 metadata audit.
+
+### Exact prospective full gates
+
+First full audit 46310442353 RED due to old URL owner loading and obsolete module count; retained assertions rebound to exact S11 owner without production runtime changes. Corrected [46310764833](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46310764833) at 28a1b3e75cc19b008712b489259be2096f85c551, jobs 141496388888 and 141496999682 GREEN. Historical source identity, full mandatory runtime/safety/build, all six new public functions covered (831/831, 100%), 46.69% lines and 26.93% branches; background 45.27%/26.65%, all other measured area percentages equal S10. 104/104 runtime modules reachable, no missing dependencies or cycles. KAR-167, KAR-174 and KAR-170 GREEN (64 resources, 428 historical documentation sections). Two prospective Chrome packages and official build byte-identical. ZIP 810231 bytes, 125 entries, SHA-256 36d886e92d478c468a4fd2aefe05531d7dfa1d205dde29f1f4b4c9ca6f918fc1; Git blob 526bb446dd47837efd01e21965a554a3e4305ac8 verified from complete CI transfer. Only this verified Chrome ZIP is committed; no source ZIP or Release publication. Temporary workflow removed. Final exact Work PR and packaged Chromium E2E still required; native matched Fast-3 remains pending. No claim of performance parity or native acceptance.
