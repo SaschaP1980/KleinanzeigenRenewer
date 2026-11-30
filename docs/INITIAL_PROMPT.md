@@ -10,13 +10,11 @@ Root `README.md` is the enduring product overview; root `CHANGELOG.md` owns vers
 
 ## 2. Stage 1 — compact read-only project bootstrap
 
-Always perform Stage 1 on entry; this file is the compact mandatory core. Full applicable policies load in Stage 2.
+Always perform Stage 1 on entry; this is the mandatory compact core. Stage 2 loads full applicable policies.
 
 ### W4 execution discipline (KAR-243)
 
-**Pin main before reading the prompt.** For a main URL, get the exact main ref then pinned file; emit each immutable document once per SHA/path. If URL-first already read, compare actual blob SHA or exact content before re-emitting; only repeat full output on mismatch/unverified identity. Read pinned manifest.json/package.json, emit only version/necessary identity. No stale cache, raw connector envelopes or duplicate payloads.
-
-Project inside orchestration before model output. Use this recipe or equivalent semantics (no extra file read); invoke only GitHub read operations.
+**Pin main before reading the prompt:** main ref, then exact-SHA file. Emit each immutable document once per SHA/path. If URL-first already read, compare blob SHA or exact content; repeat full output only on mismatch/unverified identity. Pinned manifest/package: version and necessary identity only. No raw connector envelopes or duplicate payloads. Project inside orchestration using this recipe or equivalent, not another file read. GitHub reads only.
 
 ~~~javascript
 // KAR_STAGE1_W4
@@ -25,15 +23,16 @@ const issuePage=xs=>xs.filter(i=>!i.pull_request).map(i=>[
   i.number,i.title,(i.labels??[]).map(l=>typeof l==='string'?l:l.name)
     .filter(l=>/^(priority:|epic\b)/i.test(l)),i.status?.name??null,
   i.parent_issue_url??null,i.sub_issues_summary?.total??null,i.milestone?.number??null]);
+const root='https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer/issues/';
+function one(a,p){const f=a.filter(x=>x.startsWith(p));
+  if(f.length!==1||!f[0].slice(p.length).trim())throw Error('missing/ambiguous '+p);
+  return f[0].slice(p.length)}
 function checkpoint(c,n,id){
-  const root='https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer/issues/';
   const lines=c.body.split(/\r?\n/),mark='<!-- KAR-ROLLING-COMMENT -->';
   const end=lines.indexOf('### Chat origin'),h=lines.slice(0,end);
   if(c.id!==id||c.issue_url!==root+n||lines[0]!==mark||
      lines.filter(x=>x===mark).length!==1||end<0)throw Error('canonical identity');
-  function field(k){const pre='**'+k+':** ',a=h.filter(x=>x.startsWith(pre));
-    if(a.length!==1||!a[0].slice(pre.length).trim())throw Error('missing/ambiguous '+k);
-    return a[0].slice(pre.length);}
+  const field=k=>one(h,'**'+k+':** ');
   if(field('Canonical comment ID')!==String(id)||
     field('Issue')!=='[KAR-'+n+'](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/'+n+')')
     throw Error('canonical issue/comment mismatch');
@@ -42,9 +41,8 @@ function checkpoint(c,n,id){
 }
 function locator(c){
   const a=c.body.split(/\r?\n/),mark='<!-- KAR-LAST-WORK-LOCATOR -->';
-  if(c.id!==7277324909||c.issue_url!=='https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer/issues/243'||a[0]!==mark||a.filter(x=>x===mark).length!==1||!a.includes('## KAR last-work locator — schema 1'))throw Error('locator identity');
-  const flags=['Latest substantive','Latest completed','Unfinished overflow','Unresolved'].map(k=>{
-    const f=a.filter(x=>x.startsWith('- '+k+': '));if(f.length!==1||!f[0].split(': ').slice(1).join(': ').trim())throw Error('locator flag '+k);return f[0]});
+  if(c.id!==7277324909||c.issue_url!==root+243||a[0]!==mark||a.filter(x=>x===mark).length!==1||!a.includes('## KAR last-work locator — schema 1'))throw Error('locator identity');
+  const flags=['Latest substantive','Latest completed','Unfinished overflow','Unresolved'].map(k=>'- '+k+': '+one(a,'- '+k+': '));
   const rows=a.filter(x=>/^\| (Latest completed|Unfinished) —/.test(x));
   if(rows.filter(x=>x.startsWith('| Latest completed —')).length!==1||rows.length>6)throw Error('locator rows');
   return [...flags,...rows];
@@ -59,20 +57,20 @@ async function take(id,call,project){
 function wire(rows){const o={rows,b:0};for(;;){const s=JSON.stringify(o),n=B(s);if(n===o.b)return s;o.b=n}}
 ~~~
 
-Use take once per logical read and wire(rows) as sole text output; m = [resource/attempt, status, backend payload bytes, serialized connector bytes, call ms], b = exact UTF-8 bytes of emitted JSON including ledger/b. Failed bytes unknown, not zero. Separate fetch/projection errors; measure parallel block times and first-to-last fetch wall time. One dedicated prompt block; other blocks normally <=4 reads and about 4500 bytes. Size pages/projections before emission; use smaller complete blocks/pages if larger. Never omit required evidence to meet a budget or silently truncate; count clipping/retries/errors and missing metrics as deviations.
+Use take per read; emit only wire(rows). m = [resource/attempt,status,backend payload bytes,serialized connector bytes,call ms]; b = UTF-8 bytes of entire emitted JSON including ledger/b. Failed bytes unknown; distinguish fetch/projection errors. Measure parallel block times and first-to-last fetch wall time. Dedicated prompt block; others normally <=4 reads/~4500 bytes. Size projections/pages before emission; split larger complete evidence. Never omit required evidence to meet a budget or silently truncate. Count clipping/retries/errors/missing metrics.
 
 ### Ordered live read set
 
-Use qualified raw GET paths below under https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer or verified equivalent; file reads at exact SHA:
-1. git/ref/heads/main, pinned INITIAL_PROMPT.md, manifest.json, package.json as above.
-2. issues?state=open&per_page=100&page=N: compact open Issue registry via issuePage (number/title/priority/Epic/native status/relationships). Exclude PR records; raw status.name, unknown stays unknown. Paginate required lists until complete (count raw rows before filtering). pulls?state=open&per_page=100&page=N and branches?per_page=100&page=N: complete branch inventory covers Work refs; no second Work query. Project exact branch/PR/head/base/state/draft/merge and relevant relationships.
-3. actions/runs?branch=main&per_page=8: exact-main KAR CI, relevant active/recent runs (ID/head/state/conclusion/UTC); page/search if needed, not logs. git/matching-refs/tags (not rejected tags endpoint); releases?per_page=100&page=N and releases/latest: compact tag/ref/release identities; distinguish source version/tag/most recently published Release/GitHub Latest. No assets, PR diffs or unrelated tag peeling; resolve exact tag/commit if decision requires.
-4. [Last-work locator](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909): issues/comments/7277324909, use locator above (Issue 243, marker, schema, flags and bounded rows); verify links and latest pointers against rows and live registry/ref/PR/CI/commit/release evidence. Reuse retrieved entries/runs. For closed pointers use issues/N; canonical comment issues/comments/ID via checkpoint above plus necessary evidence lines; pulls/N, actions/runs/ID or exact commit/release only for missing proof. Never emit complete Rolling Comments in routine Stage 1. Canonical actual evidence overrides locator/stale comment fields. Recency = verified substantive checkpoint UTC, not heartbeat, updated_at, newest number/commit, status/priority edits or ref existence. Report latest substantive task, latest completed work and any unfinished/interrupted work separately: task/link, UTC checkpoint, actual lifecycle/acceptance, version/exact SHA/ref, blocker and next action; publication separate. No routine HOWTO read: [locator validation and maintenance](GITHUB_HOWTO.md#last-work-locator-kar-243) for ambiguity/maintenance or Stage 2. Locator is discovery, not acceptance/authorization.
-5. Classify live Work, accepted historical refs, closed publication refs, ambiguous/orphaned refs. A Work ref alone is not active work; absence/closed Issue alone not completion. Unexpected In progress without ref/PR: targeted comments/identity if needed, reuse known Issue metadata. Stale/missing/contradictory/overflow locator or unresolved evidence: targeted then full recovery escalation. If order cannot be established, report uncertainty. Closed history searchable; do not eagerly fetch every closed Issue, every open Issue body, all normative docs, executable contracts or full historical/CI payloads in Stage 1. Refresh mutable state; reuse only verified immutable reads. Never autonomously resume, merge, delete, close or change status.
+Qualified GET paths under https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer (or verified equivalent):
+1. git/ref/heads/main; exact-SHA INITIAL_PROMPT.md, manifest.json, package.json.
+2. issues?state=open&per_page=100&page=N: compact open Issue registry via issuePage. Exclude PR records; raw native status.name, unknown stays unknown. Paginate required lists (raw rows before filtering). pulls?state=open&per_page=100&page=N and branches?per_page=100&page=N: one complete branch inventory covers Work refs. Project identities, exact head/base, state/draft/merge, relevant relationships.
+3. actions/runs?branch=main&per_page=8: exact-main KAR CI/relevant active/recent runs (ID/head/state/conclusion/UTC); page/search if needed, not logs. git/matching-refs/tags (not rejected tags endpoint); releases?per_page=100&page=N, releases/latest: compact identities; distinguish source version/tag/newest published Release/GitHub Latest. No assets, PR diffs or unrelated tag peeling; resolve exact tag/commit if needed.
+4. [Last-work locator](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909): issues/comments/7277324909 via locator above; verify links/latest pointers against rows and live registry/ref/PR/CI/commit/release evidence. Reuse retrieved entries/runs. Closed pointers: issues/N; canonical comment: issues/comments/ID via checkpoint plus necessary evidence lines; pulls/N, actions/runs/ID or exact commit/release for missing proof. Never emit complete Rolling Comments in routine Stage 1. Actual canonical evidence overrides stale fields. Recency = verified substantive checkpoint UTC, not heartbeat, updated_at, newest number/commit, status/priority edits or ref existence. Report latest substantive task, latest completed work and any unfinished/interrupted work separately: task/link, UTC checkpoint, lifecycle/acceptance, version/exact SHA/ref, blocker/next action; publication separate. No routine HOWTO read: [locator validation and maintenance](GITHUB_HOWTO.md#last-work-locator-kar-243) for ambiguity/maintenance or Stage 2. Locator is discovery, not acceptance/authorization.
+5. Classify live Work, historical/closed publication refs, ambiguous/orphaned refs. A Work ref alone is not active work; absence/closed Issue alone not completion. Unexpected In progress without ref/PR: targeted comments/identity if needed, reuse known Issue metadata. Stale/missing/contradictory/overflow locator or unresolved proof: targeted then full recovery escalation. If order cannot be established, report uncertainty. Closed history searchable; do not eagerly fetch every closed Issue, every open Issue body, all normative docs, executable contracts or full historical/CI payloads in Stage 1. Refresh mutable state; reuse only verified immutable reads. Never autonomously resume, merge, delete, close or change status.
 
-**Measurement/acceptance:** ordinary Stage 1 <=25000 UTF-8 bytes prepared (all emitted projection/ledger/extra text including prompt/retries), <=20 logical attempts, zero failed, zero repeated due to clipping, zero clipped blocks, zero duplicate document emissions, zero full Rolling Comment emissions. Targets, never safety caps; justify necessary pagination/escalation. Report attempt counts/results, distinct/full backend vs emitted files/bodies/comments, CI raw logs, backend/serialized/prepared bytes, repeats/clipping, block/first-to-last time, writes. Mark unknown/estimated values; prepared bytes are not actual context or tokens. Three independent fresh-chat trials on integrated SHA; no replay substitutes.
+**Measurement/acceptance:** ordinary Stage 1 <=25000 UTF-8 bytes prepared (all emitted projection/ledger/extra text including prompt/retries), <=20 logical attempts, zero failed, zero repeated due to clipping, zero clipped blocks, zero duplicate document emissions, zero full Rolling Comment emissions. Targets, not safety caps; justify pagination/escalation. Report attempts/results, distinct/full backend vs emitted files/bodies/comments, CI raw logs, backend/serialized/prepared bytes, repeats/clipping, block/first-to-last time, writes. Mark unknown/estimated values; prepared bytes are not actual context or tokens. Three independent fresh-chat trials on integrated SHA; no replay substitutes.
 
-**Initial-Prompt-only request:** stop after Stage 1. Concise state report: main SHA/version, release/tag, compact open Issue table/count/priorities/Epics, classified refs/PR, relevant CI, latest substantive/completed/unfinished work and blockers; short metrics (detailed ledger only on request). No arbitrary backlog selection, status command, repository modification, cleanup, release or implementation. For a concrete task complete the appropriate Stage 2 in the same session; do not require the user to repeat it.
+**Initial-Prompt-only request:** stop after Stage 1. Concise state report: main SHA/version, release/tag, compact Issue table/count/priorities/Epics, classified refs/PR, CI, latest substantive/completed/unfinished work and blockers; short metrics (detailed ledger on request). No arbitrary backlog selection, status command, repository modification, cleanup, release or implementation. For a concrete task complete the appropriate Stage 2 in the same session; do not require repetition.
 
 ## 3. Stage 2 — mandatory task-scoped bootstrap
 
