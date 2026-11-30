@@ -10,15 +10,67 @@ Root `README.md` is the enduring product overview; root `CHANGELOG.md` owns vers
 
 ## 2. Stage 1 — compact read-only project bootstrap
 
-Always perform Stage 1 on entry, including when a concrete task is supplied. This file is the mandatory compact core governance/safety entry point; use its precise Stage 2 routes for the full applicable policies.
+Always perform Stage 1 on entry; this is the mandatory compact core. Stage 2 loads full applicable policies.
 
-1. Read current `main` and pin its exact SHA. Read this file from that SHA. Read `manifest.json` and `package.json` at the pinned SHA; project only the product/npm version and necessary identity metadata.
-2. Fetch a complete paginated **compact open Issue registry**: actual Issue number, title, priority, native status (where available), relevant Epic/relationships. Exclude PR records. Fetch current open PRs, all Work refs (including historical/ambiguous ones), exact head SHAs, recent relevant CI summaries (especially exact-main CI), current tags and Releases. Separate source version, existing tag, most recently published Release and GitHub's Latest designation. Project only needed metadata; do not dump unrelated bodies, full logs or duplicate payloads into context. Use raw REST native status `status.name` for relevant Issues when normalized responses omit it; unknown is not a fabricated status.
-3. Classify live Work, accepted historical references, closed publication refs and ambiguous/orphaned refs using Issue/PR/native status, exact ref and checkpoint evidence. A Work ref alone is not active work, and an absent ref or closed Issue alone is not completion. An open PR with a closed Issue or an In progress Issue with no ref may need targeted inspection; distinguish confirmed historical evidence from unresolved inconsistency. Inspect only enough to classify safely; expand full recovery evidence when ambiguity matters. Do not autonomously resume, merge, delete, close or change statuses.
-4. Read the [last-work locator](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909) and verify its relevant pointers against compact live Issue/ref/PR/CI/commit or release evidence. Report the latest substantive task, latest completed work and any unfinished/interrupted work separately: task/link, last verified checkpoint (UTC), actual lifecycle/acceptance state, version and exact SHA/ref when applicable, blocker and next safe action. The latest published Release is separate. Recency comes from actual substantive task checkpoints, not newest Issue number, updated_at, priority, status-only edits, automated comments, heartbeats, newest commit alone or branch existence. Follow [locator validation and maintenance](GITHUB_HOWTO.md#last-work-locator-kar-243); inspect targeted evidence if the locator is stale, incomplete, missing or contradictory. If order cannot be established, report uncertainty instead of guessing. A locator is discovery, never authorization or acceptance proof.
-5. Keep closed history discoverable via targeted Issue searches/indexes and canonical evidence; do not eagerly fetch every closed Issue, every open Issue body, all normative documents, executable contracts or full historical/CI payloads in Stage 1. Pagination and exact identity checks remain mandatory where required. Refresh mutable state; reuse already verified immutable reads at unchanged SHA within the same context.
+### W4 execution discipline (KAR-243)
 
-**Initial-Prompt-only request:** stop after Stage 1. Return a concise read-only state report: main SHA, product version, release/tag state, open Issue count and relevant priorities/Epics, classified Work/PR state, latest relevant CI, last substantive/completed/unfinished work and readiness or blockers. No arbitrary backlog selection, status command, repository modification, branch cleanup, release or implementation. For a concrete task supplied together with this prompt, complete the appropriate Stage 2 in the same session; do not require the user to repeat the request.
+**Pin main before reading the prompt:** main ref, then exact-SHA file. Emit each immutable document once per SHA/path. If URL-first already read, compare blob SHA or exact content; repeat full output only on mismatch/unverified identity. Pinned manifest/package: version and necessary identity only. No raw connector envelopes or duplicate payloads. Project inside orchestration using this recipe or equivalent, not another file read. GitHub reads only.
+
+~~~javascript
+// KAR_STAGE1_W4
+const B=s=>encodeURIComponent(s).replace(/%[0-9A-F]{2}/g,'x').length;
+const issuePage=xs=>xs.filter(i=>!i.pull_request).map(i=>[
+  i.number,i.title,(i.labels??[]).map(l=>typeof l==='string'?l:l.name)
+    .filter(l=>/^(priority:|epic\b)/i.test(l)),i.status?.name??null,
+  i.parent_issue_url??null,i.sub_issues_summary?.total??null,i.milestone?.number??null]);
+const root='https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer/issues/';
+function one(a,p){const f=a.filter(x=>x.startsWith(p));
+  if(f.length!==1||!f[0].slice(p.length).trim())throw Error('missing/ambiguous '+p);
+  return f[0].slice(p.length)}
+function checkpoint(c,n,id){
+  const lines=c.body.split(/\r?\n/),mark='<!-- KAR-ROLLING-COMMENT -->';
+  const end=lines.indexOf('### Chat origin'),h=lines.slice(0,end);
+  if(c.id!==id||c.issue_url!==root+n||lines[0]!==mark||
+     lines.filter(x=>x===mark).length!==1||end<0)throw Error('canonical identity');
+  const field=k=>one(h,'**'+k+':** ');
+  if(field('Canonical comment ID')!==String(id)||
+    field('Issue')!=='[KAR-'+n+'](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/'+n+')')
+    throw Error('canonical issue/comment mismatch');
+  return [id,...['Agent-State','Current phase','Last safe checkpoint','Next action',
+    'Work branch / exact head','Target version / class'].map(field)];
+}
+function locator(c){
+  const a=c.body.split(/\r?\n/),mark='<!-- KAR-LAST-WORK-LOCATOR -->';
+  if(c.id!==7277324909||c.issue_url!==root+243||a[0]!==mark||a.filter(x=>x===mark).length!==1||!a.includes('## KAR last-work locator — schema 1'))throw Error('locator identity');
+  const flags=['Latest substantive','Latest completed','Unfinished overflow','Unresolved'].map(k=>'- '+k+': '+one(a,'- '+k+': '));
+  const rows=a.filter(x=>/^\| (Latest completed|Unfinished) —/.test(x));
+  if(rows.filter(x=>x.startsWith('| Latest completed —')).length!==1||rows.length>6)throw Error('locator rows');
+  return [...flags,...rows];
+}
+async function take(id,call,project){
+  const t=Date.now();let r;
+  try{r=await call()}catch(e){return {m:[id,'fetch-error',null,null,Date.now()-t],e:String(e.message??e).slice(0,200)}}
+  const p=r?.result?.content??r?.result??r;
+  const m=[id,'ok',B(typeof p==='string'?p:JSON.stringify(p)),B(JSON.stringify(r)),Date.now()-t];
+  try{return {m,d:project(p,r)}}catch(e){m[1]='projection-error';return {m,e:String(e.message??e).slice(0,200)}}
+}
+function wire(rows){const o={rows,b:0};for(;;){const s=JSON.stringify(o),n=B(s);if(n===o.b)return s;o.b=n}}
+~~~
+
+Use take per read; emit only wire(rows). m = [resource/attempt,status,backend payload bytes,serialized connector bytes,call ms]; b = UTF-8 bytes of entire emitted JSON including ledger/b. Failed bytes unknown; distinguish fetch/projection errors. Measure parallel block times and first-to-last fetch wall time. Dedicated prompt block; others normally <=4 reads/~4500 bytes. Size projections/pages before emission; split larger complete evidence. Never omit required evidence to meet a budget or silently truncate. Count clipping/retries/errors/missing metrics.
+
+### Ordered live read set
+
+Qualified GET paths under https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer (or verified equivalent):
+1. git/ref/heads/main; exact-SHA INITIAL_PROMPT.md, manifest.json, package.json.
+2. issues?state=open&per_page=100&page=N: compact open Issue registry via issuePage. Exclude PR records; raw native status.name, unknown stays unknown. Paginate required lists (raw rows before filtering). pulls?state=open&per_page=100&page=N and branches?per_page=100&page=N: one complete branch inventory covers Work refs. Project identities, exact head/base, state/draft/merge, relevant relationships.
+3. actions/runs?branch=main&per_page=8: exact-main KAR CI/relevant active/recent runs (ID/head/state/conclusion/UTC); page/search if needed, not logs. git/matching-refs/tags (not rejected tags endpoint); releases?per_page=100&page=N, releases/latest: compact identities; distinguish source version/tag/newest published Release/GitHub Latest. No assets, PR diffs or unrelated tag peeling; resolve exact tag/commit if needed.
+4. [Last-work locator](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909): issues/comments/7277324909 via locator above; verify links/latest pointers against rows and live registry/ref/PR/CI/commit/release evidence. Reuse retrieved entries/runs. Closed pointers: issues/N; canonical comment: issues/comments/ID via checkpoint plus necessary evidence lines; pulls/N, actions/runs/ID or exact commit/release for missing proof. Never emit complete Rolling Comments in routine Stage 1. Actual canonical evidence overrides stale fields. Recency = verified substantive checkpoint UTC, not heartbeat, updated_at, newest number/commit, status/priority edits or ref existence. Report latest substantive task, latest completed work and any unfinished/interrupted work separately: task/link, UTC checkpoint, lifecycle/acceptance, version/exact SHA/ref, blocker/next action; publication separate. No routine HOWTO read: [locator validation and maintenance](GITHUB_HOWTO.md#last-work-locator-kar-243) for ambiguity/maintenance or Stage 2. Locator is discovery, not acceptance/authorization.
+5. Classify live Work, historical/closed publication refs, ambiguous/orphaned refs. A Work ref alone is not active work; absence/closed Issue alone not completion. Unexpected In progress without ref/PR: targeted comments/identity if needed, reuse known Issue metadata. Stale/missing/contradictory/overflow locator or unresolved proof: targeted then full recovery escalation. If order cannot be established, report uncertainty. Closed history searchable; do not eagerly fetch every closed Issue, every open Issue body, all normative docs, executable contracts or full historical/CI payloads in Stage 1. Refresh mutable state; reuse only verified immutable reads. Never autonomously resume, merge, delete, close or change status.
+
+**Measurement/acceptance:** ordinary Stage 1 <=25000 UTF-8 bytes prepared (all emitted projection/ledger/extra text including prompt/retries), <=20 logical attempts, zero failed, zero repeated due to clipping, zero clipped blocks, zero duplicate document emissions, zero full Rolling Comment emissions. Targets, not safety caps; justify pagination/escalation. Report attempts/results, distinct/full backend vs emitted files/bodies/comments, CI raw logs, backend/serialized/prepared bytes, repeats/clipping, block/first-to-last time, writes. Mark unknown/estimated values; prepared bytes are not actual context or tokens. Three independent fresh-chat trials on integrated SHA; no replay substitutes.
+
+**Initial-Prompt-only request:** stop after Stage 1. Concise state report: main SHA/version, release/tag, compact Issue table/count/priorities/Epics, classified refs/PR, CI, latest substantive/completed/unfinished work and blockers; short metrics (detailed ledger on request). No arbitrary backlog selection, status command, repository modification, cleanup, release or implementation. For a concrete task complete the appropriate Stage 2 in the same session; do not require repetition.
 
 ## 3. Stage 2 — mandatory task-scoped bootstrap
 
