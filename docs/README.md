@@ -1,9 +1,10 @@
 # kleinanzeigen Manager — Documentation map
 
-Use [INITIAL_PROMPT.md](INITIAL_PROMPT.md) as the authoritative new-chat entry point. This index is navigational; it does not replace normative policies, the GitHub Issue backlog or historical evidence.
+Copy the [W5 startup launcher](BOOTSTRAP_START.md) into a new chat before any repository read; [INITIAL_PROMPT.md](INITIAL_PROMPT.md) is the authoritative pinned governance document. This index is navigational; it does not replace normative policies, the GitHub Issue backlog or historical evidence.
 
 ## Canonical architecture, workflow and safety
 
+- [W5 startup launcher](BOOTSTRAP_START.md) — approved exact-blob, measured read-only bootstrap
 - [Initial Prompt](INITIAL_PROMPT.md) — two-stage compact bootstrap, task-scoped loading, last-work continuity and authority order
 - [Project context](PROJECT_CONTEXT.md) — architecture, product identity and safety invariants
 - [Development guidelines](DEVELOPMENT_GUIDELINES.md) — engineering and test-first rules
@@ -45,7 +46,7 @@ Historical QA and Windows documents now have **one canonical location** in `docs
 - [Historical v1.23.x architecture evidence](history/architecture/README.md) — immutable versioned progress/baseline JSON records formerly in the repository root
 - [Documentation relocation evidence](maintenance/DOCS_RELOCATION_MATRIX.md) — full-text canonical paths, compatibility stubs and link decisions
 - [Scripts and workflows S1 audit](maintenance/SCRIPTS_WORKFLOWS_AUDIT.md) — individual owner/usage decisions and safe legacy retirement
-- [Scripts/workflows machine inventory](maintenance/SCRIPT_WORKFLOW_INVENTORY.json) — verified 24 retained scripts and 5 workflows
+- [Scripts/workflows machine inventory](maintenance/SCRIPT_WORKFLOW_INVENTORY.json) — live owned script/workflow inventory
 - [I1 icon/media audit](maintenance/ICON_ASSET_AUDIT.md) — exact 22-file inventory, unchanged runtime icon paths and preserved master artwork
 - [I1 icon asset manifest](maintenance/ICON_ASSET_INVENTORY.json) — original Git blob SHAs, 13 packaged, 7 retained variants and 2 moved masters
 - [Source artwork (PNG masters)](../assets/artwork/README.md) — original high-resolution PNGs, historical filenames and verified image identity
