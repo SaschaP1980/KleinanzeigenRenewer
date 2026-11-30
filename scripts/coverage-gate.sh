@@ -37,6 +37,7 @@ node tests/kar170-documentation-contract.cjs
 # KAR-243: read-only staged bootstrap and last-work discovery contract.
 node tests/kar243-bootstrap-contract.cjs
 node tests/kar243-bootstrap-execution-contract.cjs
+node tests/kar243-bootstrap-w5.cjs
 node scripts/v12319-coverage-report.cjs "$raw" coverage
 node scripts/v12319-architecture-audit.cjs >/dev/null
 node scripts/coverage-no-regression.cjs

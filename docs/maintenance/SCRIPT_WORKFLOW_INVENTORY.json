@@ -138,6 +138,11 @@
       "path": "scripts/verify_committed_chrome_zip.py",
       "status": "ci-active",
       "evidence": "kar-ci.yml, kar-work-pr.yml and release tests enforce byte-identical committed Chrome ZIP"
+    },
+    {
+      "path": "scripts/kar243-stage1.cjs",
+      "status": "support-standalone",
+      "evidence": "KAR-243 W5 owner-approved blob read-only connector launcher in docs/BOOTSTRAP_START.md; mandatory W4 and W5 executable regression tests in coverage-gate.sh; excluded from Chrome runtime."
     }
   ],
   "workflows": [

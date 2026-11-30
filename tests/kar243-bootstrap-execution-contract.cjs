@@ -1,14 +1,13 @@
 'use strict';
-// KAR-243 W4: actual embedded projection helpers + normative contract.
+// KAR-243 W4: actual shared projection helpers + normative contract.
 // No connector, credentials or runtime dependency; not an LLM execution test.
-async function check(initial, how, gate) {
+async function check(initial, how, gate, api) {
   let n=0;
   const ok=(v,msg)=>{if(!v)throw Error(msg);n++};
   const eq=(a,b,msg)=>ok(JSON.stringify(a)===JSON.stringify(b),msg);
   const s=initial.split('## 2. Stage 1')[1]?.split('## 3. Stage 2')[0]||'';
-  const helper=s.match(/~~~javascript\n\/\/ KAR_STAGE1_W4\n([\s\S]*?)\n~~~/);
-  ok(helper,'W4 embedded bounded read/projection helper missing');
-  const {B,issuePage,checkpoint,locator,take,wire}=new Function(helper[1]+'\nreturn {B,issuePage,checkpoint,locator,take,wire};')();
+  ok(api&&['B','issuePage','checkpoint','locator','take','wire'].every(k=>typeof api[k]==='function'),'W4 shared bounded read/projection helper missing');
+  const {B,issuePage,checkpoint,locator,take,wire}=api;
   eq(B('Aä😀'),7,'UTF-8 length, not JS code units');
   const large='PRIVATE_BODY_SENTINEL'.repeat(10000);
   const page=issuePage([{number:42,title:'[KAR-42] Test',labels:[{name:'priority: high'},{name:'epic: X'},{name:'unrelated'}],status:{name:'In progress'},body:large,parent_issue_url:'parent',sub_issues_summary:{total:2},milestone:{number:3}},{number:43,pull_request:{},body:large},{number:44,title:'Unknown',labels:[],body:large}]);
@@ -58,7 +57,7 @@ module.exports={check};
 if(require.main===module){
   const fs=require('node:fs'),path=require('node:path');
   const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
-  check(read('docs/INITIAL_PROMPT.md'),read('docs/GITHUB_HOWTO.md'),read('scripts/coverage-gate.sh'))
+  check(read('docs/INITIAL_PROMPT.md'),read('docs/GITHUB_HOWTO.md'),read('scripts/coverage-gate.sh'),require('../scripts/kar243-stage1.cjs'))
     .then(n=>console.log('PASS KAR-243 W4 '+n+' projection and execution-contract assertions'))
     .catch(e=>{console.error(e);process.exitCode=1});
 }

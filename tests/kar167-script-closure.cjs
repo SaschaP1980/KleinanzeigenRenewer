@@ -9,12 +9,13 @@ const inventory = JSON.parse(fs.readFileSync(abs('docs/maintenance/SCRIPT_WORKFL
 assert.equal(inventory.schema, 1);
 assert.equal(inventory.issue, 167);
 // KAR-210 adds one owned, shared version-policy script; retain all S1 entries.
-assert.equal(inventory.scripts.length, 27, 'Retain all 26 reviewed scripts plus the KAR-234 restricted status handler');
+assert.equal(inventory.scripts.length, 28, 'Retain all 27 reviewed scripts plus the KAR-243 W5 Stage-1 runner');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar213-upgrade-preflight.cjs')?.status, 'support-standalone', 'S03 preflight must remain separately owned and outside the Chrome runtime');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/product_version.py')?.status, 'ci-active',
   'KAR-210 version policy must have an explicit active CI owner');
 assert.equal(inventory.workflows.length, 8, 'All seven prior workflows and the KAR-234 restricted status workflow are registered');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar_issue_status.py')?.status, 'ci-active');
+assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar243-stage1.cjs')?.status, 'support-standalone');
 assert.equal(inventory.workflows.find(s => s.path === '.github/workflows/kar-issue-status.yml')?.status, 'ci-active');
 assert.ok(fs.existsSync(abs('scripts/README.md')), 'scripts/ consumer index missing');
 const actualScripts = fs.readdirSync(abs('scripts'), {withFileTypes:true})
