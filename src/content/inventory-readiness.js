@@ -63,6 +63,7 @@
     let safetyTimer = null;
     let deadlineTimer = null;
     let observer = null;
+    let readinessChecks = 0, mutationWakeups = 0, fallbackWakeups = 0, observerAttached = false;
 
     return new Promise((resolve, reject) => {
       const cleanup = () => {
@@ -76,7 +77,7 @@
         if (settled) return;
         settled = true;
         cleanup();
-        resolve({ ...snapshot, readinessWaitMs: Date.now() - started });
+        resolve({ ...snapshot, readinessWaitMs: Date.now() - started, ...(rosterScan ? { readinessChecks, mutationWakeups, fallbackWakeups, observerAttached } : {}) });
       };
       const finishReject = error => {
         if (settled) return;
@@ -85,8 +86,11 @@
         reject(error);
       };
       const onPageHide = () => finishReject(new Error('Bestandsprüfung durch Dokumentwechsel abgebrochen.'));
-      const scheduleCheck = () => {
-        if (settled || checkQueued) return;
+      const scheduleCheck = source => {
+        if (settled) return;
+        if (Array.isArray(source)) mutationWakeups++;
+        else if (source === 'fallback') fallbackWakeups++;
+        if (checkQueued) return;
         checkQueued = true;
         queueMicrotask(() => { checkQueued = false; safeCheck(); });
       };
@@ -98,12 +102,11 @@
           finishReject(error);
           return;
         }
-        const listings = scanListings();
+        readinessChecks++;
+        const evidence = rosterScan ? {} : null;
+        const listings = rosterScan ? scanListings(document, evidence) : scanListings();
         lastSnapshot = currentMyAdsStatusSnapshot(listings);
-        if (rosterScan) {
-          const rawIds = [...document.querySelectorAll('[data-testid="ad-card"][data-adid]')].map(card => String(card.getAttribute('data-adid') || '').trim());
-          lastSnapshot.duplicateExplicitIds = rawIds.some(id => !/^\d+$/.test(id)) || new Set(rawIds).size !== rawIds.length;
-        }
+        if (rosterScan) lastSnapshot.duplicateExplicitIds = evidence.duplicateExplicitIds === true;
         lastEvaluation = MyAdsReadiness.evaluateMyAdsReadiness(lastSnapshot, { expectedProfileName, expectedOnline, rosterScan });
         if (lastEvaluation.state === 'invalid') {
           finishReject(readinessError(lastEvaluation, undefined, lastSnapshot, expectedOnline));
@@ -143,9 +146,12 @@
         try {
           observer = new Observer(scheduleCheck);
           observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-disabled', 'disabled', 'href', 'data-adid', 'aria-current', 'data-testid'] });
+          observerAttached = true;
         } catch { observer?.disconnect?.(); observer = null; }
       }
-      safetyTimer = setInterval(scheduleCheck, rosterScan ? Math.min(MY_ADS_SAFETY_RECHECK_MS, rosterScan.expectedPage === 1 ? 500 : 250) : MY_ADS_SAFETY_RECHECK_MS);
+      safetyTimer = rosterScan
+        ? setInterval(() => scheduleCheck('fallback'), Math.min(MY_ADS_SAFETY_RECHECK_MS, rosterScan.expectedPage === 1 ? 500 : 250))
+        : setInterval(scheduleCheck, MY_ADS_SAFETY_RECHECK_MS);
       deadlineTimer = setTimeout(scheduleCheck, Math.max(1, deadline - Date.now()));
       safeCheck();
     });

@@ -38,8 +38,8 @@
     const page = optionalNonNegativeInteger(status.currentPage);
     const expectedPage = rosterScan ? rosterScan.expectedPage : 1;
     if (!Number.isInteger(expectedPage) || expectedPage < 1) return { state: 'invalid', reasonCode: 'invalid-expected-page', reason: 'Ungültige erwartete Bestandsseite.' };
-    if (rosterScan && expectedPage > 1 && page === expectedPage - 1) return { state: 'waiting', reasonCode: 'page-transition-pending', reason: 'Die nächste Bestandsseite wird noch geladen.' };
-    if (page !== expectedPage) {
+    const transitionPending = Boolean(rosterScan && expectedPage > 1 && page === expectedPage - 1);
+    if (page !== expectedPage && !transitionPending) {
       return { state: 'invalid', reasonCode: 'wrong-page', reason: `Der frische „Meine Anzeigen“-Tab muss auf Seite 1 stehen${page ? ` (erkannt: Seite ${page})` : ''}.` };
     }
 
@@ -52,6 +52,8 @@
     if (expectedProfile && actualProfile !== expectedProfile) {
       return { state: 'invalid', reasonCode: 'wrong-profile', reason: `Das angemeldete Kleinanzeigen-Konto „${actualProfileRaw}“ stimmt nicht mit dem ausgewählten Inventarprofil „${normalizeText(expectedProfileName)}“ überein.` };
     }
+
+    if (transitionPending) return { state: 'waiting', reasonCode: 'page-transition-pending', reason: 'Die nächste Bestandsseite wird noch geladen.' };
 
     const online = optionalNonNegativeInteger(status.expectedOnline);
     if (online === null) {
@@ -88,11 +90,14 @@
       if (!Array.isArray(prior) || new Set(prior).size !== prior.length || prior.some(id => typeof id !== 'string' || !/^\d+$/.test(id))) {
         return { state: 'invalid', reasonCode: 'invalid-prior-roster', reason: 'Ungültiger bisheriger Bestandsnachweis.' };
       }
+      const priorSet = new Set(prior);
       if (!Array.isArray(ids) || ids.length !== listingCount || ids.some(id => typeof id !== 'string' || !/^\d+$/.test(id)) ||
-          new Set(ids).size !== ids.length || status.duplicateExplicitIds === true || ids.some(id => prior.includes(id))) {
+          new Set(ids).size !== ids.length || status.duplicateExplicitIds === true || ids.some(id => priorSet.has(id))) {
         return waiting('roster-ids-inconsistent', 'Anzeigen-IDs sind noch nicht eindeutig oder stammen von einer bereits geprüften Seite.');
       }
       const accumulated = prior.length + ids.length;
+      const total = optionalNonNegativeInteger(status.totalAccountAds);
+      if (total !== null && online > total) return waiting('roster-count-contradiction', 'Der Online-Zähler widerspricht dem Gesamtbestand.');
       if (typeof status.hasNext !== 'boolean' || (expectedPage > 1 && !ids.length) ||
           accumulated > online || (hasNext ? accumulated >= online || !ids.length : accumulated !== online)) {
         return waiting('roster-coverage-inconsistent', 'Anzeigenzahl und Seitennavigation ergeben noch keinen vollständigen Bestandsnachweis.');

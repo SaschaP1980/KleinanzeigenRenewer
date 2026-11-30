@@ -185,7 +185,7 @@
     return false;
   }
 
-  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '') {
+  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '', correlation = {}) {
     const wanted = String(adId || '');
     const ids = new Set();
     const pages = [];
@@ -209,6 +209,7 @@
       const listings = snapshot.listings;
       for (const id of snapshot.listingIds) ids.add(id);
       pages.push({ page, fingerprint: snapshot.pageFingerprint, listingCount: listings.length });
+      diagnostic('RENEWAL_MY_ADS_ROSTER_PAGE_READY', { page, listingCount: listings.length, onlineCount, scannedCount: ids.size, hasNext: snapshot.hasNext, readinessWaitMs: snapshot.readinessWaitMs ?? null, readinessChecks: snapshot.readinessChecks ?? null, mutationWakeups: snapshot.mutationWakeups ?? null, fallbackWakeups: snapshot.fallbackWakeups ?? null, observerAttached: snapshot.observerAttached === true }, 'info', correlation);
       const listing = wanted && listings.find(item => String(item.adId) === wanted);
       if (listing) return { found: true, listing, page, pagesScanned: pages.length, pages, profileName };
       const next = nextPageButton();
@@ -223,7 +224,7 @@
   }
 
   async function snapshotOwnAdRoster(correlation = {}, { expectedProfileName = '' } = {}) {
-    const scan = await scanOwnAdsAcrossPages('', expectedProfileName);
+    const scan = await scanOwnAdsAcrossPages('', expectedProfileName, correlation);
     const result = { complete: true, onlineCount: scan.onlineCount, ids: scan.ids, pagesScanned: scan.pagesScanned, pages: scan.pages, profileName: scan.profileName, evidence: 'full-my-ads-pagination-scan' };
     diagnostic('RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED', { complete: true, onlineCount: result.onlineCount, observedIds: result.ids.length, pagesScanned: result.pagesScanned, evidence: result.evidence }, 'info', correlation);
     return result;
@@ -234,7 +235,7 @@
     if (!/^\d+$/.test(wanted)) throw new Error('Quell-Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur aus „Meine Anzeigen“ mit tab=PROJECTS gelöscht werden.');
 
-    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName);
+    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
     if (!scan.found) {
       diagnostic('RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE', { adId: wanted, pagesScanned: scan.pagesScanned }, 'info', correlation);
       return { deleted: false, actionTriggered: false, alreadyAbsentCandidate: true, adId: wanted, pagesScanned: scan.pagesScanned };
@@ -297,7 +298,7 @@
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Anzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS gesucht werden.');
-    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName);
+    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
     if (!scan.found) {
       diagnostic('RENEWAL_MY_ADS_FALLBACK_NOT_FOUND', { adId: wanted, pagesScanned: scan.pagesScanned, expectedAbsent: Boolean(expectedAbsent) }, notFoundSeverity, correlation);
       return { found: false, adId: wanted, pagesScanned: scan.pagesScanned, evidence: 'not-in-my-ads-full-pagination-scan' };
