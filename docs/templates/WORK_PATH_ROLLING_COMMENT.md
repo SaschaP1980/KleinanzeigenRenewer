@@ -29,6 +29,8 @@ Keep one cumulative comment. Do not create replacement status comments.
 
 Update/read back after safe checkpoints, RED/GREEN, failed gates, PR head changes, before long CI waits, after merge and before closure.
 
+After substantive checkpoint/readback, acceptance or safe interruption, maintain the separate [last-work locator](../GITHUB_HOWTO.md#last-work-locator-kar-243) under its ownership and conflict rules. It is discovery only; retain the complete canonical recovery evidence here. Heartbeats alone do not advance substantive recency.
+
 No timer-only Git commits are required. The goal is recoverability: before entering a sequence whose loss would make the next session repeat substantial work, persist a coherent code checkpoint and refresh this comment.
 
 Use `WAITING_FOR_GITHUB` only when an exact queued/running GitHub run is known. Use `BLOCKED` for a real blocker, `STOPPED` when interactive work intentionally pauses, and `COMPLETED` only after the Issue's actual acceptance is satisfied.

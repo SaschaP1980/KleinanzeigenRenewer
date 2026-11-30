@@ -1,5 +1,7 @@
 # KAR Development Guidelines
 
+Follow the [two-stage Initial Prompt](INITIAL_PROMPT.md): compact read-only Stage 1, then mandatory task-scoped Stage 2 before substantive planning or implementation. Load the complete applicable normative, exact-ref, recovery, safety, test and executable contracts. Escalate ambiguous or broad scope to full bootstrap; no compact summary overrides the requirements below.
+
 ## 1. Design baseline
 
 Use Clean Code and SOLID pragmatically.
@@ -134,6 +136,8 @@ Update the **same** comment. Do not create a stream of replacement status commen
 While an authorized development session is **actively executing**, update and read back a heartbeat in the **same** canonical Rolling Comment **at least once every three minutes**, including when no meaningful progress has occurred. Carry forward the verified UTC timestamp, agent-state/phase, exact known GitHub refs/IDs, last safe checkpoint, uncertainties/blockers and the next action. During known CI waits use `WAITING_FOR_GITHUB`, never invent results. The heartbeat cadence does not imply an agent can run unattended when the session has ended; an unattended scheduler requires separate supported configuration and authorization.
 
 In addition to timed heartbeats, **immediately** update and read back that same comment after **every successful meaningful intermediate step that advances the Issue or changes recoverable state**: e.g. Issue/branch/commit/PR/CI/merge/release/cleanup completion, confirmed RED or GREEN, recovered failure, authoritative decision, and new next action. Store the exact result SHA/ID, URL, failure evidence, scope changes and follow-up needed. A heartbeat alone does not replace a milestone checkpoint, and a milestone does not abolish later timed heartbeats. Preserve all real failures and only mark PASS on independently verified evidence. Never create timer-only Git commits.
+
+After a verified substantive checkpoint, acceptance/closure or safe interruption, maintain and read back the separate [last-work locator](GITHUB_HOWTO.md#last-work-locator-kar-243) from canonical evidence (also for authorized non-Issue work). Heartbeat-only and unrelated metadata edits do not advance substantive recency. The locator neither replaces the canonical Rolling Comment nor grants authorization.
 
 
 ### Update points

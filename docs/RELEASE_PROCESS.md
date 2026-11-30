@@ -98,6 +98,8 @@ Compare within the same machine line. Record three item durations, total, averag
 
 ## 8. Release state reconstruction
 
+Stage 1 of the [Initial Prompt](INITIAL_PROMPT.md) reports compact release/tag/CI and last-work state without publication. Before release planning or execution, mandatory Stage 2 loads this full process, applicable safety/quality documents, exact source/tag/assets, executable release/build/CI contracts and actual CI/native acceptance evidence. A locator or compact run summary is not release acceptance. After an authorized verified release checkpoint, update the canonical record and [last-work locator](GITHUB_HOWTO.md#last-work-locator-kar-243); keep last substantive/completed work separate from publication state.
+
 A fresh chat must distinguish:
 
 - source version on `main`;

@@ -1,6 +1,6 @@
 # KAR Project Context, Architecture & Safety
 
-This document captures durable project facts needed by a fresh engineering session. Dynamic state such as current `main`, open/closed Issues, active Work branches, PRs, Actions runs, tags and Releases must always be read live through `docs/INITIAL_PROMPT.md`.
+This document captures durable project facts needed by a fresh engineering session. Dynamic state must be read live through the two-stage [Initial Prompt](INITIAL_PROMPT.md). Stage 1 is compact read-only metadata and continuity discovery; Stage 2 loads full applicable project context, safety/architecture evidence and relevant open/closed Issue history before substantive work. This document remains the full authoritative product/safety context; do not weaken its contracts through selective bootstrap.
 
 ## Product
 
