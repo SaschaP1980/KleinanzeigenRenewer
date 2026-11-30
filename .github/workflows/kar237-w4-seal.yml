@@ -7,7 +7,8 @@ permissions:
   issues: read
 jobs:
   seal:
-    if: github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-237): scoped W4 seal on exact successor'
+    if: >-
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-237): correct W4 workflow YAML and seal'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -25,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-237
-          test "$(git rev-parse HEAD^)" = 086501f3710b44ee0096074b33adac0d7bf983de
+          test "$(git rev-parse HEAD^)" = 018f1faab4c95821c31a55a0352579a3f33a649c
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 418498e0adfbacc5221dce5d3ab5875c9a127bb6
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           test "$(gh api repos/$GITHUB_REPOSITORY/issues/237 --jq '.state')" = open
