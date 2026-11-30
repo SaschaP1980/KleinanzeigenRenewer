@@ -1,8 +1,8 @@
 'use strict';
 // KAR-250 W3: actual public delete operation, synthetic document and virtual timers; no network.
 function fixture(source, opts={}) {
-  const {delay=70,mode='active',initial=null,variant='valid',events=[],openerThrows=false,finalThrows=false}=opts;
-  let now=0,id=0,opens=0,finals=0,finalAt=null,profile='Owner',page=1,projects=true,cardId='100',rootPresent=true,toast=false;
+  const {delay=70,mode='active',initial=null,variant='valid',events=[],openerThrows=false,finalThrows=false,hideOnOpen=false,hideOnFinal=false}=opts;
+  let now=0,id=0,opens=0,finals=0,finalAt=null,profile='Owner',page=1,projects=true,cardId='100',rootPresent=true,toast=false,observerAtOpen=0;
   const timers=new Map(),observers=new Set(),listeners=new Set(),logs=[];
   const set=(fn,ms,repeat=false,external=false)=>{const key=++id;timers.set(key,{fn,at:now+Number(ms),ms:Number(ms),repeat,external});return key;};
   const clear=key=>timers.delete(key);
@@ -13,23 +13,23 @@ function fixture(source, opts={}) {
   let dialogs=[];
   function emit(){for(const o of [...observers]){const records=[{type:'childList',target:document.body,addedNodes:dialogs,removedNodes:[]}];o.fn(records);o.fn(records);o.fn(records);}}
   function makeDialog(kind){
-    const button={textContent:kind==='wrong-button'?'Nein':'Ja, Anzeige löschen',disabled:kind==='disabled',click(){finals++;finalAt=now;if(finalThrows)throw Error('fixture final click threw');toast=true;emit();}};
+    const button={textContent:kind==='wrong-button'?'Nein':'Ja, Anzeige löschen',disabled:kind==='disabled',click(){finals++;finalAt=now;if(finalThrows)throw Error('fixture final click threw');if(hideOnFinal)for(const fn of [...listeners])fn();toast=true;dialogs=[];emit();}};
     const title={textContent:kind==='wrong-title'?'Andere Anzeige':'Anzeige löschen'};
     const text=kind==='unrelated'?'Andere Aktion':kind==='incomplete'?'Anzeige löschen':'Anzeige löschen Bist du sicher, dass du die Anzeige löschen möchtest?';
-    const d={textContent:text,querySelector:s=>s==='#delete-container-title'?title:null,querySelectorAll:s=>s==='button#delete-celebration-sbmt'?(kind==='fallback'||kind==='multiple-fallback'||kind==='missing-control'?[]:kind==='multiple-primary'?[button,button]:[button]):s==='button'?(kind==='missing-control'?[]:kind==='multiple-fallback'?[button,button]:[button]):[],contains:n=>n===button||n===title};
+    const d={textContent:text,hidden:kind==='hidden',getAttribute:k=>k==='aria-hidden'&&kind==='aria-hidden'?'true':null,querySelector:s=>s==='#delete-container-title'?title:null,querySelectorAll:s=>s==='button#delete-celebration-sbmt'?(kind==='fallback'||kind==='multiple-fallback'||kind==='missing-control'?[]:kind==='multiple-primary'?[button,button]:[button]):s==='button'?(kind==='missing-control'?[]:kind==='multiple-fallback'?[button,button]:[button]):[],contains:n=>n===button||n===title};
     return d;
   }
-  const opener={tagName:'BUTTON',textContent:'Löschen',querySelector:()=>null,click(){opens++;if(openerThrows)throw Error('fixture opener click threw');if(delay!==null){const show=()=>{dialogs=variant==='multiple-dialogs'?[makeDialog('valid'),makeDialog('valid')]:[makeDialog(variant)];emit();};if(delay===0)show();else set(show,delay,false,true);}}};
+  const opener={tagName:'BUTTON',textContent:'Löschen',querySelector:()=>null,click(){opens++;observerAtOpen=observers.size;if(hideOnOpen)for(const fn of [...listeners])fn();if(openerThrows)throw Error('fixture opener click threw');if(delay!==null){const show=()=>{dialogs=variant==='multiple-dialogs'?[makeDialog('valid'),makeDialog('valid')]:[makeDialog(variant)];emit();};if(delay===0)show();else set(show,delay,false,true);}}};
   const root={getAttribute:k=>k==='data-adid'?cardId:null,querySelectorAll:()=>[opener],contains:n=>n===opener};
   const listing={adId:'100',root};
   const document={body:{innerText:''},documentElement:{contains:n=>(rootPresent&&(n===root||n===opener))||dialogs.some(d=>d===n||d.contains(n))},querySelectorAll(s){if(s===selector)return dialogs;if(s.startsWith('[role="status"]'))return toast?[{textContent:'Anzeige wurde gelöscht'}]:[];return [];}};
   if(initial)dialogs=[makeDialog(initial)];
   if(mode!=='none')g.MutationObserver=class{constructor(fn){this.fn=fn;}observe(){if(mode==='throws')throw Error('fixture observer failure');observers.add(this);}disconnect(){observers.delete(this);}};
-  for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.removeCard)rootPresent=false;if(e.hide)for(const fn of [...listeners])fn();if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
+  for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.replaceDocument)document.documentElement={...document.documentElement};if(e.removeCard)rootPresent=false;if(e.hide)for(const fn of [...listeners])fn();if(e.reuseDialog)Object.assign(dialogs[0],makeDialog(e.reuseDialog));if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
   new Function('globalThis','document','location','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask',source)(g,document,location,{now:()=>now},(fn,ms)=>set(fn,ms),clear,(fn,ms)=>set(fn,ms,true),clear,fn=>Promise.resolve().then(fn));
   const ops=g.KRInventoryDeleteOperations.create({MAX_PHASE4_PAGES:3,PAGE_CHANGE_TIMEOUT_MS:1000,sleep:ms=>new Promise(resolve=>set(resolve,ms)),normalize:v=>String(v||'').trim(),normalizeKey:v=>String(v||'').trim().toLowerCase(),diagnostic:(event,details)=>logs.push({event,details}),isMyAdsProjectsUrl:()=>projects,currentPageNumber:()=>page,scanListings:()=>rootPresent?[listing]:[],nextPageButton:()=>null,isDisabledControl:n=>!n||n.disabled===true,detectedProfileName:()=>profile,waitForMyAdsReady:async()=>({currentPage:1,profileName:'Owner',expectedOnline:1,listings:[listing],listingIds:['100'],pageFingerprint:'100',hasNext:false})});
   const run=()=>ops.deleteOwnAdById('100',{operationId:'fixture'},{expectedProfileName:'Owner'});
-  return {run,drive,logs,stats:()=>({now,opens,finals,finalAt,observers:observers.size,listeners:listeners.size,timers:[...timers.values()].filter(t=>!t.external).length})};
+  return {run,drive,logs,stats:()=>({now,opens,finals,finalAt,observerAtOpen,observers:observers.size,listeners:listeners.size,timers:[...timers.values()].filter(t=>!t.external).length})};
 }
 async function run(source){
   const results=[];
@@ -50,6 +50,18 @@ async function run(source){
   await scenario('opener throw remains unknown, not timeout receipt',()=>reject({openerThrows:true}));
   await scenario('final click throw remains unknown, no repeat',()=>reject({finalThrows:true},1,1));
   await scenario('concurrent destructive request cannot open second dialog',async()=>{const f=fixture(source);const a=f.run(),b=f.run();const both=await f.drive(Promise.allSettled([a,b]));const s=f.stats();check(both.filter(x=>x.status==='fulfilled').length===1&&s.opens===1&&s.finals===1,'concurrent request opened or confirmed twice');clean(f);});
+  await scenario('observer is attached before opener and mutation burst coalesces with timing evidence',async()=>{const f=fixture(source);await f.drive(f.run());const s=f.stats(),d=f.logs.find(x=>x.event==='RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION')?.details;check(s.observerAtOpen===1&&d?.recognitionSource==='mutation'&&d.elapsedSinceOpenerMs===70&&d.mutationWakeups===3&&d.checks===2&&d.fallbackWakeups===0&&d.mutationCallbackToCheckMs===0,'observer timing or coalescing not proven');clean(f);});
+  await scenario('preexisting unrelated node cannot be repurposed as current delete dialog',()=>reject({initial:'unrelated',delay:null,events:[{at:70,reuseDialog:'valid'}]}));
+  await scenario('new valid dialog may replace unrelated dialog',()=>positive({initial:'unrelated'},70));
+  await scenario('reject hidden dialog',()=>reject({variant:'hidden'}));
+  await scenario('reject aria-hidden dialog',()=>reject({variant:'aria-hidden'}));
+  await scenario('reject replaced document',()=>reject({events:[{at:30,replaceDocument:true}]}));
+  await scenario('pagehide during opener yields rejection, not timeout',()=>reject({hideOnOpen:true}));
+  await scenario('pagehide during final click yields unknown result, no timeout',()=>reject({hideOnFinal:true},1,1));
+  await scenario('dialog at exact deadline never receives final click',async()=>{const f=fixture(source,{delay:5000});const r=await f.drive(f.run());check(r.outcome==='confirmation-not-triggered'&&f.stats().now===5000&&f.stats().finals===0,'deadline violated');clean(f);});
+  for(const [name,opts] of [['normal success',{}],['timeout',{delay:null}],['opener throw',{openerThrows:true}],['final click throw',{finalThrows:true}]]){
+    await scenario('same document cannot dispatch another opener after '+name,async()=>{const f=fixture(source,opts);await f.drive(Promise.allSettled([f.run()]));const before=f.stats();const second=await f.drive(Promise.allSettled([f.run()]));const after=f.stats();check(second[0].status==='rejected'&&before.opens===1&&after.opens===1&&after.finals===before.finals,'same-document destructive dispatch repeated');clean(f);});
+  }
   return results;
 }
 module.exports=Object.assign(run,{fixture});
