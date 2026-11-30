@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "version": "2.0.10.0",
+  "issue": 237,
+  "directBasis": "2.0.9.0",
+  "sourceCommit": "418498e0adfbacc5221dce5d3ab5875c9a127bb6",
+  "archiveSha256": "36d886e92d478c468a4fd2aefe05531d7dfa1d205dde29f1f4b4c9ca6f918fc1",
+  "aOnlyCommit": "af3f95e92a3c971dbf5838a2b24f7597ceeef7f0",
+  "abCommit": "500927da396f718478cbb099440c2933b4cf7daf",
+  "runtimeChanges": [
+    {
+      "path": "manifest.json",
+      "before": "06c4b94ce149cddf335aa7c2e0ab5b15a14f9fba",
+      "after": "e1ab6378da634ae9101f576d8d96850c96b9690d"
+    },
+    {
+      "path": "src/content/template-image-upload.js",
+      "before": "c0a0a6cb2fda79d4a2e3bd6b161424bba6d556e1",
+      "after": "4351840a41040d4387d3d7d279dc8863b63b0fce"
+    }
+  ],
+  "addedRuntime": [],
+  "removedRuntime": [],
+  "performance": {
+    "status": "pending",
+    "comparison": "matched native baseline/A-only/A+B on each hardware line; no unresolved regression"
+  }
+}
