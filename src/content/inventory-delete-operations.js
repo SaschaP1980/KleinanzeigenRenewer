@@ -152,37 +152,138 @@
     return { button: fallback[0], method: 'exact-text-fallback', reason: null, evidence };
   }
 
-  async function confirmDeleteDialog(adId, correlation = {}) {
-    const started = Date.now();
-    const deadline = started + 5000;
-    let lastDialogCount = 0;
-    while (Date.now() < deadline) {
-      const candidates = [...document.querySelectorAll('[role="dialog"], dialog, [aria-modal="true"]')];
-      lastDialogCount = candidates.length;
-      const dialogs = candidates.filter(dialog => {
-        const text = normalizeKey(dialog.textContent);
-        return text.includes('lösch');
-      });
-      if (dialogs.length > 1) throw new Error('Mehrere Löschdialoge erkannt; Abbruch aus Sicherheitsgründen.');
-      if (dialogs.length === 1) {
-        const resolved = resolveDeleteConfirmation(dialogs[0]);
-        diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMATION_RESOLVED', {
-          adId,
-          method: resolved.method,
-          reason: resolved.reason,
-          evidence: resolved.evidence
-        }, resolved.button ? 'info' : 'warning', correlation);
-        if (!resolved.button) throw new Error('Löschbestätigung ist nicht eindeutig; Abbruch aus Sicherheitsgründen.');
-        resolved.button.click();
-        diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMED', { adId, method: resolved.method }, 'info', correlation);
-        return true;
-      }
-      await sleep(150);
+  const DELETE_DIALOG_SELECTOR = '[role="dialog"], dialog, [aria-modal="true"]';
+  const DELETE_DIALOG_TIMEOUT_MS = 5000;
+  const DELETE_DIALOG_FALLBACK_MS = 150;
+  let deleteRequestActive = false;
+
+  function assertDeleteContext(context) {
+    if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__) {
+      const error = new Error('Kleinanzeigen hat den Zugriff vorübergehend eingeschränkt. Weitere automatisierte Aktionen wurden gestoppt.');
+      error.code = 'KR_PLATFORM_ACCESS_RESTRICTED';
+      throw error;
     }
-    diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT', {
-      adId, waitedMs: Date.now() - started, lastDialogCount, finalConfirmationTriggered: false
-    }, 'warning', correlation);
-    return false;
+    if (!isMyAdsProjectsUrl() || location.href !== context.url || currentPageNumber() !== context.page ||
+        normalizeKey(detectedProfileName(document)) !== normalizeKey(context.profileName) ||
+        document.documentElement !== context.documentRoot || !context.documentRoot.contains(context.listingRoot)) {
+      throw new Error('Löschprüfung: Konto, Seite, Dokument oder Quell-Anzeigenkarte hat sich geändert.');
+    }
+    const currentId = String(context.listingRoot.getAttribute?.('data-adid') || '');
+    if ((context.cardAdId && currentId !== context.adId) || (currentId && currentId !== context.adId) ||
+        (!currentId && !scanListings().some(item => item.root === context.listingRoot && String(item.adId) === context.adId))) {
+      throw new Error('Quell-Anzeigen-ID hat sich während der Löschprüfung geändert.');
+    }
+  }
+
+  function confirmDeleteDialog(adId, correlation, context, opener, onOpen) {
+    // All state is request-local; the document lock also covers the preceding scan.
+    const preexisting = new Set(document.querySelectorAll(DELETE_DIALOG_SELECTOR));
+    const isDeleteDialog = dialog => normalizeKey(dialog.textContent).includes('lösch');
+    if ([...preexisting].some(isDeleteDialog)) throw new Error('Bereits vorhandener Löschdialog; Abbruch aus Sicherheitsgründen.');
+    assertDeleteContext(context);
+    return new Promise((resolve, reject) => {
+      let observer = null, fallbackTimer = null, deadlineTimer = null;
+      let armed = false, settled = false, checkQueued = false, finalAttempted = false;
+      let started = null, deadline = null, lastDialogCount = preexisting.size;
+      let observerAttached = false, checks = 0, mutationWakeups = 0, fallbackWakeups = 0, firstMutationAt = null;
+      const cleanup = () => {
+        observer?.disconnect?.();
+        if (fallbackTimer !== null) clearInterval(fallbackTimer);
+        if (deadlineTimer !== null) clearTimeout(deadlineTimer);
+        globalThis.removeEventListener?.('pagehide', onPageHide);
+      };
+      const settle = (error, value) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (error) reject(error); else resolve(value);
+      };
+      const onPageHide = () => settle(new Error('Löschdialogprüfung durch Dokumentwechsel abgebrochen.'));
+      const timing = source => ({
+        recognitionSource: source, elapsedSinceOpenerMs: Date.now() - started,
+        observerAttached, checks, mutationWakeups, fallbackWakeups,
+        mutationCallbackToCheckMs: source === 'mutation' && firstMutationAt !== null ? Date.now() - firstMutationAt : null
+      });
+      const check = source => {
+        if (!armed || settled || finalAttempted) return;
+        checks++;
+        try {
+          assertDeleteContext(context);
+          if (Date.now() >= deadline) {
+            diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT', {
+              adId, waitedMs: Date.now() - started, lastDialogCount, finalConfirmationTriggered: false, ...timing(source)
+            }, 'warning', correlation);
+            settle(null, false);
+            return;
+          }
+          const candidates = [...document.querySelectorAll(DELETE_DIALOG_SELECTOR)];
+          lastDialogCount = candidates.length;
+          const dialogs = candidates.filter(isDeleteDialog);
+          if (dialogs.length > 1) throw new Error('Mehrere Löschdialoge erkannt; Abbruch aus Sicherheitsgründen.');
+          if (!dialogs.length) return;
+          const dialog = dialogs[0];
+          if (preexisting.has(dialog)) throw new Error('Vor dem Löschklick vorhandener Dialog; Abbruch aus Sicherheitsgründen.');
+          if (!context.documentRoot.contains(dialog) || dialog.hidden === true || dialog.getAttribute?.('aria-hidden') === 'true') {
+            throw new Error('Löschdialog ist nicht eindeutig im aktuellen Dokument verfügbar.');
+          }
+          const resolved = resolveDeleteConfirmation(dialog);
+          diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMATION_RESOLVED', {
+            adId, method: resolved.method, reason: resolved.reason, evidence: resolved.evidence
+          }, resolved.button ? 'info' : 'warning', correlation);
+          // Keep the existing fail-closed resolver: even an intermediate incomplete
+          // delete-looking dialog is rejected, never clicked or silently waited away.
+          if (!resolved.button) throw new Error('Löschbestätigung ist nicht eindeutig; Abbruch aus Sicherheitsgründen.');
+          assertDeleteContext(context);
+          if (Date.now() >= deadline || settled || !context.documentRoot.contains(dialog) ||
+              !dialog.contains(resolved.button) || isDisabledControl(resolved.button)) {
+            throw new Error('Löschbestätigung ist nicht mehr eindeutig im aktuellen Dokument verfügbar.');
+          }
+          const measured = timing(source);
+          // Set the irreversible boundary before click. A throw or pagehide during
+          // dispatch is unknown, never a no-confirmation timeout receipt.
+          finalAttempted = true;
+          resolved.button.click();
+          diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMED', { adId, method: resolved.method }, 'info', correlation);
+          diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION', measured, 'info', correlation);
+          settle(null, true);
+        } catch (error) { settle(error); }
+      };
+      const scheduleMutationCheck = () => {
+        if (!armed || settled || finalAttempted) return;
+        mutationWakeups++;
+        if (checkQueued) return;
+        firstMutationAt = Date.now();
+        checkQueued = true;
+        queueMicrotask(() => { checkQueued = false; check('mutation'); });
+      };
+      try {
+        globalThis.addEventListener?.('pagehide', onPageHide, { once: true });
+        const Observer = globalThis.MutationObserver;
+        if (typeof Observer === 'function') {
+          try {
+            observer = new Observer(scheduleMutationCheck);
+            // Dialogs may be mounted in a portal outside the listing card.
+            // Observe only for this request, and only structural/text or relevant attributes.
+            observer.observe(context.documentRoot, { childList: true, subtree: true, characterData: true,
+              attributes: true, attributeFilter: ['role', 'aria-modal', 'open', 'id', 'disabled', 'aria-disabled', 'data-adid', 'data-testid', 'aria-current', 'href', 'hidden', 'aria-hidden', 'class', 'style'] });
+            observerAttached = true;
+          } catch { observer?.disconnect?.(); observer = null; }
+        }
+        assertDeleteContext(context);
+        if (settled) return;
+        if (!context.listingRoot.contains(opener) || isDisabledControl(opener)) throw new Error('Löschaktion ist nicht mehr eindeutig verfügbar.');
+        started = Date.now();
+        deadline = started + DELETE_DIALOG_TIMEOUT_MS;
+        onOpen();
+        opener.click();
+        if (settled) return;
+        armed = true;
+        fallbackTimer = setInterval(() => { fallbackWakeups++; check('fallback'); }, DELETE_DIALOG_FALLBACK_MS);
+        deadlineTimer = setTimeout(() => check('deadline'), Math.max(0, deadline - Date.now()));
+        // Covers synchronous insertion, and the interval between dispatch and arming.
+        check('immediate');
+      } catch (error) { settle(error); }
+    });
   }
 
   async function scanOwnAdsAcrossPages(adId, expectedProfileName = '', correlation = {}) {
@@ -235,63 +336,69 @@
     if (!/^\d+$/.test(wanted)) throw new Error('Quell-Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur aus „Meine Anzeigen“ mit tab=PROJECTS gelöscht werden.');
 
-    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
-    if (!scan.found) {
-      diagnostic('RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE', { adId: wanted, pagesScanned: scan.pagesScanned }, 'info', correlation);
-      return { deleted: false, actionTriggered: false, alreadyAbsentCandidate: true, adId: wanted, pagesScanned: scan.pagesScanned };
-    }
+    if (deleteRequestActive) throw new Error('Eine Löschanforderung wird in diesem Dokument bereits verarbeitet.');
+    deleteRequestActive = true;
+    try {
+      const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
+      if (!scan.found) {
+        diagnostic('RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE', { adId: wanted, pagesScanned: scan.pagesScanned }, 'info', correlation);
+        return { deleted: false, actionTriggered: false, alreadyAbsentCandidate: true, adId: wanted, pagesScanned: scan.pagesScanned };
+      }
 
-    if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ || !isMyAdsProjectsUrl() ||
-        currentPageNumber() !== scan.page || normalizeKey(detectedProfileName(document)) !== normalizeKey(scan.profileName)) throw new Error('Löschprüfung: Konto oder Seite hat sich geändert.');
-    const listing = scan.listing;
-    if (!listing.root || !document.documentElement?.contains(listing.root)) throw new Error('Quell-Anzeigenkarte ist nicht mehr im aktuellen Dokument vorhanden.');
-    const cardAdId = String(listing.root?.getAttribute?.('data-adid') || '');
-    if (cardAdId && cardAdId !== wanted) throw new Error('Gefundene Anzeigenkarte gehört nicht zur erwarteten Quell-Anzeigen-ID.');
-    const deleteControls = exactDeleteControls(listing.root).filter(element => !isDisabledControl(element));
-    const candidateEvidence = deleteControls.map(deleteControlEvidence);
-    diagnostic('RENEWAL_SOURCE_DELETE_TARGET_RESOLVED', {
-      adId: wanted,
-      page: scan.page,
-      pagesScanned: scan.pagesScanned,
-      matchedCardAdId: cardAdId || null,
-      cardSelector: '[data-testid="ad-card"][data-adid]',
-      deleteCandidateCount: deleteControls.length,
-      deleteCandidateEvidence: candidateEvidence
-    }, 'info', correlation);
-    if (deleteControls.length !== 1) {
-      throw new Error(deleteControls.length ? 'Mehrere Löschaktionen für die Quellanzeige erkannt.' : 'Keine eindeutige Löschaktion für die Quellanzeige gefunden.');
-    }
+      if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ || !isMyAdsProjectsUrl() ||
+          currentPageNumber() !== scan.page || normalizeKey(detectedProfileName(document)) !== normalizeKey(scan.profileName)) throw new Error('Löschprüfung: Konto oder Seite hat sich geändert.');
+      const listing = scan.listing;
+      if (!listing.root || !document.documentElement?.contains(listing.root)) throw new Error('Quell-Anzeigenkarte ist nicht mehr im aktuellen Dokument vorhanden.');
+      const cardAdId = String(listing.root?.getAttribute?.('data-adid') || '');
+      if (cardAdId && cardAdId !== wanted) throw new Error('Gefundene Anzeigenkarte gehört nicht zur erwarteten Quell-Anzeigen-ID.');
+      const deleteControls = exactDeleteControls(listing.root).filter(element => !isDisabledControl(element));
+      const candidateEvidence = deleteControls.map(deleteControlEvidence);
+      diagnostic('RENEWAL_SOURCE_DELETE_TARGET_RESOLVED', {
+        adId: wanted,
+        page: scan.page,
+        pagesScanned: scan.pagesScanned,
+        matchedCardAdId: cardAdId || null,
+        cardSelector: '[data-testid="ad-card"][data-adid]',
+        deleteCandidateCount: deleteControls.length,
+        deleteCandidateEvidence: candidateEvidence
+      }, 'info', correlation);
+      if (deleteControls.length !== 1) {
+        throw new Error(deleteControls.length ? 'Mehrere Löschaktionen für die Quellanzeige erkannt.' : 'Keine eindeutige Löschaktion für die Quellanzeige gefunden.');
+      }
 
-    diagnostic('RENEWAL_SOURCE_DELETE_CLICKED', { adId: wanted, page: scan.page, pagesScanned: scan.pagesScanned, deleteCandidateEvidence: candidateEvidence[0] || null }, 'info', correlation);
-    deleteControls[0].click();
-    const confirmed = await confirmDeleteDialog(wanted, correlation);
-    // Only the normal timeout return from confirmDeleteDialog proves that
-    // this invocation never reached the final confirmation click. Exceptions
-    // (including a click throwing after dispatch) remain ambiguous.
-    if (!confirmed) return {
-      deleted: false, actionTriggered: false, confirmed: false, adId: wanted,
-      outcome: 'confirmation-not-triggered', reason: 'dialog-timeout',
-      page: scan.page, pagesScanned: scan.pagesScanned
-    };
-    const postAction = await waitForDeletePostAction(wanted, listing.root, 5000, correlation);
-    diagnostic('RENEWAL_SOURCE_DELETE_LOCAL_OUTCOME', {
-      adId: wanted,
-      evidence: postAction.localEvidence,
-      confirmed,
-      feedbackType: postAction.feedback?.type || null,
-      feedbackMethod: postAction.feedback?.method || null,
-      page: scan.page
-    }, 'info', correlation);
-    return {
-      deleted: true,
-      actionTriggered: true,
-      adId: wanted,
-      page: scan.page,
-      pagesScanned: scan.pagesScanned,
-      confirmed,
-      feedback: postAction.feedback,
-      localEvidence: postAction.localEvidence
-    };
+      const context = { adId: wanted, cardAdId, listingRoot: listing.root, documentRoot: document.documentElement,
+        page: scan.page, profileName: scan.profileName, url: location.href };
+      const confirmed = await confirmDeleteDialog(wanted, correlation, context, deleteControls[0], () => {
+        diagnostic('RENEWAL_SOURCE_DELETE_CLICKED', { adId: wanted, page: scan.page, pagesScanned: scan.pagesScanned, deleteCandidateEvidence: candidateEvidence[0] || null }, 'info', correlation);
+      });
+      // Only the normal timeout return from confirmDeleteDialog proves that
+      // this invocation never reached the final confirmation click. Exceptions
+      // (including a click throwing after dispatch) remain ambiguous.
+      if (!confirmed) return {
+        deleted: false, actionTriggered: false, confirmed: false, adId: wanted,
+        outcome: 'confirmation-not-triggered', reason: 'dialog-timeout',
+        page: scan.page, pagesScanned: scan.pagesScanned
+      };
+      const postAction = await waitForDeletePostAction(wanted, listing.root, 5000, correlation);
+      diagnostic('RENEWAL_SOURCE_DELETE_LOCAL_OUTCOME', {
+        adId: wanted,
+        evidence: postAction.localEvidence,
+        confirmed,
+        feedbackType: postAction.feedback?.type || null,
+        feedbackMethod: postAction.feedback?.method || null,
+        page: scan.page
+      }, 'info', correlation);
+      return {
+        deleted: true,
+        actionTriggered: true,
+        adId: wanted,
+        page: scan.page,
+        pagesScanned: scan.pagesScanned,
+        confirmed,
+        feedback: postAction.feedback,
+        localEvidence: postAction.localEvidence
+      };
+    } finally { deleteRequestActive = false; }
   }
 
   async function findOwnAdById(adId, correlation = {}, { notFoundSeverity = 'warning', expectedAbsent = false, expectedProfileName = '' } = {}) {

@@ -152,16 +152,13 @@ test('KAR222 reset after proof rejects before promotion; proof may not survive f
 
 const timeoutResult=(patch={})=>({adId:'100',deleted:false,actionTriggered:false,confirmed:false,outcome:'confirmation-not-triggered',reason:'dialog-timeout',page:1,pagesScanned:1,...patch});
 test('2.0.5.1 actual content: missing dialog returns exact no-confirmation outcome, one opener and zero final clicks',async()=>{
- let clock=0,opens=0,finals=0;const logs=[];
- const button={textContent:'Löschen',tagName:'BUTTON',querySelector:()=>null,click(){opens++;}};
- const listing={adId:'100',root:{getAttribute:()=> '100',querySelectorAll:()=>[button]}};
- const ctx=vm.createContext({console,Date:{now:()=>clock},document:{querySelectorAll:()=>[],documentElement:{contains:n=>n===listing.root}},location:{href:'https://www.kleinanzeigen.de/m-meine-anzeigen.html?tab=PROJECTS'},KRDeps:{register(_n,api){ctx.Ops=api;}}});
- vm.runInContext(fs.readFileSync('src/content/inventory-delete-operations.js','utf8'),ctx);
- const api=ctx.Ops.create({MAX_PHASE4_PAGES:2,sleep:async ms=>{clock+=ms;},normalize:s=>String(s||''),normalizeKey:s=>String(s||'').trim().toLowerCase(),diagnostic:(...a)=>logs.push(a),isMyAdsProjectsUrl:()=>true,scanListings:()=>[listing],currentPageNumber:()=>1,pageFingerprint:()=> 'fixture-page',nextPageButton:()=>null,isDisabledControl:n=>!n,waitForPageChange:async()=>true,waitForListings:async()=>[listing],waitForMyAdsReady:async()=>({currentPage:1,profileName:'Owner',expectedOnline:1,listings:[listing],listingIds:['100'],pageFingerprint:'100',hasNext:false}),parseOnlineCount:()=>({online:1}),detectedProfileName:()=>'Owner'});
- const result=await api.deleteOwnAdById('100');
+ const {fixture}=require('./kar250-delete-dialog.cjs');
+ const f=fixture(fs.readFileSync('src/content/inventory-delete-operations.js','utf8'),{delay:null,mode:'none'});
+ const result=await f.drive(f.run()),stats=f.stats();
  assert.equal(result.outcome,'confirmation-not-triggered');assert.equal(result.reason,'dialog-timeout');assert.equal(result.adId,'100');assert.equal(result.confirmed,false);assert.equal(result.actionTriggered,false);assert.equal(result.deleted,false);
- assert.equal(opens,1);assert.equal(finals,0);assert.ok(clock>=5000&&clock<5200);
- assert.ok(logs.some(a=>a[0]==='RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT'));
+ assert.equal(stats.opens,1);assert.equal(stats.finals,0);assert.equal(stats.now,5000);
+ assert.equal(stats.timers,0);assert.equal(stats.observers,0);assert.equal(stats.listeners,0);
+ assert.ok(f.logs.some(a=>a.event==='RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT'));
 });
 test('2.0.5.1 missing dialog: fresh second DELETE then independent proof, no extra publish',async()=>{
  const f=fixture({outcome:n=>n===1?timeoutResult():{actionTriggered:true},proofs:[true]});
