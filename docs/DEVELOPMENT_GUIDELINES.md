@@ -66,11 +66,20 @@ Sequence:
 9. open PR to `main`;
 10. require `KAR Work PR` GREEN;
 11. merge only against the expected exact Work HEAD;
-12. update the same Rolling Comment with merge/main state;
+12. update the same Rolling Comment with merge/main state and require actual exact-main CI GREEN;
 13. release separately when authorized;
-14. close the Issue only when its acceptance is actually satisfied.
+14. close the Issue only when its acceptance is actually satisfied;
+15. verify final Work branch retirement, perform safe cleanup if still necessary, and record/read back the final Rolling Comment. The Work/PR path is not fully complete until the branch is independently verified absent.
 
 There is no Candidate branch/layer.
+
+### Mandatory branch lifecycle and no-debris completion gate
+
+After final authorized integration into `main` and actual Issue acceptance, the corresponding `work/KAR-N` ref must not remain as historical debris. The final Work/PR completion gate is: exact-head merged PR evidence, actual exact-main CI GREEN, all Issue-specific acceptance (including release/native requirements when applicable), verified Issue closure, independent exact-ref absence, and the final canonical Rolling Comment updated and read back with those results. GitHub may auto-delete the branch (or auto-close the Issue) at merge time before the remaining checks; verify actual state rather than treating event order as acceptance. If post-merge acceptance is still outstanding, use a nonclosing PR reference where appropriate; an already closed Issue is not proof of completion.
+
+Final merge authorization includes routine safe retirement of **only the matching final Work branch** under the existing verified procedure; no separate owner approval is required for that ordinary cleanup. Before final merge, verify the expected head and preservation of required history, especially if automatic deletion or a squash/rebase merge could remove the sole durable reference. If the branch still exists after acceptance, revalidate its exact expected head, main CI, durable history, closed Issue/PR and absence of active dependencies, then retire it safely and independently verify absence. Never assume auto-delete succeeded. If drift, unique unpreserved history, an open dependency, or a genuine capability blocker prevents cleanup, record the remaining ref, reason and next action as pending/blocked; do not report the Work lifecycle fully complete or delete unrelated refs. Separate authorization is still required for exceptional historical/bulk cleanup, new archive tags, permission/settings changes or release publication. No new product change is authorized by cleanup.
+
+Preserve genuinely active work, intermediate checkpoints and Draft/open PR dependencies. If GitHub automatically deletes an intermediate merged head, verify the accepted checkpoint and retained history, and resume the same open Issue from the verified appropriate base when necessary; do not delete/recreate an already retired final branch. Branchless Fast Path and documentation-only changes do not create cleanup branches merely to satisfy this rule. Follow the operational checks and exact-ref evidence in [GITHUB_HOWTO.md](GITHUB_HOWTO.md#branch-retirement-and-no-debris-policy-kar-145--kar-24).
 
 ### Issue ownership and timeboxed internal Waves
 
