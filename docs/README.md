@@ -4,7 +4,7 @@ Use [INITIAL_PROMPT.md](INITIAL_PROMPT.md) as the authoritative new-chat entry p
 
 ## Canonical architecture, workflow and safety
 
-- [Initial Prompt](INITIAL_PROMPT.md) — project bootstrap, authority order and current-state reconstruction
+- [Initial Prompt](INITIAL_PROMPT.md) — two-stage compact bootstrap, task-scoped loading, last-work continuity and authority order
 - [Project context](PROJECT_CONTEXT.md) — architecture, product identity and safety invariants
 - [Development guidelines](DEVELOPMENT_GUIDELINES.md) — engineering and test-first rules
 - [GitHub How-To](GITHUB_HOWTO.md) — Work branches, single Rolling Comment and recovery

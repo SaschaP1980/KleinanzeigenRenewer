@@ -6,33 +6,46 @@ For each GitHub implementation, route stable product narrative, supported workfl
 
 ## Bootstrap
 
-The single entry point is `docs/INITIAL_PROMPT.md`. A new ChatGPT session must be able to reconstruct the project from GitHub alone.
+The single entry point is [INITIAL_PROMPT.md](INITIAL_PROMPT.md). Use its two-stage contract; a new session can recover from GitHub alone without eagerly ingesting unrelated history.
 
-The minimum live read set is:
+**Stage 1** is read-only and compact: exact current main and pinned Initial Prompt, version metadata, paginated compact open Issue registry, relevant Epic/status/PR/ref/CI metadata, tags/Releases, classification of Work refs and the last-work locator. Verify relevant pointers and escalate uncertainty. For Initial-Prompt-only requests stop after the concise state report. Closed history remains searchable; no eager complete closed index or open bodies/logs in Stage 1.
 
-- current `main` SHA;
-- current version;
-- normative `docs/`;
-- both KAR workflows;
-- all open Issues;
-- closed Issue index;
-- open PRs;
-- active `work/KAR-*` branches;
-- recent Actions runs;
-- tags and Releases.
+**Stage 2** is mandatory for the selected task before substantive planning/implementation/recovery/release. Load full selected Issue/comments and canonical Rolling Comment, exact refs and actual CI evidence, applicable normative documents/executable contracts, affected source/tests, safety/coverage/architecture, related Epic, dependencies and historical decisions. Follow the specific routes in INITIAL_PROMPT; escalate to full bootstrap for broad, cross-cutting or ambiguous work. Never use compact summaries as substitutes for required source evidence.
+
+| Scenario | Stage 1 discovery | Stage 2 or escalation before action |
+| --- | --- | --- |
+| Initial Prompt only | Compact live state, last-work pointers and verified classifications | Stop read-only; targeted ambiguity verification only |
+| Concrete new Issue | Same compact state; identify owner-selected task | Full selected Issue/comments, applicable docs/contracts/tests and exact dependencies |
+| Interrupted active Work | Identify exact ref/PR and checkpoint pointer; no automatic resume | Full Issue/Rolling Comment, actual Work HEAD/PR/CI evidence, reconcile drift; resume only as authorized |
+| Historical branches with closed Issues/draft PRs | Classify from exact Issue/ref/PR and acceptance/archive evidence; flag mismatch | Full targeted evidence if ambiguous or cleanup/recovery requested; never delete from discovery |
+| No Work branches | Still recover last substantive/completed/unfinished tasks via locator and exact evidence | Missing ref is not acceptance; inspect relevant closed or interrupted branchless work |
+| Release or safety-critical task | Distinguish source/tag/Release, actual CI and native acceptance pointers | Full applicable safety, release/build/CI/source/test/native evidence and authorization; expand uncertain boundaries |
+
+Use compact tool projections at retrieval (number/title/priority/status, SHA/IDs/status/conclusion), not full unrelated bodies or logs in the assistant context. Where a connector returns a full response anyway, project before exposing it; distinguish retrieved backend payload from returned context projection and do not claim token savings from an unmeasured proxy. Paginate required registries, cache only actually read immutable content keyed by SHA/path during the current context, and refresh mutable state before consequential writes. Read full required documents/Issue/comments in Stage 2, but emit only relevant evidence excerpts/metrics for the current decision. A complete scan remains available when safe classification requires it.
 
 Do not use a local Source ZIP as a newer authority than Git.
 
+## Last-work locator (KAR-243)
+
+The single explicitly mutable [last-work locator comment](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909) belongs to KAR-243 as DevOps discovery infrastructure. It is not the Issue's canonical Rolling Comment, not a second backlog or handover, and is intentionally maintained even after KAR-243 closes. The distinct marker is `<!-- KAR-LAST-WORK-LOCATOR -->`; never add the Rolling Comment marker to it or create additional locators. Do not edit historical Issue bodies or other historical comments for this purpose.
+
+### Read and verify
+
+- Fetch the exact locator comment by ID 7277324909; verify its Issue, unique marker, schema 1 and links. Read the latest substantive and latest completed pointers separately and reconcile bounded unfinished rows against live compact Issue/status/ref/PR metadata. Read compact canonical evidence for each relevant pointer: actual checkpoint timestamp, Issue lifecycle/acceptance, exact version and SHA/ref (when applicable), PR/run or commit/release identity, blocker and next action. The canonical Issue/commit/PR/CI/release evidence wins over locator text, and stale fields inside a historical comment do not override independently verified actual closure/CI.
+- Recency is the UTC of a verified substantive development, validation, release, owner-authorized substantive decision or durable non-Issue task checkpoint, not Issue updated_at, new backlog intake, priority/status/label edits, heartbeat, automated comment, arbitrary newest commit or branch existence. A heartbeat may refresh verification but must not advance substantive recency. A branch deletion must not erase the task: follow the preserved commit/PR/tag and canonical comment. Keep completed, unfinished/interrupted and most recently published Release distinct.
+- Show a compact summary even with no Work refs. Missing/stale/malformed locator, contradictory state, missing exact evidence, concurrent updates, an unexpected active status/ref/PR, or overflow requires targeted verification and escalation. Search relevant closed Issues, actual commit/PR/CI/release evidence, canonical comments and archived refs as needed; full bootstrap if necessary. Do not guess order or completion. A read-only session never fixes a locator or changes task state.
+
+### Maintain at substantive boundaries
+
+- The agent performing an explicitly authorized task owns its pointer, not unrelated workstreams. After writing and reading back the canonical checkpoint (or independently verifying a non-Issue commit/CI/release or explicitly authorized durable administrative record), refresh the locator after each meaningful substantive checkpoint, acceptance/closure and safe interruption. Record the actual evidence UTC, not the locator edit time. If interruption precedes any durable checkpoint, report that limitation; do not invent non-Issue activity from chat memory. No timer-only locator update, new commit, Issue or branch is required.
+- Keep the heading/schema and a bounded table: latest substantive points to a recorded task row; one latest completed row; at most five unfinished rows (including stopped/blocked work). Each row has task title and Issue link or durable non-Issue evidence link, actual substantive checkpoint UTC, canonical evidence link(s), lifecycle/acceptance state, version/exact SHA/ref when applicable, blocker and exact next safe action. Reuse a task row as its checkpoint advances. Record an explicit unresolved/overflow flag (with count or unknown) rather than silently dropping unfinished work; use live registry and targeted evidence to recover additional streams. Keep the locator under approximately 6 KiB; never copy full Issue bodies, Rolling Comments, logs or backlog lists.
+- Before a locator write re-pin main and freshly read the locator and relevant mutable evidence, merge only the authorized task row while preserving newer verified checkpoints and unrelated rows; compare actual checkpoint times, not edit time. When a task completes remove it from unfinished and replace latest completed only if its actual substantive completion is newer. If an older task checkpoint is written later, it must not displace a newer verified latest substantive/completed record. Use actual evidence to resolve ties or mark ambiguity. Read back the exact saved body and verify relevant canonical pointers. Serialize writers where possible; the connector comment update has no atomic CAS. If a race, readback mismatch or drift occurs, re-read/reconcile rather than blindly retry; mark unresolved in the canonical evidence and report limitations. This is a bounded recovery locator, not a lock or guaranteed exhaustive activity journal.
+- Authorized branchless/non-Issue work uses the same pointer with exact durable commit/CI/release or authorized administrative evidence, not a synthetic Issue. An owner-authorized read-only analysis may be reported in chat; without authorization to persist it and actual durable evidence it cannot be claimed as the latest durable substantive task. A pure Initial-Prompt-only request never mutates the locator.
+- Initial population was verified against KAR-234 completion and KAR-243 characterization. Pre-initialization history is not exhaustively indexed. If this locator is unavailable, targeted GitHub evidence remains authoritative; never invent or silently recreate a missing anchor. Future repair needs explicit scope and readback.
+
 ## GitHub Issues are the backlog
 
-There is no competing in-memory/local backlog after GitHub migration.
-
-Always query:
-
-- open Issues for current work/backlog;
-- closed Issues for implemented/declined historical decisions.
-
-Closed Issues must remain searchable and readable because regressions may require reopening or consulting their acceptance evidence.
+There is no competing in-memory/local backlog after GitHub migration. Stage 1 queries the compact open Issue registry. Stage 2 searches/reads relevant closed Issues for implemented/declined historical decisions and full selected open Issue bodies/comments. Closed Issues remain searchable and readable for regressions and follow-up. Broad/ambiguous scope escalates to the full closed index and full relevant evidence, not a second static backlog.
 
 For a concrete task, read its Issue body and all comments in full. For an Epic step, also read the parent Epic and relevant predecessor Issue(s).
 

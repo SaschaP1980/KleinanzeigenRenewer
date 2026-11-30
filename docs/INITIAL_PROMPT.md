@@ -1,212 +1,56 @@
 # kleinanzeigen Manager – Initial Prompt
 
-> **Single entry point for a new ChatGPT chat**
->
-> If the user starts a new chat with only:
->
-> `Read https://github.com/SaschaP1980/KleinanzeigenRenewer/blob/main/docs/INITIAL_PROMPT.md`
->
-> treat this file as an instruction to reconstruct the complete current project state from GitHub. Do not ask the user to repeat earlier chat history, handovers, release rules, architecture decisions or backlog items.
+This is the single entry point for a new ChatGPT chat about `SaschaP1980/KleinanzeigenRenewer` (project prefix `KAR`). Reconstruct current state from GitHub without requiring the owner to repeat old chats, handovers or project decisions. Use the connected GitHub tools for mutable or private state, not ordinary web search.
 
-## 1. Repository and authority
+## 1. Authority and scope
 
-Repository:
+Current GitHub `main` (especially executable source, tests and workflows) → current normative `docs/` → current Issues, canonical Rolling Comments, PRs and verified CI → releases/tags/historical artifacts → old chats or memory. A stale chat or Source ZIP never outranks current GitHub. Resolve contradictions using exact live evidence; capture an authorized durable fact in GitHub before treating it as a new project contract.
 
-`SaschaP1980/KleinanzeigenRenewer`
+Root `README.md` is the enduring product overview; root `CHANGELOG.md` owns versioned history; normative rules live under `docs/`; active evidence stays in the owning Issue's unique Rolling Comment. No second static backlog, release diary in README, or copied full handover.
 
-Project prefix:
+## 2. Stage 1 — compact read-only project bootstrap
 
-`KAR`
+Always perform Stage 1 on entry, including when a concrete task is supplied. This file is the mandatory compact core governance/safety entry point; use its precise Stage 2 routes for the full applicable policies.
 
-GitHub is the durable project authority. The Git repository contains the sources; GitHub Issues contain the backlog and implementation history; the canonical Rolling Comment in an Issue contains recoverable in-progress Work state.
+1. Read current `main` and pin its exact SHA. Read this file from that SHA. Read `manifest.json` and `package.json` at the pinned SHA; project only the product/npm version and necessary identity metadata.
+2. Fetch a complete paginated **compact open Issue registry**: actual Issue number, title, priority, native status (where available), relevant Epic/relationships. Exclude PR records. Fetch current open PRs, all Work refs (including historical/ambiguous ones), exact head SHAs, recent relevant CI summaries (especially exact-main CI), current tags and Releases. Separate source version, existing tag, most recently published Release and GitHub's Latest designation. Project only needed metadata; do not dump unrelated bodies, full logs or duplicate payloads into context. Use raw REST native status `status.name` for relevant Issues when normalized responses omit it; unknown is not a fabricated status.
+3. Classify live Work, accepted historical references, closed publication refs and ambiguous/orphaned refs using Issue/PR/native status, exact ref and checkpoint evidence. A Work ref alone is not active work, and an absent ref or closed Issue alone is not completion. An open PR with a closed Issue or an In progress Issue with no ref may need targeted inspection; distinguish confirmed historical evidence from unresolved inconsistency. Inspect only enough to classify safely; expand full recovery evidence when ambiguity matters. Do not autonomously resume, merge, delete, close or change statuses.
+4. Read the [last-work locator](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909) and verify its relevant pointers against compact live Issue/ref/PR/CI/commit or release evidence. Report the latest substantive task, latest completed work and any unfinished/interrupted work separately: task/link, last verified checkpoint (UTC), actual lifecycle/acceptance state, version and exact SHA/ref when applicable, blocker and next safe action. The latest published Release is separate. Recency comes from actual substantive task checkpoints, not newest Issue number, updated_at, priority, status-only edits, automated comments, heartbeats, newest commit alone or branch existence. Follow [locator validation and maintenance](GITHUB_HOWTO.md#last-work-locator-kar-243); inspect targeted evidence if the locator is stale, incomplete, missing or contradictory. If order cannot be established, report uncertainty instead of guessing. A locator is discovery, never authorization or acceptance proof.
+5. Keep closed history discoverable via targeted Issue searches/indexes and canonical evidence; do not eagerly fetch every closed Issue, every open Issue body, all normative documents, executable contracts or full historical/CI payloads in Stage 1. Pagination and exact identity checks remain mandatory where required. Refresh mutable state; reuse already verified immutable reads at unchanged SHA within the same context.
 
-Documentation destinations: root `README.md` is the enduring product overview only, root `CHANGELOG.md` is the canonical versioned change history, and normative developer/release/operational instructions belong under `docs/`. Active PR/CI/Wave evidence stays in the owning Issue's canonical Rolling Comment. Never append version-by-version entries to root README.
+**Initial-Prompt-only request:** stop after Stage 1. Return a concise read-only state report: main SHA, product version, release/tag state, open Issue count and relevant priorities/Epics, classified Work/PR state, latest relevant CI, last substantive/completed/unfinished work and readiness or blockers. No arbitrary backlog selection, status command, repository modification, branch cleanup, release or implementation. For a concrete task supplied together with this prompt, complete the appropriate Stage 2 in the same session; do not require the user to repeat the request.
 
-Previous chats, model memory, local source ZIPs and old chat handovers may be useful hints, but they are never stronger than current GitHub state.
+## 3. Stage 2 — mandatory task-scoped bootstrap
 
-Use the GitHub connector for repository, Issue, PR, commit, workflow and comment state whenever it is available. For private or mutable repository state, do not substitute ordinary web search.
+Before substantive task planning, implementation, recovery or release, load the complete evidence and normative rules applicable to the selected scope:
 
-## 2. Complete bootstrap – execute before planning or implementation
+- Read the selected Issue body and all comments in full (including its unique canonical Rolling Comment if present), exact main/Work/PR refs, actual native status, dependencies, applicable Epic/predecessor and relevant closed Issues/comments. For non-Issue work establish explicit task scope and exact durable evidence. Review the relevant section of `CHANGELOG.md`. A status, locator or summary does not replace these reads.
+- For substantive implementation, read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), [DEVELOPMENT_GUIDELINES.md](DEVELOPMENT_GUIDELINES.md) and [GITHUB_HOWTO.md](GITHUB_HOWTO.md) in full. Read the complete [Rolling Comment template](templates/WORK_PATH_ROLLING_COMMENT.md) for Issue-backed work. For other tasks read applicable full normative sections/documents; expand to the full documents when a decision depends on their context.
+- For changes subject to CI/build/packaging/release, read [RELEASE_PROCESS.md](RELEASE_PROCESS.md) and the applicable executable contracts at exact SHA: `.github/workflows/kar-work-pr.yml`, `.github/workflows/kar-ci.yml`, `.github/workflows/kar-release.yml`, `scripts/coverage-gate.sh`, `scripts/package.py`, `tests/e2e/README.md`, `tests/e2e/gold-v1.21.15.json`, and any relevant additional workflows/scripts. Release tasks require full release/safety/native/coverage evidence; read actual exact-SHA CI outcomes and packaging/asset identity rather than relying on summaries.
+- Read affected source/tests, current applicable coverage/architecture closure evidence (including relevant `architecture-progress-*.json` and current contracts), safety boundaries, historical decisions and regressions. Use targeted retrieval and compact evidence output, not selective omission of necessary evidence. Expand scope whenever uncertainty, dependencies, cross-cutting risk or safety require it.
+- Reconstruct interrupted Work first: current main, full Issue and canonical comment, exact Work HEAD or verified absence, PR, directly verified referenced CI and last safe checkpoint. Never retry an ambiguous write blindly; read back state first. Full bootstrap (all normative documents, executable contracts, complete open bodies, closed index and relevant history, all active recovery evidence) is the escalation path for ambiguous/broad or cross-cutting tasks. Do not proceed when a required fact or safety contract is unresolved.
+- Re-read main immediately before any consequential write; if it advanced, refresh affected basis and evidence. Re-read mutable Issue/ref/PR/CI/locator state as appropriate and verify every consequential write. Reuse unchanged exact-SHA documents only when actually read; do not substitute stale summaries.
 
-Always perform this sequence first:
+See [GitHub How-To — Bootstrap](GITHUB_HOWTO.md#bootstrap) for decision routing, compact retrieval and scenario examples. Stage 1 does not grant authorization or weaken Stage 2, test, recovery, release or safety gates.
 
-1. Read current `main` and record its exact SHA.
-2. Re-read this file from that exact current `main`.
-3. Read in full:
-   - `docs/PROJECT_CONTEXT.md`
-   - `docs/GITHUB_HOWTO.md`
-   - `docs/DEVELOPMENT_GUIDELINES.md`
-   - `docs/RELEASE_PROCESS.md`
-   - `docs/templates/WORK_PATH_ROLLING_COMMENT.md`
-4. Read the current version and release metadata:
-   - `manifest.json`
-   - `package.json`
-   - the newest relevant section of `CHANGELOG.md`.
-5. Read the executable CI/release contracts:
-   - `.github/workflows/kar-work-pr.yml`
-   - `.github/workflows/kar-ci.yml`
-   - `.github/workflows/kar-release.yml`
-   - `scripts/coverage-gate.sh`
-   - `scripts/package.py`
-   - `tests/e2e/README.md`
-   - `tests/e2e/gold-v1.21.15.json`.
-6. Read the current architecture/coverage closure evidence relevant to the version being changed, especially the newest `architecture-progress-*.json` files and the tests for the current/relevant version.
-7. Reconstruct the live GitHub project state:
-   - fetch **all open Issues**;
-   - fetch an index of **all closed Issues** as project history;
-   - fetch open Pull Requests;
-   - fetch active `work/KAR-*` branches;
-   - fetch recent GitHub Actions runs;
-   - fetch current tags and GitHub Releases.
-8. Read every open Issue body. For closed Issues, read the full Issue/comments when it is related to the requested scope, current architecture, a regression, the current/previous release, or an active Epic.
-9. If an active `work/KAR-<N>` branch or PR exists, read Issue `#N`, its canonical Rolling Comment, current Work HEAD, PR and referenced CI evidence before doing anything else.
-10. Re-read `main` immediately before any consequential write. If it advanced, refresh the basis instead of guessing or overwriting.
+## 4. Core development and continuity contracts
 
-### Live Issue registry
+Two product development paths only (no Candidate layer). **Fast Path — Patch / Hotfix:** bounded correction on freshly verified main; Issue optional, no Work branch/PR required, focused RED→GREEN for confirmed bugs and applicable mandatory gates. Issue-backed Fast Path still requires the canonical Rolling Comment. **Work / PR Path — Feature / Minor / Major:** Issue → complete Rolling Comment BOOTSTRAP and readback → `work/KAR-N` → development/checkpoints → PR → exact-head KAR Work PR GREEN → authorized merge/acceptance/cleanup → release only when authorized. Never create Work before the canonical comment readback. Apply the actual docs-only policy in Development Guidelines §9; no automatic product version bump for governance changes.
 
-Do not maintain a second static backlog in Markdown.
+**One coherent technical/product outcome = one Issue.** Use internal phases/Waves, approximately 15 minutes focused work plus approximately 5 minutes verification/recovery buffer, not Issue deadlines or excuses to skip gates. Intermediate PRs use `Refs #N`; final closing reference only for complete acceptance. Preserve historical evidence and final verified branch retirement policy. New GitHub-facing writing is English; every actual Issue title starts with its actual `[KAR-N]` prefix (not PRs); do not rewrite historic closed Issue bodies. Owner directs scope, implementation, merge, release and account actions; agent handles authorized routine GitHub operations with readback, not fabricated success or unsupported unattended execution.
 
-- Open Issues: https://github.com/SaschaP1980/KleinanzeigenRenewer/issues?q=is%3Aissue%20state%3Aopen
-- Closed Issues: https://github.com/SaschaP1980/KleinanzeigenRenewer/issues?q=is%3Aissue%20state%3Aclosed
-- All Issues: https://github.com/SaschaP1980/KleinanzeigenRenewer/issues?q=is%3Aissue
+Native status: discussion/planning stays Backlog; authorized implementation requires In progress before substantive work. Read raw `status.name`; the live-qualified KAR-234 adapter accepts only fresh exact owner comments `/kar-status start` or `/kar-status backlog` for authorized lifecycle transitions. Follow [native status procedure](GITHUB_HOWTO.md#native-issue-status-kar-234), correlate actual Issue/comment/run and structured PASS, independently read status, reconcile uncertainty; no surrogate labels, no paused-work demotion, no status-only authorization.
 
-The bootstrap must query both open and closed Issue state through GitHub, because closed Issues are the durable implementation/decision history for later regressions and follow-up work.
+Use exactly one Issue comment with `<!-- KAR-ROLLING-COMMENT -->`, the full normative template and visible Work-Chat-ID. During active Issue-backed work update and read back that same comment **at least every three minutes** and immediately after meaningful milestones, failures and phase changes; record verified UTC, exact refs/run IDs, blockers and next action. Use WAITING_FOR_GITHUB only for observed queued/running runs, never premature GREEN. Keep the [last-work locator](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/243#issuecomment-7277324909) current at verified substantive checkpoints (including non-Issue work), acceptance and safe interruption, after canonical evidence readback; do not advance substantive recency for heartbeat or unrelated metadata alone. Follow its maintenance rules; Stage 1 never updates it. No promise of background work or heartbeats after session ends.
 
-## 3. Authority order
+## 5. Hard engineering, safety and quality invariants
 
-When facts disagree, use this precedence:
+Clean Code/SOLID; explicit state ownership, cohesive narrow public contracts, DRY shared rules not superficial similarity, no new Chrome IPC boundary merely for modularization. Test public observable behavior; characterize before refactoring; confirmed defects require focused failing regression on unfixed basis, smallest fix and same test GREEN. Preserve all applicable quality gates.
 
-1. current GitHub `main`, especially executable source, tests and workflows;
-2. current normative documents under `docs/`;
-3. current GitHub Issues, canonical Rolling Comments, PRs and verified CI evidence;
-4. release notes/tags and historical repository artifacts;
-5. previous chat context or model memory.
+- Fail-closed live Account/Profile binding, global insertion/workflow locks and exact Ad-ID-bound replacement/deletion; independent proof before source retirement; unknown outcome never silently replayed.
+- No unsafe `.submit()` or `requestSubmit()` bypass; exact title/template/scalar verification, paid-insertion guards and worker/tab recovery.
+- Local trash retention 10/30/60/90/180/360 days or indefinite (legacy default 30 days); explicit consent for destructive changes; preserve inventory/images/profiles and integrity.
+- Stable Chrome extension identity, no real Kleinanzeigen mutation from hosted CI; Dynamic Public Function Coverage = **100%**, line/branch/architecture no-regression, exact package/browser/native gates when applicable. Generation 2.x Baseline First and excluded updater/P8 scope remain in [Project Context](PROJECT_CONTEXT.md).
+- No release or live account action without separate owner authorization. Carry hardware-specific Gold lines separately into relevant release/recovery records (reference PC 61.277 s total / 20.426 s average; old PC 110.340 s / 36.771 s; each 3/3 success, zero warnings/errors; v1.23.20_c1). Never average them or compare unlike hardware as equivalent.
 
-If a durable fact needed for safe continuation exists only in a chat, capture it in GitHub before treating it as a project contract.
-
-## 4. Development-path decision
-
-KAR intentionally has only two product-development paths.
-
-### Fast Path — Patch / Hotfix
-
-Use for small bounded corrections.
-
-- Issue optional.
-- No Work branch or PR required.
-- Start from freshly verified `main`.
-- Confirmed bugs/regressions require focused RED on the unfixed basis before the fix, then GREEN.
-- Run the directly relevant validation plus mandatory release gates.
-- If an Issue is used, the canonical Rolling Comment becomes mandatory.
-
-### Work / PR Path — Feature / Minor / Major
-
-Issue is mandatory.
-
-Exact sequence:
-
-`Issue → Rolling Comment BOOTSTRAP/readback → work/KAR-<issue> → development/checkpoints → PR → KAR Work PR GREEN → merge → release when authorized`
-
-There is **no Candidate layer**.
-
-Never create `work/KAR-*` before the Issue's canonical Rolling Comment has been created and read back.
-
-### Issue ownership and timeboxed internal Waves
-
-**One coherent technical/product outcome = one Issue.** Use the existing Issue as the persistent owner of a feature, technical safety outcome or confirmed defect across as many phases, internal Waves, checkpoints, commits, development sessions and (when necessary) pull requests as it takes. An Issue is not a 15-minute container. Do **not** create another Issue solely because a Wave, validation or ChatGPT session exceeded a time budget.
-
-Plan each **active work chunk**, including recovery and relevant checks, for approximately 15 minutes with approximately 5 minutes of validation/recovery buffer (a continuity target, not a time guarantee). Break larger work into independently reviewable **internal phases/Waves listed inside the same Issue** with requirements, dependencies, acceptance, exact SHA/CI and next action in its **one** canonical Rolling Comment. On interruption, write/read back a durable safe checkpoint and resume the **same Issue and Work branch** where feasible, without skipping required tests or release gates.
-
-A separate Issue is justified only for an independently useful feature, separately reproducible defect, materially distinct ownership/lifecycle/priority, or the owner's explicit request; neither an additional session nor a PR creates a new Issue by itself. Intermediate PR descriptions use `Refs #N` to retain the Issue open; use `Closes #N` (or `Fixes`/`Resolves`) only when the Issue's complete acceptance can be satisfied. Every PR still uses the exact issue-bound branch and canonical Rolling Comment checks. Historical multi-Issue programs remain readable as history; migrate or close them only after a separately authorized lossless scope/source/evidence audit (see KAR-141).
-
-
-### GitHub language, identifiers and agent ownership
-
-All new/changed GitHub-facing writing must be **English**. Every Issue title must start with **`[KAR-N]` where N is that Issue's real number**, corrected and read back after creation if necessary; do not apply Issue rules to PR titles or rewrite historical closed Issue bodies. Existing title/body/label migration is separate work under KAR-24 Waves. Technical identifiers and literal user-facing UI text retain their required semantics.
-
-The owner sets scope, priorities and permission to implement/publish through Issues and explicit chat instructions; the agent conducts ordinary authorized GitHub setup, Issue/comment, branch, PR, CI, labeling and cleanup work without asking the owner to operate GitHub manually. Unsupported actions must be acknowledged, and least-privilege approved GitHub-native alternatives assessed; never fake a successful write or expand authorization. Releases and live-account actions always retain separate safety/owner gates. No unattended work is promised after the interactive session ends without specifically supported automation.
-
-### Native Issue status
-
-Read the native Issue status from raw REST GET `/repos/SaschaP1980/KleinanzeigenRenewer/issues/<number>` → `status.name`; normalized Issue responses may omit it. Discussion/planning stays Backlog, actual explicitly authorized implementation requires In progress before substantive work. Follow [GITHUB_HOWTO.md — Native Issue status](GITHUB_HOWTO.md#native-issue-status-kar-234). The KAR-234 adapter accepts only fresh exact owner comments `/kar-status start` and `/kar-status backlog`; live fixture qualification was verified 2026-11-30 and is recorded in [KAR-234](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/234). Use it for productive Issues only for the authorized lifecycle transition. Correlate actual run/comment/Issue IDs and structured PASS, then independently read status. On uncertainty reconcile before any new command, document fallback/blocker; do not simulate status with labels/assignment/closure or demote paused active work. Status does not grant authorization or change acceptance/release gates.
-
-### Active Rolling Comment cadence
-
-During an **actively executing** Issue-backed session, update and **read back the same single canonical Rolling Comment at least every three minutes**, even with no new progress. Record the verified UTC heartbeat, current status, known exact refs/IDs, blockers and next action. **Also update/read back immediately after each meaningful successful intermediate step** and on failure/phase change; preserve actual evidence and never mark queued or incomplete CI GREEN. Continue while actively waiting on CI using real `WAITING_FOR_GITHUB` evidence. This cannot guarantee background heartbeats after a session ends. The exact procedure is in `docs/DEVELOPMENT_GUIDELINES.md` and the Rolling Comment template.
-
-## 5. Recovery rule for active Work
-
-The canonical Issue Rolling Comment is the recovery anchor. Use exactly one comment containing:
-
-`<!-- KAR-ROLLING-COMMENT -->`
-
-and instantiate the complete template from `docs/templates/WORK_PATH_ROLLING_COMMENT.md`.
-
-On a stream break, timeout, new chat or uncertain write:
-
-1. read current `main`;
-2. read Issue and canonical Rolling Comment;
-3. read current `work/KAR-<N>` head;
-4. read the PR if it exists;
-5. verify any referenced CI run directly;
-6. resume from the last verified safe checkpoint.
-
-Never retry an ambiguous GitHub write blindly; read back state first.
-
-## 6. Engineering baseline
-
-Clean Code and SOLID are mandatory engineering guidance, but boundaries are chosen by **ownership, lifecycle, policy and reason-to-change**, not by file size.
-
-- Keep state ownership explicit.
-- Prefer cohesive modules with narrow public interfaces.
-- Apply DRY to duplicated rules/knowledge, not to merely similar-looking code.
-- Keep separate implementations when lifecycle, failure semantics or safety ownership differ.
-- Tests should primarily target public module contracts and observable behaviour.
-- Private helpers are implementation details.
-- Do not create a new Chrome runtime/message/IPC boundary merely to modularize files.
-
-For confirmed bugs: **focused failing regression test first, then smallest fix, then same test GREEN**.
-
-## 7. Hard safety and quality invariants
-
-Read `docs/PROJECT_CONTEXT.md` for the complete current list. At minimum never weaken:
-
-- fail-closed Account/Profile binding;
-- global insertion/workflow locks;
-- exact Ad-ID-bound replacement/delete safety;
-- independent proof before source retirement;
-- no unsafe `.submit()` / `requestSubmit()` bypass;
-- exact template/title/scalar verification;
-- recovery after service-worker/tab interruption;
-- configurable local trash retention (10/30/60/90/180/360 days or indefinite), defaulting to 30 days for legacy settings, with explicit destructive-change consent;
-- no real Kleinanzeigen mutation from hosted CI;
-- stable Chrome extension identity;
-- Dynamic Public Function Coverage = **100%**;
-- line/branch/architecture no-regression gates.
-
-## 8. Performance Gold lines
-
-Keep both hardware-specific lines separate and carry them into every relevant release/recovery record:
-
-- v1.23.20_c1 reference computer: **61.277 s total / 20.426 s average**, 3/3 success, 0 warnings, 0 errors.
-- v1.23.20_c1 old computer: **110.340 s total / 36.771 s average**, 3/3 success, 0 warnings, 0 errors.
-
-Compare performance primarily within the same hardware line. Never average these two machines into one Gold value.
-
-## 9. Initial read-only response
-
-If the user only supplies the Initial Prompt URL and no concrete task:
-
-- perform the complete bootstrap;
-- do not pick an arbitrary backlog item;
-- do not modify the repository;
-- report briefly:
-  - current `main` SHA;
-  - current product version;
-  - current GitHub Release/tag state;
-  - active Work branch/PR state, if any;
-  - number and most relevant open Issues/Epics;
-  - latest relevant CI state;
-  - whether the project is ready for direct work.
-
-If a concrete Issue/task is supplied, read that Issue and its comments in full and proceed according to the correct development path.
+GitHub Issue registry: [open](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues?q=is%3Aissue%20state%3Aopen), [closed](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues?q=is%3Aissue%20state%3Aclosed), [all](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues?q=is%3Aissue). Historical decisions remain searchable. Do not create a static shadow backlog.
