@@ -72,10 +72,10 @@
   });
   const overlay = InventoryStatusOverlay.create({ normalizeKey, runtimeMessage, isMyAdsUrl: roster.isMyAdsUrl, scanListings: roster.scanListings });
   const deleteOperations = InventoryDeleteOperations.create({
-    MAX_PHASE4_PAGES, sleep, normalize, normalizeKey, diagnostic, isMyAdsProjectsUrl: roster.isMyAdsProjectsUrl,
-    scanListings: roster.scanListings, currentPageNumber: roster.currentPageNumber, pageFingerprint: roster.pageFingerprint,
-    nextPageButton: roster.nextPageButton, isDisabledControl: roster.isDisabledControl, waitForPageChange: roster.waitForPageChange,
-    waitForListings: roster.waitForListings, parseOnlineCount: roster.parseOnlineCount, detectedProfileName: roster.detectedProfileName
+    MAX_PHASE4_PAGES, PAGE_CHANGE_TIMEOUT_MS, sleep, normalize, normalizeKey, diagnostic, isMyAdsProjectsUrl: roster.isMyAdsProjectsUrl,
+    scanListings: roster.scanListings, currentPageNumber: roster.currentPageNumber,
+    nextPageButton: roster.nextPageButton, isDisabledControl: roster.isDisabledControl,
+    waitForMyAdsReady: readiness.waitForMyAdsReady, detectedProfileName: roster.detectedProfileName
   });
   const runLoop = InventoryRunLoop.create({
     RUN_POLL_MS, WORKER_TIMEOUT_MS, WORKER_REQUEST_TIMEOUT_MS, sleep, runtimeMessage, runtimeMessageWithTimeout, diagnostic, MyAdsReadiness,
@@ -118,20 +118,20 @@
       return true;
     }
     if (message?.type === 'DELETE_OWN_AD_BY_ID') {
-      deleteOperations.deleteOwnAdById(message.adId, message.correlation || {}).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
+      deleteOperations.deleteOwnAdById(message.adId, message.correlation || {}, { expectedProfileName: message.expectedProfileName || '' }).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
       return true;
     }
     if (message?.type === 'FIND_OWN_AD_BY_ID') {
-      deleteOperations.findOwnAdById(message.adId, message.correlation || {}).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
+      deleteOperations.findOwnAdById(message.adId, message.correlation || {}, { expectedProfileName: message.expectedProfileName || '' }).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
       return true;
     }
     if (message?.type === 'VERIFY_OWN_AD_ABSENT_BY_ID') {
-      deleteOperations.verifyOwnAdAbsentById(message.adId, message.correlation || {}).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
+      deleteOperations.verifyOwnAdAbsentById(message.adId, message.correlation || {}, { expectedProfileName: message.expectedProfileName || '' }).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
       return true;
     }
     if (message?.type === 'MY_ADS_STATUS') {
       if (message?.fullRoster === true) {
-        deleteOperations.snapshotOwnAdRoster(message.correlation || {}).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message, errorCode: error.code || null }));
+        deleteOperations.snapshotOwnAdRoster(message.correlation || {}, { expectedProfileName: message.expectedProfileName || '' }).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message, errorCode: error.code || null }));
         return true;
       }
       sendResponse({ ok: true, result: readiness.currentMyAdsStatusSnapshot() });

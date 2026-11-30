@@ -6,7 +6,7 @@
 
   function create(options = {}) {
     const {
-      MAX_PHASE4_PAGES, sleep, normalize, normalizeKey, diagnostic, isMyAdsProjectsUrl, scanListings, currentPageNumber, pageFingerprint, nextPageButton, isDisabledControl, waitForPageChange, waitForListings, parseOnlineCount, detectedProfileName
+      MAX_PHASE4_PAGES, PAGE_CHANGE_TIMEOUT_MS, sleep, normalize, normalizeKey, diagnostic, isMyAdsProjectsUrl, scanListings, currentPageNumber, nextPageButton, isDisabledControl, waitForMyAdsReady, detectedProfileName
     } = options;
 
   function exactDeleteControls(root) {
@@ -185,88 +185,65 @@
     return false;
   }
 
-  async function scanOwnAdsAcrossPages(adId) {
+  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '') {
     const wanted = String(adId || '');
-    const seenPageStates = new Set();
-    const pages = [];
-    for (let pageGuard = 0; pageGuard < MAX_PHASE4_PAGES; pageGuard += 1) {
-      if (!isMyAdsProjectsUrl()) throw new Error('Phase 4 hat die Ansicht „Meine Anzeigen“ / PROJECTS verlassen; Abbruch aus Sicherheitsgründen.');
-      const listings = await waitForListings();
-      const page = currentPageNumber();
-      // Fingerprint the same nonempty roster snapshot; page-change polling still reads fresh DOM.
-      const fingerprint = listings.length ? listings.map(item => item.adId).sort().join(',') : pageFingerprint();
-      const stateKey = `${page}|${location.href}|${fingerprint}`;
-      if (seenPageStates.has(stateKey)) throw new Error('Seitennavigation in „Meine Anzeigen“ wiederholt sich; Abbruch aus Sicherheitsgründen.');
-      seenPageStates.add(stateKey);
-      pages.push({ page, fingerprint, listingCount: listings.length });
-
-      const listing = listings.find(item => String(item.adId) === wanted);
-      if (listing) return { found: true, listing, page, pagesScanned: pages.length, pages };
-
-      const next = nextPageButton();
-      if (isDisabledControl(next)) return { found: false, exhausted: true, pagesScanned: pages.length, pages };
-      const beforePage = page;
-      const beforeFingerprint = fingerprint;
-      next.click();
-      if (!await waitForPageChange(beforePage, beforeFingerprint)) throw new Error('Nächste Seite von „Meine Anzeigen“ konnte nicht geladen werden.');
-      await sleep(250);
-    }
-    throw new Error(`Mehr als ${MAX_PHASE4_PAGES} Seiten in „Meine Anzeigen“ erkannt; Abbruch aus Sicherheitsgründen.`);
-  }
-
-  async function snapshotOwnAdRoster(correlation = {}) {
-    if (!isMyAdsProjectsUrl()) throw new Error('Bestandsprüfung kann nur über „Meine Anzeigen“ mit tab=PROJECTS ausgeführt werden.');
-    const parsed = parseOnlineCount(document.body?.innerText || '');
-    const onlineCount = Number(parsed?.online);
-    if (!Number.isInteger(onlineCount) || onlineCount < 0) throw new Error('Die Anzahl der aktuell online stehenden Anzeigen konnte nicht eindeutig erkannt werden.');
     const ids = new Set();
     const pages = [];
-    const seenPageStates = new Set();
-    if (onlineCount === 0) {
-      const result = { complete: true, onlineCount: 0, ids: [], pagesScanned: 1, profileName: detectedProfileName(document), evidence: 'full-my-ads-pagination-scan' };
-      diagnostic('RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED', result, 'info', correlation);
-      return result;
-    }
+    let profileName = expectedProfileName;
+    let onlineCount = null;
+    if (!isMyAdsProjectsUrl() || currentPageNumber() !== 1) throw new Error('Bestandsprüfung muss auf Seite 1 von „Meine Anzeigen“ / PROJECTS beginnen.');
     for (let pageGuard = 0; pageGuard < MAX_PHASE4_PAGES; pageGuard += 1) {
-      if (!isMyAdsProjectsUrl()) throw new Error('Bestandsprüfung hat „Meine Anzeigen“ / PROJECTS verlassen; Abbruch aus Sicherheitsgründen.');
-      const listings = await waitForListings();
-      const page = currentPageNumber();
-      const fingerprint = pageFingerprint();
-      const stateKey = `${page}|${location.href}|${fingerprint}`;
-      if (seenPageStates.has(stateKey)) throw new Error('Seitennavigation der Bestandsprüfung wiederholt sich; Abbruch aus Sicherheitsgründen.');
-      seenPageStates.add(stateKey);
-      if (!listings.length) throw new Error(`Auf Seite ${page} wurden trotz ${onlineCount} gemeldeter Online-Anzeigen keine Anzeigen erkannt.`);
-      for (const listing of listings) if (/^\d+$/.test(String(listing?.adId || ''))) ids.add(String(listing.adId));
-      pages.push({ page, fingerprint, listingCount: listings.length });
-      const next = nextPageButton();
-      if (isDisabledControl(next)) {
-        const rosterIds = [...ids];
-        const complete = rosterIds.length === onlineCount;
-        const result = { complete, onlineCount, ids: rosterIds, pagesScanned: pages.length, pages, profileName: detectedProfileName(document), evidence: complete ? 'full-my-ads-pagination-scan' : 'my-ads-count-mismatch' };
-        diagnostic('RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED', { complete, onlineCount, observedIds: rosterIds.length, pagesScanned: pages.length, evidence: result.evidence }, complete ? 'info' : 'warning', correlation);
-        return result;
+      const page = pageGuard + 1;
+      const snapshot = await waitForMyAdsReady({
+        expectedProfileName: profileName, expectedOnline: onlineCount,
+        timeoutMs: pageGuard === 0 ? 6000 : PAGE_CHANGE_TIMEOUT_MS,
+        rosterScan: { expectedPage: page, priorIds: [...ids] }
+      });
+      if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ ||
+          !isMyAdsProjectsUrl() || currentPageNumber() !== page ||
+          normalizeKey(detectedProfileName(document)) !== normalizeKey(snapshot.profileName)) {
+        throw new Error('Bestandsprüfung: Konto, Seite oder Plattformstatus hat sich geändert.');
       }
-      const beforePage = page;
-      const beforeFingerprint = fingerprint;
+      profileName = snapshot.profileName;
+      onlineCount = snapshot.expectedOnline;
+      const listings = snapshot.listings;
+      for (const id of snapshot.listingIds) ids.add(id);
+      pages.push({ page, fingerprint: snapshot.pageFingerprint, listingCount: listings.length });
+      const listing = wanted && listings.find(item => String(item.adId) === wanted);
+      if (listing) return { found: true, listing, page, pagesScanned: pages.length, pages, profileName };
+      const next = nextPageButton();
+      if (!snapshot.hasNext) {
+        if (!isDisabledControl(next) || ids.size !== onlineCount) throw new Error('Bestandsprüfung: letzter Seitennachweis ist nicht vollständig.');
+        return { found: false, exhausted: true, pagesScanned: pages.length, pages, ids: [...ids], onlineCount, profileName };
+      }
+      if (isDisabledControl(next)) throw new Error('Bestandsprüfung: nächste Seite ist nicht mehr verfügbar.');
       next.click();
-      if (!await waitForPageChange(beforePage, beforeFingerprint)) throw new Error('Nächste Seite der Bestandsprüfung konnte nicht geladen werden.');
-      await sleep(250);
     }
     throw new Error(`Mehr als ${MAX_PHASE4_PAGES} Seiten in „Meine Anzeigen“ erkannt; Abbruch aus Sicherheitsgründen.`);
   }
 
-  async function deleteOwnAdById(adId, correlation = {}) {
+  async function snapshotOwnAdRoster(correlation = {}, { expectedProfileName = '' } = {}) {
+    const scan = await scanOwnAdsAcrossPages('', expectedProfileName);
+    const result = { complete: true, onlineCount: scan.onlineCount, ids: scan.ids, pagesScanned: scan.pagesScanned, pages: scan.pages, profileName: scan.profileName, evidence: 'full-my-ads-pagination-scan' };
+    diagnostic('RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED', { complete: true, onlineCount: result.onlineCount, observedIds: result.ids.length, pagesScanned: result.pagesScanned, evidence: result.evidence }, 'info', correlation);
+    return result;
+  }
+
+  async function deleteOwnAdById(adId, correlation = {}, { expectedProfileName = '' } = {}) {
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Quell-Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur aus „Meine Anzeigen“ mit tab=PROJECTS gelöscht werden.');
 
-    const scan = await scanOwnAdsAcrossPages(wanted);
+    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName);
     if (!scan.found) {
       diagnostic('RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE', { adId: wanted, pagesScanned: scan.pagesScanned }, 'info', correlation);
       return { deleted: false, actionTriggered: false, alreadyAbsentCandidate: true, adId: wanted, pagesScanned: scan.pagesScanned };
     }
 
+    if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ || !isMyAdsProjectsUrl() ||
+        currentPageNumber() !== scan.page || normalizeKey(detectedProfileName(document)) !== normalizeKey(scan.profileName)) throw new Error('Löschprüfung: Konto oder Seite hat sich geändert.');
     const listing = scan.listing;
+    if (!listing.root || !document.documentElement?.contains(listing.root)) throw new Error('Quell-Anzeigenkarte ist nicht mehr im aktuellen Dokument vorhanden.');
     const cardAdId = String(listing.root?.getAttribute?.('data-adid') || '');
     if (cardAdId && cardAdId !== wanted) throw new Error('Gefundene Anzeigenkarte gehört nicht zur erwarteten Quell-Anzeigen-ID.');
     const deleteControls = exactDeleteControls(listing.root).filter(element => !isDisabledControl(element));
@@ -316,11 +293,11 @@
     };
   }
 
-  async function findOwnAdById(adId, correlation = {}, { notFoundSeverity = 'warning', expectedAbsent = false } = {}) {
+  async function findOwnAdById(adId, correlation = {}, { notFoundSeverity = 'warning', expectedAbsent = false, expectedProfileName = '' } = {}) {
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Anzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS gesucht werden.');
-    const scan = await scanOwnAdsAcrossPages(wanted);
+    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName);
     if (!scan.found) {
       diagnostic('RENEWAL_MY_ADS_FALLBACK_NOT_FOUND', { adId: wanted, pagesScanned: scan.pagesScanned, expectedAbsent: Boolean(expectedAbsent) }, notFoundSeverity, correlation);
       return { found: false, adId: wanted, pagesScanned: scan.pagesScanned, evidence: 'not-in-my-ads-full-pagination-scan' };
@@ -342,11 +319,11 @@
     return result;
   }
 
-  async function verifyOwnAdAbsentById(adId, correlation = {}) {
+  async function verifyOwnAdAbsentById(adId, correlation = {}, { expectedProfileName = '' } = {}) {
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Quell-Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS verifiziert werden.');
-    const found = await findOwnAdById(wanted, correlation, { notFoundSeverity: 'info', expectedAbsent: true });
+    const found = await findOwnAdById(wanted, correlation, { notFoundSeverity: 'info', expectedAbsent: true, expectedProfileName });
     if (found.found) {
       diagnostic('RENEWAL_SOURCE_DELETE_VERIFICATION_FAILED', { adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned }, 'warning', correlation);
       return { verified: false, adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned, evidence: 'source-still-present' };

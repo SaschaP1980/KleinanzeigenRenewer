@@ -9,9 +9,8 @@
       MyAdsReadiness, MY_ADS_READY_TIMEOUT_MS, MY_ADS_ZERO_STABILITY_MS, MY_ADS_SAFETY_RECHECK_MS, normalize, normalizeKey, parseOnlineCount, scanListings, isMyAdsUrl, isMyAdsProjectsUrl, currentPageNumber, isDisabledControl, nextPageButton, detectedProfileName
     } = options;
 
-  function currentMyAdsStatusSnapshot() {
+  function currentMyAdsStatusSnapshot(listings = scanListings()) {
     const parsed = parseOnlineCount(document.body?.innerText || '');
-    const listings = scanListings();
     return {
       isMyAdsPage: isMyAdsUrl(),
       isProjectsTab: isMyAdsProjectsUrl(),
@@ -51,7 +50,7 @@
     return error;
   }
 
-  async function waitForMyAdsReady({ expectedProfileName = '', expectedOnline = null, timeoutMs = MY_ADS_READY_TIMEOUT_MS } = {}) {
+  async function waitForMyAdsReady({ expectedProfileName = '', expectedOnline = null, timeoutMs = MY_ADS_READY_TIMEOUT_MS, rosterScan = null } = {}) {
     if (!MyAdsReadiness?.evaluateMyAdsReadiness) throw new Error('Die fachliche „Meine Anzeigen“-Readiness ist nicht verfügbar.');
     const started = Date.now();
     const deadline = started + Math.max(1000, Number(timeoutMs || MY_ADS_READY_TIMEOUT_MS));
@@ -68,6 +67,7 @@
     return new Promise((resolve, reject) => {
       const cleanup = () => {
         observer?.disconnect?.();
+        if (rosterScan) globalThis.removeEventListener?.('pagehide', onPageHide);
         if (zeroTimer) clearTimeout(zeroTimer);
         if (safetyTimer) clearInterval(safetyTimer);
         if (deadlineTimer) clearTimeout(deadlineTimer);
@@ -84,10 +84,11 @@
         cleanup();
         reject(error);
       };
+      const onPageHide = () => finishReject(new Error('Bestandsprüfung durch Dokumentwechsel abgebrochen.'));
       const scheduleCheck = () => {
         if (settled || checkQueued) return;
         checkQueued = true;
-        queueMicrotask(() => { checkQueued = false; check(); });
+        queueMicrotask(() => { checkQueued = false; safeCheck(); });
       };
       const check = () => {
         if (settled) return;
@@ -97,23 +98,32 @@
           finishReject(error);
           return;
         }
-        lastSnapshot = currentMyAdsStatusSnapshot();
-        lastEvaluation = MyAdsReadiness.evaluateMyAdsReadiness(lastSnapshot, { expectedProfileName, expectedOnline });
+        const listings = scanListings();
+        lastSnapshot = currentMyAdsStatusSnapshot(listings);
+        if (rosterScan) {
+          const rawIds = [...document.querySelectorAll('[data-testid="ad-card"][data-adid]')].map(card => String(card.getAttribute('data-adid') || '').trim());
+          lastSnapshot.duplicateExplicitIds = rawIds.some(id => !/^\d+$/.test(id)) || new Set(rawIds).size !== rawIds.length;
+        }
+        lastEvaluation = MyAdsReadiness.evaluateMyAdsReadiness(lastSnapshot, { expectedProfileName, expectedOnline, rosterScan });
         if (lastEvaluation.state === 'invalid') {
           finishReject(readinessError(lastEvaluation, undefined, lastSnapshot, expectedOnline));
           return;
         }
-        if (lastEvaluation.state === 'ready') {
+        if (lastEvaluation.state === 'ready' && (!rosterScan || Date.now() <= deadline)) {
           if (Number(lastSnapshot.expectedOnline) === 0) {
             if (zeroReadySince === null) zeroReadySince = Date.now();
             const remaining = MY_ADS_ZERO_STABILITY_MS - (Date.now() - zeroReadySince);
             if (remaining > 0) {
+              if (rosterScan && Date.now() + remaining > deadline && Date.now() >= deadline) {
+                finishReject(readinessError({ state: 'waiting', reasonCode: 'zero-not-stable', reason: 'Leerer Anzeigenbestand nicht rechtzeitig stabil bestätigt.' }, undefined, lastSnapshot, expectedOnline));
+                return;
+              }
               if (zeroTimer) clearTimeout(zeroTimer);
-              zeroTimer = setTimeout(scheduleCheck, remaining);
+              zeroTimer = setTimeout(scheduleCheck, rosterScan ? Math.min(remaining, Math.max(1, deadline - Date.now())) : remaining);
               return;
             }
           }
-          finishResolve(lastSnapshot);
+          finishResolve(rosterScan ? { ...lastSnapshot, listings } : lastSnapshot);
           return;
         }
         zeroReadySince = null;
@@ -126,14 +136,18 @@
         }
       };
 
+      const safeCheck = () => { try { check(); } catch (error) { finishReject(error); } };
       const Observer = globalThis.MutationObserver;
+      if (rosterScan) globalThis.addEventListener?.('pagehide', onPageHide, { once: true });
       if (typeof Observer === 'function' && document.documentElement) {
-        observer = new Observer(scheduleCheck);
-        observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-disabled', 'disabled', 'href', 'data-adid'] });
+        try {
+          observer = new Observer(scheduleCheck);
+          observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-disabled', 'disabled', 'href', 'data-adid', 'aria-current', 'data-testid'] });
+        } catch { observer?.disconnect?.(); observer = null; }
       }
-      safetyTimer = setInterval(scheduleCheck, MY_ADS_SAFETY_RECHECK_MS);
+      safetyTimer = setInterval(scheduleCheck, rosterScan ? Math.min(MY_ADS_SAFETY_RECHECK_MS, rosterScan.expectedPage === 1 ? 500 : 250) : MY_ADS_SAFETY_RECHECK_MS);
       deadlineTimer = setTimeout(scheduleCheck, Math.max(1, deadline - Date.now()));
-      check();
+      safeCheck();
     });
   }
   function validateFreshBulkSnapshot({ expectedTotal, listings, hasNextPage, detectedProfile, expectedProfile }) {

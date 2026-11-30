@@ -447,6 +447,7 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
 
     const verification = await sendTabRequestWithBootstrap(verificationTabId, {
       type: 'VERIFY_OWN_AD_ABSENT_BY_ID',
+      expectedProfileName: expectedProfile,
       adId: String(session.sourceAdId),
       correlation: correlationContext(session)
     });
@@ -533,6 +534,7 @@ async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedPr
       if (typeof onDispatch === 'function') onDispatch();
       deletion = await sendTabRequestWithBootstrap(deleteTabId, {
         type: 'DELETE_OWN_AD_BY_ID',
+        expectedProfileName: expectedProfile,
         adId: String(session.sourceAdId),
         correlation: correlationContext(session)
       });

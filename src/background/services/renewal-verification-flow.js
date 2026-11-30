@@ -81,7 +81,7 @@
               throw new Error('Das aktuell angemeldete Kleinanzeigen-Konto entspricht nicht dem Inventarprofil der Quellanzeige.');
             }
       
-            const presence = await sendTabRequestWithBootstrap(workerTabId, { type: 'FIND_OWN_AD_BY_ID', adId: newAdId, correlation: correlationContext(session) });
+            const presence = await sendTabRequestWithBootstrap(workerTabId, { type: 'FIND_OWN_AD_BY_ID', adId: newAdId, expectedProfileName: expectedProfile, correlation: correlationContext(session) });
             await logDiagnostic(presence?.found ? 'info' : 'warning', 'RENEWAL_FAST_MODE_PRESENCE_ATTEMPT', {
               renewalId,
               sourceAdId: session.sourceAdId,

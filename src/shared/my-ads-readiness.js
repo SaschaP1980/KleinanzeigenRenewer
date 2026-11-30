@@ -30,13 +30,16 @@
     return Number.isInteger(number) && number >= 0 ? number : null;
   }
 
-  function evaluateMyAdsReadiness(status, { expectedProfileName = '', expectedOnline = null } = {}) {
+  function evaluateMyAdsReadiness(status, { expectedProfileName = '', expectedOnline = null, rosterScan = null } = {}) {
     if (!status || status.isMyAdsPage !== true || status.isProjectsTab !== true) {
       return { state: 'invalid', reasonCode: 'not-projects', reason: '„Meine Anzeigen“ konnte nicht eindeutig im Tab PROJECTS geöffnet werden.' };
     }
 
     const page = optionalNonNegativeInteger(status.currentPage);
-    if (page !== 1) {
+    const expectedPage = rosterScan ? rosterScan.expectedPage : 1;
+    if (!Number.isInteger(expectedPage) || expectedPage < 1) return { state: 'invalid', reasonCode: 'invalid-expected-page', reason: 'Ungültige erwartete Bestandsseite.' };
+    if (rosterScan && expectedPage > 1 && page === expectedPage - 1) return { state: 'waiting', reasonCode: 'page-transition-pending', reason: 'Die nächste Bestandsseite wird noch geladen.' };
+    if (page !== expectedPage) {
       return { state: 'invalid', reasonCode: 'wrong-page', reason: `Der frische „Meine Anzeigen“-Tab muss auf Seite 1 stehen${page ? ` (erkannt: Seite ${page})` : ''}.` };
     }
 
@@ -78,7 +81,23 @@
     }
 
     const hasNext = status.hasNext === true;
-    if (!hasNext && listingCount !== online) {
+    if (rosterScan) {
+      const prior = rosterScan.priorIds;
+      const ids = status.listingIds;
+      const waiting = (reasonCode, reason) => ({ state: 'waiting', reasonCode, reason });
+      if (!Array.isArray(prior) || new Set(prior).size !== prior.length || prior.some(id => typeof id !== 'string' || !/^\d+$/.test(id))) {
+        return { state: 'invalid', reasonCode: 'invalid-prior-roster', reason: 'Ungültiger bisheriger Bestandsnachweis.' };
+      }
+      if (!Array.isArray(ids) || ids.length !== listingCount || ids.some(id => typeof id !== 'string' || !/^\d+$/.test(id)) ||
+          new Set(ids).size !== ids.length || status.duplicateExplicitIds === true || ids.some(id => prior.includes(id))) {
+        return waiting('roster-ids-inconsistent', 'Anzeigen-IDs sind noch nicht eindeutig oder stammen von einer bereits geprüften Seite.');
+      }
+      const accumulated = prior.length + ids.length;
+      if (typeof status.hasNext !== 'boolean' || (expectedPage > 1 && !ids.length) ||
+          accumulated > online || (hasNext ? accumulated >= online || !ids.length : accumulated !== online)) {
+        return waiting('roster-coverage-inconsistent', 'Anzeigenzahl und Seitennavigation ergeben noch keinen vollständigen Bestandsnachweis.');
+      }
+    } else if (!hasNext && listingCount !== online) {
       return { state: 'waiting', reasonCode: 'single-page-incomplete', reason: `Der Einseiten-Bestand ist noch nicht vollständig (${listingCount} von ${online} Anzeigenkarten).` };
     }
 
@@ -86,7 +105,7 @@
       state: 'ready',
       reasonCode: null,
       reason: null,
-      page: 1,
+      page: expectedPage,
       profileName: actualProfileRaw,
       onlineCount: online,
       listingCount,
