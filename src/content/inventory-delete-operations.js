@@ -156,6 +156,9 @@
   const DELETE_DIALOG_TIMEOUT_MS = 5000;
   const DELETE_DIALOG_FALLBACK_MS = 150;
   let deleteRequestActive = false;
+  // A managed delete worker is single-use after an opener dispatch attempt.
+  // Even an explicit no-confirmation timeout is retried only in a fresh worker.
+  let deleteOpenerAttempted = false;
 
   function assertDeleteContext(context) {
     if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__) {
@@ -275,6 +278,9 @@
         started = Date.now();
         deadline = started + DELETE_DIALOG_TIMEOUT_MS;
         onOpen();
+        if (settled) return;
+        assertDeleteContext(context);
+        deleteOpenerAttempted = true;
         opener.click();
         if (settled) return;
         armed = true;
@@ -337,6 +343,7 @@
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur aus „Meine Anzeigen“ mit tab=PROJECTS gelöscht werden.');
 
     if (deleteRequestActive) throw new Error('Eine Löschanforderung wird in diesem Dokument bereits verarbeitet.');
+    if (deleteOpenerAttempted) throw new Error('In diesem Dokument wurde bereits eine Löschaktion versucht. Ein frischer Prüfworker ist erforderlich.');
     deleteRequestActive = true;
     try {
       const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
