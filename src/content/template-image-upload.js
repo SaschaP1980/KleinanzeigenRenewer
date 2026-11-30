@@ -66,8 +66,81 @@
       .find(element => visible(element.parentElement) || element.classList.contains('hidden')) || null;
   }
 
+  const SERVER_IMAGE_INPUT_SELECTOR = 'input[type="hidden"][name^="adImages["][name$=".url"]';
+
   function serverImageInputs() {
-    return [...document.querySelectorAll('input[type="hidden"][name^="adImages["][name$=".url"]')];
+    return [...document.querySelectorAll(SERVER_IMAGE_INPUT_SELECTOR)];
+  }
+
+  function uploadInterrupted() {
+    return Boolean(globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__);
+  }
+
+  function uploadInterruptedError() {
+    return new Error('Bilder-Upload wurde abgebrochen.');
+  }
+
+  // Observe possible changes to the authoritative hidden-input set. Observing
+  // the document also covers replacement of the upload subtree.
+  function affectsServerImageInputs(records) {
+    return records.some(record => {
+      if (record.type === 'attributes') return record.target?.tagName === 'INPUT';
+      if (record.type !== 'childList') return false;
+      return [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.matches?.(SERVER_IMAGE_INPUT_SELECTOR) || node.querySelector?.(SERVER_IMAGE_INPUT_SELECTOR));
+    });
+  }
+
+  function waitForServerImageConfirmation(getter, { timeout, interval, description, isStopped }) {
+    const deadline = Date.now() + timeout;
+    return new Promise((resolve, reject) => {
+      let observer = null, timer = null, settled = false, lastError = null;
+      const finish = (error, value) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) clearTimeout(timer);
+        observer?.disconnect();
+        globalThis.removeEventListener?.('pagehide', stop);
+        if (error) reject(error); else resolve(value);
+      };
+      const stop = () => finish(uploadInterruptedError());
+      const evaluate = () => {
+        if (settled) return true;
+        if (isStopped()) { stop(); return true; }
+        if (Date.now() >= deadline) {
+          finish(lastError || new Error(`${description} wurde nicht rechtzeitig verfügbar.`));
+          return true;
+        }
+        try {
+          const value = getter();
+          if (value) { finish(null, value); return true; }
+        } catch (error) { lastError = error; }
+        return false;
+      };
+      // Observer traffic never postpones the independent fallback cadence.
+      const poll = () => {
+        timer = null;
+        if (!evaluate()) timer = setTimeout(poll, Math.min(interval, Math.max(0, deadline - Date.now())));
+      };
+      try {
+        globalThis.addEventListener?.('pagehide', stop);
+        if (typeof MutationObserver === 'function') {
+          try {
+            observer = new MutationObserver(records => {
+              if (!settled && affectsServerImageInputs(records)) evaluate();
+            });
+            observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['name', 'type'] });
+          } catch {
+            observer?.disconnect();
+            observer = null;
+          }
+        }
+        // Subscribe first, then immediately evaluate to close the lost-wakeup window.
+        poll();
+      } catch (error) {
+        finish(error);
+      }
+    });
   }
 
   function uploadedPreviewImages(input) {
@@ -290,6 +363,11 @@
     const images = [...(template.images || [])].sort((a, b) => Number(a.position) - Number(b.position));
     if (!images.length) return { issues: [], complete: true, states: [] };
 
+    let pageHidden = false;
+    const markPageHidden = () => { pageHidden = true; };
+    const isStopped = () => pageHidden || uploadInterrupted();
+    globalThis.addEventListener?.('pagehide', markPageHidden);
+    try {
     const files = [];
     const states = [];
     const issues = [];
@@ -305,28 +383,36 @@
     }
 
     for (let index = 0; index < images.length; index += 1) {
+      if (isStopped()) { issues.push(uploadInterruptedError().message); break; }
       const image = images[index];
       const file = await loadLocalImage(fillId, image);
       files.push(file);
       const state = { index, position: Number(image.position), status: 'pending' };
       states.push(state);
+      let confirmationPending = false;
 
       try {
+        if (isStopped()) throw uploadInterruptedError();
         if (serverImageInputs().length <= index) {
           await setImageProgress(fillId, index, images.length, 'uploading');
           input = await waitFor(() => imageUploadInput(), { timeout: 5000, description: 'Bilder-Upload' });
+          if (isStopped()) throw uploadInterruptedError();
           const transfer = new DataTransfer();
           transfer.items.add(file);
           input.files = transfer.files;
+          confirmationPending = true;
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.dispatchEvent(new Event('change', { bubbles: true }));
 
-          await waitFor(() => serverImageInputs().length >= index + 1, {
+          await waitForServerImageConfirmation(() => serverImageInputs().length >= index + 1, {
             timeout: 90000,
             interval: 250,
-            description: `${index + 1} serverseitig angelegte Bilder`
+            description: `${index + 1} serverseitig angelegte Bilder`,
+            isStopped
           });
+          confirmationPending = false;
         }
+        if (isStopped()) throw uploadInterruptedError();
 
         state.status = 'server-created';
         await setImageProgress(fillId, index, images.length, 'checking');
@@ -361,7 +447,9 @@
         await setImageProgress(fillId, index, images.length, 'failed', error.message);
         // Without a server-side image object, continuing would shift subsequent
         // positions and make image-order verification ambiguous.
-        if (serverImageInputs().length <= index) break;
+        // A timeout/interruption remains ambiguous even if a late object appears
+        // during error reporting. Never advance or repeat that native dispatch.
+        if (confirmationPending || isStopped() || serverImageInputs().length <= index) break;
       }
     }
 
@@ -390,13 +478,16 @@
       issues.push(`Bilder unvollständig: ${actualServerCount}/${expectedFinal} serverseitig angelegte Bilder.`);
     }
 
-    const finalStable = actualServerCount >= expectedFinal
+    const finalStable = !isStopped() && actualServerCount >= expectedFinal
       && states.length === expectedFinal
       && states.every(state => ['cdn-loaded', 'blob-fallback'].includes(state.status))
       && await waitForAllImagePreviewsStable(input, expectedFinal);
 
     if (!finalStable) issues.push('Bilder sind noch nicht vollständig und stabil dargestellt.');
     return { issues: [...new Set(issues)], complete: finalStable, states };
+    } finally {
+      globalThis.removeEventListener?.('pagehide', markPageHidden);
+    }
   }
 
     return Object.freeze({

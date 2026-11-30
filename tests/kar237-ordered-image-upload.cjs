@@ -28,7 +28,14 @@ async function scenario(source, config = {}) {
       const delay = config.delays?.[position] === undefined ? 40 : config.delays[position];
       const confirm = () => {
         serverCount++; confirmations.push({ position, at: time }); previews.push(makePreview());
-        notify(root, [{ type: 'childList', target: root, addedNodes: [{}], removedNodes: [] }]);
+        const node = matchingInput();
+        if (config.replacement) {
+          notify(root, [{ type: 'childList', target: root, addedNodes: [{ querySelector: () => node }], removedNodes: [{ querySelector: () => node }] }]);
+        } else if (config.attributeConfirmation) {
+          notify(root, [{ type: 'attributes', target: node }]);
+        } else {
+          notify(root, [{ type: 'childList', target: root, addedNodes: [node], removedNodes: [] }]);
+        }
       };
       if (delay === 0) confirm();
       else if (delay !== null) schedule(confirm, delay);
@@ -41,6 +48,7 @@ async function scenario(source, config = {}) {
       return true;
     }
   };
+  const matchingInput = () => ({ tagName: 'INPUT', matches: selector => selector.includes('adImages['), querySelector: () => null });
   const makePreview = () => ({
     isConnected: true, complete: true, naturalWidth: 10, naturalHeight: 10,
     currentSrc: 'https://fixture.invalid/image', src: 'https://fixture.invalid/image',
@@ -62,7 +70,7 @@ async function scenario(source, config = {}) {
   }
   class Observer {
     constructor(callback) { this.callback = callback; this.active = false; }
-    observe(target) { if (config.observeThrows) throw Error('observer unavailable'); this.target = target; this.active = true; observers.add(this); peakObservers = Math.max(peakObservers, observers.size); }
+    observe(target) { if (config.observeThrows && target === doc) throw Error('observer unavailable'); this.target = target; this.active = true; observers.add(this); peakObservers = Math.max(peakObservers, observers.size); }
     disconnect() { this.active = false; observers.delete(this); }
   }
   class Transfer { constructor() { this.files = []; this.items = { add: file => this.files.push(file) }; } }
@@ -127,6 +135,13 @@ async function scenario(source, config = {}) {
     timers.delete(id);time=timer.at;timer.fn();
   }
   if(!done) throw Error('fixture did not terminate');
+  if(config.drainLate) {
+    for(let step=0;timers.size && step<100;step++){
+      const [id,timer]=[...timers].sort((a,b)=>a[1].at-b[1].at||a[0]-b[0])[0];
+      timers.delete(id);time=timer.at;timer.fn();
+      for(let i=0;i<100;i++)await Promise.resolve();
+    }
+  }
   return {result,failure,dispatches,confirmations,transfers,maxTransfers,activeTransfers,
     time,pendingTimers:timers.size,activeObservers:observers.size,peakObservers,callbacksAfterDisconnect,
     activeLifecycleListeners:[...events.values()].reduce((n,s)=>n+s.size,0)};
@@ -148,6 +163,18 @@ async function characterize(source, assert, expectEvent = false) {
   ok(silent.result?.complete,'250ms polling fallback on silent mutations');
   const absent=await scenario(source,{delays:[40,110,0],noObserver:true});
   ok(absent.result?.complete && absent.dispatches[1].at-absent.confirmations[0].at===210,'poll fallback without observer');
+  if(expectEvent) {
+    const replaced=await scenario(source,{delays:[40,110,0],replacement:true,unrelated:true});
+    ok(replaced.result?.complete && replaced.dispatches[1].at===replaced.confirmations[0].at,'hidden-input subtree replacement wakes authoritative check');
+    const attr=await scenario(source,{delays:[40,110,0],attributeConfirmation:true});
+    ok(attr.result?.complete && attr.dispatches[1].at===attr.confirmations[0].at,'selector-relevant attribute mutation wakes authoritative check');
+    const unavailable=await scenario(source,{delays:[40,110,0],observeThrows:true});
+    ok(unavailable.result?.complete && unavailable.dispatches[1].at-unavailable.confirmations[0].at===210,'observer installation failure retains polling');
+    const cancelled=await scenario(source,{delays:[40,0,0],cancelAt:10,drainLate:true});
+    ok(cancelled.result?.complete===false && cancelled.dispatches.length===1 && cancelled.activeObservers===0 && cancelled.activeLifecycleListeners===0 && cancelled.pendingTimers===0,'pagehide interruption prevents additional dispatch and disposes resources');
+    const late=await scenario(source,{delays:[90001,0,0],drainLate:true});
+    ok(late.result?.complete===false && late.dispatches.length===1 && late.activeObservers===0 && late.pendingTimers===0,'late confirmation after deadline cannot resume or duplicate dispatch');
+  }
   const existing=await scenario(source,{existing:1,delays:[40,110,0]});
   assert.deepEqual(existing.dispatches.map(x=>x.position),[1,2]);
   ok(existing.result?.complete,'existing server object does not cause duplicate dispatch (baseline semantics)');
