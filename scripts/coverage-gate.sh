@@ -23,6 +23,8 @@ node tests/kar210-test-disposition.cjs
 # Generate the authoritative public API inventory before running execution-closure tests.
 node scripts/runtime-api-inventory.cjs --json > "$project_dir/coverage/public-api-manifest.json"
 NODE_V8_COVERAGE="$raw" npm test
+# KAR-237: deterministic ordered native image upload characterization.
+node tests/kar237-ordered-image-upload.cjs
 # KAR-214: restore the original mandatory countdown witness in addition to npm/build.
 # The frozen KAR-167 inventory records this exact direct coverage-gate invocation.
 node tests/kar165-trash-retention-warning.cjs
