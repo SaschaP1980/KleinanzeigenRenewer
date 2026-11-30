@@ -8,7 +8,7 @@ async function check(initial, how, gate) {
   const s=initial.split('## 2. Stage 1')[1]?.split('## 3. Stage 2')[0]||'';
   const helper=s.match(/~~~javascript\n\/\/ KAR_STAGE1_W4\n([\s\S]*?)\n~~~/);
   ok(helper,'W4 embedded bounded read/projection helper missing');
-  const {B,issuePage,checkpoint,take,wire}=new Function(helper[1]+'\nreturn {B,issuePage,checkpoint,take,wire};')();
+  const {B,issuePage,checkpoint,locator,take,wire}=new Function(helper[1]+'\nreturn {B,issuePage,checkpoint,locator,take,wire};')();
   eq(B('Aä😀'),7,'UTF-8 length, not JS code units');
   const large='PRIVATE_BODY_SENTINEL'.repeat(10000);
   const page=issuePage([{number:42,title:'[KAR-42] Test',labels:[{name:'priority: high'},{name:'epic: X'},{name:'unrelated'}],status:{name:'In progress'},body:large,parent_issue_url:'parent',sub_issues_summary:{total:2},milestone:{number:3}},{number:43,pull_request:{},body:large},{number:44,title:'Unknown',labels:[],body:large}]);
@@ -25,6 +25,15 @@ async function check(initial, how, gate) {
   ok(!JSON.stringify(cp).includes('PRIVATE_BODY_SENTINEL'),'canonical history not emitted');
   for(const bad of [{...c,id:124},{...c,issue_url:url+'0'},{...c,body:body.replace('**Canonical comment ID:** 123','**Canonical comment ID:** 124')},{...c,body:body+'\n<!-- KAR-ROLLING-COMMENT -->'},{...c,body:body.replace('**Last safe checkpoint:** exact evidence','')}]){
     let rejected=false;try{checkpoint(bad,42,123)}catch{rejected=true}ok(rejected,'reject malformed or mismatched canonical evidence');
+  }
+  const lb=['<!-- KAR-LAST-WORK-LOCATOR -->','## KAR last-work locator — schema 1','- Latest substantive: KAR-42','- Latest completed: KAR-41','- Unfinished overflow: none','- Unresolved: none','| Latest completed — KAR-41 | evidence |','| Unfinished — KAR-42 | evidence |',large].join('\n');
+  const lc={id:7277324909,issue_url:'https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer/issues/243',body:lb};
+  const lp=locator(lc);
+  ok(lp.includes('- Latest substantive: KAR-42')&&lp.includes('- Latest completed: KAR-41'),'both latest locator pointers survive projection');
+  ok(lp.includes('| Unfinished — KAR-42 | evidence |'),'unfinished row survives');
+  ok(!JSON.stringify(lp).includes('PRIVATE_BODY_SENTINEL'),'locator unrelated text not emitted');
+  for(const bad of [{...lc,id:1},{...lc,issue_url:url},{...lc,body:lb.replace('schema 1','schema 2')},{...lc,body:lb.replace('- Latest completed: KAR-41','')},{...lc,body:lb+'\n- Latest substantive: KAR-43'},{...lc,body:lb+'\n<!-- KAR-LAST-WORK-LOCATOR -->'},{...lc,body:lb+'\n'+Array.from({length:5},(_,i)=>'| Unfinished — KAR-'+(50+i)+' | evidence |').join('\n')}]){
+    let rejected=false;try{locator(bad)}catch{rejected=true}ok(rejected,'invalid locator identity/flags/bounds escalate');
   }
   const a=await take('issues',async()=>({result:{content:JSON.stringify([{number:1,title:'T',body:large}])}}),p=>issuePage(JSON.parse(p)));
   eq(a.m[1],'ok','successful attempt ledger');
