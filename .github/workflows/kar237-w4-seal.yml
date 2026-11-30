@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-237): reconcile exact PATCH basis and seal'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'build(KAR-237): reconcile historical version witnesses and seal'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,11 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-237
-          test "$(git rev-parse HEAD^)" = 932c251b35682f570e63af08da20c4f354a6fc3a
+          test "$(git rev-parse HEAD^)" = 6c6b6d60f893b471d68679a306394cbfe9dd906f
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 418498e0adfbacc5221dce5d3ab5875c9a127bb6
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           test "$(gh api repos/$GITHUB_REPOSITORY/issues/237 --jq '.state')" = open
-          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar237-w4-seal.yml' 'scripts/kar-atomic-patch.py' | sort)"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar237-w4-seal.yml' 'tests/v1238-version-architecture.cjs' 'tests/v1239-version-architecture.cjs' 'tests/v12310-version-architecture.cjs' 'tests/v12315-version-architecture.cjs' 'tests/v12320c1-version-release.cjs' 'tests/v12322-version-release.cjs' | sort)"
           test "$(python3 scripts/product_version.py)" = 2.0.10.0
           test ! -e release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip
           test "$(git rev-parse HEAD:src/content/template-image-upload.js)" = 4351840a41040d4387d3d7d279dc8863b63b0fce
