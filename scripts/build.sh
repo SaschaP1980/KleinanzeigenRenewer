@@ -25,6 +25,7 @@ core_tests=(
   tests/kar224-successor-contract.cjs
   tests/kar148-article-type.cjs
   tests/kar150-stop-on-error.cjs
+  tests/kar157-legacy-terminal-status.cjs
   tests/kar150-ui-preference.cjs
   tests/kar151-mass-title-search.cjs
   tests/kar158-compact-category.cjs
