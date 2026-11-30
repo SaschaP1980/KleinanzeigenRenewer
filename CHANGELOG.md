@@ -4,6 +4,12 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.10.0 — KAR-237 ordered image upload optimization (Work source)
+
+- Wake the existing server-created image predicate on relevant DOM mutations, retaining independent 250 ms polling and the 90-second deadline. Stop on ambiguous confirmation rather than dispatching a later image.
+- Prepare at most one next local JPEG while the current native upload awaits confirmation. Preserve sequential dispatch, existing chunk transport, preview/CDN stability gates and publication/replacement safeguards. No new IPC or parallel server uploads.
+- Exact A-only and A+B virtual-time witnesses retained separately. Native matched performance, final actual image order, owner acceptance and publication remain pending.
+
 ## v2.0.9.0 — KAR-232 S11 architecture and documentation (Work source)
 
 - Extract existing diagnostic correlation and listing URL evidence into two in-process services, preserving exact function bodies, caller behavior, storage and parser costs. Test-first focused hosted audits [46308228629](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46308228629) and [46309776210](https://github.com/SaschaP1980/KleinanzeigenRenewer/actions/runs/46309776210) GREEN.

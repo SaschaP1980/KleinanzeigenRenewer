@@ -1,11 +1,11 @@
 {
-  "version": "2.0.9.0",
+  "version": "2.0.10.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
-  "epic": "KAR-208 / KAR-232 S11 retained architecture and documentation",
+  "epic": "KAR-237 ordered image upload optimization (independent of completed KAR-208)",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.8.0",
+  "directBasis": "2.0.9.0",
   "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact Work 2.0.8.0 on 2026-11-29; PR #231 exact CI 3/3 GREEN, native checklist 23/23 owner-reported and three independent diagnostic exports inspected. S11 matched performance baseline not yet supplied.",
+  "directBasisObservation": "Owner accepted exact S11 Work 2.0.9.0; accepted fast-PC Fast-3 67.986 s. S12 native evidence exceptions remain explicit; slow-PC 154.182 s did not meet its budget. KAR-237 matched native performance and actual order pending.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -23,13 +23,14 @@
     "KAR-224 cleanup hotfix: reuse existing registry close for the exact published trash workflow edit tab after saved inventory and persisted completion; preserve unrelated/navigated tabs and completed inventory on cleanup failure.",
     "KAR-228 S08: B01/B02/B03/B04/B08, retain A16 and all accepted S03–S07/S09 safeguards. No updater, new IPC, or remote mutation path.",
     "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route.",
-    "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation."
+    "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation.",
+    "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
   "nativeSmokeRequired": true,
   "performanceRunRequired": true,
-  "performanceRule": "Owner-approved S12 Fast-mode mean budgets: 25 s/ad faster hardware (Fast-3 <=75 s), 45 s/ad slower hardware (Fast-3 <=135 s). Comparable fixtures and separately authorized native operations only after S03/S04/S05. Historical Goldlines retained as historical evidence; no new measurement. S11 additionally requires matched pre/post Fast-3 on exact 2.0.8.0 and 2.0.9.0; no unresolved regression before acceptance.",
+  "performanceRule": "Owner-approved S12 Fast-mode mean budgets: 25 s/ad faster hardware (Fast-3 <=75 s), 45 s/ad slower hardware (Fast-3 <=135 s). Comparable fixtures and separately authorized native operations only after S03/S04/S05. Historical Goldlines retained as historical evidence; no new measurement. S11 additionally requires matched pre/post Fast-3 on exact 2.0.8.0 and 2.0.9.0; no unresolved regression before acceptance. KAR-237 requires matched baseline, A-only and A+B, actual image identity/order, transfer overhead and resource bounds; no native gain is claimed from synthetic fixtures.",
   "safety": {
     "runtimeSubmitCalls": 0,
     "runtimeRequestSubmitCalls": 0,
@@ -46,7 +47,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "S11 preserves the existing runtime behavior while extracting read-only correlation and pure listing URL evidence, and reconciles documentation and exact source/package lineage. Mandatory and native matched performance gates pending.",
+  "releaseSummary": "Ordered native image confirmation uses event wake-up with the existing polling fallback, plus one local look-ahead image. No native performance acceptance or publication claimed.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -58,9 +59,10 @@
     "KAR-212: repeat native Fast-3 after explicit authorization; no Phase-4 failed attempt due to exact BFCache error, independent absence evidence still required.",
     "S09: synthetic-only retention and IndexedDB fixtures until S03 data compatibility and S04 updater removal are accepted.",
     "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization.",
-    "S11: compare matched native Fast-3 on accepted S10 and exact S11 candidate before S11 acceptance; preserve baseline and candidate diagnostic evidence."
+    "S11: compare matched native Fast-3 on accepted S10 and exact S11 candidate before S11 acceptance; preserve baseline and candidate diagnostic evidence.",
+    "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending."
   ],
-  "packageVersion": "2.0.9.0",
+  "packageVersion": "2.0.10.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -433,7 +435,7 @@
       }
     }
   },
-  "validationStatus": "S11_GATES_PENDING",
+  "validationStatus": "KAR237_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
@@ -605,5 +607,13 @@
     "directBasis": "2.0.8.0",
     "sourceCommit": "c1afce60ec11b5eb4237cb9e50ff336b5508d823",
     "archiveSha256": "2b0af0e08abd3ae6de1f3e6b226adf1faf62fb0478f86463f776f75ef9bbf922"
+  },
+  "kar237": {
+    "issue": 237,
+    "directBasis": "2.0.9.0",
+    "sourceCommit": "418498e0adfbacc5221dce5d3ab5875c9a127bb6",
+    "archiveSha256": "36d886e92d478c468a4fd2aefe05531d7dfa1d205dde29f1f4b4c9ca6f918fc1",
+    "aOnlyCommit": "af3f95e92a3c971dbf5838a2b24f7597ceeef7f0",
+    "abCommit": "500927da396f718478cbb099440c2933b4cf7daf"
   }
 }

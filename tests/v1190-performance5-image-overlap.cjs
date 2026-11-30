@@ -33,7 +33,7 @@ assert.match(upload, /waitForAllImagePreviewsStable\(input, expectedFinal\)/);
 pass('final success still requires every image to be terminal and globally stable');
 
 assert.match(upload, /const transfer = new DataTransfer\(\)/);
-assert.match(upload, /await waitFor\(\(\) => serverImageInputs\(\)\.length >= index \+ 1/);
+assert.match(upload, /await waitForServerImageConfirmation\(\(\) => serverImageInputs\(\)\.length >= index \+ 1/);
 pass('actual image upload dispatch remains strictly sequential');
 
 console.log(`${n} v1.19.0 PERFORMANCE-5 image-overlap tests passed`);

@@ -30,12 +30,14 @@
     return bytes;
   }
 
-  async function loadLocalImage(fillId, image) {
+  async function loadLocalImage(fillId, image, isStopped = () => false) {
+    if (isStopped()) throw uploadInterruptedError();
     const expected = Number(image.size || 0);
     if (!image.imageKey || !expected) throw new Error(`Lokale Metadaten für Bild ${Number(image.position) + 1} fehlen.`);
     const chunks = [];
     let offset = 0;
     while (offset < expected) {
+      if (isStopped()) throw uploadInterruptedError();
       const result = await runtimeMessage({
         type: 'GET_TEMPLATE_IMAGE_CHUNK',
         fillId,
@@ -43,6 +45,9 @@
         offset,
         length: Math.min(CHUNK_SIZE, expected - offset)
       });
+      // A sent chunk cannot be recalled. Do not retain it or request another
+      // chunk once the local upload/prefetch has lost its authority.
+      if (isStopped()) throw uploadInterruptedError();
       if (Number(result.offset) !== offset || !result.base64) throw new Error(`Bild ${Number(image.position) + 1}: ungültiger Datenblock.`);
       const bytes = base64ToBytes(result.base64);
       chunks.push(bytes);
@@ -66,8 +71,81 @@
       .find(element => visible(element.parentElement) || element.classList.contains('hidden')) || null;
   }
 
+  const SERVER_IMAGE_INPUT_SELECTOR = 'input[type="hidden"][name^="adImages["][name$=".url"]';
+
   function serverImageInputs() {
-    return [...document.querySelectorAll('input[type="hidden"][name^="adImages["][name$=".url"]')];
+    return [...document.querySelectorAll(SERVER_IMAGE_INPUT_SELECTOR)];
+  }
+
+  function uploadInterrupted() {
+    return Boolean(globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__);
+  }
+
+  function uploadInterruptedError() {
+    return new Error('Bilder-Upload wurde abgebrochen.');
+  }
+
+  // Observe possible changes to the authoritative hidden-input set. Observing
+  // the document also covers replacement of the upload subtree.
+  function affectsServerImageInputs(records) {
+    return records.some(record => {
+      if (record.type === 'attributes') return record.target?.tagName === 'INPUT';
+      if (record.type !== 'childList') return false;
+      return [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.matches?.(SERVER_IMAGE_INPUT_SELECTOR) || node.querySelector?.(SERVER_IMAGE_INPUT_SELECTOR));
+    });
+  }
+
+  function waitForServerImageConfirmation(getter, { timeout, interval, description, isStopped }) {
+    const deadline = Date.now() + timeout;
+    return new Promise((resolve, reject) => {
+      let observer = null, timer = null, settled = false, lastError = null;
+      const finish = (error, value) => {
+        if (settled) return;
+        settled = true;
+        if (timer !== null) clearTimeout(timer);
+        observer?.disconnect();
+        globalThis.removeEventListener?.('pagehide', stop);
+        if (error) reject(error); else resolve(value);
+      };
+      const stop = () => finish(uploadInterruptedError());
+      const evaluate = () => {
+        if (settled) return true;
+        if (isStopped()) { stop(); return true; }
+        if (Date.now() >= deadline) {
+          finish(lastError || new Error(`${description} wurde nicht rechtzeitig verfügbar.`));
+          return true;
+        }
+        try {
+          const value = getter();
+          if (value) { finish(null, value); return true; }
+        } catch (error) { lastError = error; }
+        return false;
+      };
+      // Observer traffic never postpones the independent fallback cadence.
+      const poll = () => {
+        timer = null;
+        if (!evaluate()) timer = setTimeout(poll, Math.min(interval, Math.max(0, deadline - Date.now())));
+      };
+      try {
+        globalThis.addEventListener?.('pagehide', stop);
+        if (typeof MutationObserver === 'function') {
+          try {
+            observer = new MutationObserver(records => {
+              if (!settled && affectsServerImageInputs(records)) evaluate();
+            });
+            observer.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['name', 'type'] });
+          } catch {
+            observer?.disconnect();
+            observer = null;
+          }
+        }
+        // Subscribe first, then immediately evaluate to close the lost-wakeup window.
+        poll();
+      } catch (error) {
+        finish(error);
+      }
+    });
   }
 
   function uploadedPreviewImages(input) {
@@ -290,10 +368,43 @@
     const images = [...(template.images || [])].sort((a, b) => Number(a.position) - Number(b.position));
     if (!images.length) return { issues: [], complete: true, states: [] };
 
+    let pageHidden = false;
+    const markPageHidden = () => { pageHidden = true; };
+    const isStopped = () => pageHidden || uploadInterrupted();
+    globalThis.addEventListener?.('pagehide', markPageHidden);
+    const previewTasks = [];
+    let previewsJoined = false;
+    let lookAhead = null, prefetchCancelled = false;
+
+    const discardPrefetch = () => {
+      prefetchCancelled = true;
+      // The outcome handler is attached at creation; a late response is
+      // discarded and the chunk loader stops before requesting another chunk.
+      lookAhead = null;
+    };
+    const prepareNext = index => {
+      if (index >= images.length || isStopped() || prefetchCancelled) return;
+      if (lookAhead) throw new Error('Bilder-Prefetch: unerwartete zweite vorbereitete Position.');
+      const pending = loadLocalImage(fillId, images[index], () => prefetchCancelled || isStopped())
+        .then(file => ({ ok: true, file }), error => ({ ok: false, error }));
+      lookAhead = { index, pending };
+    };
+    const takeFile = async index => {
+      if (isStopped()) throw uploadInterruptedError();
+      if (!lookAhead) return loadLocalImage(fillId, images[index], isStopped);
+      const entry = lookAhead;
+      lookAhead = null;
+      if (entry.index !== index) throw new Error('Bilder-Prefetch: unerwartete Bildposition.');
+      const outcome = await entry.pending;
+      if (isStopped()) throw uploadInterruptedError();
+      if (!outcome.ok) throw outcome.error;
+      return outcome.file;
+    };
+
+    try {
     const files = [];
     const states = [];
     const issues = [];
-    const previewTasks = [];
     let input = await waitFor(() => imageUploadInput(), {
       timeout: 10000,
       description: 'Bilder-Upload'
@@ -305,28 +416,39 @@
     }
 
     for (let index = 0; index < images.length; index += 1) {
+      if (isStopped()) { discardPrefetch(); issues.push(uploadInterruptedError().message); break; }
       const image = images[index];
-      const file = await loadLocalImage(fillId, image);
+      const file = await takeFile(index);
       files.push(file);
       const state = { index, position: Number(image.position), status: 'pending' };
       states.push(state);
+      let confirmationPending = false;
 
       try {
+        if (isStopped()) throw uploadInterruptedError();
         if (serverImageInputs().length <= index) {
           await setImageProgress(fillId, index, images.length, 'uploading');
           input = await waitFor(() => imageUploadInput(), { timeout: 5000, description: 'Bilder-Upload' });
+          if (isStopped()) throw uploadInterruptedError();
           const transfer = new DataTransfer();
           transfer.items.add(file);
           input.files = transfer.files;
+          confirmationPending = true;
           input.dispatchEvent(new Event('input', { bubbles: true }));
           input.dispatchEvent(new Event('change', { bubbles: true }));
 
-          await waitFor(() => serverImageInputs().length >= index + 1, {
+          // Only local transfer overlaps this image's server confirmation.
+          // There is exactly one look-ahead slot and one ordered consumer.
+          prepareNext(index + 1);
+          await waitForServerImageConfirmation(() => serverImageInputs().length >= index + 1, {
             timeout: 90000,
             interval: 250,
-            description: `${index + 1} serverseitig angelegte Bilder`
+            description: `${index + 1} serverseitig angelegte Bilder`,
+            isStopped
           });
+          confirmationPending = false;
         }
+        if (isStopped()) throw uploadInterruptedError();
 
         state.status = 'server-created';
         await setImageProgress(fillId, index, images.length, 'checking');
@@ -355,13 +477,19 @@
           }
         })());
       } catch (error) {
+        if (confirmationPending || isStopped() || serverImageInputs().length <= index) discardPrefetch();
         state.status = 'failed';
         const issue = `Bild ${index + 1}/${images.length}: ${error.message}`;
         issues.push(issue);
         await setImageProgress(fillId, index, images.length, 'failed', error.message);
         // Without a server-side image object, continuing would shift subsequent
         // positions and make image-order verification ambiguous.
-        if (serverImageInputs().length <= index) break;
+        // A timeout/interruption remains ambiguous even if a late object appears
+        // during error reporting. Never advance or repeat that native dispatch.
+        if (confirmationPending || isStopped() || serverImageInputs().length <= index) {
+          discardPrefetch();
+          break;
+        }
       }
     }
 
@@ -369,6 +497,7 @@
     // for already server-created images may overlap with later uploads. Join all
     // pending checks before the aggregate and final image gates below.
     await Promise.all(previewTasks);
+    previewsJoined = true;
 
     // Retain the v1.1.5 aggregate guard after the sequential upload flow. It
     // should be a no-op for already terminal previews and therefore cannot
@@ -390,13 +519,24 @@
       issues.push(`Bilder unvollständig: ${actualServerCount}/${expectedFinal} serverseitig angelegte Bilder.`);
     }
 
-    const finalStable = actualServerCount >= expectedFinal
+    const finalStable = !isStopped() && actualServerCount >= expectedFinal
       && states.length === expectedFinal
       && states.every(state => ['cdn-loaded', 'blob-fallback'].includes(state.status))
-      && await waitForAllImagePreviewsStable(input, expectedFinal);
+      && await waitForAllImagePreviewsStable(input, expectedFinal)
+      && !isStopped();
 
     if (!finalStable) issues.push('Bilder sind noch nicht vollständig und stabil dargestellt.');
     return { issues: [...new Set(issues)], complete: finalStable, states };
+    } finally {
+      discardPrefetch();
+      // A later local failure must not leave earlier confirmed preview tasks
+      // updating a completed/failed invocation. Preserve their existing gates.
+      try {
+        if (!previewsJoined) await Promise.allSettled(previewTasks);
+      } finally {
+        globalThis.removeEventListener?.('pagehide', markPageHidden);
+      }
+    }
   }
 
     return Object.freeze({
