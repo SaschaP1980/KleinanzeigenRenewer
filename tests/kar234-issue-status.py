@@ -209,6 +209,32 @@ class StatusTests(unittest.TestCase):
                         api.request(method, path, payload)
             opener.assert_not_called()
 
+    def test_allowed_requests_transport(self):
+        import io
+        from kar_issue_status import GitHub
+        api = GitHub("fixture-only")
+        response = io.BytesIO(b"[]")
+        response.status = 200
+        with patch.object(api.opener, "open", return_value=response) as opener:
+            self.assertEqual(list(api.recent_comments(123, STAMP)), [])
+            req = opener.call_args.args[0]
+            self.assertEqual(req.full_url, API + "/issues/123/comments?per_page=100&page=1&since=2026-11-29T11%3A59%3A00Z")
+            self.assertEqual(req.get_method(), "GET")
+            self.assertIsNone(req.data)
+        response = io.BytesIO(b'{"status":{"name":"In progress"}}')
+        response.status = 200
+        with patch.object(api.opener, "open", return_value=response) as opener:
+            api.request("PATCH", "/issues/123", {"status": "In progress"})
+            req = opener.call_args.args[0]
+            self.assertEqual(req.full_url, API + "/issues/123")
+            self.assertEqual(req.get_method(), "PATCH")
+            self.assertEqual(json.loads(req.data), {"status": "In progress"})
+
+    def test_redirect_is_rejected(self):
+        from kar_issue_status import NoRedirect
+        with self.assertRaises(StatusError):
+            NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.invalid")
+
     def test_bounded_comment_scan(self):
         from kar_issue_status import GitHub, MAX_COMMENT_PAGES
         api = GitHub("fixture-only")
@@ -221,7 +247,7 @@ class StatusTests(unittest.TestCase):
     def test_workflow_contract(self):
         root = Path(__file__).resolve().parents[1]
         text = (root / ".github/workflows/kar-issue-status.yml").read_text()
-        self.assertIn("on:\\n  issue_comment:\\n    types: [created]\\npermissions: {}\\n", text)
+        self.assertIn("on:\n  issue_comment:\n    types: [created]\npermissions: {}\n", text)
         self.assertIn("github.repository == 'SaschaP1980/KleinanzeigenRenewer'", text)
         self.assertIn("github.actor_id == '75809108'", text)
         self.assertIn("github.event.comment.author_association == 'OWNER'", text)
@@ -230,7 +256,7 @@ class StatusTests(unittest.TestCase):
         self.assertIn("github.event.issue.state == 'open'", text)
         self.assertIn("!github.event.issue.pull_request", text)
         self.assertIn("(github.event.comment.body == '/kar-status start' || github.event.comment.body == '/kar-status backlog')", text)
-        self.assertIn("    permissions:\\n      contents: read\\n      issues: write\\n", text)
+        self.assertIn("    permissions:\n      contents: read\n      issues: write\n", text)
         self.assertEqual(text.count(": write"), 1)
         self.assertIn("group: kar-native-status-${{ github.event.issue.number }}", text)
         self.assertIn("cancel-in-progress: false", text)

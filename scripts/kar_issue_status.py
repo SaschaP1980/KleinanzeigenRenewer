@@ -45,7 +45,7 @@ class GitHub:
 
     def request(self, method, path, payload=None):
         single = re.fullmatch(r"/issues/(?:[1-9][0-9]*|comments/[1-9][0-9]*)", path)
-        listing = re.fullmatch(r"/issues/[1-9][0-9]*/comments\?per_page=100&page=[1-5]&since=[0-9TZ%:-]+", path)
+        listing = re.fullmatch(r"/issues/[1-9][0-9]*/comments\?per_page=100&page=[1-5]&since=[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}%3A[0-9]{2}%3A[0-9]{2}Z", path)
         require(single or (method == "GET" and listing), "unexpected API path")
         require((method == "GET" and payload is None) or (method == "PATCH" and re.fullmatch(r"/issues/[1-9][0-9]*", path)
                 and isinstance(payload, dict) and set(payload) == {"status"}
@@ -67,7 +67,6 @@ class GitHub:
             raise StatusError("GitHub API HTTP " + str(error.code)) from None
         except (urllib.error.URLError, TimeoutError, ValueError):
             raise StatusError("GitHub API transport or response failure") from None
-
 
     def recent_comments(self, number, created):
         require(type(number) is int and number > 0, "invalid Issue ID")
