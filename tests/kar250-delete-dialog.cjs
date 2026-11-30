@@ -1,0 +1,56 @@
+'use strict';
+// KAR-250 W3: actual public delete operation, synthetic document and virtual timers; no network.
+function fixture(source, opts={}) {
+  const {delay=70,mode='active',initial=null,variant='valid',events=[],openerThrows=false,finalThrows=false}=opts;
+  let now=0,id=0,opens=0,finals=0,finalAt=null,profile='Owner',page=1,projects=true,cardId='100',rootPresent=true,toast=false;
+  const timers=new Map(),observers=new Set(),listeners=new Set(),logs=[];
+  const set=(fn,ms,repeat=false,external=false)=>{const key=++id;timers.set(key,{fn,at:now+Number(ms),ms:Number(ms),repeat,external});return key;};
+  const clear=key=>timers.delete(key);
+  async function drive(p){let settled=false,value,error;Promise.resolve(p).then(v=>{settled=true;value=v},e=>{settled=true;error=e});for(let i=0;i<1000;i++){for(let j=0;j<40;j++)await Promise.resolve();if(settled){if(error)throw error;return value;}const pair=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!pair)throw Error('fixture stalled');const [key,t]=pair;now=Math.max(now,t.at);if(t.repeat)t.at+=t.ms;else timers.delete(key);t.fn();}throw Error('fixture timer bound');}
+  const selector='[role="dialog"], dialog, [aria-modal="true"]';
+  const location={href:'https://www.kleinanzeigen.de/m-meine-anzeigen.html?tab=PROJECTS'};
+  const g={KRDeps:{register(n,api){g[n]=api;}},addEventListener:(type,fn)=>{if(type==='pagehide')listeners.add(fn)},removeEventListener:(type,fn)=>{if(type==='pagehide')listeners.delete(fn)}};
+  let dialogs=[];
+  function emit(){for(const o of [...observers]){const records=[{type:'childList',target:document.body,addedNodes:dialogs,removedNodes:[]}];o.fn(records);o.fn(records);o.fn(records);}}
+  function makeDialog(kind){
+    const button={textContent:kind==='wrong-button'?'Nein':'Ja, Anzeige löschen',disabled:kind==='disabled',click(){finals++;finalAt=now;if(finalThrows)throw Error('fixture final click threw');toast=true;emit();}};
+    const title={textContent:kind==='wrong-title'?'Andere Anzeige':'Anzeige löschen'};
+    const text=kind==='unrelated'?'Andere Aktion':kind==='incomplete'?'Anzeige löschen':'Anzeige löschen Bist du sicher, dass du die Anzeige löschen möchtest?';
+    const d={textContent:text,querySelector:s=>s==='#delete-container-title'?title:null,querySelectorAll:s=>s==='button#delete-celebration-sbmt'?(kind==='fallback'||kind==='multiple-fallback'||kind==='missing-control'?[]:kind==='multiple-primary'?[button,button]:[button]):s==='button'?(kind==='missing-control'?[]:kind==='multiple-fallback'?[button,button]:[button]):[],contains:n=>n===button||n===title};
+    return d;
+  }
+  const opener={tagName:'BUTTON',textContent:'Löschen',querySelector:()=>null,click(){opens++;if(openerThrows)throw Error('fixture opener click threw');if(delay!==null){const show=()=>{dialogs=variant==='multiple-dialogs'?[makeDialog('valid'),makeDialog('valid')]:[makeDialog(variant)];emit();};if(delay===0)show();else set(show,delay,false,true);}}};
+  const root={getAttribute:k=>k==='data-adid'?cardId:null,querySelectorAll:()=>[opener],contains:n=>n===opener};
+  const listing={adId:'100',root};
+  const document={body:{innerText:''},documentElement:{contains:n=>(rootPresent&&(n===root||n===opener))||dialogs.some(d=>d===n||d.contains(n))},querySelectorAll(s){if(s===selector)return dialogs;if(s.startsWith('[role="status"]'))return toast?[{textContent:'Anzeige wurde gelöscht'}]:[];return [];}};
+  if(initial)dialogs=[makeDialog(initial)];
+  if(mode!=='none')g.MutationObserver=class{constructor(fn){this.fn=fn;}observe(){if(mode==='throws')throw Error('fixture observer failure');observers.add(this);}disconnect(){observers.delete(this);}};
+  for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.removeCard)rootPresent=false;if(e.hide)for(const fn of [...listeners])fn();if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
+  new Function('globalThis','document','location','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask',source)(g,document,location,{now:()=>now},(fn,ms)=>set(fn,ms),clear,(fn,ms)=>set(fn,ms,true),clear,fn=>Promise.resolve().then(fn));
+  const ops=g.KRInventoryDeleteOperations.create({MAX_PHASE4_PAGES:3,PAGE_CHANGE_TIMEOUT_MS:1000,sleep:ms=>new Promise(resolve=>set(resolve,ms)),normalize:v=>String(v||'').trim(),normalizeKey:v=>String(v||'').trim().toLowerCase(),diagnostic:(event,details)=>logs.push({event,details}),isMyAdsProjectsUrl:()=>projects,currentPageNumber:()=>page,scanListings:()=>rootPresent?[listing]:[],nextPageButton:()=>null,isDisabledControl:n=>!n||n.disabled===true,detectedProfileName:()=>profile,waitForMyAdsReady:async()=>({currentPage:1,profileName:'Owner',expectedOnline:1,listings:[listing],listingIds:['100'],pageFingerprint:'100',hasNext:false})});
+  const run=()=>ops.deleteOwnAdById('100',{operationId:'fixture'},{expectedProfileName:'Owner'});
+  return {run,drive,logs,stats:()=>({now,opens,finals,finalAt,observers:observers.size,listeners:listeners.size,timers:[...timers.values()].filter(t=>!t.external).length})};
+}
+async function run(source){
+  const results=[];
+  function check(v,m){if(!v)throw Error(m);}
+  function clean(f){const s=f.stats();check(!s.observers&&!s.listeners&&!s.timers,'observer/listener/timer leak');}
+  async function scenario(name,fn){try{await fn();results.push({name,pass:true});}catch(e){results.push({name,pass:false,error:String(e.message||e)});}}
+  async function positive(opts,at){const f=fixture(source,opts);const r=await f.drive(f.run());const s=f.stats();check(r.confirmed===true&&s.opens===1&&s.finals===1,'expected exactly one confirmation');check(s.finalAt===at,'recognition at '+s.finalAt+' ms instead of '+at+' ms');clean(f);}
+  async function reject(opts,openCount=1,finalCount=0){const f=fixture(source,opts);let error;try{await f.drive(f.run());}catch(e){error=e;}const s=f.stats();check(error&&!String(error.message).startsWith('fixture stalled'),'expected fail-closed rejection');check(s.opens===openCount&&s.finals===finalCount,'wrong click counts '+s.opens+'/'+s.finals);clean(f);}
+  await scenario('immediate dialog after opener has no lost wakeup',()=>positive({delay:0},0));
+  await scenario('valid delayed dialog recognized at 70ms, not next 150ms poll',()=>positive({},70));
+  await scenario('observer unavailable retains 150ms fallback',()=>positive({mode:'none'},150));
+  await scenario('observer attach failure retains 150ms fallback',()=>positive({mode:'throws'},150));
+  await scenario('exact fallback button remains eligible',()=>positive({variant:'fallback'},70));
+  await scenario('missing dialog exact no-confirmation receipt and bounded deadline',async()=>{const f=fixture(source,{delay:null});const r=await f.drive(f.run());const s=f.stats();check(r.outcome==='confirmation-not-triggered'&&r.reason==='dialog-timeout'&&r.adId==='100'&&r.confirmed===false&&r.actionTriggered===false&&r.deleted===false,'wrong timeout proof');check(s.opens===1&&s.finals===0&&s.now>=5000&&s.now<5200,'wrong timeout bounds');clean(f);});
+  for(const variant of ['multiple-dialogs','incomplete','wrong-title','wrong-button','disabled','multiple-primary','multiple-fallback','missing-control'])await scenario('reject '+variant,()=>reject({variant}));
+  await scenario('preexisting delete dialog rejected before opener',()=>reject({initial:'valid',delay:null},0));
+  for(const [name,event] of [['profile',{profile:'Other'}],['page',{page:2}],['navigation',{navigate:true}],['platform stop',{platform:true}],['card ID',{cardId:'999'}],['card removal',{removeCard:true}],['pagehide',{hide:true}]])await scenario('reject '+name+' change before confirmation',()=>reject({events:[{at:30,...event}]}));
+  await scenario('opener throw remains unknown, not timeout receipt',()=>reject({openerThrows:true}));
+  await scenario('final click throw remains unknown, no repeat',()=>reject({finalThrows:true},1,1));
+  await scenario('concurrent destructive request cannot open second dialog',async()=>{const f=fixture(source);const a=f.run(),b=f.run();const both=await f.drive(Promise.allSettled([a,b]));const s=f.stats();check(both.filter(x=>x.status==='fulfilled').length===1&&s.opens===1&&s.finals===1,'concurrent request opened or confirmed twice');clean(f);});
+  return results;
+}
+module.exports=Object.assign(run,{fixture});
+if(require.main===module)run(require('node:fs').readFileSync(require('node:path').resolve(__dirname,'../src/content/inventory-delete-operations.js'),'utf8')).then(results=>{for(const r of results)console.log((r.pass?'PASS ':'FAIL ')+r.name+(r.error?': '+r.error:''));if(results.some(r=>!r.pass))process.exitCode=1;}).catch(e=>{console.error(e);process.exitCode=1;});
