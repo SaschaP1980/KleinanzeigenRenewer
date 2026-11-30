@@ -33,7 +33,7 @@ assert.match(how,/at most five unfinished rows/);
 assert.match(how,/overflow.*rather than silently dropping unfinished work/);
 assert.match(how,/no atomic CAS/);
 assert.match(how,/older task checkpoint .*must not displace a newer/);
-assert.match(how,/read back the exact saved body/);
+assert.match(how,/read back the exact saved body/i);
 assert.match(how,/branch deletion must not erase the task/);
 assert.match(how,/non-Issue work uses the same pointer/);
 assert.match(how,/read-only session never fixes a locator/);
