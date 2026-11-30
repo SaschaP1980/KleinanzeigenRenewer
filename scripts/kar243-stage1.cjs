@@ -86,15 +86,15 @@ function seal(report){
   if(B(s)<=25000)return s;
   const reduced={status:'ESCALATE',main:report.main,runnerBlob:report.runnerBlob,
     issues:['Prepared output exceeds 25000 UTF-8 bytes; no completed bootstrap. Retrieve required evidence in bounded follow-up, do not treat omissions as PASS.'],
-    attemptedBytes:B(s),ledger:report.ledger,metrics:report.metrics};
+    attemptedBytes:B(s),ledger:report.ledger,metrics:{...report.metrics,fullPromptEmissions:0}};
   s=serialize(reduced);
   check(B(s)<=25000,'measurement ledger exceeds output limit');
   return s;
 }
-async function run({main,read,ledger,started,runnerBlob}){
+async function run({main,read,ledger,started,runnerBlob,lastEnd=()=>Date.now()}){
   const result={status:'ESCALATE',main,runnerBlob,issues:[],state:{},ledger};
   const state=result.state,blockTimes=[];
-  const block=async calls=>{const start=Date.now();try{return await Promise.all(calls.map(f=>f()))}finally{blockTimes.push(Date.now()-start)}};
+  const block=async calls=>{const start=Date.now();try{const results=await Promise.allSettled(calls.map(f=>f()));const bad=results.find(x=>x.status==='rejected');if(bad)throw bad.reason;return results.map(x=>x.value)}finally{blockTimes.push(Date.now()-start)}};
   const pages=async path=>{
     const all=[];
     for(let page=1;;page++){
@@ -138,9 +138,7 @@ async function run({main,read,ledger,started,runnerBlob}){
     const getCI=async id=>{if(!ci.has(id))ci.set(id,await read('actions/runs/'+id));const x=ci.get(id);check(x?.id===id,'CI identity');return x};
     const getPR=async id=>{if(!prMap.has(id))prMap.set(id,await read('pulls/'+id));const x=prMap.get(id);check(x?.number===id,'PR identity');return x};
     for(const row of loc.rows){
-      const start=Date.now();
-      const [issue,c]=await Promise.all([issueMap.has(row.n)?Promise.resolve(issueMap.get(row.n)):read('issues/'+row.n),read('issues/comments/'+row.commentId)]);
-      blockTimes.push(Date.now()-start);
+      const [issue,c]=await block([()=>issueMap.has(row.n)?Promise.resolve(issueMap.get(row.n)):read('issues/'+row.n),()=>read('issues/comments/'+row.commentId)]);
       check(issue.number===row.n&&!issue.pull_request,'canonical Issue identity');
       const cp=exactCheckpoint(c,row);
       check(row.completed?issue.state==='closed'&&issue.state_reason==='completed'&&issue.status?.name==='Done'&&issue.closed_at===row.stamp:issue.state==='open','locator lifecycle contradiction');
@@ -167,7 +165,7 @@ async function run({main,read,ledger,started,runnerBlob}){
         check(x.head_sha===checkpointSha&&x.status==='completed'&&x.conclusion==='success','merged checkpoint CI contradiction');
         verifiedCI=ciView(x);verifiedPR=prView(pr);kind='merged-acceptance-pending';
       }
-      state.continuity.push({n:row.n,title:issue.title,stamp:row.stamp,kind,lifecycle:[issue.state,issue.state_reason??null,issue.status?.name??null],comment:row.commentId,checkpointSha,checkpoint:cp,ci:verifiedCI,pr:verifiedPR});
+      state.continuity.push({n:row.n,title:issue.title,stamp:row.stamp,kind,lifecycle:[issue.state,issue.state_reason??null,issue.status?.name??null],comment:row.commentId,checkpointSha,checkpoint:cp,locatorNext:sized(row.next,650,'locator next action'),ci:verifiedCI,pr:verifiedPR});
     }
     const unmatched=branches.filter(x=>x.name!=='main'&&!loc.rows.some(row=>!row.completed&&x.name==='work/KAR-'+row.n));
     check(unmatched.length===0,'unclassified historical/Work refs; targeted verification required');
@@ -187,7 +185,10 @@ async function run({main,read,ledger,started,runnerBlob}){
   result.metrics={attempts:ledger.length,failed:ledger.filter(x=>x[1]==='fetch-error').length,projectionErrors:ledger.filter(x=>x[1]==='projection-error').length,
     payloadBytes:ledger.every(x=>Number.isInteger(x[2]))?ledger.reduce((a,x)=>a+x[2],0):null,
     serializedBytes:ledger.every(x=>Number.isInteger(x[3]))?ledger.reduce((a,x)=>a+x[3],0):null,
-    firstToLastMs:Date.now()-started,blockTimesMs:blockTimes,rawLogs:0,writeOperations:0,
+    firstToLastMs:lastEnd()-started,runnerParallelBlockTimesMs:blockTimes,rawLogs:0,writeOperations:0,
+    distinctBackendFiles:ledger.filter(x=>['scripts/kar243-stage1.cjs','docs/INITIAL_PROMPT.md','manifest.json','package.json'].includes(x[0])&&x[1]==='ok').length,
+    backendOpenIssueRecords:state.issues?.length??null,fullIssueBodyEmissions:0,fullRunnerEmissions:0,
+    backendCheckpointComments:ledger.filter(x=>/^issues\/comments\/\d+$/.test(x[0])&&x[0]!=='issues/comments/7277324909'&&x[1]==='ok').length,
     fullPromptEmissions:result.prompt?1:0,fullRollingCommentEmissions:0,contextTokens:null,
     note:'Prepared UTF-8 bytes are not actual context or token usage; host clipping must be checked by caller.'};
   return result;
