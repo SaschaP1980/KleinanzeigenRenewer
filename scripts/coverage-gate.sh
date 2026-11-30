@@ -4,6 +4,8 @@ project_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 raw="$project_dir/coverage/raw"
 rm -rf "$raw"; mkdir -p "$raw"
 cd "$project_dir"
+# KAR-234: restricted native Issue status handler and workflow contract (offline, no credentials).
+python3 -B tests/kar234-issue-status.py
 # KAR-210: canonical product version, archive names and package identity.
 python3 tests/kar210-product-version.py
 python3 tests/kar210-version-identity.py

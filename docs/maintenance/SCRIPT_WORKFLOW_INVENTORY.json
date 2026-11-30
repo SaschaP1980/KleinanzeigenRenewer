@@ -30,6 +30,11 @@
       "evidence": "runtime-api-inventory.cjs and v12319-coverage-report.cjs require the shared Acorn loader"
     },
     {
+      "path": "scripts/kar_issue_status.py",
+      "status": "ci-active",
+      "evidence": "KAR-234 restricted issue_comment owner-command native status handler; offline positive/negative tests in mandatory coverage gate, no Chrome runtime."
+    },
+    {
       "path": "scripts/kar-atomic-patch.py",
       "status": "ci-active",
       "evidence": "kar-atomic-patch.yml exact-SHA guarded Work builder; kar-fast-patch.py imports shared implementation"
@@ -150,6 +155,11 @@
       "path": ".github/workflows/kar-fast-patch.yml",
       "status": "ci-active",
       "evidence": "main push with explicit guarded Fast PATCH marker; auto skip otherwise"
+    },
+    {
+      "path": ".github/workflows/kar-issue-status.yml",
+      "status": "ci-active",
+      "evidence": "KAR-234 default-branch created owner comment only, restricted status-only PATCH, independent GET readback, job-scoped issues:write; separate live fixture qualification."
     },
     {
       "path": ".github/workflows/kar-release.yml",
