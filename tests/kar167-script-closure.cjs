@@ -9,11 +9,13 @@ const inventory = JSON.parse(fs.readFileSync(abs('docs/maintenance/SCRIPT_WORKFL
 assert.equal(inventory.schema, 1);
 assert.equal(inventory.issue, 167);
 // KAR-210 adds one owned, shared version-policy script; retain all S1 entries.
-assert.equal(inventory.scripts.length, 26, 'Retain all 25 reviewed scripts plus the KAR-213 offline preflight');
+assert.equal(inventory.scripts.length, 27, 'Retain all 26 reviewed scripts plus the KAR-234 restricted status handler');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar213-upgrade-preflight.cjs')?.status, 'support-standalone', 'S03 preflight must remain separately owned and outside the Chrome runtime');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/product_version.py')?.status, 'ci-active',
   'KAR-210 version policy must have an explicit active CI owner');
-assert.equal(inventory.workflows.length, 7, 'All 5 generic workflows and both KAR-178 historical publication workflows are registered');
+assert.equal(inventory.workflows.length, 8, 'All seven prior workflows and the KAR-234 restricted status workflow are registered');
+assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar_issue_status.py')?.status, 'ci-active');
+assert.equal(inventory.workflows.find(s => s.path === '.github/workflows/kar-issue-status.yml')?.status, 'ci-active');
 assert.ok(fs.existsSync(abs('scripts/README.md')), 'scripts/ consumer index missing');
 const actualScripts = fs.readdirSync(abs('scripts'), {withFileTypes:true})
   .filter(e => e.isFile() && e.name !== 'README.md').map(e => 'scripts/' + e.name).sort();
@@ -72,7 +74,8 @@ for (const [wf, required] of Object.entries({
   'kar-work-pr.yml': ['scripts/kar-work-pr-contract.cjs', 'scripts/coverage-gate.sh'],
   'kar-atomic-patch.yml': ['scripts/kar-atomic-patch.py', 'scripts/kar-work-pr-preflight.cjs'],
   'kar-fast-patch.yml': ['scripts/kar-fast-patch.py'],
-  'kar-release.yml': ['scripts/coverage-gate.sh', 'scripts/archive-release-zip.sh']
+  'kar-release.yml': ['scripts/coverage-gate.sh', 'scripts/archive-release-zip.sh'],
+  'kar-issue-status.yml': ['scripts/kar_issue_status.py']
 })) for (const script of required) {
   assert.ok(workflows[wf].includes(script), 'Active CI/release consumer contract missing: ' + wf + ' -> ' + script);
 }
