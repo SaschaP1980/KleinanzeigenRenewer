@@ -16,7 +16,7 @@ function fixture(source, opts={}) {
   const selector='[role="dialog"], dialog, [aria-modal="true"]';
   const location={href:'https://www.kleinanzeigen.de/m-meine-anzeigen.html?tab=PROJECTS'};
   const g={KRDeps:{register(n,api){g[n]=api;}},addEventListener:(type,fn)=>{if(type==='pagehide')listeners.add(fn)},removeEventListener:(type,fn)=>{if(type==='pagehide')listeners.delete(fn)}};
-  let dialogs=[];
+  let dialogs=[], replacement=null, duplicate=null;
   function emit(){for(const o of [...observers]){const records=[{type:'childList',target:document.body,addedNodes:dialogs,removedNodes:[]}];o.fn(records);o.fn(records);o.fn(records);}}
   function makeDialog(kind){
     const button={textContent:kind==='wrong-button'?'Nein':'Ja, Anzeige löschen',disabled:kind==='disabled',click(){finals++;finalAt=now;if(finalThrows)throw Error('fixture final click threw');if(hideOnFinal)for(const fn of [...listeners])fn();toast=true;dialogs=[];emit();}};
@@ -28,12 +28,13 @@ function fixture(source, opts={}) {
   const opener={tagName:'BUTTON',textContent:'Löschen',querySelector:()=>null,click(){opens++;observerAtOpen=observers.size;if(hideOnOpen)for(const fn of [...listeners])fn();if(openerThrows)throw Error('fixture opener click threw');if(delay!==null){const show=()=>{dialogs=variant==='multiple-dialogs'?[makeDialog('valid'),makeDialog('valid')]:[makeDialog(variant)];emit();};if(delay===0)show();else set(show,delay,false,true);}}};
   const root={getAttribute:k=>k==='data-adid'?cardId:null,querySelectorAll:()=>[opener],contains:n=>n===opener};
   const listing={adId:'100',root};
-  const document={body:{innerText:''},documentElement:{contains:n=>(rootPresent&&(n===root||n===opener))||dialogs.some(d=>d===n||d.contains(n))},querySelectorAll(s){if(s===selector)return dialogs;if(s.startsWith('[role="status"]'))return toast?[{textContent:'Anzeige wurde gelöscht'}]:[];return [];}};
+  const replacementCard=id=>({adId:id,root:{getAttribute:k=>k==='data-adid'?id:null,querySelectorAll:()=>[],contains:()=>false}});
+  const document={body:{innerText:''},documentElement:{contains:n=>(rootPresent&&(n===root||n===opener))||n===replacement?.root||n===duplicate?.root||dialogs.some(d=>d===n||d.contains(n))},querySelectorAll(s){if(s===selector)return dialogs;if(s.startsWith('[role="status"]'))return toast?[{textContent:'Anzeige wurde gelöscht'}]:[];return [];}};
   if(initial)dialogs=[makeDialog(initial)];
   if(mode!=='none')g.MutationObserver=class{constructor(fn){this.fn=fn;}observe(){if(mode==='throws')throw Error('fixture observer failure');observers.add(this);}disconnect(){observers.delete(this);}};
-  for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.replaceDocument)document.documentElement={...document.documentElement};if(e.removeCard)rootPresent=false;if(e.hide)for(const fn of [...listeners])fn();if(e.reuseDialog)Object.assign(dialogs[0],makeDialog(e.reuseDialog));if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
+  for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.replaceDocument)document.documentElement={...document.documentElement};if(e.removeCard)rootPresent=false;if(e.replaceCard){rootPresent=false;replacement=replacementCard(e.replaceCard);}if(e.duplicate)duplicate=replacementCard(e.duplicate);if(e.hide)for(const fn of [...listeners])fn();if(e.reuseDialog)Object.assign(dialogs[0],makeDialog(e.reuseDialog));if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
   compileRuntime(source,['globalThis','document','location','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask'],'src/content/inventory-delete-operations.js')(g,document,location,{now:()=>now},(fn,ms)=>set(fn,ms),clear,(fn,ms)=>set(fn,ms,true),clear,fn=>Promise.resolve().then(fn));
-  const ops=g.KRInventoryDeleteOperations.create({MAX_PHASE4_PAGES:3,PAGE_CHANGE_TIMEOUT_MS:1000,sleep:ms=>new Promise(resolve=>set(resolve,ms)),normalize:v=>String(v||'').trim(),normalizeKey:v=>String(v||'').trim().toLowerCase(),diagnostic:(event,details)=>logs.push({event,details}),isMyAdsProjectsUrl:()=>projects,currentPageNumber:()=>page,scanListings:()=>rootPresent?[listing]:[],nextPageButton:()=>null,isDisabledControl:n=>!n||n.disabled===true,detectedProfileName:()=>profile,waitForMyAdsReady:async()=>({currentPage:1,profileName:'Owner',expectedOnline:1,listings:[listing],listingIds:['100'],pageFingerprint:'100',hasNext:false})});
+  const ops=g.KRInventoryDeleteOperations.create({MAX_PHASE4_PAGES:3,PAGE_CHANGE_TIMEOUT_MS:1000,sleep:ms=>new Promise(resolve=>set(resolve,ms)),normalize:v=>String(v||'').trim(),normalizeKey:v=>String(v||'').trim().toLowerCase(),diagnostic:(event,details)=>logs.push({event,details}),isMyAdsProjectsUrl:()=>projects,currentPageNumber:()=>page,scanListings:()=>[...(rootPresent?[listing]:[]),...(replacement?[replacement]:[]),...(duplicate?[duplicate]:[])],nextPageButton:()=>null,isDisabledControl:n=>!n||n.disabled===true,detectedProfileName:()=>profile,waitForMyAdsReady:async()=>({currentPage:1,profileName:'Owner',expectedOnline:1,listings:[listing],listingIds:['100'],pageFingerprint:'100',hasNext:false})});
   const run=()=>ops.deleteOwnAdById('100',{operationId:'fixture'},{expectedProfileName:'Owner'});
   return {run,drive,logs,stats:()=>({now,opens,finals,finalAt,observerAtOpen,observers:observers.size,listeners:listeners.size,timers:[...timers.values()].filter(t=>!t.external).length})};
 }
@@ -68,6 +69,13 @@ async function run(source){
   for(const [name,opts] of [['normal success',{}],['timeout',{delay:null}],['opener throw',{openerThrows:true}],['final click throw',{finalThrows:true}]]){
     await scenario('same document cannot dispatch another opener after '+name,async()=>{const f=fixture(source,opts);await f.drive(Promise.allSettled([f.run()]));const before=f.stats();const second=await f.drive(Promise.allSettled([f.run()]));const after=f.stats();check(second[0].status==='rejected'&&before.opens===1&&after.opens===1&&after.finals===before.finals,'same-document destructive dispatch repeated');clean(f);});
   }
+  await scenario('W10 re-rendered exact source card before dialog remains eligible',()=>positive({events:[{at:30,replaceCard:'100'}]},70));
+  await scenario('W10 transiently missing card reappears with exact ID before confirmation',()=>positive({events:[{at:30,removeCard:true},{at:90,replaceCard:'100'}]},90));
+  await scenario('W10 reject replacement with wrong ID',()=>reject({events:[{at:30,replaceCard:'999'}]}));
+  await scenario('W10 reject duplicate exact source cards',()=>reject({events:[{at:30,replaceCard:'100',duplicate:'100'}]}));
+  await scenario('W10 reject account change even with exact replacement',()=>reject({events:[{at:30,replaceCard:'100',profile:'Other'}]}));
+  await scenario('W10 reject stale or absent source through dialog deadline',()=>reject({events:[{at:30,removeCard:true}]}));
+  await scenario('W10 diagnostic identifies exact failed context component',async()=>{const f=fixture(source,{events:[{at:30,profile:'Other'}]});try{await f.drive(f.run());}catch{}check(f.logs.some(x=>x.event==='RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED'&&x.details.reason==='profile-changed'),'missing precise rejection reason');clean(f);});
   return results;
 }
 module.exports=Object.assign(run,{fixture});
