@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): W7 scoped reseal exact corrected Work source'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): W7 reseal with historical source-present diagnostic retained'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,11 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-250
-          test "$(git rev-parse HEAD^)" = 529994740f2a7e6ce91b5e051ad5fa6d96b14906
+          test "$(git rev-parse HEAD^)" = b8fe5d777b8f63c98ee936766f86cd2dfcd5dbe9
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           test "$(gh api repos/$GITHUB_REPOSITORY/issues/250 --jq '.state')" = open
-          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w7-seal.yml' 'CHANGELOG.md' | sort)"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w7-seal.yml' 'docs/maintenance/KAR250_SUCCESSOR_SCOPE.json' 'tests/current-patch-policy.cjs' 'release/release-spec.json' | sort)"
           test "$(python3 scripts/product_version.py)" = 2.0.11.0
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip | cut -d' ' -f1)" = f1479bf840ad146d4870d740ae60f2cb4a4b931aa1cfe7b2697d136d4acfc260
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip | cut -d' ' -f1)" = 496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba
@@ -59,7 +59,26 @@ jobs:
         run: |
           set -euo pipefail
           if ! /usr/bin/time -p bash scripts/coverage-gate.sh; then
-            echo "MANDATORY_GATE_RED — no seal or push"
+            echo "MANDATORY_GATE_RED — diagnostic-only execution; no seal or push"
+            python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          commands=json.loads(Path('package.json').read_text())['scripts']['test'].split(' && ')
+          env=dict(os.environ, NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs', NODE_V8_COVERAGE=str(Path('coverage/raw').resolve()))
+          for index, command in enumerate(commands):
+              if index == 0:
+                  command=command.split('; ',1)[-1]
+              if not command.startswith('node '):
+                  continue
+              try:
+                  result=subprocess.run(command,shell=True,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120)
+                  if result.returncode:
+                      print('DIAG_RED',index,command,flush=True)
+                      print(result.stdout[-7500:],flush=True)
+              except subprocess.TimeoutExpired:
+                  print('DIAG_TIMEOUT',index,command,flush=True)
+          print('DIAG_DONE — mandatory gate still RED',flush=True)
+          PY
             exit 1
           fi
           python3 tests/kar210-baseline-restore.py

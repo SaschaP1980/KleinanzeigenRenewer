@@ -5,7 +5,7 @@
   "directBasis": "2.0.10.0",
   "sourceCommit": "02edf0a5993d435dc5e9379ca994f47c458b58e7",
   "archiveSha256": "496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba",
-  "implementationCommit": "8cfe35099bd7b411f9177f2bd6f76da2f58c68e5",
+  "implementationCommit": "b8fe5d777b8f63c98ee936766f86cd2dfcd5dbe9",
   "runtimeChanges": [
     {
       "path": "manifest.json",
@@ -35,7 +35,7 @@
     {
       "path": "src/background/services/remote-delete-replacement-service.js",
       "before": "042d4c111b7ae32b997727c61bc5aafc32f53e63",
-      "after": "1df706475b0502062e4a5ccbe1f1e36fd018ee5b"
+      "after": "ea35cf6d75f219e2a618e6dbeb55f1642d0a2014"
     },
     {
       "path": "src/background/services/renewal-verification-flow.js",
