@@ -289,7 +289,7 @@ function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-
   })().catch(async error => {
     const sessions = await readRenewalSessions().catch(() => ({}));
     const latest = sessions[id];
-    const handoverSafetyStop = handover && (['KR_EMERGENCY_RESET_GENERATION_CHANGED', 'KR_PLATFORM_ACCESS_RESTRICTED', 'KR_HANDOVER_ORIGIN_CHANGED', 'KR_RENEWAL_REPLACEMENT_IN_FLIGHT'].includes(error?.code) || latest?.emergencyResetAt || latest?.platformSafetyStopAt || latest?.status === 'cancelled');
+    const handoverSafetyStop = error?.code === 'KR_RENEWAL_REPLACEMENT_IN_FLIGHT' || (handover && (['KR_EMERGENCY_RESET_GENERATION_CHANGED', 'KR_PLATFORM_ACCESS_RESTRICTED', 'KR_HANDOVER_ORIGIN_CHANGED'].includes(error?.code) || latest?.emergencyResetAt || latest?.platformSafetyStopAt || latest?.status === 'cancelled'));
     if (latest && !legacyOutcomeBlocked(latest) && !handoverSafetyStop) {
       latest.status = 'verified';
       latest.stage = 'replacement-ready';

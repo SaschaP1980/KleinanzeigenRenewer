@@ -3191,7 +3191,10 @@ void bulkRunWatchdogTick().catch(() => {});
 if (typeof setInterval === 'function') setInterval(() => { void bulkRunWatchdogTick().catch(() => {}); }, BULK_RUN_WATCHDOG_TICK_MS);
 
 // Recover persisted workflows only when no platform safety stop is active.
-void requireManagedTabWorkerService().retireInterruptedFastHandovers().then(() => readPlatformAccessRestriction()).then(state => {
+void requireManagedTabWorkerService().retireInterruptedFastHandovers().then(async retirement => {
+  if (retirement.retired || retirement.failed) await logDiagnostic(retirement.failed ? 'warning' : 'info', 'RENEWAL_FAST_HANDOVER_RECOVERY', retirement, { module: 'background', operation: 'renewal-resume' }).catch(() => {});
+  return readPlatformAccessRestriction();
+}).then(state => {
   if (state?.active) return;
   void resumePendingRenewals().finally(() => resumeMassRenewalBatch().catch(() => {})).catch(() => {});
   void resumePendingArchiveInsertions().catch(() => {});

@@ -91,7 +91,9 @@
   // internal freshness request, never used as proof of account or roster contents.
   let myAdsDocumentIdentity = null;
   function documentIdentity() {
-    if (!myAdsDocumentIdentity && typeof globalThis.crypto?.randomUUID === 'function') myAdsDocumentIdentity = globalThis.crypto.randomUUID();
+    if (!myAdsDocumentIdentity && typeof globalThis.crypto?.randomUUID === 'function') {
+      try { myAdsDocumentIdentity = globalThis.crypto.randomUUID(); } catch { /* No identity means no handover. */ }
+    }
     return myAdsDocumentIdentity;
   }
 

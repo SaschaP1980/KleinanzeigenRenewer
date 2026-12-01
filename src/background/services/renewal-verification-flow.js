@@ -17,7 +17,19 @@
         if (typeof fn !== 'function') throw new Error('renewal-verification-flow dependency ' + name + ' is required');
       }
 
+      // One local verification owner per renewal; a concurrent caller joins
+      // the active result instead of closing its persisted workerTabId.
+      const fastVerificationInFlight = new Map();
       async function runFastRenewalVerification(renewalId) {
+        const key = String(renewalId || '');
+        if (fastVerificationInFlight.has(key)) return fastVerificationInFlight.get(key);
+        const running = Promise.resolve().then(() => runFastRenewalVerificationOnce(renewalId));
+        fastVerificationInFlight.set(key, running);
+        try { return await running; }
+        finally { if (fastVerificationInFlight.get(key) === running) fastVerificationInFlight.delete(key); }
+      }
+
+      async function runFastRenewalVerificationOnce(renewalId) {
         const handoverEnabled = typeof createFastPresenceHandover === 'function' && typeof captureEmergencyResetGeneration === 'function' && typeof assertEmergencyResetGeneration === 'function';
         const resetGeneration = handoverEnabled ? captureEmergencyResetGeneration() : null;
         const sessions = await readRenewalSessions();
