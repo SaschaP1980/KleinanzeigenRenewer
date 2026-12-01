@@ -197,7 +197,7 @@ function requireRemoteDeleteReplacementService() {
     renewalMaxPhaseAttempts, isPhase4DeleteTransportInterruption, assertMassRenewalManualActionAllowed, getInventory, normalBrowserWindowId,
     renewalPhaseAttemptAvailable, renewalAttemptState, delay, renewalPhaseRetryDelayMs, resetRenewalPhaseAttempts, logRenewalPhaseAttemptStarted,
     logRenewalPhaseAttemptFailed, isNonRetryableRenewalSafetyError, renewalAttemptDetails, setAppNotice, markMassRenewalItemSucceeded,
-    IDBKeyRangeCtor: globalThis.IDBKeyRange, captureEmergencyResetGeneration, assertEmergencyResetGeneration
+    IDBKeyRangeCtor: globalThis.IDBKeyRange, captureEmergencyResetGeneration, assertEmergencyResetGeneration, assertPlatformAccessAllowed, reloadAutomationTab
   });
   return remoteDeleteReplacementService;
 }
@@ -401,7 +401,8 @@ async function getTabRegistrySnapshot() { return requireManagedTabWorkerService(
 async function createManagedWorkerTab(createOptions, kind, owner = {}) { return requireManagedTabWorkerService().createManagedWorkerTab(createOptions, kind, owner); }
 async function closeRegistryTab(tabId, reason = 'workflow-close', label = 'Kleinanzeigen-Tab') { return requireManagedTabWorkerService().closeRegistryTab(tabId, reason, label); }
 async function closeRegistryTabs(tabIds, reason = 'workflow-close', label = 'Kleinanzeigen-Tab') { return requireManagedTabWorkerService().closeRegistryTabs(tabIds, reason, label); }
-async function closeManagedWorkerTab(tabId) { return requireManagedTabWorkerService().closeManagedWorkerTab(tabId); }
+async function closeManagedWorkerTab(tabId, expectedHandover = null) { return requireManagedTabWorkerService().closeManagedWorkerTab(tabId, expectedHandover); }
+function createFastPresenceHandover(details) { return requireManagedTabWorkerService().createFastPresenceHandover(details); }
 async function registerShadowTab(tabId, role, owner = {}, options = {}) { return requireManagedTabWorkerService().registerShadowTab(tabId, role, owner, options); }
 
 function bulkRunOwnerExpectation(state = {}) {
@@ -1101,7 +1102,7 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
 
 async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState) { return requireRemoteDeleteReplacementService().preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState); }
 
-async function finishRenewalReplacement(message) { return requireRemoteDeleteReplacementService().finishRenewalReplacement(message); }
+async function finishRenewalReplacement(message, internalHandover = null) { return requireRemoteDeleteReplacementService().finishRenewalReplacement(message, internalHandover); }
 
 async function discardRenewalDraft(message) {
   const renewalId = String(message?.renewalId || '');
@@ -2546,6 +2547,7 @@ function requireRenewalWorkflowController() {
   if (!renewalWorkflowController) {
     renewalWorkflowController = RenewalWorkflowController.create({
       assertMassRenewalManualActionAllowed, broadcastInventoryChanged, closeManagedWorkerTab, closeRegistryTab,
+      createFastPresenceHandover, captureEmergencyResetGeneration, assertEmergencyResetGeneration,
       compareRenewalRecords, correlationContext, createManagedWorkerTab, delay, detectPublishedAdForFill,
       dropMassRenewalProgress, ensureContentConnection, evaluateCheckoutRecoveryProof, finishRenewalReplacement,
       recoverEmergencyResetCandidateAtomic, flushDiagnosticBuffer, getInventory, isCheckoutAbortedRecoveryCandidate, isNonRetryableRenewalSafetyError,
@@ -3189,7 +3191,7 @@ void bulkRunWatchdogTick().catch(() => {});
 if (typeof setInterval === 'function') setInterval(() => { void bulkRunWatchdogTick().catch(() => {}); }, BULK_RUN_WATCHDOG_TICK_MS);
 
 // Recover persisted workflows only when no platform safety stop is active.
-void readPlatformAccessRestriction().then(state => {
+void requireManagedTabWorkerService().retireInterruptedFastHandovers().then(() => readPlatformAccessRestriction()).then(state => {
   if (state?.active) return;
   void resumePendingRenewals().finally(() => resumeMassRenewalBatch().catch(() => {})).catch(() => {});
   void resumePendingArchiveInsertions().catch(() => {});

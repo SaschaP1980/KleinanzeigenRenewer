@@ -201,11 +201,14 @@
 
     async function register(tabId, { role, kind = null, managed = false, owner = {}, url = null, windowId = null } = {}) {
       return withRegistryMutation(async () => {
+        const registry = await readRaw();
+        const previous = registry[String(Number(tabId || 0))];
+        if (previous?.owner?.handoverId && previous.closeIntentAt) return previous;
         return upsert(tabId, {
           role: role || roleForUrl(url), kind, managed, owner, url, windowId,
           lifecycleState: STATES.ACTIVE, lastSeenAt: iso(now), discardedAt: null, closedAt: null,
           closeIntentReason: null, closeIntentAt: null
-        });
+        }, registry);
       });
     }
 
@@ -220,11 +223,14 @@
         const registry = await readRaw();
         const previous = registry[String(id)] || null;
         const discarded = Boolean(tab?.discarded);
+        // A lifecycle observation may carry a snapshot captured before transfer.
+        // It must not restore stale authority over a handover-managed worker.
+        const handoverManaged = previous?.managed === true && Boolean(previous.owner?.handoverId);
         return upsert(id, {
-          role: role || previous?.role || roleForUrl(tab?.url),
-          kind: kind || previous?.kind || null,
-          managed: managed === null ? Boolean(previous?.managed) : Boolean(managed),
-          owner,
+          role: handoverManaged ? previous.role : (role || previous?.role || roleForUrl(tab?.url)),
+          kind: handoverManaged ? previous.kind : (kind || previous?.kind || null),
+          managed: handoverManaged ? true : (managed === null ? Boolean(previous?.managed) : Boolean(managed)),
+          owner: handoverManaged ? {} : owner,
           url: tab?.url || previous?.url || null,
           windowId: tab?.windowId ?? previous?.windowId ?? null,
           lifecycleState: discarded ? STATES.DISCARDED : STATES.ACTIVE,
@@ -326,6 +332,7 @@
         if (previous.lifecycleState === STATES.GONE) {
           return { released: false, reason: 'gone-tombstone', entry: previous };
         }
+        if (previous.owner?.handoverId && previous.closeIntentAt) return { released: false, reason: 'already-closing', entry: previous };
         if (!ownerMatches(previous.owner || {}, expectedOwner)) {
           return { released: false, reason: 'owner-mismatch', entry: previous };
         }
@@ -383,6 +390,7 @@
         const registry = await readHandoverRegistry();
         const key = String(tabId);
         const entry = registry[key];
+        if (!entry) return { allowed: false, reason: 'missing', entry: null };
         if (!matchesManagedHandover(entry, expected)) return { allowed: false, reason: 'owner-mismatch', entry: null };
         if (entry.lifecycleState === STATES.GONE) return { allowed: false, reason: 'gone', entry };
         if (entry.closeIntentAt && !resumeClose) return { allowed: false, reason: 'already-closing', entry };

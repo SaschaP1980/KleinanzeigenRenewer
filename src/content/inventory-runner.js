@@ -87,6 +87,14 @@
     readinessError: readiness.readinessError, renderOverlay: overlay.renderOverlay, refreshFailureHighlights: overlay.refreshFailureHighlights
   });
 
+  // Per-content-document identity. The value is only returned to an explicit
+  // internal freshness request, never used as proof of account or roster contents.
+  let myAdsDocumentIdentity = null;
+  function documentIdentity() {
+    if (!myAdsDocumentIdentity && typeof globalThis.crypto?.randomUUID === 'function') myAdsDocumentIdentity = globalThis.crypto.randomUUID();
+    return myAdsDocumentIdentity;
+  }
+
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     const messageContract = MessageContractRegistry.route(message?.type, 'my-ads-content');
     if (messageContract.action === 'ignore') return;
@@ -118,6 +126,11 @@
       return true;
     }
     if (message?.type === 'DELETE_OWN_AD_BY_ID') {
+      if (Object.prototype.hasOwnProperty.call(message, 'expectedDocumentIdentity') &&
+          (typeof message.expectedDocumentIdentity !== 'string' || !message.expectedDocumentIdentity || message.expectedDocumentIdentity !== documentIdentity())) {
+        sendResponse({ ok: false, error: 'Das geprüfte Worker-Dokument hat sich vor der Löschaktion geändert.', errorCode: 'KR_MY_ADS_DOCUMENT_CHANGED' });
+        return;
+      }
       deleteOperations.deleteOwnAdById(message.adId, message.correlation || {}, { expectedProfileName: message.expectedProfileName || '' }).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message }));
       return true;
     }
@@ -134,7 +147,9 @@
         deleteOperations.snapshotOwnAdRoster(message.correlation || {}, { expectedProfileName: message.expectedProfileName || '' }).then(result => sendResponse({ ok: true, result }), error => sendResponse({ ok: false, error: error.message, errorCode: error.code || null }));
         return true;
       }
-      sendResponse({ ok: true, result: readiness.currentMyAdsStatusSnapshot() });
+      const snapshot = readiness.currentMyAdsStatusSnapshot();
+      sendResponse({ ok: true, result: message.includeDocumentIdentity === true
+        ? { ...snapshot, documentIdentity: documentIdentity(), documentUrl: location.href } : snapshot });
     }
   });
 

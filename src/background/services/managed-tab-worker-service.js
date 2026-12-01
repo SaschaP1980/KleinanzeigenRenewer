@@ -60,6 +60,26 @@
         }) });
         const offeredAt = now();
         let used = false, disposed = false, claiming = null, closing = null, transferred = null, attemptedTransfer = null;
+        function assertOrigin({ session: current, expectedProfile: currentProfile, resetGeneration: generation } = {}) {
+          if (generation !== resetGeneration) throw Object.assign(Error('Worker-Übergabe durch Notfall-Reset beendet.'), { code: 'KR_EMERGENCY_RESET_GENERATION_CHANGED' });
+          if (String(currentProfile || '').trim().toLocaleLowerCase('de-DE') !== profile) throw Error('Worker-Übergabe entspricht nicht dem Inventarprofil der Quellanzeige.');
+          if (!current || current.status !== 'verified' || current.stage !== 'replacement-ready' || current.renewalMode !== 'fast' ||
+              current.autoReplacementAllowed !== true || current.platformSafetyStopAt || current.emergencyResetAt ||
+              !fields.every(key => current[key] === binding[key]) || current.phaseAttempts?.['3']?.attemptId !== phaseAttemptId) {
+            throw Object.assign(Error('Ursprung der Worker-Übergabe hat sich geändert.'), { code: 'KR_HANDOVER_ORIGIN_CHANGED' });
+          }
+        }
+        async function checkCurrent() {
+          if (disposed || !transferred) return false;
+          const entry = await tabRegistry.get(workerTabId);
+          if (entry?.managed !== true || entry.kind !== transferred.kind || entry.role !== 'renewal-worker' ||
+              entry.lifecycleState !== 'active' || entry.closeIntentAt ||
+              !Object.entries(transferred.owner).every(([key, value]) => entry.owner?.[key] === value)) return false;
+          let tab;
+          try { tab = await chromeTabs.get(workerTabId); }
+          catch (error) { if (options.isGoneError?.(error)) return false; throw error; }
+          return !disposed && Boolean(tab?.id === workerTabId && !tab.active && !tab.discarded && !tab.pendingUrl && tab.status === 'complete' && tab.url === expectedUrl);
+        }
         function claim({ session: current, expectedProfile: currentProfile, attemptState, resetGeneration: generation } = {}) {
           if (used || disposed) return Promise.resolve(null);
           used = true;
@@ -85,8 +105,8 @@
             const entry = await tabRegistry.transferFastPresenceWorker(workerTabId, original, attemptedTransfer.owner);
             if (!entry) return null;
             transferred = attemptedTransfer;
-            if (disposed) return null;
-            return Object.freeze({ tabId: workerTabId, previousDocumentIdentity: documentIdentity, ageMs: now() - offeredAt });
+            if (disposed || !await checkCurrent()) return null;
+            return Object.freeze({ tabId: workerTabId, previousDocumentIdentity: documentIdentity, ageMs: now() - offeredAt, checkCurrent });
           })();
           return claiming;
         }
@@ -102,11 +122,16 @@
             // owners, never close an unrelated/reassigned/user tab by ID alone.
             let result = await closeOwned(transferred || attemptedTransfer || original);
             if (result.reason === 'owner-mismatch' && attemptedTransfer && !transferred) result = await closeOwned(original);
+            if (result.reason === 'missing') {
+              try { await chromeTabs.get(workerTabId); }
+              catch (error) { if (options.isGoneError?.(error)) return { closed: false, alreadyGone: true }; throw error; }
+              throw Object.assign(Error('Worker-Eigentümerschaft nach Übergabe nicht mehr nachweisbar.'), { code: 'KR_HANDOVER_RETIREMENT_UNCERTAIN' });
+            }
             return result;
           })();
           try { return await closing; } finally { closing = null; }
         }
-        return Object.freeze({ claim, close });
+        return Object.freeze({ assertOrigin, claim, close });
       }
 
       async function registerManagedWorkerTab(tabId, kind = 'worker', owner = {}) {
@@ -119,13 +144,22 @@
       async function getTabRegistrySnapshot() { return tabRegistry.snapshot(); }
 
       async function createManagedWorkerTab(createOptions, kind, owner = {}) {
-        if (owner?.handoverId) await retireInterruptedFastHandovers();
+        if (owner?.handoverId) {
+          const retirement = await retireInterruptedFastHandovers();
+          if (retirement.failed) throw Object.assign(Error('Unterbrochene Worker-Übergabe konnte nicht vollständig bereinigt werden.'), { code: 'KR_HANDOVER_RETIREMENT_UNCERTAIN' });
+        }
         const initial = { ...createOptions, url: 'about:blank', active: false };
         const targetUrl = String(createOptions?.url || '');
         const tab = await createAutomationTab(initial);
         if (!tab?.id) throw new Error('Hintergrund-Worker konnte nicht geöffnet werden.');
-        await registerManagedWorkerTab(tab.id, kind, owner);
         try {
+          await registerManagedWorkerTab(tab.id, kind, owner);
+          if (owner?.handoverId) {
+            const entry = await tabRegistry.get(tab.id);
+            const fields = ['ownerType', 'ownerId', 'renewalId', 'operationId', 'adId', 'phaseAttemptId', 'handoverId'];
+            if (entry?.managed !== true || entry.kind !== kind || entry.lifecycleState !== 'active' ||
+                !fields.every(key => owner[key] && entry.owner?.[key] === owner[key])) throw Error('Registrierung des Übergabe-Workers konnte nicht bestätigt werden.');
+          }
           if (targetUrl && targetUrl !== 'about:blank') await updateAutomationTab(tab.id, { url: targetUrl });
           return await tabRegistry.getTabOrThrow(tab.id, chromeTabs, { label: 'Hintergrund-Worker', owner });
         } catch (error) {

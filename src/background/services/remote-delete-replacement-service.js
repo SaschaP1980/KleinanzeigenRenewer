@@ -19,7 +19,7 @@
         isPhase4DeleteTransportInterruption, assertMassRenewalManualActionAllowed, getInventory, normalBrowserWindowId,
         renewalPhaseAttemptAvailable, renewalAttemptState, delay, renewalPhaseRetryDelayMs, resetRenewalPhaseAttempts, logRenewalPhaseAttemptStarted,
         logRenewalPhaseAttemptFailed, isNonRetryableRenewalSafetyError, renewalAttemptDetails, setAppNotice,
-        markMassRenewalItemSucceeded, captureEmergencyResetGeneration, assertEmergencyResetGeneration
+        markMassRenewalItemSucceeded, captureEmergencyResetGeneration, assertEmergencyResetGeneration, assertPlatformAccessAllowed, reloadAutomationTab
       } = options;
       const TRASH_RETENTION_MS = Number(options.TRASH_RETENTION_MS);
       const INVENTORY_STORE = String(options.INVENTORY_STORE || 'inventories');
@@ -33,6 +33,7 @@
       const IDBKeyRange = options.IDBKeyRangeCtor || globalThis.IDBKeyRange;
       const captureResetGeneration = typeof captureEmergencyResetGeneration === 'function' ? captureEmergencyResetGeneration : (() => 0);
       const assertResetGeneration = typeof assertEmergencyResetGeneration === 'function' ? assertEmergencyResetGeneration : (() => true);
+      const replacementInFlight = new Set();
 
 async function removeReplacementReadyLocal(message) {
   const renewalId = String(message?.renewalId || '');
@@ -478,34 +479,127 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
   }
 }
 
-async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState, resetGeneration, onDispatch) {
+function handoverSafetyError(error) {
+  return ['KR_EMERGENCY_RESET_GENERATION_CHANGED', 'KR_PLATFORM_ACCESS_RESTRICTED', 'KR_HANDOVER_ORIGIN_CHANGED', 'KR_HANDOVER_RETIREMENT_UNCERTAIN'].includes(error?.code);
+}
+
+function validHandoverDocument(status, expectedUrl) {
+  return status?.isMyAdsPage === true && status.isProjectsTab === true && status.currentPage === 1 &&
+    status.documentUrl === expectedUrl && typeof status.documentIdentity === 'string' && Boolean(status.documentIdentity);
+}
+
+function assertHandoverProfile(status, expectedProfile) {
+  const actual = normalizeProfileName(status?.profileName || '');
+  if (actual && actual.toLocaleLowerCase('de-DE') !== expectedProfile.toLocaleLowerCase('de-DE')) {
+    throw Error('Worker-Übergabe entspricht nicht dem Inventarprofil der Quellanzeige.');
+  }
+  if (!actual) throw Error('handover-old-document-changed');
+}
+
+async function assertHandoverSessionCurrent(session, attemptState, resetGeneration) {
+  const persisted = (await readRenewalSessions())[session.renewalId];
+  assertResetGeneration(resetGeneration, 'renewal-phase4-handover-session');
+  if (!persisted || persisted.status !== 'verified' || persisted.stage !== 'source-delete-started' ||
+      persisted.autoReplacementAllowed !== true || persisted.renewalMode !== 'fast' ||
+      persisted.platformSafetyStopAt || persisted.emergencyResetAt ||
+      persisted.sourceDeleteAction || persisted.sourceDeleteTransportInterrupted || persisted.sourceDeletedAt ||
+      !persisted.sourceDeleteVerificationPendingAt || persisted.phaseAttempts?.['4']?.attemptId !== attemptState?.attemptId ||
+      !['operationId', 'sourceInventoryId', 'skeletonInventoryId', 'sourceAdId', 'newAdId', 'verifiedAt', 'fastModePresenceVerifiedAt',
+        'sourceDeleteVerificationPendingAt'].every(key => persisted[key] === session[key]) ||
+      persisted.phaseAttempts?.['3']?.attemptId !== session.phaseAttempts?.['3']?.attemptId) {
+    throw Object.assign(Error('Persistierte Worker-Übergabe hat sich geändert.'), { code: 'KR_HANDOVER_ORIGIN_CHANGED' });
+  }
+  return persisted;
+}
+
+async function retireHandoverBeforeFallback(handover) {
+  let retired;
+  try { retired = await handover.close(); }
+  catch { throw Object.assign(Error('Worker-Übergabe konnte vor dem Fallback nicht sicher bereinigt werden.'), { code: 'KR_HANDOVER_RETIREMENT_UNCERTAIN' }); }
+  if (retired?.closed !== true && retired?.alreadyGone !== true && retired?.reason !== 'owner-mismatch') {
+    throw Object.assign(Error('Worker-Übergabe konnte vor dem Fallback nicht sicher bereinigt werden.'), { code: 'KR_HANDOVER_RETIREMENT_UNCERTAIN' });
+  }
+}
+
+async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState, resetGeneration, onDispatch, fastHandover = null) {
   let deleteTabId = null;
   let deletion = null;
   let transportInterrupted = false;
-  try {
-    const deleteTab = await createManagedWorkerTab({ ...(windowId ? { windowId } : {}), url: MY_ADS_PROJECTS_URL, active: false }, 'renewal-phase4-delete', {
-      ...correlationContext(session),
-      ownerType: 'renewal',
-      ownerId: session.renewalId,
-      adId: session.sourceAdId,
-      phaseAttemptId: attemptState?.attemptId || null
-    });
-    if (!deleteTab?.id) throw new Error('„Meine Anzeigen“-Worker konnte nicht geöffnet werden.');
-    deleteTabId = deleteTab.id;
-    await waitForTabComplete(deleteTabId, {
+  let reused = null, handoverOwnership = false, status = null;
+  const closeDeleteWorker = () => handoverOwnership ? fastHandover.close() : closeManagedWorkerTab(deleteTabId);
+  const started = Date.now();
+  const loadWorker = async id => {
+    await waitForTabComplete(id, {
       timeoutMs: TAB_LOAD_TIMEOUT_PHASE4_MS,
       purpose: 'renewal-phase4-preverify-delete',
       label: 'Phase-4-Vorprüfungs-/Lösch-Worker',
       operation: 'renewal-phase-4',
-      context: sessionCorrelationContext(session, {
-        renewalId: session.renewalId,
-        adId: session.sourceAdId,
-        workerTabId: deleteTabId,
-        phaseAttempt: attemptState?.attempt || null,
-        phaseAttemptId: attemptState?.attemptId || null
-      })
+      context: sessionCorrelationContext(session, { renewalId: session.renewalId, adId: session.sourceAdId,
+        workerTabId: id, phaseAttempt: attemptState?.attempt || null, phaseAttemptId: attemptState?.attemptId || null })
     });
-    await ensureContentConnection({ tabId: deleteTabId });
+    await ensureContentConnection({ tabId: id });
+  };
+  try {
+    if (fastHandover) {
+      let reason = 'ineligible', reloadCount = 0, claimAgeMs = null;
+      try {
+        if (typeof reloadAutomationTab === 'function' && typeof assertPlatformAccessAllowed === 'function') {
+          await assertPlatformAccessAllowed({ operation: 'renewal-phase4-handover' });
+          const persisted = await assertHandoverSessionCurrent(session, attemptState, resetGeneration);
+          const claim = await fastHandover.claim({ session: persisted, expectedProfile, attemptState, resetGeneration });
+          if (claim) {
+            handoverOwnership = true;
+            deleteTabId = claim.tabId;
+            claimAgeMs = claim.ageMs;
+            if (!await claim.checkCurrent()) throw Error('handover-owner-or-tab-changed');
+            const before = await sendTabRequestWithBootstrap(deleteTabId, { type: 'MY_ADS_STATUS', includeDocumentIdentity: true });
+            assertHandoverProfile(before, expectedProfile);
+            if (!validHandoverDocument(before, MY_ADS_PROJECTS_URL) || before.documentIdentity !== claim.previousDocumentIdentity) throw Error('handover-old-document-changed');
+            await assertPlatformAccessAllowed({ operation: 'renewal-phase4-handover-reload' });
+            assertResetGeneration(resetGeneration, 'renewal-phase4-handover-reload');
+            if (!await claim.checkCurrent()) throw Error('handover-owner-or-tab-changed');
+            assertResetGeneration(resetGeneration, 'renewal-phase4-handover-reload');
+            reloadCount++;
+            await reloadAutomationTab(deleteTabId, { bypassCache: true });
+            await loadWorker(deleteTabId);
+            const fresh = await sendTabRequestWithBootstrap(deleteTabId, { type: 'MY_ADS_STATUS', includeDocumentIdentity: true });
+            assertHandoverProfile(fresh, expectedProfile);
+            if (!validHandoverDocument(fresh, MY_ADS_PROJECTS_URL) || fresh.documentIdentity === claim.previousDocumentIdentity) throw Error('handover-fresh-document-unproven');
+            if (!await claim.checkCurrent()) throw Error('handover-owner-or-tab-changed');
+            assertResetGeneration(resetGeneration, 'renewal-phase4-handover-after-reload');
+            reused = { ...claim, documentIdentity: fresh.documentIdentity };
+            status = fresh;
+            reason = 'fresh-reload-confirmed';
+          }
+        }
+      } catch (error) {
+        if (handoverSafetyError(error) || isNonRetryableRenewalSafetyError(error)) throw error;
+        reason = ['handover-owner-or-tab-changed', 'handover-old-document-changed', 'handover-fresh-document-unproven'].includes(error?.message)
+          ? error.message : 'pre-dispatch-preparation-failed';
+      }
+      if (!reused) {
+        await retireHandoverBeforeFallback(fastHandover);
+        deleteTabId = null;
+        handoverOwnership = false;
+      }
+      await logDiagnostic('info', 'RENEWAL_FAST_WORKER_HANDOVER', {
+        reused: Boolean(reused), reason, claimAgeMs, reloadCount, workerCreationsAvoided: reused ? 1 : 0,
+        preparationMs: Date.now() - started, freshness: reused ? 'new-document-after-reload' : 'fresh-worker-fallback'
+      }, { module: 'background', operation: 'renewal-phase-4', context: sessionCorrelationContext(session) }).catch(() => {});
+    }
+    if (!reused) {
+      const deleteTab = await createManagedWorkerTab({ ...(windowId ? { windowId } : {}), url: MY_ADS_PROJECTS_URL, active: false }, 'renewal-phase4-delete', {
+        ...correlationContext(session),
+        ownerType: 'renewal',
+        ownerId: session.renewalId,
+        adId: session.sourceAdId,
+        phaseAttemptId: attemptState?.attemptId || null
+      });
+      if (!deleteTab?.id) throw new Error('„Meine Anzeigen“-Worker konnte nicht geöffnet werden.');
+      deleteTabId = deleteTab.id;
+      await loadWorker(deleteTabId);
+    }
+
 
     await logDiagnostic('info', 'RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED', {
       renewalId: session.renewalId,
@@ -514,14 +608,15 @@ async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedPr
       attempt: attemptState?.attempt || null,
       maxAttempts: renewalMaxPhaseAttempts(session),
       attemptId: attemptState?.attemptId || null,
-      safetyModel: 'same-fresh-worker-full-scan-before-delete'
+      safetyModel: 'same-fresh-worker-full-scan-before-delete',
+      workerPreparation: reused ? 'handover-fresh-reload' : 'fresh-worker'
     }, {
       module: 'background',
       operation: 'renewal-phase-4',
       context: sessionCorrelationContext(session, { renewalId: session.renewalId, adId: session.sourceAdId, workerTabId: deleteTabId })
     }).catch(() => {});
 
-    const status = await sendTabRequestWithBootstrap(deleteTabId, { type: 'MY_ADS_STATUS' });
+    status ||= await sendTabRequestWithBootstrap(deleteTabId, { type: 'MY_ADS_STATUS' });
     const actualProfile = normalizeProfileName(status?.profileName || '');
     if (!status?.isMyAdsPage || !status?.isProjectsTab) throw new Error('Phase 4 konnte die Ansicht „Meine Anzeigen“ / PROJECTS nicht eindeutig bestätigen.');
     if (!actualProfile) throw new Error('Das aktuell angemeldete Kleinanzeigen-Konto konnte für Phase 4 nicht eindeutig erkannt werden.');
@@ -529,12 +624,19 @@ async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedPr
       throw new Error('Das aktuell angemeldete Kleinanzeigen-Konto entspricht nicht dem Inventarprofil der Quellanzeige.');
     }
 
+    if (reused) {
+      // A late owner/navigation/reset change must not reach the DELETE port.
+      await assertPlatformAccessAllowed({ operation: 'renewal-phase4-handover-dispatch' });
+      await assertHandoverSessionCurrent(session, attemptState, resetGeneration);
+      if (!await reused.checkCurrent()) throw Object.assign(Error('Worker-Übergabe ist vor der Löschaktion nicht mehr gültig.'), { code: 'KR_HANDOVER_ORIGIN_CHANGED' });
+    }
     try {
       assertResetGeneration(resetGeneration, 'renewal-phase4-before-delete');
       if (typeof onDispatch === 'function') onDispatch();
       deletion = await sendTabRequestWithBootstrap(deleteTabId, {
         type: 'DELETE_OWN_AD_BY_ID',
         expectedProfileName: expectedProfile,
+        ...(reused ? { expectedDocumentIdentity: reused.documentIdentity } : {}),
         adId: String(session.sourceAdId),
         correlation: correlationContext(session)
       });
@@ -560,7 +662,7 @@ async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedPr
     if (!transportInterrupted && confirmationNotTriggered(deletion, session.sourceAdId)) {
       // Retire this worker before admitting a fresh attempt. No additional
       // close or remote request on the normal successful path.
-      const close = await closeManagedWorkerTab(deleteTabId);
+      const close = await closeDeleteWorker();
       deleteTabId = null;
       if (close?.closed !== true && close?.alreadyGone !== true) {
         throw new Error('Lösch-Worker konnte nach fehlender Bestätigung nicht eindeutig geschlossen werden.');
@@ -569,16 +671,20 @@ async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedPr
     }
     return { deletion, transportInterrupted };
   } finally {
-    if (deleteTabId) await closeManagedWorkerTab(deleteTabId).catch(() => {});
+    if (deleteTabId) await closeDeleteWorker().catch(() => {});
   }
 }
 
-async function finishRenewalReplacement(message) {
+async function finishRenewalReplacement(message, internalHandover = null) {
+  const renewalId = String(message?.renewalId || '');
+  if (!renewalId) throw new Error('Renewal-ID fehlt.');
+  if (replacementInFlight.has(renewalId)) throw Object.assign(Error('Ein Austausch dieses Renewals läuft bereits.'), { code: 'KR_RENEWAL_REPLACEMENT_IN_FLIGHT' });
+  replacementInFlight.add(renewalId);
+  try {
+  const fastHandover = message?.automatic === true && message?.verificationOnly !== true && message?.massBatchRetry !== true && message?.type !== 'FINISH_RENEWAL_REPLACEMENT' ? internalHandover : null;
   const resetGeneration = captureResetGeneration();
   await assertMassRenewalManualActionAllowed(message);
   assertResetGeneration(resetGeneration, 'renewal-phase4-start');
-  const renewalId = String(message?.renewalId || '');
-  if (!renewalId) throw new Error('Renewal-ID fehlt.');
   const renewals = await readRenewalSessions();
   const session = renewals[renewalId];
   if (!session) throw new Error('Renewal-Vorgang wurde nicht gefunden.');
@@ -620,6 +726,13 @@ async function finishRenewalReplacement(message) {
   const expectedProfile = normalizeProfileName(source?.profileName || candidate?.profileName || '');
   if (!expectedProfile) throw new Error('Die Quellanzeige besitzt keinen bestätigten Profilbezug; Phase 4 wird aus Sicherheitsgründen nicht ausgeführt.');
 
+  if (fastHandover) {
+    if (typeof assertPlatformAccessAllowed === 'function') await assertPlatformAccessAllowed({ operation: 'renewal-phase4-handover-admission' });
+    if (readOnlyResolutionRequired || renewalAttemptState(session, 4).attempt > 0) await retireHandoverBeforeFallback(fastHandover);
+    else fastHandover.assertOrigin({ session, expectedProfile, resetGeneration });
+  }
+  assertResetGeneration(resetGeneration, 'renewal-phase4-before-pending');
+
   // A prior dispatch may have succeeded even without a reply or persisted result.
   // Persist the existing pending marker together with the existing pre-dispatch write:
   // a worker restart (or the generic failure handler resetting the stage) cannot erase it.
@@ -652,7 +765,7 @@ async function finishRenewalReplacement(message) {
         const result = await preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState, resetGeneration, () => {
           // Only a failure proven to precede dispatch may retry the destructive path.
           readOnlyResolutionRequired = true;
-        });
+        }, previousAttempt === 0 ? fastHandover : null);
         assertResetGeneration(resetGeneration, 'renewal-phase4-after-delete');
         if (result.confirmationNotTriggered === true) {
           // A complete reply from this attempt and retired worker prove no
@@ -721,7 +834,7 @@ async function finishRenewalReplacement(message) {
       await logRenewalPhaseAttemptFailed(session, 4, 'RENEWAL_PHASE4_ATTEMPT_FAILED', 'renewal-phase-4', error, {
         deleteTransportInterrupted
       });
-      if (isNonRetryableRenewalSafetyError(error) || !renewalPhaseAttemptAvailable(session, 4)) break;
+      if (handoverSafetyError(error) || isNonRetryableRenewalSafetyError(error) || !renewalPhaseAttemptAvailable(session, 4)) break;
     }
   }
 
@@ -863,6 +976,7 @@ async function finishRenewalReplacement(message) {
     notice,
     deleteTransportInterrupted
   };
+  } finally { replacementInFlight.delete(renewalId); }
 }
 
       return Object.freeze({
