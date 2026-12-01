@@ -45,22 +45,25 @@ KAR237 = json.loads((ROOT / 'docs/maintenance/KAR237_SUCCESSOR_SCOPE.json').read
 KAR237_CHANGES = {row['path']: row for row in KAR237['runtimeChanges']}
 KAR250 = json.loads((ROOT / 'docs/maintenance/KAR250_SUCCESSOR_SCOPE.json').read_text(encoding='utf-8'))
 KAR250_CHANGES = {row['path']: row for row in KAR250['runtimeChanges']}
-HAS_KAR250 = VERSION in ('2.0.11.0', '2.0.11.1')
+HAS_KAR250 = VERSION in ('2.0.11.0', '2.0.11.1', '2.0.11.2')
 KAR250_HOTFIX = {"issue":250,"version":"2.0.11.1","directBasis":"2.0.11.0","sourceCommit":"22afdd5ebff70777e1d5a1500354bad15262389e","archiveSha256":"4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66","runtimeChanges":[{"path":"manifest.json","before":"84d56f07150fa6f37f3cb199aec6f537883f2812","after":"a798b4fb4839a76e7b08cc99e71712d8a42bd2be"}]}
-HAS_KAR250_HOTFIX = VERSION == '2.0.11.1'
+HAS_KAR250_HOTFIX = VERSION in ('2.0.11.1', '2.0.11.2')
+KAR253_HOTFIX = {"issue":253,"version":"2.0.11.2","directBasis":"2.0.11.1","sourceCommit":"cb746ea96916e4476ab1e4f5b723332226c1440a","archiveSha256":"f9e377084817118cec049a4c09c276050a219890e094dc7343ec9db5fe0ffa11","runtimeChanges":[{"path":"manifest.json","before":"a798b4fb4839a76e7b08cc99e71712d8a42bd2be","after":"288900ad9c99fe864c74f3e36c51fab36aab207c"},{"path":"src/app/inventory-card-renderer.js","before":"90b5ee0dfaf33e33cedf731cb545f45dbf509d63","after":"6b85517a520672b5e0b1f4fc349d375b9313148c"},{"path":"src/background/background.js","before":"b7325f36a032bbfac58dfe2aaf19f87e84d5188d","after":"2ace777e1740cb1b61ace681756eebe1f733e7f2"},{"path":"src/background/controllers/renewal-workflow-controller.js","before":"79e92a44499cf0e6c47b840d2c6a614742cac0af","after":"42d2ff83011b329b9aba21599b12fe109612231d"},{"path":"src/background/repositories/renewal-state-repository.js","before":"f0a613b698fb3a22e0799c38e57d1602a3f8414e","after":"7fd175fbbb813d18cdb569c40691566856b5c357"},{"path":"src/background/services/remote-delete-replacement-service.js","before":"5023f7f19fbbaca2c376feb59d2cf0f370812a0d","after":"4e6d619ebffbcbd42e776aea7d5397e2aa7d6fc9"},{"path":"src/background/services/renewal-reinventory-flow.js","before":"e86870f3a224fb74ac5efefccd872b49da4694be","after":"be5f4ddf729209d527caae3f4c7e0c86f8786a76"},{"path":"src/background/services/renewal-verification-flow.js","before":"3254a4334dad338f5b30cd998b97c7743194ea9b","after":"ac770063ac75005c3f7fb0c2682a206a56d5c028"}]}
+HAS_KAR253_HOTFIX = VERSION == '2.0.11.2'
+KAR253_CHANGES = {row['path']:row for row in KAR253_HOTFIX['runtimeChanges']}
 HAS_KAR237 = VERSION == '2.0.10.0' or HAS_KAR250
 HAS_S11 = VERSION == '2.0.9.0' or HAS_KAR237
-HAS_S10 = VERSION in ('2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S08 = VERSION in ('2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S07_CLEANUP = VERSION in ('2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S07_HOTFIX = VERSION in ('2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S07 = VERSION in ('2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S06_HOTFIX = VERSION in ('2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S06 = VERSION in ('2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S05 = VERSION in ('2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S04 = VERSION in ('2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S03 = VERSION in ('2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
-HAS_S09 = VERSION in ('2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1')
+HAS_S10 = VERSION in ('2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S08 = VERSION in ('2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S07_CLEANUP = VERSION in ('2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S07_HOTFIX = VERSION in ('2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S07 = VERSION in ('2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S06_HOTFIX = VERSION in ('2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S06 = VERSION in ('2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S05 = VERSION in ('2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S04 = VERSION in ('2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S03 = VERSION in ('2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
+HAS_S09 = VERSION in ('2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2')
 S09_ADDED = 'src/app/trash-retention-settings-controller.js'
 S09_PATHS = ["manifest.json","src/app/app-elements.js","src/app/app.css","src/app/app.html","src/app/app.js","src/app/inventory-card-renderer.js","src/app/inventory-formatting.js","src/app/inventory-view.js","src/app/record-card-view.js","src/app/renewal-dialog-controller.js","src/app/trash-card-renderer.js","src/app/trash-retention-settings-controller.js","src/background/background-message-router.js","src/background/background.js","src/background/repositories/inventory-repository.js","src/background/services/bulk-reconciliation-service.js","src/background/services/remote-delete-replacement-service.js","src/background/services/trash-service.js","src/shared/message-contract-registry.js"]
 
@@ -75,7 +78,7 @@ class BaselineRestore(unittest.TestCase):
         for row in TARGET['expected']:
             with self.subTest(path=row['path']):
                 path = ROOT / row['path']
-                self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1'))
+                self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2'))
                 expected = row['sha']
                 if VERSION == '2.0.0.1' and row['path'] in HOTFIX:
                     before, after = HOTFIX[row['path']]
@@ -145,6 +148,10 @@ class BaselineRestore(unittest.TestCase):
                     expected = entry['after']
                 if HAS_KAR250_HOTFIX and row['path'] == 'manifest.json':
                     entry = KAR250_HOTFIX['runtimeChanges'][0]
+                    self.assertEqual(entry['before'], expected)
+                    expected = entry['after']
+                if HAS_KAR253_HOTFIX and row['path'] in KAR253_CHANGES:
+                    entry = KAR253_CHANGES[row['path']]
                     self.assertEqual(entry['before'], expected)
                     expected = entry['after']
                 self.assertTrue(path.is_file())
@@ -271,7 +278,7 @@ class BaselineRestore(unittest.TestCase):
         import product_version
         documents = {p: json.loads((ROOT / p).read_text(encoding='utf-8')) for p in product_version.META}
         self.assertEqual(TARGET['version'], '2.0.0.0')
-        self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1'))
+        self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2'))
         self.assertEqual(product_version.validate_metadata(documents), VERSION)
         if VERSION == '2.0.0.1':
             self.assertEqual(documents['release/release-spec.json']['hotfix'], {"issue":212,"directBasis":"2.0.0.0","sourceCommit":"f659c85d704d641f07cdd5b1cb89de685c5f0a5d","archiveSha256":"cc9ec37d0e9bf3c7688438ad04e9df0983a71d54b0802833906d8580d5902839","runtimeBlob":"f75e6e9dfb1bb2491c8a7d9bd5932c53baf99998","manifestBlob":"a7376f5782888fac78d51c567cd7699e82705a2c"})
@@ -349,6 +356,10 @@ class BaselineRestore(unittest.TestCase):
             self.assertEqual(documents['release/release-spec.json']['kar237'], {k:KAR237[k] for k in ('issue','directBasis','sourceCommit','archiveSha256','aOnlyCommit','abCommit')})
         else:
             self.assertNotIn('kar237', documents['release/release-spec.json'])
+        if HAS_KAR253_HOTFIX:
+            self.assertEqual(documents['release/release-spec.json']['kar253Hotfix'], KAR253_HOTFIX)
+        else:
+            self.assertNotIn('kar253Hotfix', documents['release/release-spec.json'])
         if HAS_KAR250_HOTFIX:
             self.assertEqual(documents['release/release-spec.json']['kar250Hotfix'], KAR250_HOTFIX)
         else:

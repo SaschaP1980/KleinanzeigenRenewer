@@ -1,13 +1,18 @@
 'use strict';
 // KAR-253: exact local abandonment of a confirmed published, terminal failed renewal.
 // Injectable product source allows the same behavioral fixture on RED and GREEN.
+function compileRuntime(source, params, relativePath) {
+  return typeof require === 'function' && typeof require.resolve === 'function'
+    ? require('node:vm').compileFunction(source, params, {filename:require('node:path').resolve(__dirname,'..',relativePath)})
+    : new Function(...params, source);
+}
 async function run(load) {
   const results=[];
   const check=(ok,message)=>{if(!ok)throw Error(message);};
   const scenario=async(name,fn)=>{try{await fn();results.push({name,pass:true});}catch(e){results.push({name,pass:false,error:String(e.message||e)});}};
   const clone=x=>JSON.parse(JSON.stringify(x));
   const module={exports:{}};
-  new Function('module',load('src/background/services/remote-delete-replacement-service.js'))(module);
+  compileRuntime(load('src/background/services/remote-delete-replacement-service.js'),['module'],'src/background/services/remote-delete-replacement-service.js')(module);
   const api=module.exports;
   function fixture(change=()=>{},config={}){
     const row={renewalId:'r',profileId:'p',sourceInventoryId:'101',sourceAdId:'101',skeletonInventoryId:'renewal:r',newAdId:'102',status:'verification-failed',stage:'fast-presence-failed',newIdConfirmedAt:'2026-12-01T06:39:46Z',publishClickedAt:'2026-12-01T06:39:45Z',massBatchId:'b',massBatchTerminal:true,phaseAttempts:{3:{attempt:3}},autoReplacementAllowed:true};
@@ -65,7 +70,7 @@ async function run(load) {
     const r=await f.service.removeReplacementReadyLocal(f.message);check(r.trashed&&f.read().r.status==='cancelled'&&f.calls.filter(x=>x==='trash').length===1,'recovery moved twice or did not complete');
   });
   await scenario('KAR253 local cancellation tombstone prevents stale map resurrection',async()=>{
-    const mod={exports:{}};new Function('module',load('src/background/repositories/renewal-state-repository.js'))(mod);
+    const mod={exports:{}};compileRuntime(load('src/background/repositories/renewal-state-repository.js'),['module'],'src/background/repositories/renewal-state-repository.js')(mod);
     const key='renewalSessionsV1', now=new Date().toISOString();
     const before={renewalId:'r',status:'verification-failed',stage:'fast-presence-failed',createdAt:now};
     let stored={r:before,other:{renewalId:'other',createdAt:now}};
@@ -110,7 +115,7 @@ async function run(load) {
     const start=source.indexOf('async function protectedInventoryIdsForReconciliation('),end=source.indexOf('async function moveReconciliationCandidatesToTrash(',start);
     check(start>=0&&end>start,'missing reconciliation protection owner');
     const protect=new Function('readRenewalSessions','readFillSessions','readMassRenewalBatch',source.slice(start,end)+'\nreturn protectedInventoryIdsForReconciliation;')(async()=>f.read(),async()=>f.fills(),async()=>({status:'stopped-with-attention'}));
-    const mod={exports:{}};new Function('module',load('src/background/lib/inventory-reconciliation.js'))(mod);
+    const mod={exports:{}};compileRuntime(load('src/background/lib/inventory-reconciliation.js'),['module'],'src/background/lib/inventory-reconciliation.js')(mod);
     const remote=['103','104','105','106','107','108','109'];
     for(const id of remote.slice(1))f.records[id]={inventoryId:id,adId:id,recordKind:'inventory',profileId:'p'};
     let ids=await protect('p');

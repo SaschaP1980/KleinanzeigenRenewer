@@ -1,0 +1,107 @@
+name: KAR-253 combined HOTFIX source and package seal
+on:
+  push:
+    branches: ['work/KAR-253']
+permissions:
+  contents: write
+  issues: read
+jobs:
+  seal:
+    if: >-
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'build(KAR-253): prepare exact 2.0.11.2 combined HOTFIX'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Guard exact Work identity and predecessor archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/work/KAR-253
+          test "$(git rev-parse HEAD^)" = f7f7160b9e9a38715b6c4de1f2d3be42de795c65
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
+          test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$(gh api repos/$GITHUB_REPOSITORY/issues/253 --jq '.state')" = open
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' 'CHANGELOG.md' 'manifest.json' 'package.json' 'release/release-spec.json' 'scripts/kar-atomic-patch.py' 'scripts/verify_committed_chrome_zip.py' 'tests/current-patch-policy.cjs' 'tests/kar210-baseline-restore.py' 'tests/kar210-baseline-version-contract.cjs' 'tests/kar210-cp38-ingress-product-witness.cjs' 'tests/kar210-kar199-baseline-phase4.cjs' 'tests/kar210-test-disposition-contract.cjs' 'tests/kar210-test-disposition.cjs' 'tests/kar232-successor-contract.cjs' 'tests/kar237-successor-contract.cjs' 'tests/kar250-successor-contract.cjs' 'tests/kar253-abandon-failed-renewal.cjs' 'tests/storage.cjs' 'tests/v1112-contract.cjs' 'tests/v1114-contract.cjs' 'tests/v1115-contract.cjs' 'tests/v1120-contract.cjs' 'tests/v1171-phase-retries.cjs' 'tests/v1173-profile-status-ux.cjs' 'tests/v1177-performance4-phase4.cjs' 'tests/v12221-modularization.cjs' 'tests/v12310-version-architecture.cjs' 'tests/v12315-version-architecture.cjs' 'tests/v12320c1-version-release.cjs' 'tests/v12322-version-release.cjs' 'tests/v1238-version-architecture.cjs' 'tests/v1239-version-architecture.cjs' 'tests/v1810-contract.cjs' 'tests/v1811-contract.cjs' 'tests/v1812-contract.cjs' 'tests/v1813-contract.cjs' 'tests/v185-contract.cjs' 'tests/v187-contract.cjs' 'tests/v188-contract.cjs' '.github/workflows/kar253-hotfix-seal.yml' | sort)"
+          test "$(python3 scripts/product_version.py)" = 2.0.11.2
+          test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.1.zip | cut -d' ' -f1)" = f9e377084817118cec049a4c09c276050a219890e094dc7343ec9db5fe0ffa11
+          test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip | cut -d' ' -f1)" = 4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66
+          test "$(git rev-parse HEAD:manifest.json)" = 288900ad9c99fe864c74f3e36c51fab36aab207c
+          git diff --exit-code cb746ea96916e4476ab1e4f5b723332226c1440a HEAD -- package-lock.json icons APP_ID.txt release/kleinanzeigen-renewal-chrome-v2.0.11.1.zip release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip
+          test ! -e release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          spec=json.loads(Path('release/release-spec.json').read_text())
+          pins=spec['kar253Hotfix']
+          assert pins['sourceCommit']=='cb746ea96916e4476ab1e4f5b723332226c1440a' and pins['directBasis']=='2.0.11.1' and pins['version']=='2.0.11.2'
+          changed=subprocess.check_output(['git','diff','--name-only','cb746ea96916e4476ab1e4f5b723332226c1440a','HEAD','--','src','manifest.json'],text=True).splitlines()
+          assert sorted(changed)==sorted(row['path'] for row in pins['runtimeChanges'])
+          for row in pins['runtimeChanges']:
+              assert subprocess.check_output(['git','rev-parse','cb746ea96916e4476ab1e4f5b723332226c1440a:'+row['path']],text=True).strip()==row['before']
+              assert subprocess.check_output(['git','rev-parse','HEAD:'+row['path']],text=True).strip()==row['after']
+          print('PASS exact KAR-253 runtime predecessor and successor pins')
+          PY
+      - name: Install dependencies
+        run: npm ci
+      - name: Package exact combined candidate and check ZIP member parity
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/kar253"
+          /usr/bin/time -p python3 scripts/package.py "$RUNNER_TEMP/kar253"
+          cp "$RUNNER_TEMP/kar253/kleinanzeigen-renewal-chrome-v2.0.11.2.zip" release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip
+          python3 - <<'PY'
+          import json,zipfile
+          from pathlib import Path
+          spec=json.loads(Path('release/release-spec.json').read_text())
+          expected={row['path'] for row in spec['kar253Hotfix']['runtimeChanges']}|{'CHANGELOG.md'}
+          with zipfile.ZipFile('release/kleinanzeigen-renewal-chrome-v2.0.11.1.zip') as a, zipfile.ZipFile('release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip') as b:
+              assert a.testzip() is None and b.testzip() is None
+              assert a.namelist()==b.namelist()
+              changed={p for p in a.namelist() if a.read(p)!=b.read(p)}
+              assert changed==expected,changed
+              x=json.loads(a.read('manifest.json'));y=json.loads(b.read('manifest.json'))
+              assert x['version']=='2.0.11.1'
+              x['version']='2.0.11.2'
+              assert x==y
+              print('PASS member parity: changed',len(changed),'of',len(a.namelist()))
+          PY
+          git rm .github/workflows/kar253-hotfix-seal.yml
+          git add -f release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'build(KAR-253): seal 2.0.11.2 combined HOTFIX and retire helper'
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar253-hotfix-seal.yml' 'release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip' | sort)"
+          /usr/bin/time -p python3 scripts/verify_committed_chrome_zip.py --base-sha 02edf0a5993d435dc5e9379ca994f47c458b58e7 --report "$RUNNER_TEMP/kar253/parity.json"
+          echo "KAR253_SEAL_HEAD=$(git rev-parse HEAD)"
+          sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip
+          wc -c release/kleinanzeigen-renewal-chrome-v2.0.11.2.zip
+      - name: Mandatory full source quality gate (not Work PR approval)
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -p bash scripts/coverage-gate.sh
+          python3 tests/kar210-baseline-restore.py
+          node tests/kar250-successor-contract.cjs
+          cat coverage/coverage-summary.json
+      - name: Guard and push only tested ZIP commit to Work branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
+          test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/work/KAR-253
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          echo "KAR253_VERIFIED_PUSH=$(git rev-parse HEAD)"

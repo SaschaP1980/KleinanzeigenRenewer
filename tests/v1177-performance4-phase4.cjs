@@ -1,5 +1,5 @@
 const fs=require('node:fs'); const assert=require('node:assert/strict');
-const kar250=['2.0.11.0','2.0.11.1'].includes(require('../manifest.json').version); const bg=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):require('./v12221-legacy-background-surface.cjs'); const runner=fs.readFileSync('inventory-runner.js','utf8'); let n=0; const pass=l=>{n++;console.log('PASS '+l);};
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2'].includes(require('../manifest.json').version); const bg=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):require('./v12221-legacy-background-surface.cjs'); const runner=fs.readFileSync('inventory-runner.js','utf8'); let n=0; const pass=l=>{n++;console.log('PASS '+l);};
 assert.match(bg,/async function preverifyAndTriggerRenewalSourceDeleteAttempt/); pass('phase4 has one fresh preverify-delete worker');
 assert.match(bg,/RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED/); pass('atomic phase4 worker is diagnosed');
 const f=bg.indexOf('async function finishRenewalReplacement'); const e=bg.indexOf('\nasync function ',f+20); const block=bg.slice(f,e>f?e:bg.length);
