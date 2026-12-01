@@ -903,6 +903,9 @@ async function finishRenewalReplacement(message, internalHandover = null) {
 
       if (verification?.verified) break;
       const pageText = verification?.foundPage ? ` (gefunden auf Seite ${verification.foundPage})` : '';
+      if (verification?.foundPage || verification?.evidence === 'source-still-present') {
+        throw new Error(`Quellanzeige ist nach der Löschaktion weiterhin in „Meine Anzeigen“ vorhanden${pageText}. Keine erneute automatische Löschung; bitte beide Anzeigen prüfen.`);
+      }
       throw new Error(`Löschung der Quellanzeige ist noch nicht sicher nachgewiesen${pageText}. Keine erneute automatische Löschung; bitte beide Anzeigen prüfen.`);
     } catch (error) {
       // Do not write a stale local copy over a reset, platform-stop or changed
