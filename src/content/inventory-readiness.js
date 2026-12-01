@@ -106,14 +106,23 @@
         const evidence = rosterScan ? {} : null;
         const listings = rosterScan ? scanListings(document, evidence) : scanListings();
         lastSnapshot = currentMyAdsStatusSnapshot(listings);
-        if (rosterScan) lastSnapshot.duplicateExplicitIds = evidence.duplicateExplicitIds === true;
+        if (rosterScan) {
+          lastSnapshot.duplicateExplicitIds = evidence.duplicateExplicitIds === true;
+          if (rosterScan.targetAdId) {
+            const target = listings.find(item => item.adId === rosterScan.targetAdId);
+            const card = target?.root;
+            lastSnapshot.exactTargetCard = Boolean(card &&
+              document.documentElement?.contains(card) &&
+              card.getAttribute?.('data-adid') === rosterScan.targetAdId);
+          }
+        }
         lastEvaluation = MyAdsReadiness.evaluateMyAdsReadiness(lastSnapshot, { expectedProfileName, expectedOnline, rosterScan });
         if (lastEvaluation.state === 'invalid') {
           finishReject(readinessError(lastEvaluation, undefined, lastSnapshot, expectedOnline));
           return;
         }
         if (lastEvaluation.state === 'ready' && (!rosterScan || Date.now() <= deadline)) {
-          if (Number(lastSnapshot.expectedOnline) === 0) {
+          if (lastEvaluation.evidence !== 'exact-target-card-present' && Number(lastSnapshot.expectedOnline) === 0) {
             if (zeroReadySince === null) zeroReadySince = Date.now();
             const remaining = MY_ADS_ZERO_STABILITY_MS - (Date.now() - zeroReadySince);
             if (remaining > 0) {
@@ -126,7 +135,7 @@
               return;
             }
           }
-          finishResolve(rosterScan ? { ...lastSnapshot, listings } : lastSnapshot);
+          finishResolve(rosterScan ? { ...lastSnapshot, listings, ...(lastEvaluation.evidence ? { readinessEvidence: lastEvaluation.evidence } : {}) } : lastSnapshot);
           return;
         }
         zeroReadySince = null;

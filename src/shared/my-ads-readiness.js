@@ -55,8 +55,14 @@
 
     if (transitionPending) return { state: 'waiting', reasonCode: 'page-transition-pending', reason: 'Die nächste Bestandsseite wird noch geladen.' };
 
+    // A positive exact-ID observation does not require the account-wide
+    // counter to have converged. The content owner attests the exact live card;
+    // all identity, page-transition and roster-ID guards still apply below.
+    const exactTarget = Boolean(rosterScan && /^\d+$/.test(String(rosterScan.targetAdId || '')) &&
+      status.exactTargetCard === true && Array.isArray(status.listingIds) &&
+      status.listingIds.includes(rosterScan.targetAdId));
     const online = optionalNonNegativeInteger(status.expectedOnline);
-    if (online === null) {
+    if (!exactTarget && online === null) {
       return { state: 'waiting', reasonCode: 'online-count-pending', reason: 'Die Anzahl „Anzeigen online“ ist noch nicht im Seiteninhalt verfügbar.' };
     }
 
@@ -64,7 +70,7 @@
     if (expectedOnline !== null && expectedOnline !== undefined && wantedOnline === null) {
       return { state: 'invalid', reasonCode: 'invalid-expected-online', reason: 'Der erwartete Online-Bestand ist ungültig.' };
     }
-    if (wantedOnline !== null && online !== wantedOnline) {
+    if (!exactTarget && wantedOnline !== null && online !== wantedOnline) {
       return { state: 'waiting', reasonCode: 'online-count-mismatch', reason: `Der Online-Bestand ist noch nicht stabil (${online} statt ${wantedOnline}).` };
     }
 
@@ -72,13 +78,13 @@
     if (listingCount === null) {
       return { state: 'waiting', reasonCode: 'listing-count-pending', reason: 'Die Anzeigenkarten sind noch nicht vollständig auswertbar.' };
     }
-    if (online > 0 && listingCount === 0) {
+    if (!exactTarget && online > 0 && listingCount === 0) {
       return { state: 'waiting', reasonCode: 'listings-pending', reason: 'Der Online-Zähler ist vorhanden, die Anzeigenkarten sind aber noch nicht geladen.' };
     }
-    if (listingCount > online) {
+    if (!exactTarget && listingCount > online) {
       return { state: 'waiting', reasonCode: 'listing-count-ahead', reason: `Die Anzeigenkarten und der Online-Zähler sind noch nicht konsistent (${listingCount} Karten bei ${online} online).` };
     }
-    if (online === 0 && listingCount !== 0) {
+    if (!exactTarget && online === 0 && listingCount !== 0) {
       return { state: 'waiting', reasonCode: 'zero-not-empty', reason: 'Der Online-Zähler zeigt 0, während noch Anzeigenkarten sichtbar sind.' };
     }
 
@@ -94,6 +100,11 @@
       if (!Array.isArray(ids) || ids.length !== listingCount || ids.some(id => typeof id !== 'string' || !/^\d+$/.test(id)) ||
           new Set(ids).size !== ids.length || status.duplicateExplicitIds === true || ids.some(id => priorSet.has(id))) {
         return waiting('roster-ids-inconsistent', 'Anzeigen-IDs sind noch nicht eindeutig oder stammen von einer bereits geprüften Seite.');
+      }
+      if (exactTarget) {
+        return { state: 'ready', reasonCode: null, reason: null, page: expectedPage,
+          profileName: actualProfileRaw, onlineCount: online, listingCount, hasNext,
+          evidence: 'exact-target-card-present' };
       }
       const accumulated = prior.length + ids.length;
       const total = optionalNonNegativeInteger(status.totalAccountAds);

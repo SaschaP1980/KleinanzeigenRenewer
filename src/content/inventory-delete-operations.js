@@ -304,7 +304,7 @@
       const snapshot = await waitForMyAdsReady({
         expectedProfileName: profileName, expectedOnline: onlineCount,
         timeoutMs: pageGuard === 0 ? 6000 : PAGE_CHANGE_TIMEOUT_MS,
-        rosterScan: { expectedPage: page, priorIds: [...ids] }
+        rosterScan: { expectedPage: page, priorIds: [...ids], ...(wanted ? { targetAdId: wanted } : {}) }
       });
       if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ ||
           !isMyAdsProjectsUrl() || currentPageNumber() !== page ||
@@ -318,7 +318,13 @@
       pages.push({ page, fingerprint: snapshot.pageFingerprint, listingCount: listings.length });
       diagnostic('RENEWAL_MY_ADS_ROSTER_PAGE_READY', { page, listingCount: listings.length, onlineCount, scannedCount: ids.size, hasNext: snapshot.hasNext, readinessWaitMs: snapshot.readinessWaitMs ?? null, readinessChecks: snapshot.readinessChecks ?? null, mutationWakeups: snapshot.mutationWakeups ?? null, fallbackWakeups: snapshot.fallbackWakeups ?? null, observerAttached: snapshot.observerAttached === true }, 'info', correlation);
       const listing = wanted && listings.find(item => String(item.adId) === wanted);
-      if (listing) return { found: true, listing, page, pagesScanned: pages.length, pages, profileName };
+      if (snapshot.readinessEvidence === 'exact-target-card-present' &&
+          (!listing?.root || !document.documentElement?.contains(listing.root) ||
+           listing.root.getAttribute?.('data-adid') !== wanted)) {
+        throw new Error('Bestandsprüfung: Zielkarte ist nicht mehr eindeutig im aktuellen Dokument vorhanden.');
+      }
+      if (listing) return { found: true, listing, page, pagesScanned: pages.length, pages, profileName,
+        ...(snapshot.readinessEvidence ? { readinessEvidence: snapshot.readinessEvidence } : {}) };
       const next = nextPageButton();
       if (!snapshot.hasNext) {
         if (!isDisabledControl(next) || ids.size !== onlineCount) throw new Error('Bestandsprüfung: letzter Seitennachweis ist nicht vollständig.');
@@ -428,7 +434,7 @@
       publicUrl: String(listing.publicUrl || ''),
       endDateDisplay: String(listing.endDateDisplay || ''),
       endDateIso: String(listing.endDateIso || ''),
-      evidence: 'found-in-my-ads-full-pagination-scan'
+      evidence: scan.readinessEvidence === 'exact-target-card-present' ? 'found-in-my-ads-exact-id' : 'found-in-my-ads-full-pagination-scan'
     };
     diagnostic('RENEWAL_MY_ADS_FALLBACK_FOUND', result, 'info', correlation);
     return result;
