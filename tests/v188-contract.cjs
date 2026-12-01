@@ -40,7 +40,7 @@ const deleteFlow = require('../manifest.json').version==='2.0.11.0'?fs.readFileS
 assert.match(deleteFlow, require('../manifest.json').version==='2.0.11.0'?/const confirmed = await confirmDeleteDialog\(wanted, correlation, context, deleteControls\[0\]/:/const confirmed = await confirmDeleteDialog\(wanted(?:, correlation)?\)/);
 if (require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version)) {
   assert.ok(require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version));
-  const timeoutReturn = deleteFlow.match(/if \(!confirmed\) return \{[\s\S]*?\n    \};/)?.[0] || '';
+  const timeoutReturn = deleteFlow.match(require('../manifest.json').version==='2.0.11.0'?/if \(!confirmed\) return \{[\s\S]*?\n      \};/:/if \(!confirmed\) return \{[\s\S]*?\n    \};/)?.[0] || '';
   assert.match(timeoutReturn, /deleted: false, actionTriggered: false, confirmed: false, adId: wanted/);
   assert.match(timeoutReturn, /outcome: 'confirmation-not-triggered', reason: 'dialog-timeout'/);
   assert.ok(deleteFlow.indexOf(timeoutReturn) < deleteFlow.indexOf('const postAction = await waitForDeletePostAction'));
