@@ -155,7 +155,7 @@ function appendFailedRenewalAbandonAction(record, actions, compact) {
       !r.renewalId || !record.profileId || !/^\d+$/.test(String(record.adId || '')) ||
       !Number.isFinite(Date.parse(r.newIdConfirmedAt || '')) || r.remoteVerificationRequired ||
       r.remoteVerification || r.emergencyResetAt || r.sourceDeleteVerificationOnly || r.phaseAttempts?.['4'] ||
-      r.phase4AttemptsExhaustedAt || r.autoReplacementFailedAt || (r.massBatchId && r.massBatchTerminal !== true)) return;
+      r.phase4AttemptsExhaustedAt || r.autoReplacementFailedAt) return;
   const button = compact ? makeCompactIconButton({icon:'delete',label:'Austausch verwerfen',title:'Beendet ausschließlich den lokalen Austausch.',danger:true}) : document.createElement('button');
   if (!compact) {
     button.type = 'button'; button.className = 'danger-button compact-action';

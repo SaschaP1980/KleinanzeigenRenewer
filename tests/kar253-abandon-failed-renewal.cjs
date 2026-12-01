@@ -64,6 +64,47 @@ async function run(load) {
     check(failed&&f.read().r.status==='verification-failed'&&f.records['renewal:r'].recordKind==='trash','failure did not preserve candidate/protection');
     const r=await f.service.removeReplacementReadyLocal(f.message);check(r.trashed&&f.read().r.status==='cancelled'&&f.calls.filter(x=>x==='trash').length===1,'recovery moved twice or did not complete');
   });
+  await scenario('KAR253 local cancellation tombstone prevents stale map resurrection',async()=>{
+    const mod={exports:{}};new Function('module',load('src/background/repositories/renewal-state-repository.js'))(mod);
+    const key='renewalSessionsV1', now=new Date().toISOString();
+    const before={renewalId:'r',status:'verification-failed',stage:'fast-presence-failed',createdAt:now};
+    let stored={r:before,other:{renewalId:'other',createdAt:now}};
+    const repository=mod.exports.create({storageLocal:{get:async()=>({[key]:clone(stored)}),set:async x=>{stored=clone(x[key]);}}});
+    const pending={...before,localAbandonAt:now,autoReplacementAllowed:false};
+    await repository.writeRenewalSessions({...stored,r:pending});
+    await repository.writeRenewalSessions({...stored,r:{...before,status:'verified'}});
+    check((await repository.readRenewalSessions()).r.localAbandonAt===now,'pending tombstone lost');
+    const complete={...pending,status:'cancelled',stage:'local-abandon-complete',localAbandonCompletedAt:now};
+    await repository.writeRenewalSessions({...stored,r:complete});
+    await repository.writeRenewalSessions({other:stored.other,r:pending});
+    const final=await repository.readRenewalSessions();
+    check(final.r.status==='cancelled'&&final.r.localAbandonCompletedAt===now&&final.other,'completed tombstone reopened');
+  });
+  await scenario('KAR253 detail and compact action supports stale card mass-terminal flag, requires confirmation',async()=>{
+    const source=load('src/app/inventory-card-renderer.js');
+    const start=source.indexOf('function appendFailedRenewalAbandonAction('),end=source.indexOf('function renderCompactInventoryRow(',start);
+    check(start>=0&&end>start,'missing action helper');
+    const helper=source.slice(start,end);
+    for(const compact of [false,true]){
+      const sent=[],dialogs=[],statuses=[],buttons=[];
+      let approved=false,refreshed=0;
+      const makeButton=()=>({disabled:false,addEventListener:(event,fn)=>{if(event==='click')buttonHandler=fn;}});
+      let buttonHandler;
+      const append=new Function('document','makeCompactIconButton','requireVerifiedTrashRetention','confirmAction','runtimeMessage','setStatus','refreshInventories','setFriendlyErrorStatus',helper+'\nreturn appendFailedRenewalAbandonAction;')(
+        {createElement:makeButton},makeButton,()=>true,async d=>{dialogs.push(d);return approved;},async x=>{sent.push(x);},(...x)=>statuses.push(x),async()=>{refreshed++;},()=>{throw Error('unexpected error');});
+      const actions={append:b=>buttons.push(b),querySelectorAll:()=>buttons};
+      const record={inventoryId:'renewal:r',adId:'102',profileId:'p',recordKind:'renewal-candidate',renewal:{renewalId:'r',sourceAdId:'101',newAdId:'102',status:'verification-failed',stage:'fast-presence-failed',newIdConfirmedAt:'2026-12-01T06:39:46Z',massBatchId:'b',massBatchTerminal:false}};
+      append(record,actions,compact);
+      check(buttons.length===1&&typeof buttonHandler==='function','eligible terminal card action hidden');
+      await buttonHandler();check(sent.length===0&&dialogs.length===1,'cancelled confirmation sent a request');
+      approved=true;await buttonHandler();
+      check(sent.length===1&&sent[0].abandonFailed===true&&sent[0].confirmed===true&&sent[0].inventoryId==='renewal:r'&&sent[0].newAdId==='102'&&refreshed===1,'missing exact confirmed local request');
+      const count=buttons.length;
+      append({...record,renewal:{...record.renewal,remoteVerificationRequired:true}},actions,compact);
+      check(buttons.length===count,'uncertain remote outcome presented abandon action');
+    }
+    check(source.includes('appendFailedRenewalAbandonAction(record, actions, true)')&&source.includes('appendFailedRenewalAbandonAction(record, actions, false)'),'action not wired into both views');
+  });
   return results;
 }
 module.exports=run;
