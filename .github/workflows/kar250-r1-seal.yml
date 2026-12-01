@@ -1,0 +1,144 @@
+name: KAR-250 R1 2.0.11.4 exact source and package seal
+on:
+  push:
+    branches: ['work/KAR-253']
+permissions:
+  contents: write
+  issues: read
+jobs:
+  seal:
+    if: github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): exact R1 2.0.11.4 source and package validation'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Guard exact R1 source, prior artifact and Work refs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/work/KAR-253
+          test "$(git rev-parse HEAD^)" = 53fad1cd8f25eb8fb5bb5623fc4e6d1f7977bf17
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/kar250-r1-seal.yml
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
+          test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          test "$(gh api repos/$GITHUB_REPOSITORY/issues/250 --jq '.state')" = open
+          test "$(python3 scripts/product_version.py)" = 2.0.11.4
+          test "$(git rev-parse HEAD:manifest.json)" = 5af81889dad53bc3ed5fad3a31bb3c4f50b6ee42
+          test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.1.zip | cut -d' ' -f1)" = f9e377084817118cec049a4c09c276050a219890e094dc7343ec9db5fe0ffa11
+          test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip | cut -d' ' -f1)" = 4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66
+          test ! -e release/kleinanzeigen-renewal-chrome-v2.0.11.4.zip
+          git diff --exit-code 18286668fc55113043b338d68ef8270051a8335a HEAD -- package-lock.json icons APP_ID.txt release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip release/kleinanzeigen-renewal-chrome-v2.0.11.1.zip
+          python3 - <<'PY'
+          import json,subprocess
+          from pathlib import Path
+          s=json.loads(Path('release/release-spec.json').read_text())['kar250R1Hotfix']
+          assert s['version']=='2.0.11.4' and s['directBasis']=='2.0.11.3'
+          assert s['sourceCommit']=='18286668fc55113043b338d68ef8270051a8335a'
+          assert s['archiveSha256']=='2bb589b3e2d77819e449100596f2ac329c56247928a45332728cd7e90a0a51a9'
+          assert {row['path'] for row in s['runtimeChanges']}=={'manifest.json','src/content/inventory-delete-operations.js','src/background/services/renewal-verification-flow.js'}
+          changed=subprocess.check_output(['git','diff','--name-only',s['sourceCommit'],'HEAD','--','src','manifest.json'],text=True).splitlines()
+          assert sorted(changed)==sorted(row['path'] for row in s['runtimeChanges'])
+          for row in s['runtimeChanges']:
+              assert subprocess.check_output(['git','rev-parse',s['sourceCommit']+':'+row['path']],text=True).strip()==row['before']
+              assert subprocess.check_output(['git','rev-parse','HEAD:'+row['path']],text=True).strip()==row['after']
+          print('PASS exact R1 source/predecessor/runtime identity')
+          PY
+      - name: Install dependencies
+        run: npm ci
+      - name: Focused R1 and retained Node tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tests/kar250-delete-dialog.cjs
+          node tests/kar250-r1-delete-dialog.cjs
+          node tests/kar250-roster-readiness.cjs
+          node tests/kar250-worker-handover.cjs
+          node tests/kar250-handover-flow.cjs
+          node tests/kar250-handover-document.cjs
+          node tests/kar253-abandon-failed-renewal.cjs
+          node tests/kar250-successor-contract.cjs
+          python3 tests/kar210-baseline-restore.py
+      - name: Reproduce predecessor and seal deterministic R1 candidate locally
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/r1/one" "$RUNNER_TEMP/r1/two" "$RUNNER_TEMP/r1/old" "$RUNNER_TEMP/r1/evidence"
+          git worktree add --detach "$RUNNER_TEMP/r1/previous" 18286668fc55113043b338d68ef8270051a8335a
+          python3 "$RUNNER_TEMP/r1/previous/scripts/package.py" "$RUNNER_TEMP/r1/old"
+          test "$(sha256sum "$RUNNER_TEMP/r1/old/kleinanzeigen-renewal-chrome-v2.0.11.3.zip" | cut -d' ' -f1)" = 2bb589b3e2d77819e449100596f2ac329c56247928a45332728cd7e90a0a51a9
+          python3 scripts/package.py "$RUNNER_TEMP/r1/one"
+          python3 scripts/package.py "$RUNNER_TEMP/r1/two"
+          name=kleinanzeigen-renewal-chrome-v2.0.11.4.zip
+          cmp "$RUNNER_TEMP/r1/one/$name" "$RUNNER_TEMP/r1/two/$name"
+          python3 - <<'PY'
+          import os,zipfile,json
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'r1'
+          with zipfile.ZipFile(root/'old/kleinanzeigen-renewal-chrome-v2.0.11.3.zip') as a, zipfile.ZipFile(root/'one/kleinanzeigen-renewal-chrome-v2.0.11.4.zip') as b:
+              assert a.testzip() is None and b.testzip() is None
+              assert a.namelist()==b.namelist()
+              assert {p for p in a.namelist() if a.read(p)!=b.read(p)}=={'manifest.json','CHANGELOG.md','src/content/inventory-delete-operations.js','src/background/services/renewal-verification-flow.js'}
+              x=json.loads(a.read('manifest.json'));y=json.loads(b.read('manifest.json'))
+              x['version']='2.0.11.4';assert x==y
+              print('PASS exact R1 member parity: 4 changed of',len(a.namelist()))
+          PY
+          cp "$RUNNER_TEMP/r1/one/$name" "release/$name"
+          git rm .github/workflows/kar250-r1-seal.yml
+          git add -f "release/$name"
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'build(KAR-250): seal R1 2.0.11.4 and retire scoped helper'
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-r1-seal.yml' "release/$name" | sort)"
+          python3 scripts/verify_committed_chrome_zip.py --base-sha 02edf0a5993d435dc5e9379ca994f47c458b58e7 --report "$RUNNER_TEMP/r1/evidence/zip-parity.json"
+          sha256sum "release/$name" | tee "$RUNNER_TEMP/r1/evidence/zip-sha256.txt"
+          wc -c "release/$name"
+      - name: Mandatory full source quality gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          /usr/bin/time -p bash scripts/coverage-gate.sh
+          python3 tests/kar210-baseline-restore.py
+          node tests/kar250-successor-contract.cjs
+          cat coverage/coverage-summary.json
+      - name: Packaged Chromium E2E (local logged-out fixtures only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check -r tests/e2e/requirements.txt
+          python3 -m playwright install --no-shell chromium
+          export KR_CHROME_BINARY="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          test -x "$KR_CHROME_BINARY"
+          export KR_E2E_BROWSER_CHANNEL=chromium
+          export KR_E2E_EXTENSION_ROOT="$RUNNER_TEMP/r1/extension"
+          mkdir -p "$KR_E2E_EXTENSION_ROOT"
+          ZIP="$PWD/release/kleinanzeigen-renewal-chrome-v2.0.11.4.zip"
+          unzip -q "$ZIP" -d "$KR_E2E_EXTENSION_ROOT"
+          python3 tests/e2e/kar161-startup-smoke.py
+          python3 tests/e2e/run_browser_e2e_supervisor.py --report "$RUNNER_TEMP/r1/evidence/browser-e2e-report.json"
+          python3 tests/e2e/verify_pr_e2e_report.py --report "$RUNNER_TEMP/r1/evidence/browser-e2e-report.json" --zip "$ZIP" --expected-head "$(git rev-parse HEAD)" --out "$RUNNER_TEMP/r1/evidence/e2e-attestation.json"
+      - name: Guard and push only tested ZIP commit to existing Work ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$GITHUB_SHA"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
+          test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
+          git push origin HEAD:refs/heads/work/KAR-253
+          test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$(git rev-parse HEAD)"
+          echo "KAR250_R1_VERIFIED_WORK_PUSH=$(git rev-parse HEAD)"
+      - name: Preserve validation evidence (not formal Work PR or release approval)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KAR-250-R1-validation-evidence
+          path: ${{ runner.temp }}/r1/evidence/
+          if-no-files-found: warn
+          retention-days: 7
