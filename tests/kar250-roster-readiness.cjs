@@ -114,6 +114,46 @@ async function run(load, URLClass=URL) {
   await scenario('post-delete opt-in still rejects wrong account',async()=>{const f=make({pages:[['100']],online:2});await reject(f,f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Other',allowExactStatusFallback:true}),'wrong-profile');});
   await scenario('post-delete opt-in still rejects duplicate cards',async()=>{const f=make({pages:[['100','100']],online:3});await reject(f,f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}),'roster-ids-inconsistent');});
   await scenario('post-delete opt-in preserves present source evidence',async()=>{const f=make({pages:[['999']],online:2});const r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}));check(r.verified===false&&!r.requiresExactStatus&&r.evidence==='source-still-present','present source not rejected');clean(f);});
+  // Privacy-safe projections of the four observed 2026-12-01 DOM structures.
+  // Never commit the original account data, URLs, tokens, descriptions or IDs.
+  const source = load('src/content/content.js');
+  const begin = source.indexOf('  function extractExactAdStatus(');
+  const end = source.indexOf('  function extractReadOnlyListingMetadata(', begin);
+  function detailFixture({astro=false,deleted=false,wrongAccount=false,wrongContext=false,wrongBox=false,wrongUrl=false,hiddenDeleted=false,conflict=false,expired=false,pending=false,reserved=false,preview=false,restricted=false,loading=false,duplicate=false,missingFlags=false}={}) {
+    const node=(text,attrs={},children=[])=>({
+      tagName:attrs.tagName||'DIV',textContent:text,hidden:attrs.hidden===true,children,
+      classList:{contains:c=>(attrs.className||'').split(' ').includes(c)},
+      getAttribute:k=>attrs[k]??null,parentElement:null,
+      css:{display:attrs.display||'block',visibility:attrs.visibility||'visible'}
+    });
+    const adId='100', url='https://www.kleinanzeigen.de/s-anzeige/'+(astro?'example/':'')+(wrongUrl?'999':'100')+(astro?'-12-34':'');
+    const hidden=astro?'hidden':'is-hidden';
+    const badges=astro?(deleted?[node('Gelöscht •',{tagName:'SPAN',className:hiddenDeleted?hidden:''})]:[]):[
+      node('Reserviert •',{tagName:'SPAN',className:reserved?'':hidden}),
+      node('Gelöscht •',{tagName:'SPAN',className:deleted&&!hiddenDeleted?'':hidden})];
+    const flags=Object.fromEntries(Object.entries({viewable:true,paused:reserved,pendingAd:pending,expiredAd:expired,deletedOrExpiredAd:deleted&&!conflict,preview}).map(([k,v])=>[k,[0,v]]));
+    const selectors={
+      '#user-email, [data-testid="logged-in-user"]':[node('angemeldet als: '+(wrongAccount?'Other':'Owner'))],
+      '#ai-mode-page-context':[node(JSON.stringify({v:1,pageType:'vip',ad:{id:wrongContext?999:100}}),{type:'application/json'})],
+      '#viewad-ad-id-box':[node('Anzeigen-ID '+(wrongBox?'999':'100'))],
+      '#viewad-title':[node('Example',{tagName:'H1'},badges)],
+      '#pvap-mngad-edit, #seller-vip-box a[href*="anzeige-bearbeiten"]':!deleted||conflict?[node('Bearbeiten',{href:'https://www.kleinanzeigen.de/p-anzeige-bearbeiten.html?adId=100'})]:[],
+      'astro-island[component-url*="AppliedFeatureBadges."]':astro&&!missingFlags?[node('',{props:JSON.stringify({adStatus:[0,flags]})})]:[],
+      '#viewad-product .pvap-reserved-image-veil':astro?[]:[node('Gelöscht',{className:deleted?'':hidden}),node('Reserviert',{className:reserved?'':hidden})],
+      '#pvap-mngad-deactivate':!deleted?[node('Reservieren')]:[]
+    };
+    if(duplicate)selectors['#viewad-ad-id-box'].push(node('Anzeigen-ID 100'));
+    const document={readyState:loading?'loading':'complete',body:{id:astro?'':'vap'},documentElement:{contains:()=>true},querySelectorAll:s=>selectors[s]||[]};
+    const globalThis={__KR_PLATFORM_SAFETY_STOP__:restricted,getComputedStyle:n=>n.css};
+    const ManagedNavigation={publicAdIdFromUrl:()=>wrongUrl?'999':adId};
+    const location={href:url,origin:'https://www.kleinanzeigen.de'};
+    if(begin<0||end<=begin)throw Error('missing exact status parser');
+    return compileRuntime(source.slice(begin,end)+'\nreturn extractExactAdStatus;', ['document','globalThis','ManagedNavigation','location','URL','normalize'],'src/content/content.js')(document,globalThis,ManagedNavigation,location,URLClass,v=>String(v||'').replace(/\s+/g,' ').trim())(adId,'Owner');
+  }
+  for(const astro of [false,true])for(const deleted of [false,true])await scenario('W7 projected '+(astro?'Astro':'legacy')+' '+(deleted?'deleted':'active')+' exact status',()=>{const r=detailFixture({astro,deleted});check(r.status===(deleted?'deleted':'active')&&r.adId==='100'&&r.profileName==='Owner','incorrect exact status '+JSON.stringify(r));});
+  for(const [name,opts] of [
+    ['wrong account',{wrongAccount:true}],['wrong context ID',{wrongContext:true}],['wrong visible ID',{wrongBox:true}],['wrong URL',{wrongUrl:true}],['hidden deleted label',{hiddenDeleted:true}],['contradictory edit control',{conflict:true}],['expired',{astro:true,expired:true}],['pending',{astro:true,pending:true}],['reserved',{reserved:true}],['preview',{astro:true,preview:true}],['platform stop',{restricted:true}],['loading',{loading:true}],['duplicate ID box',{duplicate:true}],['missing Astro flags',{astro:true,missingFlags:true}]
+  ])await scenario('W7 detail parser rejects '+name,()=>{const r=detailFixture({deleted:true,...opts});check(r.status==='unknown'&&r.evidence==='detail-inconclusive','unsafe proof '+JSON.stringify(r));});
   return results;
 }
 module.exports=Object.assign(run,{createFixture});
