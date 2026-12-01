@@ -160,6 +160,45 @@ async function run(load, URLClass=URL) {
   ])await scenario('W7 detail parser rejects '+name,()=>{const r=detailFixture({deleted:true,...opts});check(r.status==='unknown'&&r.evidence==='detail-inconclusive','unsafe proof '+JSON.stringify(r));});
   await scenario('W7 stale counter on earlier page does not hide exact ID on later page',async()=>{const f=make({pages:[['100'],['200']],online:1});const r=await f.drive(f.ops.findOwnAdById('200',{}, {expectedProfileName:'Owner'}));check(r.found===true&&r.page===2&&f.clicks()===1&&f.elapsed()===0,'later-page exact target blocked');clean(f);});
   await scenario('W7 earlier inconclusive roster page never authorizes absence',async()=>{const f=make({pages:[['100'],['200']],online:1,countAfterPage:2});let r;try{r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner'}));}catch{}check(r?.verified!==true,'incomplete roster accepted');clean(f);});
+  // W8: account-bound targeted Renewal searches must be invariant to the global header count.
+  for(const online of [null,0,1,7,12]) {
+    await scenario('W8 exact target across pages, header '+online,async()=>{
+      const f=make({pages:[['100'],['200']],online,observerMode:'active'});
+      const r=await f.drive(f.ops.findOwnAdById('200',{}, {expectedProfileName:'Owner'}));
+      check(r.found===true&&r.page===2&&f.elapsed()===0&&f.clicks()===1,'target search depends on header');
+      clean(f);
+    });
+    await scenario('W8 missing target is unconfirmed, header '+online,async()=>{
+      const f=make({pages:[['100']],online,observerMode:'active'});
+      const r=await f.drive(f.ops.findOwnAdById('999',{}, {expectedProfileName:'Owner'}));
+      check(r.found===false&&r.evidence==='exact-target-unconfirmed'&&f.elapsed()===6000,'missing target mistaken for complete absence or header-dependent timeout');
+      clean(f);
+    });
+    await scenario('W8 post-delete always requires exact status if no source card, header '+online,async()=>{
+      const f=make({pages:[['100']],online,observerMode:'active'});
+      const r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}));
+      check(r.verified===false&&r.requiresExactStatus===true&&r.evidence==='roster-target-unconfirmed'&&f.elapsed()===0,'roster-only or header-dependent retirement proof');
+      clean(f);
+    });
+    await scenario('W8 pre-delete missing source is no-action candidate, header '+online,async()=>{
+      const f=make({pages:[['100']],online,observerMode:'active'});
+      const r=await f.drive(f.ops.deleteOwnAdById('999',{}, {expectedProfileName:'Owner'}));
+      check(r.deleted===false&&r.actionTriggered===false&&r.alreadyAbsentCandidate===true&&r.evidence==='exact-target-unconfirmed'&&f.elapsed()===6000,'missing source should not depend on header or authorize action');
+      clean(f);
+    });
+  }
+  await scenario('W8 zero-card post-delete requires positive detail evidence, not zero header',async()=>{
+    const f=make({pages:[[]],online:0});
+    const r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}));
+    check(r.verified===false&&r.requiresExactStatus===true&&r.evidence==='roster-target-unconfirmed'&&f.elapsed()===0,'zero header authorized absence');
+    clean(f);
+  });
+  await scenario('W8 stale counter must not hide delayed exact target',async()=>{
+    const f=make({pages:[['999']],online:0,hydrateAt:80,observerMode:'active'});
+    const r=await f.drive(f.ops.findOwnAdById('999',{}, {expectedProfileName:'Owner'}));
+    check(r.found===true&&f.elapsed()===80,'delayed exact card not found');
+    clean(f);
+  });
   return results;
 }
 module.exports=Object.assign(run,{createFixture});
