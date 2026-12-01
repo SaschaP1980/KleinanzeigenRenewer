@@ -9,7 +9,9 @@ All distinct historical section bodies from the former root README and CHANGELOG
 - Require coherent account, page, count, unique IDs and complete pagination before interpreting an absent source; distinguish incomplete and explicitly stable empty rosters. Reuse shared event-driven readiness with bounded polling fallback.
 - Recognize an exact unambiguous delete dialog through request-local observation, preserving the 150 ms fallback, absolute deadline, context checks and fresh-worker-only eligible retry.
 - Transfer an eligible immediate automatic Fast presence worker once, only after durable candidate evidence, revalidate ownership and require a fresh reload with changed document identity. Keep separate fresh independent post-delete verification and no uncertain destructive replay.
-- W1–W4 focused synthetic witnesses 129/129; full W5 regression, exact package/CI and W6 native matched acceptance pending. No native time saving or release claimed.
+- W5 sealed initial Work source and exact PR CI GREEN; W6 native Fast-3 failed at Phase 3 because the global online counter lagged behind actual cards.
+- W7: positively identified live exact-ID cards and bounded subsequent-page searches no longer depend on count convergence. An incomplete roster is never promoted to absence evidence. For an inconclusive post-delete roster, the independent verifier may read the exact source's short detail URL, requiring matching account, main item IDs, fresh tab and explicit deleted state (Legacy visible label/veil or Astro visible label plus typed flags). Active, expired, pending, reserved, ambiguous, wrong-account and wrong-ID responses do not authorize promotion. No replay or extra normal-path worker.
+- W7 focused synthetic tests green; new exact package, mandatory full gate and matched native acceptance remain required. No native timing improvement or release claimed.
 
 ## v2.0.10.0 — KAR-237 ordered image upload optimization (Work source)
 
