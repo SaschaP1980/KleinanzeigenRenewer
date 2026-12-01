@@ -145,6 +145,7 @@
         if (typeof value !== 'function') throw new Error(`renewal workflow dependency ${name} is required`);
       }
       const automaticReplacementInFlight = new Set();
+      const localRenewalActions = options.localRenewalActions || new Set();
       const verificationFlow = VerificationFlow.create({
         sessionPort: { readRenewalSessions },
         inventoryPort: { broadcastInventoryChanged, putInventoryRecordOnly, getInventory },
@@ -227,7 +228,7 @@ async function createRenewalSkeleton(source, renewalId, { operationId = null, pa
 
 async function updateRenewalSkeleton(session, patch = {}) {
   const skeleton = await getInventory(session.skeletonInventoryId);
-  if (!skeleton) return null;
+  if (!skeleton || skeleton.recordKind === 'trash') return null;
   const now = new Date().toISOString();
   const nextRenewal = {
     ...(skeleton.renewal || {}),
@@ -261,6 +262,7 @@ async function sendRenewalFeedback(session, title, text, issues = []) {
 async function persistRenewalSession(session) {
   session.updatedAt = new Date().toISOString();
   const sessions = await readRenewalSessions();
+  if (sessions[session.renewalId]?.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
   sessions[session.renewalId] = session;
   await writeRenewalSessions(sessions);
   await updateRenewalSkeleton(session).catch(() => null);
@@ -302,12 +304,16 @@ function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-
 }
 
 async function retryRenewalVerification(message) {
-  await assertMassRenewalManualActionAllowed(message);
   const renewalId = String(typeof message === 'string' ? message : message?.renewalId || '');
   if (!renewalId) throw new Error('Renewal-ID fehlt.');
+  if (localRenewalActions.has(renewalId)) throw new Error('Eine Aktion für diesen Austausch läuft bereits.');
+  localRenewalActions.add(renewalId);
+  try {
+  await assertMassRenewalManualActionAllowed(message);
   const sessions = await readRenewalSessions();
   const session = sessions[renewalId];
   if (!session) throw new Error('Renewal-Sitzung wurde nicht gefunden.');
+  if (session.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
   if (legacyOutcomeBlocked(session)) throw Object.assign(new Error('Der frühere Vorgang ist ungeklärt. Bitte zunächst unabhängig prüfen.'), { code: 'KR_LEGACY_OUTCOME_UNRESOLVED' });
   const newAdId = String(session.newAdId || '');
   if (!/^\d+$/.test(newAdId)) throw new Error('Neue Anzeigen-ID wurde noch nicht bestätigt.');
@@ -328,7 +334,8 @@ async function retryRenewalVerification(message) {
     renewalId, sourceAdId: session.sourceAdId, newAdId, previousStatus: session.status || null, renewalMode,
     verificationOrder: renewalMode === RENEWAL_MODE_FAST ? ['my-ads-presence'] : ['edit', 'fresh-canonical-public', 'fresh-id-direct-public', 'fresh-my-ads']
   }, { module: 'background', operation: 'renewal-retry', context: sessionCorrelationContext(session, { renewalId, adId: newAdId }) }).catch(() => {});
-  return renewalMode === RENEWAL_MODE_FAST ? runFastRenewalVerification(renewalId) : runRenewalReinventory(renewalId);
+  return await (renewalMode === RENEWAL_MODE_FAST ? runFastRenewalVerification(renewalId) : runRenewalReinventory(renewalId));
+  } finally { localRenewalActions.delete(renewalId); }
 }
 
 async function markRenewalPublishClicked(message, sender) {
@@ -413,6 +420,14 @@ async function resumePendingRenewals() {
     // Imported donor uncertainty is evidence, not authority to resume.
     if (legacyOutcomeBlocked(renewal)) continue;
     try {
+      if (renewal?.localAbandonAt) {
+        if (!renewal.localAbandonCompletedAt && typeof options.removeReplacementReadyLocal === 'function') {
+          await options.removeReplacementReadyLocal({renewalId:renewal.renewalId,abandonFailed:true,confirmed:true,
+            inventoryId:renewal.skeletonInventoryId,sourceAdId:renewal.sourceAdId,newAdId:renewal.newAdId,
+            profileId:renewal.profileId,expectedStage:renewal.stage});
+        }
+        continue;
+      }
       if (renewal?.status === 'cancelled' && renewal?.stage === 'emergency-reset-unverified'
           && /^\d+$/.test(String(renewal?.newAdId || ''))) {
         if (typeof recoverEmergencyResetCandidateAtomic === 'function') {

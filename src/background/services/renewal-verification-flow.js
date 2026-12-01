@@ -21,6 +21,7 @@
         const sessions = await readRenewalSessions();
         const session = sessions[renewalId];
         if (!session) throw new Error('Renewal-Sitzung wurde nicht gefunden.');
+        if (session.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
         if (normalizeRenewalMode(session.renewalMode) !== RENEWAL_MODE_FAST) throw new Error('Fast-Mode-Prüfung wurde für eine Safe-Mode-Sitzung angefordert.');
         const newAdId = String(session.newAdId || '');
         if (!/^\d+$/.test(newAdId)) throw new Error('Neue Anzeigen-ID wurde noch nicht bestätigt.');

@@ -186,10 +186,11 @@ function requireArchiveInsertionService() {
   return archiveInsertionService;
 }
 
+const localRenewalActions = new Set();
 let remoteDeleteReplacementService = null;
 function requireRemoteDeleteReplacementService() {
   if (!remoteDeleteReplacementService) remoteDeleteReplacementService = RemoteDeleteReplacementService.create({
-    readRenewalSessions, writeRenewalSessions, getBulkRunState, moveInventoryToTrash, readFillSessions, writeFillSessions,
+    localRenewalActions, readRenewalSessions, writeRenewalSessions, getBulkRunState, moveInventoryToTrash, readFillSessions, writeFillSessions,
     logDiagnostic, sessionCorrelationContext, broadcastInventoryChanged, TRASH_RETENTION_MS, openDatabase, INVENTORY_STORE, IMAGE_STORE,
     isTrashRecord, normalizeRenewalMode, RENEWAL_MODE_FAST, trashRecordFrom, getTrashRetentionConfiguration, persistRenewalSession, tabRegistry, chromeApi: chrome,
     closeRegistryTab, TabRegistry, createManagedWorkerTab, correlationContext, MY_ADS_PROJECTS_URL, waitForTabComplete,
@@ -2545,7 +2546,7 @@ let renewalWorkflowController = null;
 function requireRenewalWorkflowController() {
   if (!renewalWorkflowController) {
     renewalWorkflowController = RenewalWorkflowController.create({
-      assertMassRenewalManualActionAllowed, broadcastInventoryChanged, closeManagedWorkerTab, closeRegistryTab,
+      localRenewalActions, removeReplacementReadyLocal, assertMassRenewalManualActionAllowed, broadcastInventoryChanged, closeManagedWorkerTab, closeRegistryTab,
       compareRenewalRecords, correlationContext, createManagedWorkerTab, delay, detectPublishedAdForFill,
       dropMassRenewalProgress, ensureContentConnection, evaluateCheckoutRecoveryProof, finishRenewalReplacement,
       recoverEmergencyResetCandidateAtomic, flushDiagnosticBuffer, getInventory, isCheckoutAbortedRecoveryCandidate, isNonRetryableRenewalSafetyError,

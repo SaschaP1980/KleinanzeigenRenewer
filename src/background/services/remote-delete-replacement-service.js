@@ -34,7 +34,115 @@
       const captureResetGeneration = typeof captureEmergencyResetGeneration === 'function' ? captureEmergencyResetGeneration : (() => 0);
       const assertResetGeneration = typeof assertEmergencyResetGeneration === 'function' ? assertEmergencyResetGeneration : (() => true);
 
+const localRenewalActions = options.localRenewalActions || new Set();
+
+// Local-only cancellation: preserve the exact candidate before releasing the
+// source's reconciliation protection. A persisted intent makes recovery safe.
+async function abandonFailedRenewalLocal(message) {
+  const renewalId = String(message?.renewalId || '');
+  const deny = () => { throw new Error('Der fehlgeschlagene Austausch kann nicht eindeutig lokal verworfen werden. Bitte Inventar aktualisieren.'); };
+  if (!renewalId || message.confirmed !== true || localRenewalActions.has(renewalId)) deny();
+  localRenewalActions.add(renewalId);
+  try {
+    await assertMassRenewalManualActionAllowed({});
+    const active = await getBulkRunState();
+    if (active?.status === 'running' || active?.retryAdId) deny();
+    const sessions = await readRenewalSessions();
+    const session = sessions[renewalId];
+    if (!session || session.renewalId !== renewalId || session.status !== 'verification-failed' ||
+        !['fast-presence-failed','phase2-failed','phase3-failed'].includes(session.stage) ||
+        session.stage !== message.expectedStage ||
+        !Number.isFinite(Date.parse(session.newIdConfirmedAt || '')) ||
+        legacyOutcomeBlocked(session) || session.remoteVerificationRequired || session.remoteVerification ||
+        session.emergencyResetAt || session.platformSafetyStopAt || session.workerTabId || session.metadataTabId ||
+        session.phaseAttempts?.['4'] || session.phase4AttemptsExhaustedAt || session.autoReplacementFailedAt ||
+        Object.entries(session).some(([key,value]) => key.startsWith('sourceDelete') && Boolean(value)) ||
+        (session.massBatchId && session.massBatchTerminal !== true)) deny();
+    const sourceId = String(session.sourceInventoryId || '');
+    const sourceAdId = String(session.sourceAdId || '');
+    const candidateId = String(session.skeletonInventoryId || '');
+    const newAdId = String(session.newAdId || '');
+    const profileId = String(session.profileId || '');
+    if (!sourceId || !profileId || sourceId === candidateId || candidateId !== 'renewal:'+renewalId ||
+        !/^\d+$/.test(sourceAdId) || !/^\d+$/.test(newAdId) || sourceAdId === newAdId ||
+        message.inventoryId !== candidateId || message.profileId !== profileId ||
+        message.sourceAdId !== sourceAdId || message.newAdId !== newAdId) deny();
+    const owned = new Set([sourceId,candidateId]);
+    for (const other of Object.values(sessions)) {
+      if (other?.renewalId === renewalId || ['cancelled','replaced'].includes(other?.status)) continue;
+      if ([other?.sourceInventoryId,other?.skeletonInventoryId].some(id=>owned.has(String(id || '')))) deny();
+    }
+    const fills = await readFillSessions();
+    const terminal = new Set(['complete','failed','cancelled','error','needs-review']);
+    for (const fill of Object.values(fills)) {
+      if (fill?.renewalId === renewalId) {
+        if (!terminal.has(fill.status)) deny();
+      } else if (!terminal.has(fill?.status) &&
+          [fill?.inventoryId,fill?.sourceInventoryId,fill?.skeletonInventoryId].some(id=>owned.has(String(id || '')))) deny();
+    }
+    const source = await getInventory(sourceId);
+    const candidate = await getInventory(candidateId);
+    if (!source || source.recordKind !== 'inventory' || isTrashRecord(source) ||
+        String(source.inventoryId || '') !== sourceId || String(source.adId || '') !== sourceAdId ||
+        String(source.profileId || '') !== profileId ||
+        !candidate || String(candidate.inventoryId || '') !== candidateId ||
+        String(candidate.adId || '') !== newAdId || String(candidate.profileId || '') !== profileId) deny();
+    const alreadyTrashed = isTrashRecord(candidate);
+    const priorIntent = session.localAbandonAt;
+    if (priorIntent && !Number.isFinite(Date.parse(priorIntent))) deny();
+    if (alreadyTrashed) {
+      const context = candidate.trash?.context;
+      if (!priorIntent || candidate.trash?.reason !== 'renewal-abandoned-local' ||
+          context?.renewalId !== renewalId || context?.sourceAdId !== sourceAdId ||
+          context?.newAdId !== newAdId || context?.localAbandonAt !== priorIntent) deny();
+    } else if (candidate.recordKind !== 'renewal-candidate' ||
+        candidate.renewal?.renewalId !== renewalId || candidate.renewal?.sourceAdId !== sourceAdId ||
+        candidate.renewal?.newAdId !== newAdId || candidate.renewal?.status !== 'verification-failed' ||
+        candidate.renewal?.stage !== session.stage) deny();
+
+    const resetGeneration = captureResetGeneration();
+    const intent = priorIntent || new Date().toISOString();
+    if (!priorIntent) {
+      session.localAbandonAt = intent;
+      session.autoReplacementAllowed = false;
+      await writeRenewalSessions(sessions);
+    }
+    const pending = (await readRenewalSessions())[renewalId];
+    if (pending?.localAbandonAt !== intent || pending.status !== 'verification-failed' ||
+        pending.stage !== session.stage) deny();
+    assertResetGeneration(resetGeneration, 'renewal-local-abandon');
+    const context = {renewalId,sourceAdId,newAdId,localAbandonAt:intent};
+    if (!alreadyTrashed) await moveInventoryToTrash(candidateId,'renewal-abandoned-local',context);
+    const saved = await getInventory(candidateId);
+    if (!isTrashRecord(saved) || saved?.trash?.reason !== 'renewal-abandoned-local' ||
+        saved?.trash?.context?.localAbandonAt !== intent || saved?.trash?.context?.renewalId !== renewalId) deny();
+    assertResetGeneration(resetGeneration, 'renewal-local-abandon-trash-saved');
+    const latestFills = await readFillSessions();
+    let changed = false;
+    for (const [id,fill] of Object.entries(latestFills)) {
+      if (fill?.renewalId !== renewalId) continue;
+      if (!terminal.has(fill.status)) deny();
+      delete latestFills[id]; changed = true;
+    }
+    if (changed) await writeFillSessions(latestFills);
+    const latest = await readRenewalSessions();
+    if (latest[renewalId]?.localAbandonAt !== intent || latest[renewalId]?.status !== 'verification-failed') deny();
+    const completedAt = new Date().toISOString();
+    latest[renewalId] = {...latest[renewalId],status:'cancelled',stage:'local-abandon-complete',
+      localAbandonCompletedAt:completedAt,updatedAt:completedAt,autoReplacementAllowed:false};
+    await writeRenewalSessions(latest);
+    const completed = (await readRenewalSessions())[renewalId];
+    if (completed?.status !== 'cancelled' || completed.stage !== 'local-abandon-complete' ||
+        completed.localAbandonAt !== intent || completed.localAbandonCompletedAt !== completedAt) deny();
+    await logDiagnostic('info','RENEWAL_ABANDONED_LOCAL',{renewalId,sourceAdId,newAdId,candidateInventoryId:candidateId},
+      {module:'background',operation:'renewal-local-abandon',context:sessionCorrelationContext(session)}).catch(()=>{});
+    broadcastInventoryChanged('renewal-abandoned-local',{renewalId,inventoryId:candidateId});
+    return {removed:true,trashed:true,renewalId,candidateInventoryId:candidateId,trashExpiresAt:saved.trash?.expiresAt||null};
+  } finally { localRenewalActions.delete(renewalId); }
+}
+
 async function removeReplacementReadyLocal(message) {
+  if (message?.abandonFailed === true) return abandonFailedRenewalLocal(message);
   const renewalId = String(message?.renewalId || '');
   if (!renewalId) throw new Error('Renewal-ID fehlt.');
   const renewals = await readRenewalSessions();
@@ -580,6 +688,7 @@ async function finishRenewalReplacement(message) {
   const renewals = await readRenewalSessions();
   const session = renewals[renewalId];
   if (!session) throw new Error('Renewal-Vorgang wurde nicht gefunden.');
+  if (session.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
   if (legacyOutcomeBlocked(session)) throw Object.assign(new Error('Der frühere Löschvorgang ist ungeklärt. Bitte beide Anzeigen unabhängig prüfen; keine erneute Löschung.'), { code: 'KR_LEGACY_OUTCOME_UNRESOLVED' });
   let readOnlyResolutionRequired = String(session.stage || '').startsWith('source-delete')
     || Boolean(session.sourceDeleteTransportInterrupted || session.sourceDeleteAction
