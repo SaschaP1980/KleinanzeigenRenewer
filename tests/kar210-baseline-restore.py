@@ -334,7 +334,7 @@ class BaselineRestore(unittest.TestCase):
             self.assertNotIn('s11', documents['release/release-spec.json'])
 
         if HAS_KAR237:
-            self.assertEqual(KAR237['version'], '2.0.10.0', '2.0.11.0')
+            self.assertEqual(KAR237['version'], '2.0.10.0')
             self.assertEqual(KAR237['issue'], 237)
             self.assertEqual(KAR237['directBasis'], '2.0.9.0')
             self.assertEqual(sorted(KAR237_CHANGES), ['manifest.json','src/content/template-image-upload.js'])
