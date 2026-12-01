@@ -140,14 +140,22 @@
         }
         // Only a post-delete verifier may request a different, positive proof.
         // Never reinterpret a count mismatch as a complete roster or absence.
-        if (rosterScan?.allowExactStatusFallback === true && expectedProfileName &&
+        if (rosterScan?.targetAdId && expectedProfileName &&
             !lastSnapshot.listingIds.includes(rosterScan.targetAdId) &&
             lastSnapshot.duplicateExplicitIds !== true &&
             new Set(lastSnapshot.listingIds).size === lastSnapshot.listingIds.length &&
             lastSnapshot.listingIds.every(id => /^\d+$/.test(id) && !rosterScan.priorIds.includes(id)) &&
             ['online-count-pending','online-count-mismatch','listing-count-ahead','zero-not-empty','roster-coverage-inconsistent','roster-count-contradiction'].includes(lastEvaluation.reasonCode)) {
-          finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'roster-count-inconclusive' });
-          return;
+          if (rosterScan.allowExactStatusFallback === true) {
+            finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'roster-count-inconclusive' });
+            return;
+          }
+          // Positive search may inspect subsequent pages even when the global
+          // counter lags. This is not a complete roster or absence certificate.
+          if (lastSnapshot.hasNext === true && lastSnapshot.listingIds.length > 0) {
+            finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'exact-target-search-page' });
+            return;
+          }
         }
         zeroReadySince = null;
         if (Date.now() >= deadline) {

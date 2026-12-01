@@ -298,6 +298,7 @@
     const pages = [];
     let profileName = expectedProfileName;
     let onlineCount = null;
+    let inconclusiveSearchPage = false;
     if (!isMyAdsProjectsUrl() || currentPageNumber() !== 1) throw new Error('Bestandsprüfung muss auf Seite 1 von „Meine Anzeigen“ / PROJECTS beginnen.');
     for (let pageGuard = 0; pageGuard < MAX_PHASE4_PAGES; pageGuard += 1) {
       const page = pageGuard + 1;
@@ -314,6 +315,7 @@
       if (snapshot.readinessEvidence === 'roster-count-inconclusive') {
         return { found: false, requiresExactStatus: true, pagesScanned: pages.length + 1 };
       }
+      if (snapshot.readinessEvidence === 'exact-target-search-page') inconclusiveSearchPage = true;
       profileName = snapshot.profileName;
       onlineCount = snapshot.expectedOnline;
       const listings = snapshot.listings;
@@ -330,6 +332,7 @@
         ...(snapshot.readinessEvidence ? { readinessEvidence: snapshot.readinessEvidence } : {}) };
       const next = nextPageButton();
       if (!snapshot.hasNext) {
+        if (inconclusiveSearchPage) throw new Error('Bestandsprüfung: vorheriger Seitennachweis war nicht vollständig.');
         if (!isDisabledControl(next) || ids.size !== onlineCount) throw new Error('Bestandsprüfung: letzter Seitennachweis ist nicht vollständig.');
         return { found: false, exhausted: true, pagesScanned: pages.length, pages, ids: [...ids], onlineCount, profileName };
       }
