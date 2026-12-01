@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): retry R1 after exact retained witness repair'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): retire superseded combined seal helper in R1 candidate'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-253
-          test "$(git rev-parse HEAD^)" = 6030a6ba7c2e445a55ef5811436798c379dbddef
+          test "$(git rev-parse HEAD^)" = e4f5a652468396eb6367172a13d3aa1183d91dd7
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/kar250-r1-seal.yml
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
@@ -93,10 +93,11 @@ jobs:
               print('PASS exact R1 member parity: 4 changed of',len(a.namelist()))
           PY
           cp "$RUNNER_TEMP/r1/one/$name" "release/$name"
-          git rm .github/workflows/kar250-r1-seal.yml
+          test "$(git rev-parse HEAD:.github/workflows/kar253-hotfix-seal.yml)" = 82b881fcbede134929689499362d0b02c1f7a147
+          git rm .github/workflows/kar250-r1-seal.yml .github/workflows/kar253-hotfix-seal.yml
           git add -f "release/$name"
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'build(KAR-250): seal R1 2.0.11.4 and retire scoped helper'
-          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-r1-seal.yml' "release/$name" | sort)"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-r1-seal.yml' '.github/workflows/kar253-hotfix-seal.yml' "release/$name" | sort)"
           python3 scripts/verify_committed_chrome_zip.py --base-sha 02edf0a5993d435dc5e9379ca994f47c458b58e7 --report "$RUNNER_TEMP/r1/evidence/zip-parity.json"
           sha256sum "release/$name" | tee "$RUNNER_TEMP/r1/evidence/zip-sha256.txt"
           wc -c "release/$name"
