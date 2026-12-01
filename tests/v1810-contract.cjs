@@ -74,8 +74,8 @@ assert.match(myAdsHelper, /createFreshRenewalVerificationTab\(MY_ADS_PROJECTS_UR
 assert.match(myAdsHelper, /finally \{[\s\S]*closeFreshRenewalVerificationTab/);
 pass('My Ads fallback stays profile-aware and now owns a fresh isolated worker that is closed after verification');
 
-const findRunner = ['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/content/inventory-delete-operations.js'),'utf8').split('async function findOwnAdById(')[1].split('async function verifyOwnAdAbsentById(')[0]:(runner.match(/async function findOwnAdById\(adId(?:, correlation = \{\})?(?:, \{ notFoundSeverity = 'warning', expectedAbsent = false \} = \{\})?\) \{[\s\S]*?\n\}/)?.[0] || '');
-assert.match(findRunner, ['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3'].includes(require('../manifest.json').version)?/scanOwnAdsAcrossPages\(wanted, expectedProfileName, correlation, exactStatus, targetOnly\)/:/scanOwnAdsAcrossPages\(wanted\)/);
+const findRunner = ['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/content/inventory-delete-operations.js'),'utf8').split('async function findOwnAdById(')[1].split('async function verifyOwnAdAbsentById(')[0]:(runner.match(/async function findOwnAdById\(adId(?:, correlation = \{\})?(?:, \{ notFoundSeverity = 'warning', expectedAbsent = false \} = \{\})?\) \{[\s\S]*?\n\}/)?.[0] || '');
+assert.match(findRunner, ['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4'].includes(require('../manifest.json').version)?/scanOwnAdsAcrossPages\(wanted, expectedProfileName, correlation, exactStatus, targetOnly\)/:/scanOwnAdsAcrossPages\(wanted\)/);
 assert.match(findRunner, /pagesScanned/);
 assert.match(findRunner, /publicUrl/);
 assert.match(runner, /message\?\.type === 'FIND_OWN_AD_BY_ID'/);

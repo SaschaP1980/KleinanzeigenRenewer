@@ -30,7 +30,7 @@ test('historical Phase-4 service refuses wrong/absent profile, wrong page and st
   for(const options of [{profile:'Other'},{profile:''},{validPage:false},{reset:true}]){
     const f=fixture(options);
     await assert.rejects(f.api.preverifyAndTriggerRenewalSourceDeleteAttempt(session,'Owner',1,attempt,0));
-    const earlyReset=options.reset&&['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3'].includes(require('../manifest.json').version);
+    const earlyReset=options.reset&&['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4'].includes(require('../manifest.json').version);
     assert.deepEqual(f.sent.map(x=>x.type),earlyReset?[]:['MY_ADS_STATUS']);
     assert.deepEqual(f.closed,earlyReset?[]:[73]);
     assert.equal(f.created.length,earlyReset?0:1,'stale generation must not allocate a worker in the reviewed successor');

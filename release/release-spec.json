@@ -1,5 +1,5 @@
 {
-  "version": "2.0.11.3",
+  "version": "2.0.11.4",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-250 controlled worker handover and event-driven roster/dialog readiness",
   "goldBaseline": "1.21.15",
@@ -25,7 +25,8 @@
     "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route.",
     "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation.",
     "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending.",
-    "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence. W8: account-bound targeted Renewal searches and no-action outcomes are independent of header values; independent post-delete exact deleted detail proof is required even if a roster-only reply reported absence. Inventory and checkout complete-roster contracts remain separate."
+    "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence. W8: account-bound targeted Renewal searches and no-action outcomes are independent of header values; independent post-delete exact deleted detail proof is required even if a roster-only reply reported absence. Inventory and checkout complete-roster contracts remain separate.",
+    "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -48,7 +49,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "Strict event-driven roster completeness, guarded delete-dialog recognition and one-use managed worker handover with mandatory fresh reload. Independent post-delete verification preserved. Native performance acceptance and publication pending.",
+  "releaseSummary": "KAR-250 R1 functional Phase-4 re-baseline: exact polling dialog and fresh managed worker; preserve W8 and KAR-253. All formal, native and publication gates pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -62,9 +63,10 @@
     "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization.",
     "S11: compare matched native Fast-3 on accepted S10 and exact S11 candidate before S11 acceptance; preserve baseline and candidate diagnostic evidence.",
     "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending.",
-    "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established."
+    "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established.",
+    "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions."
   ],
-  "packageVersion": "2.0.11.3",
+  "packageVersion": "2.0.11.4",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -704,6 +706,30 @@
         "path": "src/content/inventory-delete-operations.js",
         "before": "edfafc91c52cda9986748d16a77217955b2a08e5",
         "after": "77cc01d8f379dfb3fc36db76171874bd7b5d03c2"
+      }
+    ]
+  },
+  "kar250R1Hotfix": {
+    "issue": 250,
+    "version": "2.0.11.4",
+    "directBasis": "2.0.11.3",
+    "sourceCommit": "18286668fc55113043b338d68ef8270051a8335a",
+    "archiveSha256": "2bb589b3e2d77819e449100596f2ac329c56247928a45332728cd7e90a0a51a9",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "e91e1986ae117dcb27282529db7aa301fd5d8e89",
+        "after": "5af81889dad53bc3ed5fad3a31bb3c4f50b6ee42"
+      },
+      {
+        "path": "src/background/services/renewal-verification-flow.js",
+        "before": "ac770063ac75005c3f7fb0c2682a206a56d5c028",
+        "after": "a703f3a9b031e995b027b605e33781a7cd30f0cf"
+      },
+      {
+        "path": "src/content/inventory-delete-operations.js",
+        "before": "77cc01d8f379dfb3fc36db76171874bd7b5d03c2",
+        "after": "17b0cc58df8d547e0753af4adc3e74e374ed83cd"
       }
     ]
   }

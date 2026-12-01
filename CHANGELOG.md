@@ -4,6 +4,11 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.4 — KAR-250 R1 functional Phase 4 re-baseline (Work candidate)
+
+- Restore 150 ms polling with the absolute five-second delete-dialog deadline, exact pre-opener source card and single new visible exact confirmation dialog. Post-opener card unmount alone no longer blocks confirmation; contradictory IDs, stale/ambiguous/hidden dialogs, live context changes and unknown dispatch remain fail-closed. Add bounded dialog shape and timing diagnostics.
+- Default Fast Phase 4 to a separate fresh managed worker with independent post-delete proof; retain reset authority, W8 exact-ID/header-independent readiness, positive deleted-detail verification and KAR-253 local abandonment. No live acceptance, merge or publication claimed.
+
 ## v2.0.11.3 — KAR-250 W10 delete dialog context HOTFIX (test candidate)
 
 - Rebind a replaced source card only on a unique live exact-ID witness after the opener. Wait within the existing deadline for temporary card absence, reject ambiguous/changed context, retain strict dialog binding and no-replay/independent retirement gates. Add per-condition diagnostics. Native cause remains unconfirmed; no release acceptance claimed.
