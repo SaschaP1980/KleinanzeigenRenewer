@@ -7,7 +7,7 @@ function compileRuntime(source, params, relativePath) {
 }
 // KAR-250 W3: actual public delete operation, synthetic document and virtual timers; no network.
 function fixture(source, opts={}) {
-  const {delay=70,mode='active',initial=null,variant='valid',events=[],openerThrows=false,finalThrows=false,hideOnOpen=false,hideOnFinal=false}=opts;
+  const {delay=70,mode='active',initial=null,variant='valid',events=[],openerThrows=false,finalThrows=false,hideOnOpen=false,hideOnFinal=false,hideOpener=false,duplicateAtStart=false}=opts;
   let now=0,id=0,opens=0,finals=0,finalAt=null,profile='Owner',page=1,projects=true,cardId='100',rootPresent=true,toast=false,observerAtOpen=0;
   const timers=new Map(),observers=new Set(),listeners=new Set(),logs=[];
   const set=(fn,ms,repeat=false,external=false)=>{const key=++id;timers.set(key,{fn,at:now+Number(ms),ms:Number(ms),repeat,external});return key;};
@@ -19,18 +19,19 @@ function fixture(source, opts={}) {
   let dialogs=[], replacement=null, duplicate=null;
   function emit(){for(const o of [...observers]){const records=[{type:'childList',target:document.body,addedNodes:dialogs,removedNodes:[]}];o.fn(records);o.fn(records);o.fn(records);}}
   function makeDialog(kind){
-    const button={textContent:kind==='wrong-button'?'Nein':'Ja, Anzeige löschen',disabled:kind==='disabled',click(){finals++;finalAt=now;if(finalThrows)throw Error('fixture final click threw');if(hideOnFinal)for(const fn of [...listeners])fn();toast=true;dialogs=[];emit();}};
+    const button={textContent:kind==='wrong-button'?'Nein':'Ja, Anzeige löschen',disabled:kind==='disabled',hidden:kind==='hidden-control',getAttribute:k=>k==='data-adid'&&kind==='wrong-control-id'?'999':k==='aria-hidden'&&kind==='aria-hidden-control'?'true':null,getClientRects:()=>kind==='no-layout-control'?[]:[{}],click(){finals++;finalAt=now;if(finalThrows)throw Error('fixture final click threw');if(hideOnFinal)for(const fn of [...listeners])fn();toast=true;dialogs=[];emit();}};
     const title={textContent:kind==='wrong-title'?'Andere Anzeige':'Anzeige löschen'};
     const text=kind==='unrelated'?'Andere Aktion':kind==='incomplete'?'Anzeige löschen':'Anzeige löschen Bist du sicher, dass du die Anzeige löschen möchtest?';
-    const d={textContent:text,hidden:kind==='hidden',getAttribute:k=>k==='aria-hidden'&&kind==='aria-hidden'?'true':null,querySelector:s=>s==='#delete-container-title'?title:null,querySelectorAll:s=>s==='button#delete-celebration-sbmt'?(kind==='fallback'||kind==='multiple-fallback'||kind==='missing-control'?[]:kind==='multiple-primary'?[button,button]:[button]):s==='button'?(kind==='missing-control'?[]:kind==='multiple-fallback'?[button,button]:[button]):[],contains:n=>n===button||n===title};
+    const d={textContent:text,hidden:kind==='hidden',getAttribute:k=>k==='aria-hidden'&&kind==='aria-hidden'?'true':k==='data-adid'&&kind==='wrong-dialog-id'?'999':null,querySelector:s=>s==='#delete-container-title'?title:null,querySelectorAll:s=>s==='button#delete-celebration-sbmt'?(kind==='fallback'||kind==='multiple-fallback'||kind==='missing-control'?[]:kind==='multiple-primary'?[button,button]:[button]):s==='button'?(kind==='missing-control'?[]:kind==='multiple-fallback'?[button,button]:[button]):[],contains:n=>n===button||n===title};
     return d;
   }
-  const opener={tagName:'BUTTON',textContent:'Löschen',querySelector:()=>null,click(){opens++;observerAtOpen=observers.size;if(hideOnOpen)for(const fn of [...listeners])fn();if(openerThrows)throw Error('fixture opener click threw');if(delay!==null){const show=()=>{dialogs=variant==='multiple-dialogs'?[makeDialog('valid'),makeDialog('valid')]:[makeDialog(variant)];emit();};if(delay===0)show();else set(show,delay,false,true);}}};
+  const opener={tagName:'BUTTON',textContent:'Löschen',hidden:hideOpener,querySelector:()=>null,click(){opens++;observerAtOpen=observers.size;if(hideOnOpen)for(const fn of [...listeners])fn();if(openerThrows)throw Error('fixture opener click threw');if(delay!==null){const show=()=>{dialogs=variant==='multiple-dialogs'?[makeDialog('valid'),makeDialog('valid')]:[makeDialog(variant)];emit();};if(delay===0)show();else set(show,delay,false,true);}}};
   const root={getAttribute:k=>k==='data-adid'?cardId:null,querySelectorAll:()=>[opener],contains:n=>n===opener};
   const listing={adId:'100',root};
   const replacementCard=id=>({adId:id,root:{getAttribute:k=>k==='data-adid'?id:null,querySelectorAll:()=>[],contains:()=>false}});
   const document={body:{innerText:''},documentElement:{contains:n=>(rootPresent&&(n===root||n===opener))||n===replacement?.root||n===duplicate?.root||dialogs.some(d=>d===n||d.contains(n))},querySelectorAll(s){if(s===selector)return dialogs;if(s.startsWith('[role="status"]'))return toast?[{textContent:'Anzeige wurde gelöscht'}]:[];return [];}};
   if(initial)dialogs=[makeDialog(initial)];
+  if(duplicateAtStart)duplicate=replacementCard('100');
   if(mode!=='none')g.MutationObserver=class{constructor(fn){this.fn=fn;}observe(){if(mode==='throws')throw Error('fixture observer failure');observers.add(this);}disconnect(){observers.delete(this);}};
   for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.replaceDocument)document.documentElement={...document.documentElement};if(e.removeCard)rootPresent=false;if(e.replaceCard){rootPresent=false;replacement=replacementCard(e.replaceCard);}if(e.duplicate)duplicate=replacementCard(e.duplicate);if(e.hide)for(const fn of [...listeners])fn();if(e.reuseDialog)Object.assign(dialogs[0],makeDialog(e.reuseDialog));if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
   compileRuntime(source,['globalThis','document','location','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask'],'src/content/inventory-delete-operations.js')(g,document,location,{now:()=>now},(fn,ms)=>set(fn,ms),clear,(fn,ms)=>set(fn,ms,true),clear,fn=>Promise.resolve().then(fn));
@@ -46,20 +47,20 @@ async function run(source){
   async function positive(opts,at){const f=fixture(source,opts);const r=await f.drive(f.run());const s=f.stats();check(r.confirmed===true&&s.opens===1&&s.finals===1,'expected exactly one confirmation');check(s.finalAt===at,'recognition at '+s.finalAt+' ms instead of '+at+' ms');clean(f);}
   async function reject(opts,openCount=1,finalCount=0){const f=fixture(source,opts);let error;try{await f.drive(f.run());}catch(e){error=e;}const s=f.stats();check(error&&!String(error.message).startsWith('fixture stalled'),'expected fail-closed rejection');check(s.opens===openCount&&s.finals===finalCount,'wrong click counts '+s.opens+'/'+s.finals);clean(f);}
   await scenario('immediate dialog after opener has no lost wakeup',()=>positive({delay:0},0));
-  await scenario('valid delayed dialog recognized at 70ms, not next 150ms poll',()=>positive({},70));
-  await scenario('observer unavailable retains 150ms fallback',()=>positive({mode:'none'},150));
-  await scenario('observer attach failure retains 150ms fallback',()=>positive({mode:'throws'},150));
-  await scenario('exact fallback button remains eligible',()=>positive({variant:'fallback'},70));
+  await scenario('valid delayed dialog recognized at next 150ms poll',()=>positive({},150));
+  await scenario('no observer available retains 150ms polling',()=>positive({mode:'none'},150));
+  await scenario('observer constructor is never used in R1',()=>positive({mode:'throws'},150));
+  await scenario('exact fallback button remains eligible',()=>positive({variant:'fallback'},150));
   await scenario('missing dialog exact no-confirmation receipt and bounded deadline',async()=>{const f=fixture(source,{delay:null});const r=await f.drive(f.run());const s=f.stats();check(r.outcome==='confirmation-not-triggered'&&r.reason==='dialog-timeout'&&r.adId==='100'&&r.confirmed===false&&r.actionTriggered===false&&r.deleted===false,'wrong timeout proof');check(s.opens===1&&s.finals===0&&s.now>=5000&&s.now<5200,'wrong timeout bounds');clean(f);});
-  for(const variant of ['multiple-dialogs','incomplete','wrong-title','wrong-button','disabled','multiple-primary','multiple-fallback','missing-control'])await scenario('reject '+variant,()=>reject({variant}));
+  for(const variant of ['multiple-dialogs','incomplete','wrong-title','wrong-button','disabled','multiple-primary','multiple-fallback','missing-control','hidden-control','aria-hidden-control','no-layout-control','wrong-dialog-id','wrong-control-id','unrelated'])await scenario('reject '+variant,()=>reject({variant}));
   await scenario('preexisting delete dialog rejected before opener',()=>reject({initial:'valid',delay:null},0));
-  for(const [name,event] of [['profile',{profile:'Other'}],['page',{page:2}],['navigation',{navigate:true}],['platform stop',{platform:true}],['card ID',{cardId:'999'}],['card removal',{removeCard:true}],['pagehide',{hide:true}]])await scenario('reject '+name+' change before confirmation',()=>reject({events:[{at:30,...event}]}));
+  for(const [name,event] of [['profile',{profile:'Other'}],['page',{page:2}],['navigation',{navigate:true}],['platform stop',{platform:true}],['card ID',{cardId:'999'}],['pagehide',{hide:true}]])await scenario('reject '+name+' change before confirmation',()=>reject({events:[{at:30,...event}]}));
   await scenario('opener throw remains unknown, not timeout receipt',()=>reject({openerThrows:true}));
   await scenario('final click throw remains unknown, no repeat',()=>reject({finalThrows:true},1,1));
   await scenario('concurrent destructive request cannot open second dialog',async()=>{const f=fixture(source);const a=f.run(),b=f.run();const both=await f.drive(Promise.allSettled([a,b]));const s=f.stats();check(both.filter(x=>x.status==='fulfilled').length===1&&s.opens===1&&s.finals===1,'concurrent request opened or confirmed twice');clean(f);});
-  await scenario('observer is attached before opener and mutation burst coalesces with timing evidence',async()=>{const f=fixture(source);await f.drive(f.run());const s=f.stats(),d=f.logs.find(x=>x.event==='RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION')?.details;check(s.observerAtOpen===1&&d?.recognitionSource==='mutation'&&d.elapsedSinceOpenerMs===70&&d.mutationWakeups===3&&d.checks===2&&d.fallbackWakeups===0&&d.mutationCallbackToCheckMs===0,'observer timing or coalescing not proven');clean(f);});
+  await scenario('R1 no observer, bounded poll and diagnostic evidence',async()=>{const f=fixture(source);await f.drive(f.run());const s=f.stats(),d=f.logs.find(x=>x.event==='RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION')?.details;check(s.observerAtOpen===0&&d?.recognitionSource==='poll'&&d.elapsedSinceOpenerMs===150&&d.mutationWakeups===0&&d.checks===2&&d.fallbackWakeups===1&&d.mutationCallbackToCheckMs===null,'poll timing not proven');clean(f);});
   await scenario('preexisting unrelated node cannot be repurposed as current delete dialog',()=>reject({initial:'unrelated',delay:null,events:[{at:70,reuseDialog:'valid'}]}));
-  await scenario('new valid dialog may replace unrelated dialog',()=>positive({initial:'unrelated'},70));
+  await scenario('new valid dialog may replace unrelated dialog',()=>positive({initial:'unrelated'},150));
   await scenario('reject hidden dialog',()=>reject({variant:'hidden'}));
   await scenario('reject aria-hidden dialog',()=>reject({variant:'aria-hidden'}));
   await scenario('reject replaced document',()=>reject({events:[{at:30,replaceDocument:true}]}));
@@ -69,12 +70,17 @@ async function run(source){
   for(const [name,opts] of [['normal success',{}],['timeout',{delay:null}],['opener throw',{openerThrows:true}],['final click throw',{finalThrows:true}]]){
     await scenario('same document cannot dispatch another opener after '+name,async()=>{const f=fixture(source,opts);await f.drive(Promise.allSettled([f.run()]));const before=f.stats();const second=await f.drive(Promise.allSettled([f.run()]));const after=f.stats();check(second[0].status==='rejected'&&before.opens===1&&after.opens===1&&after.finals===before.finals,'same-document destructive dispatch repeated');clean(f);});
   }
-  await scenario('W10 re-rendered exact source card before dialog remains eligible',()=>positive({events:[{at:30,replaceCard:'100'}]},70));
-  await scenario('W10 transiently missing card reappears with exact ID before confirmation',()=>positive({events:[{at:30,removeCard:true},{at:90,replaceCard:'100'}]},90));
-  await scenario('W10 reject replacement with wrong ID',()=>reject({events:[{at:30,replaceCard:'999'}]}));
+  await scenario('W10 re-rendered exact source card before dialog remains eligible',()=>positive({events:[{at:30,replaceCard:'100'}]},150));
+  await scenario('W10 transiently missing card reappears with exact ID before confirmation',()=>positive({events:[{at:30,removeCard:true},{at:90,replaceCard:'100'}]},150));
+  // A different card elsewhere in the roster is not evidence that the new dialog belongs to it.
+  // Explicit contradictory dialog/control IDs are rejected by the cases above.
+  await scenario('R1 detached source with unrelated roster card and exact new dialog',()=>positive({events:[{at:30,replaceCard:'999'}]},150));
   await scenario('W10 reject duplicate exact source cards',()=>reject({events:[{at:30,replaceCard:'100',duplicate:'100'}]}));
   await scenario('W10 reject account change even with exact replacement',()=>reject({events:[{at:30,replaceCard:'100',profile:'Other'}]}));
-  await scenario('W10 reject stale or absent source through dialog deadline',()=>reject({events:[{at:30,removeCard:true}]}));
+  await scenario('R1 valid new dialog despite permanent source unmount',()=>positive({events:[{at:30,removeCard:true}]},150));
+  await scenario('R1 hidden opener rejected before dispatch',()=>reject({hideOpener:true},0));
+  await scenario('R1 duplicate source cards rejected before dispatch',()=>reject({duplicateAtStart:true},0));
+  await scenario('R1 source unmount diagnostic and exact dialog proof remain distinct',async()=>{const f=fixture(source,{events:[{at:30,removeCard:true}]});await f.drive(f.run());check(f.logs.some(x=>x.event==='RENEWAL_SOURCE_DELETE_DIALOG_SHAPE'&&x.details.stage==='poll'&&x.details.sourceCardAttached===false&&x.details.exactSourceCardCount===0&&x.details.deleteDialogCount===1),'missing bounded shape evidence');clean(f);});
   await scenario('W10 diagnostic identifies exact failed context component',async()=>{const f=fixture(source,{events:[{at:30,profile:'Other'}]});try{await f.drive(f.run());}catch{}check(f.logs.some(x=>x.event==='RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED'&&x.details.reason==='profile-changed'),'missing precise rejection reason');clean(f);});
   return results;
 }
