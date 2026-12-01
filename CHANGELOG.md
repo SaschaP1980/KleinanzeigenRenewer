@@ -4,6 +4,10 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.3 — KAR-250 W10 delete dialog context HOTFIX (test candidate)
+
+- Rebind a replaced source card only on a unique live exact-ID witness after the opener. Wait within the existing deadline for temporary card absence, reject ambiguous/changed context, retain strict dialog binding and no-replay/independent retirement gates. Add per-condition diagnostics. Native cause remains unconfirmed; no release acceptance claimed.
+
 ## v2.0.11.2 — KAR-253 local abandonment (combined Work candidate)
 
 - Add an explicitly confirmed local-only action to abandon a failed published renewal before Phase 4; preserve the candidate in the configured trash and release source protection only after durable preservation. Keep ordinary independent inventory reconciliation and remote mutation safety boundaries.

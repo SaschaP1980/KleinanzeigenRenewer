@@ -1,5 +1,5 @@
 {
-  "version": "2.0.11.2",
+  "version": "2.0.11.3",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-250 controlled worker handover and event-driven roster/dialog readiness",
   "goldBaseline": "1.21.15",
@@ -64,7 +64,7 @@
     "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending.",
     "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established."
   ],
-  "packageVersion": "2.0.11.2",
+  "packageVersion": "2.0.11.3",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -685,6 +685,25 @@
         "path": "src/background/services/renewal-verification-flow.js",
         "before": "3254a4334dad338f5b30cd998b97c7743194ea9b",
         "after": "ac770063ac75005c3f7fb0c2682a206a56d5c028"
+      }
+    ]
+  },
+  "kar250DialogHotfix": {
+    "issue": 250,
+    "version": "2.0.11.3",
+    "directBasis": "2.0.11.2",
+    "sourceCommit": "948e9cd1d227d26ae83cf969ea601ce968b1cd1f",
+    "archiveSha256": "806c395a3a54a23d607c25f824a4053a293f138836919042701bbc4e5bf1304a",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "288900ad9c99fe864c74f3e36c51fab36aab207c",
+        "after": "e91e1986ae117dcb27282529db7aa301fd5d8e89"
+      },
+      {
+        "path": "src/content/inventory-delete-operations.js",
+        "before": "edfafc91c52cda9986748d16a77217955b2a08e5",
+        "after": "77cc01d8f379dfb3fc36db76171874bd7b5d03c2"
       }
     ]
   }
