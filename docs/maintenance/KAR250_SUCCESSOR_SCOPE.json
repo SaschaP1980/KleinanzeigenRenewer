@@ -5,7 +5,7 @@
   "directBasis": "2.0.10.0",
   "sourceCommit": "02edf0a5993d435dc5e9379ca994f47c458b58e7",
   "archiveSha256": "496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba",
-  "implementationCommit": "b8fe5d777b8f63c98ee936766f86cd2dfcd5dbe9",
+  "implementationCommit": "8aa6a0e6035532d322e1e5ff2e2340c211315bc0",
   "runtimeChanges": [
     {
       "path": "manifest.json",
@@ -35,7 +35,7 @@
     {
       "path": "src/background/services/remote-delete-replacement-service.js",
       "before": "042d4c111b7ae32b997727c61bc5aafc32f53e63",
-      "after": "ea35cf6d75f219e2a618e6dbeb55f1642d0a2014"
+      "after": "5023f7f19fbbaca2c376feb59d2cf0f370812a0d"
     },
     {
       "path": "src/background/services/renewal-verification-flow.js",
@@ -55,12 +55,12 @@
     {
       "path": "src/content/inventory-delete-operations.js",
       "before": "c2571309116f2a8c3be6f3dd1d42cc644a1c38d3",
-      "after": "af48e47080c34e37df6a9e0227f4453428f1f313"
+      "after": "edfafc91c52cda9986748d16a77217955b2a08e5"
     },
     {
       "path": "src/content/inventory-readiness.js",
       "before": "2edb08c42cb9d07aca84eda05610f66c7c76ac57",
-      "after": "dc4113ba640cf7c0f34ed7fdd24eba11da31f86d"
+      "after": "34c9e8b1550fbb7ae8055a0baf6c030f98f336cf"
     },
     {
       "path": "src/content/inventory-roster-parser.js",
@@ -75,7 +75,7 @@
     {
       "path": "src/shared/my-ads-readiness.js",
       "before": "71117b2646bfab61453eaad2599fe40e44c40ffa",
-      "after": "8f57e2f78ae6e44d7986676049930aa5bce71269"
+      "after": "b9520a478a274681f98103837e7f914def117c5e"
     }
   ],
   "addedRuntime": [],

@@ -75,7 +75,7 @@ assert.match(myAdsHelper, /finally \{[\s\S]*closeFreshRenewalVerificationTab/);
 pass('My Ads fallback stays profile-aware and now owns a fresh isolated worker that is closed after verification');
 
 const findRunner = require('../manifest.json').version==='2.0.11.0'?fs.readFileSync(require('node:path').resolve(__dirname,'../src/content/inventory-delete-operations.js'),'utf8').split('async function findOwnAdById(')[1].split('async function verifyOwnAdAbsentById(')[0]:(runner.match(/async function findOwnAdById\(adId(?:, correlation = \{\})?(?:, \{ notFoundSeverity = 'warning', expectedAbsent = false \} = \{\})?\) \{[\s\S]*?\n\}/)?.[0] || '');
-assert.match(findRunner, require('../manifest.json').version==='2.0.11.0'?/scanOwnAdsAcrossPages\(wanted, expectedProfileName, correlation, expectedAbsent === true && allowExactStatusFallback === true\)/:/scanOwnAdsAcrossPages\(wanted\)/);
+assert.match(findRunner, require('../manifest.json').version==='2.0.11.0'?/scanOwnAdsAcrossPages\(wanted, expectedProfileName, correlation, exactStatus, targetOnly\)/:/scanOwnAdsAcrossPages\(wanted\)/);
 assert.match(findRunner, /pagesScanned/);
 assert.match(findRunner, /publicUrl/);
 assert.match(runner, /message\?\.type === 'FIND_OWN_AD_BY_ID'/);
