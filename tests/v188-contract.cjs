@@ -47,7 +47,9 @@ if (require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version)) 
 } else {
   assert.match(deleteFlow, /if \(!confirmed\) throw new Error/);
 }
-assert.match(deleteFlow, /const postAction = await waitForDeletePostAction\(wanted, listing\.root(?:, 5000, correlation)?\)/);
+assert.match(deleteFlow, ['2.0.11.3','2.0.11.4'].includes(manifest.version)
+  ? /const postAction = await waitForDeletePostAction\(wanted, context\.listingRoot, 5000, correlation\)/
+  : /const postAction = await waitForDeletePostAction\(wanted, listing\.root(?:, 5000, correlation)?\)/);
 assert.doesNotMatch(deleteFlow, /Quellanzeige blieb auf der aktuellen Seite sichtbar/);
 assert.doesNotMatch(deleteFlow, /if \(!outcome\.verified\)/);
 pass('a still-visible card after confirmation no longer aborts before the authoritative reload verification');
