@@ -154,11 +154,19 @@
 
   const DELETE_DIALOG_SELECTOR = '[role="dialog"], dialog, [aria-modal="true"]';
   const DELETE_DIALOG_TIMEOUT_MS = 5000;
-  const DELETE_DIALOG_FALLBACK_MS = 150;
+  const DELETE_DIALOG_POLL_MS = 150;
   let deleteRequestActive = false;
-  // A managed delete worker is single-use after an opener dispatch attempt.
-  // Even an explicit no-confirmation timeout is retried only in a fresh worker.
+  // A managed delete worker remains single-use once an opener was attempted.
   let deleteOpenerAttempted = false;
+
+  function visibleDeleteNode(node) {
+    if (!node || node.hidden === true || node.getAttribute?.('aria-hidden') === 'true' ||
+        node.closest?.('[hidden], [aria-hidden="true"]')) return false;
+    if (String(node.tagName || '').toUpperCase() === 'DIALOG' && node.open !== true) return false;
+    if (typeof node.getClientRects === 'function' && node.getClientRects().length === 0) return false;
+    const style = globalThis.getComputedStyle?.(node);
+    return !style || (style.display !== 'none' && style.visibility !== 'hidden' && style.visibility !== 'collapse');
+  }
 
   function assertDeleteContext(context, correlation, afterOpener = false) {
     const reject = reason => {
@@ -181,46 +189,53 @@
     if (!normalizeKey(context.profileName) || normalizeKey(detectedProfileName(document)) !== normalizeKey(context.profileName)) reject('profile-changed');
     if (document.documentElement !== context.documentRoot) reject('document-changed');
     const attached = context.documentRoot.contains(context.listingRoot);
-    const currentId = String(context.listingRoot.getAttribute?.('data-adid') || '');
-    if ((context.cardAdId && currentId !== context.adId) || (currentId && currentId !== context.adId)) reject('source-id-changed');
+    const currentId = attached ? String(context.listingRoot.getAttribute?.('data-adid') || '') : '';
+    if (attached && ((context.cardAdId && currentId !== context.adId) || (currentId && currentId !== context.adId))) reject('source-id-changed');
+    let matches = null;
+    try {
+      matches = scanListings().filter(item => String(item.adId) === context.adId &&
+        item.root && context.documentRoot.contains(item.root));
+    } catch (error) {
+      if (!afterOpener) throw error;
+    }
+    if (matches && matches.length > 1) reject('source-card-ambiguous');
     if (!afterOpener) {
       if (!attached) reject('source-card-detached');
-      if (!currentId && !scanListings().some(item => item.root === context.listingRoot && String(item.adId) === context.adId)) reject('source-id-unconfirmed');
-      return true;
+      if (!matches || matches.length !== 1 || matches[0].root !== context.listingRoot) reject('source-id-unconfirmed');
+    } else if (attached && matches?.length === 1 && matches[0].root !== context.listingRoot) {
+      reject('source-card-ambiguous');
     }
-    // A framework may replace the card while mounting the dialog. Only a
-    // unique live card with the exact source ID can re-establish that binding.
-    const matches = scanListings().filter(item => String(item.adId) === context.adId &&
-      item.root && context.documentRoot.contains(item.root));
-    if (matches.length > 1) reject('source-card-ambiguous');
-    if (matches.length === 0) return false;
-    const liveRoot = matches[0].root;
-    const liveId = String(liveRoot.getAttribute?.('data-adid') || '');
-    if (liveRoot === context.listingRoot) {
-      if (!attached || (liveId && liveId !== context.adId)) reject('source-id-changed');
-      return true;
+    // A card can unmount when a dialog opens. The prior exact opener, unchanged
+    // live context, and unique new exact dialog are the authority, not card liveness.
+    return { sourceCardAttached: attached, exactSourceCardCount: matches?.length ?? null,
+      originalCardIdPresent: Boolean(currentId), originalCardIdMatches: Boolean(currentId && currentId === context.adId) };
+  }
+
+  function assertDialogIdentity(node, context, correlation) {
+    for (const attr of ['data-adid', 'data-ad-id', 'data-listing-id']) {
+      const explicitId = String(node.getAttribute?.(attr) || '').trim();
+      if (explicitId && explicitId !== context.adId) {
+        diagnostic('RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED', {
+          adId: context.adId, reason: 'dialog-source-id-conflict', marker: attr, afterOpener: true
+        }, 'warning', correlation);
+        const error = new Error('Löschprüfung: Dialog gehört nicht eindeutig zur Quellanzeige.');
+        error.code = 'KR_DELETE_CONTEXT_CHANGED';
+        throw error;
+      }
     }
-    if (attached || liveId !== context.adId) reject('source-replacement-unconfirmed');
-    diagnostic('RENEWAL_SOURCE_DELETE_CARD_REBOUND', { adId: context.adId, page: context.page }, 'info', correlation);
-    context.listingRoot = liveRoot;
-    context.cardAdId = liveId;
-    return true;
   }
 
   function confirmDeleteDialog(adId, correlation, context, opener, onOpen) {
-    // All state is request-local; the document lock also covers the preceding scan.
     const preexisting = new Set(document.querySelectorAll(DELETE_DIALOG_SELECTOR));
     const isDeleteDialog = dialog => normalizeKey(dialog.textContent).includes('lösch');
     if ([...preexisting].some(isDeleteDialog)) throw new Error('Bereits vorhandener Löschdialog; Abbruch aus Sicherheitsgründen.');
     assertDeleteContext(context, correlation);
     return new Promise((resolve, reject) => {
-      let observer = null, fallbackTimer = null, deadlineTimer = null;
-      let armed = false, settled = false, checkQueued = false, finalAttempted = false, pendingDialog = null;
-      let started = null, deadline = null, lastDialogCount = preexisting.size;
-      let observerAttached = false, checks = 0, mutationWakeups = 0, fallbackWakeups = 0, firstMutationAt = null;
+      let pollTimer = null, deadlineTimer = null, settled = false, finalAttempted = false;
+      let started = null, deadline = null, checks = 0, lastDialogCount = preexisting.size;
+      let firstDialogObservedAt = null, lastShape = null;
       const cleanup = () => {
-        observer?.disconnect?.();
-        if (fallbackTimer !== null) clearInterval(fallbackTimer);
+        if (pollTimer !== null) clearInterval(pollTimer);
         if (deadlineTimer !== null) clearTimeout(deadlineTimer);
         globalThis.removeEventListener?.('pagehide', onPageHide);
       };
@@ -233,57 +248,59 @@
       const onPageHide = () => settle(new Error('Löschdialogprüfung durch Dokumentwechsel abgebrochen.'));
       const timing = source => ({
         recognitionSource: source, elapsedSinceOpenerMs: Date.now() - started,
-        observerAttached, checks, mutationWakeups, fallbackWakeups,
-        mutationCallbackToCheckMs: source === 'mutation' && firstMutationAt !== null ? Date.now() - firstMutationAt : null
+        observerAttached: false, checks, mutationWakeups: 0, fallbackWakeups: Math.max(0, checks - 1),
+        mutationCallbackToCheckMs: null, firstDialogObservedMs: firstDialogObservedAt === null ? null : firstDialogObservedAt - started
       });
+      const observeShape = (stage, state, candidates, dialogs) => {
+        const shape = { stage, ...state, candidateCount: candidates.length, deleteDialogCount: dialogs.length,
+          newCandidateCount: candidates.filter(node => !preexisting.has(node)).length,
+          visibleDeleteDialogCount: dialogs.filter(visibleDeleteNode).length };
+        const key = JSON.stringify({ ...shape, stage: null });
+        if (stage !== 'poll' || key !== lastShape) {
+          diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_SHAPE', { adId, ...shape, elapsedSinceOpenerMs: started === null ? null : Date.now() - started }, 'info', correlation);
+          lastShape = key;
+        }
+      };
       const check = source => {
-        if (!armed || settled || finalAttempted) return;
+        if (settled || finalAttempted) return;
         checks++;
         try {
-          const sourceReady = assertDeleteContext(context, correlation, true);
+          const state = assertDeleteContext(context, correlation, true);
+          const candidates = [...document.querySelectorAll(DELETE_DIALOG_SELECTOR)];
+          lastDialogCount = candidates.length;
+          const dialogs = candidates.filter(isDeleteDialog);
+          observeShape(source === 'immediate' ? 'after-opener' : source === 'deadline' ? 'deadline' : 'poll', state, candidates, dialogs);
           if (Date.now() >= deadline) {
-            if (!sourceReady || pendingDialog) {
-              diagnostic('RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED', { adId, reason: !sourceReady ? 'source-card-unconfirmed-at-deadline' : 'dialog-binding-unconfirmed-at-deadline', afterOpener: true }, 'warning', correlation);
-              throw new Error('Löschprüfung: Quellkarte oder Dialogbindung bis zum Ablauf nicht eindeutig.');
-            }
             diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT', {
               adId, waitedMs: Date.now() - started, lastDialogCount, finalConfirmationTriggered: false, ...timing(source)
             }, 'warning', correlation);
             settle(null, false);
             return;
           }
-          const candidates = [...document.querySelectorAll(DELETE_DIALOG_SELECTOR)];
-          lastDialogCount = candidates.length;
-          const dialogs = candidates.filter(isDeleteDialog);
           if (dialogs.length > 1) throw new Error('Mehrere Löschdialoge erkannt; Abbruch aus Sicherheitsgründen.');
-          if (!dialogs.length) {
-            if (pendingDialog) throw new Error('Löschdialog hat sich während der Quellkartenprüfung geändert.');
-            return;
-          }
+          const unrelated = candidates.filter(node => !preexisting.has(node) && !dialogs.includes(node) && visibleDeleteNode(node));
+          if (unrelated.length) throw new Error('Nicht eindeutig zugeordneter Dialog nach dem Löschklick; Abbruch aus Sicherheitsgründen.');
+          if (!dialogs.length) return;
           const dialog = dialogs[0];
-          if (pendingDialog && pendingDialog !== dialog) throw new Error('Löschdialog wurde während der Quellkartenprüfung ersetzt.');
+          if (firstDialogObservedAt === null) firstDialogObservedAt = Date.now();
           if (preexisting.has(dialog)) throw new Error('Vor dem Löschklick vorhandener Dialog; Abbruch aus Sicherheitsgründen.');
-          if (!context.documentRoot.contains(dialog) || dialog.hidden === true || dialog.getAttribute?.('aria-hidden') === 'true') {
-            throw new Error('Löschdialog ist nicht eindeutig im aktuellen Dokument verfügbar.');
-          }
+          if (!context.documentRoot.contains(dialog) || !visibleDeleteNode(dialog)) throw new Error('Löschdialog ist nicht eindeutig im aktuellen Dokument verfügbar.');
+          assertDialogIdentity(dialog, context, correlation);
           const resolved = resolveDeleteConfirmation(dialog);
           diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMATION_RESOLVED', {
             adId, method: resolved.method, reason: resolved.reason, evidence: resolved.evidence
           }, resolved.button ? 'info' : 'warning', correlation);
-          // Keep the existing fail-closed resolver: even an intermediate incomplete
-          // delete-looking dialog is rejected, never clicked or silently waited away.
           if (!resolved.button) throw new Error('Löschbestätigung ist nicht eindeutig; Abbruch aus Sicherheitsgründen.');
-          if (!sourceReady || !assertDeleteContext(context, correlation, true)) {
-            pendingDialog = dialog;
-            return;
-          }
+          assertDialogIdentity(resolved.button, context, correlation);
+          assertDeleteContext(context, correlation, true);
           if (Date.now() >= deadline || settled || !context.documentRoot.contains(dialog) ||
-              !dialog.contains(resolved.button) || isDisabledControl(resolved.button)) {
+              !visibleDeleteNode(dialog) || !dialog.contains(resolved.button) ||
+              !visibleDeleteNode(resolved.button) || isDisabledControl(resolved.button)) {
             throw new Error('Löschbestätigung ist nicht mehr eindeutig im aktuellen Dokument verfügbar.');
           }
           const measured = timing(source);
-          // Set the irreversible boundary before click. A throw or pagehide during
-          // dispatch is unknown, never a no-confirmation timeout receipt.
+          // The irreversible boundary precedes click: a throw or pagehide is
+          // an unknown outcome, never an explicit no-confirmation receipt.
           finalAttempted = true;
           resolved.button.click();
           diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMED', { adId, method: resolved.method }, 'info', correlation);
@@ -291,30 +308,12 @@
           settle(null, true);
         } catch (error) { settle(error); }
       };
-      const scheduleMutationCheck = () => {
-        if (!armed || settled || finalAttempted) return;
-        mutationWakeups++;
-        if (checkQueued) return;
-        firstMutationAt = Date.now();
-        checkQueued = true;
-        queueMicrotask(() => { checkQueued = false; check('mutation'); });
-      };
       try {
         globalThis.addEventListener?.('pagehide', onPageHide, { once: true });
-        const Observer = globalThis.MutationObserver;
-        if (typeof Observer === 'function') {
-          try {
-            observer = new Observer(scheduleMutationCheck);
-            // Dialogs may be mounted in a portal outside the listing card.
-            // Observe only for this request, and only structural/text or relevant attributes.
-            observer.observe(context.documentRoot, { childList: true, subtree: true, characterData: true,
-              attributes: true, attributeFilter: ['role', 'aria-modal', 'open', 'id', 'disabled', 'aria-disabled', 'data-adid', 'data-testid', 'aria-current', 'href', 'hidden', 'aria-hidden', 'class', 'style'] });
-            observerAttached = true;
-          } catch { observer?.disconnect?.(); observer = null; }
-        }
-        assertDeleteContext(context, correlation);
+        const state = assertDeleteContext(context, correlation);
+        observeShape('before-opener', state, [...preexisting], []);
         if (settled) return;
-        if (!context.listingRoot.contains(opener) || isDisabledControl(opener)) throw new Error('Löschaktion ist nicht mehr eindeutig verfügbar.');
+        if (!context.listingRoot.contains(opener) || !visibleDeleteNode(opener) || isDisabledControl(opener)) throw new Error('Löschaktion ist nicht mehr eindeutig verfügbar.');
         started = Date.now();
         deadline = started + DELETE_DIALOG_TIMEOUT_MS;
         onOpen();
@@ -323,10 +322,8 @@
         deleteOpenerAttempted = true;
         opener.click();
         if (settled) return;
-        armed = true;
-        fallbackTimer = setInterval(() => { fallbackWakeups++; check('fallback'); }, DELETE_DIALOG_FALLBACK_MS);
+        pollTimer = setInterval(() => check('poll'), DELETE_DIALOG_POLL_MS);
         deadlineTimer = setTimeout(() => check('deadline'), Math.max(0, deadline - Date.now()));
-        // Covers synchronous insertion, and the interval between dispatch and arming.
         check('immediate');
       } catch (error) { settle(error); }
     });
