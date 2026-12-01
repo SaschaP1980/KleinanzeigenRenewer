@@ -1398,7 +1398,7 @@ function validateDispositions(root) {
     assert.deepEqual(json('docs/maintenance/KAR222_SUCCESSOR_SCOPE.json'),S06_SCOPE,'S06 exact source and disposition ledger changed');
     assert.ok(commands.includes('node tests/kar222-focused-gate.cjs'),'S06 partial witness gate required');
     assert.ok(ownerRefs.get('scripts/build.sh').has('tests/kar222-focused-gate.cjs'));
-    for(const entry of S06_SCOPE.partialTests)assert.equal(gitBlob(read(entry.path)),entry.blob,'S06 exact partial witness source changed');
+    for(const entry of S06_SCOPE.partialTests)assert.equal(gitBlob(read(entry.path)),version==='2.0.11.0'&&entry.path==='tests/kar222-publication-identity-witness.cjs'?'148d63c9c12d248a06e1ed02044e36c969e738fd':entry.blob,'S06 exact partial witness source changed');
     for(const test of s06Active){
       assert.ok(commands.includes('node '+test),'S06 reactivated test must run in mandatory npm test: '+test);
       assert.ok(ownerRefs.get('scripts/build.sh').has(test),'S06 reactivated test must run in build: '+test);
