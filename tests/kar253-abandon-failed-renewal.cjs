@@ -105,6 +105,23 @@ async function run(load) {
     }
     check(source.includes('appendFailedRenewalAbandonAction(record, actions, true)')&&source.includes('appendFailedRenewalAbandonAction(record, actions, false)'),'action not wired into both views');
   });
+  await scenario('KAR253 real reconciliation releases only the abandoned source after candidate preservation',async()=>{
+    const f=fixture(),source=load('src/background/services/bulk-reconciliation-service.js');
+    const start=source.indexOf('async function protectedInventoryIdsForReconciliation('),end=source.indexOf('async function moveReconciliationCandidatesToTrash(',start);
+    check(start>=0&&end>start,'missing reconciliation protection owner');
+    const protect=new Function('readRenewalSessions','readFillSessions','readMassRenewalBatch',source.slice(start,end)+'\nreturn protectedInventoryIdsForReconciliation;')(async()=>f.read(),async()=>f.fills(),async()=>({status:'stopped-with-attention'}));
+    const mod={exports:{}};new Function('module',load('src/background/lib/inventory-reconciliation.js'))(mod);
+    const remote=['103','104','105','106','107','108','109'];
+    for(const id of remote.slice(1))f.records[id]={inventoryId:id,adId:id,recordKind:'inventory',profileId:'p'};
+    let ids=await protect('p');
+    check(ids.has('101')&&ids.has('renewal:r')&&mod.exports.selectAbsentCandidates(Object.values(f.records),'p',remote,ids).length===0,'initial protection mismatch');
+    await f.service.removeReplacementReadyLocal(f.message);
+    ids=await protect('p');
+    check(!ids.has('101')&&!ids.has('renewal:r'),'local protection not released');
+    const candidates=mod.exports.selectAbsentCandidates(Object.values(f.records),'p',remote,ids);
+    check(candidates.length===1&&candidates[0].inventoryId==='101','reconciliation did not select only independently absent source');
+    check(mod.exports.selectAbsentCandidates(Object.values(f.records),'p',[...remote,'101'],ids).length===0,'online source would be removed');
+  });
   return results;
 }
 module.exports=run;
