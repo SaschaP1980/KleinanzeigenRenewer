@@ -18,13 +18,14 @@ function fixture(load){
  async remove(id){if(id===99)throw Error('user tab touched');if(!tabs.delete(id))throw Error('No tab with id: '+id);events.push(['close',id]);}};
  const createAutomationTab=async opts=>{const tab={id:++next,status:'complete',windowId:1,...opts};tabs.set(tab.id,tab);events.push(['create',tab.id]);return {...tab};};
  const updateAutomationTab=async(id,patch)=>{Object.assign(tabs.get(id),patch);events.push(['navigate',id]);return {...tabs.get(id)};};
- const workers=g.KRManagedTabWorkerService.create({tabRegistry:registry,chromeTabs,createAutomationTab,updateAutomationTab,now:()=>clock,isGoneError:g.KRTabRegistry.isGoneError});
+ const restart=()=>g.KRManagedTabWorkerService.create({tabRegistry:registry,chromeTabs,createAutomationTab,updateAutomationTab,now:()=>clock,isGoneError:g.KRTabRegistry.isGoneError});
+ const workers=restart();
  const session={renewalId:'r',operationId:'op',sourceInventoryId:'old',skeletonInventoryId:'new',sourceAdId:'100',newAdId:'200',renewalMode:'fast',autoReplacementAllowed:true,status:'verified',stage:'replacement-ready',verifiedAt:'verified',fastModePresenceVerifiedAt:'presence',phaseAttempts:{3:{attemptId:'a3'}}};
  const owner={ownerType:'renewal',ownerId:'r',renewalId:'r',operationId:'op',adId:'200',phaseAttemptId:'a3',handoverId:'a3'};
  const start=()=>workers.createManagedWorkerTab({url:URL_MY_ADS,active:false},'renewal-fast-presence',owner);
  const offer=tab=>workers.createFastPresenceHandover({session,expectedProfile:'Owner',workerTabId:tab.id,phaseAttemptId:'a3',documentIdentity:'document-3',resetGeneration:7,expectedUrl:URL_MY_ADS});
  const admission=patch=>({session:{...session,stage:'source-delete-started',sourceDeleteVerificationPendingAt:'pending',...patch},expectedProfile:'Owner',attemptState:{attempt:1,attemptId:'a4'},resetGeneration:7});
- return {registry,workers,tabs,events,session,owner,start,offer,admission,tick:ms=>clock+=ms,failWrite:()=>failWrite=true,writes:()=>writes};
+ return {registry,workers,restart,tabs,events,session,owner,start,offer,admission,tick:ms=>clock+=ms,failWrite:()=>failWrite=true,writes:()=>writes};
 }
 async function run(load){
  const results=[];function check(v,m){if(!v)throw Error(m);}
@@ -43,7 +44,7 @@ async function run(load){
  await scenario('closed worker cannot transfer',()=>withOffer(async(f,tab,o)=>{await f.workers.closeManagedWorkerTab(tab.id);check(await o.claim(f.admission())===null,'closed tab reused');await o.close();check(f.tabs.size===1,'wrong cleanup');}));
  await scenario('changed owner cannot be claimed or closed by stale capability',()=>withOffer(async(f,tab,o)=>{await f.registry.register(tab.id,{role:'user',kind:'user',managed:false,owner:{ownerType:'user',ownerId:'other'}});check(await o.claim(f.admission())===null,'wrong owner claimed');await o.close();check(f.tabs.has(tab.id),'stale lease closed user-owned tab');}));
  await scenario('storage write failure does not authorize transfer',()=>withOffer(async(f,tab,o)=>{f.failWrite();let claim=null;try{claim=await o.claim(f.admission());}catch{}check(!claim,'failed registry write authorized claim');await o.close();check(!f.tabs.has(tab.id),'owned worker leaked');}));
- await scenario('restart cleanup retires abandoned handover worker, never user tab',async()=>{const f=fixture(load),tab=await f.start();await f.workers.retireInterruptedFastHandovers();check(!f.tabs.has(tab.id)&&f.tabs.has(99),'restart cleanup missing');});
+ await scenario('restart cleanup retires abandoned handover worker, never user tab',async()=>{const f=fixture(load),tab=await f.start();await f.restart().retireInterruptedFastHandovers();check(!f.tabs.has(tab.id)&&f.tabs.has(99),'restart cleanup missing');});
  return results;
 }
 module.exports=Object.assign(run,{fixture,URL_MY_ADS});

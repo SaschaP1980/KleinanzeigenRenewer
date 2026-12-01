@@ -113,14 +113,14 @@ test('S06 Fast normal path: actual creation, retirement, presence and Phase4 use
  const registryEntries=await b.registry.snapshot();assert.equal(registryEntries.length,4);assert.ok(registryEntries.every(e=>e.lifecycleState==='gone'));
  console.log('KAR222_FAST_TOPOLOGY '+JSON.stringify({created:created.length,closed:closed.length,workerNavigations:b.events.filter(e=>e[0]==='navigate'&&e[2]===URL_MY_ADS).length,waits:waits.length,connectionCalls:connections.length,workflowRequests:sent.length,profileRequests:sent.filter(e=>e.type==='MY_ADS_STATUS').length,deleteRequests:sent.filter(e=>e.type==='DELETE_OWN_AD_BY_ID').length,independentProofRequests:sent.filter(e=>e.type==='VERIFY_OWN_AD_ABSENT_BY_ID').length,fixtureRegistry:b.stats(),native:false}));
 });
-test('S06 reuse characterization: URL readiness and registry correlation do not themselves prove fresh document or exact attempt',async()=>{
+test('S06 reuse characterization: URL readiness cannot prove fresh document; KAR-250 registry retains exact attempt',async()=>{
  const b=browserFixture(),oldDoc={id:101,url:URL_MY_ADS,status:'complete',documentId:'old'},newDoc={...oldDoc,documentId:'new'};
  assert.equal(Navigation.assess(oldDoc,URL_MY_ADS).state,Navigation.STATES.READY);
  assert.deepEqual(Navigation.assess(oldDoc,URL_MY_ADS),Navigation.assess(newDoc,URL_MY_ADS));
  const tab=await b.workers.createManagedWorkerTab({url:URL_MY_ADS,active:false},'renewal-fast-presence',{ownerType:'renewal',ownerId:'r',phaseAttemptId:'a3'});
  const entry=await b.registry.get(tab.id);
- assert.equal(entry.owner.phaseAttemptId,undefined);
- assert.equal(TabRegistry.ownerMatches(entry.owner,{ownerType:'renewal',ownerId:'r',phaseAttemptId:'a4'}),true);
+ assert.equal(entry.owner.phaseAttemptId,'a3');
+ assert.equal(TabRegistry.ownerMatches(entry.owner,{ownerType:'renewal',ownerId:'r',phaseAttemptId:'a4'}),false);
  assert.equal(TabRegistry.ownerMatches(entry.owner,{ownerType:'renewal',ownerId:'different'}),false);
  await b.workers.closeManagedWorkerTab(tab.id);
  assert.equal((await b.registry.get(tab.id)).lifecycleState,'gone');

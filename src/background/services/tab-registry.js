@@ -26,7 +26,7 @@
 
   const OWNER_FIELDS = Object.freeze([
     'operationId', 'parentOperationId', 'renewalId', 'fillId', 'bulkRunId', 'runId',
-    'massBatchId', 'archiveInsertionId', 'inventoryId', 'adId'
+    'massBatchId', 'archiveInsertionId', 'inventoryId', 'adId', 'phaseAttemptId', 'handoverId'
   ]);
 
   function text(value, max = 160) {
@@ -345,6 +345,57 @@
       });
     }
 
+    // Handover authority is stricter than ordinary registry observation. Never
+    // use best-effort storage writes to grant destructive worker ownership.
+    const handoverFields = ['ownerType', 'ownerId', 'renewalId', 'operationId', 'adId', 'phaseAttemptId', 'handoverId'];
+    function matchesManagedHandover(entry, expected) {
+      return Boolean(entry?.managed === true && entry.role === ROLES.RENEWAL_WORKER &&
+        ['renewal-fast-presence', 'renewal-phase4-delete'].includes(expected?.kind) &&
+        entry.kind === expected.kind && expected.owner?.ownerType === 'renewal' &&
+        handoverFields.every(key => typeof expected.owner[key] === 'string' && expected.owner[key] &&
+          entry.owner?.[key] === expected.owner[key]));
+    }
+    async function readHandoverRegistry() {
+      const stored = await storageSession.get([REGISTRY_KEY]);
+      return { ...(stored?.[REGISTRY_KEY] || {}) };
+    }
+    async function transferFastPresenceWorker(tabId, expected, nextOwner) {
+      return withRegistryMutation(async () => {
+        const registry = await readHandoverRegistry();
+        const key = String(Number(tabId || 0));
+        const entry = registry[key];
+        if (!matchesManagedHandover(entry, expected) || expected.kind !== 'renewal-fast-presence' ||
+            entry.lifecycleState !== STATES.ACTIVE || entry.closeIntentAt) return null;
+        const next = ownerFrom(nextOwner);
+        if (!handoverFields.every(field => next[field]) ||
+            !['ownerType', 'ownerId', 'renewalId', 'operationId', 'handoverId'].every(field => next[field] === expected.owner[field]) ||
+            next.adId === expected.owner.adId || next.phaseAttemptId === expected.owner.phaseAttemptId) return null;
+        registry[key] = { ...entry, kind: 'renewal-phase4-delete', owner: { ...entry.owner, ...next }, updatedAt: iso(now) };
+        await storageSession.set({ [REGISTRY_KEY]: registry });
+        const saved = (await readHandoverRegistry())[key];
+        if (!matchesManagedHandover(saved, { kind: 'renewal-phase4-delete', owner: next }) ||
+            saved.lifecycleState !== STATES.ACTIVE || saved.closeIntentAt) throw Error('Worker-Übergabe konnte nicht bestätigt werden.');
+        return saved;
+      });
+    }
+    async function markHandoverClosing(tabId, expected, reason, resumeClose) {
+      return withRegistryMutation(async () => {
+        const registry = await readHandoverRegistry();
+        const key = String(tabId);
+        const entry = registry[key];
+        if (!matchesManagedHandover(entry, expected)) return { allowed: false, reason: 'owner-mismatch', entry: null };
+        if (entry.lifecycleState === STATES.GONE) return { allowed: false, reason: 'gone', entry };
+        if (entry.closeIntentAt && !resumeClose) return { allowed: false, reason: 'already-closing', entry };
+        const timestamp = iso(now);
+        registry[key] = { ...entry, updatedAt: timestamp, closeIntentAt: timestamp, closeIntentReason: reason };
+        await storageSession.set({ [REGISTRY_KEY]: registry });
+        const saved = (await readHandoverRegistry())[key];
+        if (!matchesManagedHandover(saved, expected) || saved.closeIntentAt !== timestamp ||
+            saved.closeIntentReason !== reason) throw Error('Worker-Schließberechtigung konnte nicht bestätigt werden.');
+        return { allowed: true, entry: saved };
+      });
+    }
+
     async function get(tabId) {
       return withRegistryMutation(async () => {
         const registry = await prune();
@@ -388,14 +439,19 @@
       return tab;
     }
 
-    async function closeTab(tabId, tabsApi, { label = 'Kleinanzeigen-Tab', reason = 'registry-close' } = {}) {
+    async function closeTab(tabId, tabsApi, { label = 'Kleinanzeigen-Tab', reason = 'registry-close', expectedHandover = null, resumeClose = false } = {}) {
       const id = Number(tabId || 0);
       if (!id) return { closed: false, alreadyGone: true, entry: null };
-      const known = await get(id).catch(() => null);
-      if (known?.lifecycleState === STATES.GONE) {
-        return { closed: false, alreadyGone: true, entry: known };
+      let known, closing;
+      if (expectedHandover) {
+        const decision = await markHandoverClosing(id, expectedHandover, reason, resumeClose);
+        if (!decision.allowed) return { closed: false, alreadyGone: decision.reason === 'gone', reason: decision.reason, entry: decision.entry };
+        closing = known = decision.entry;
+      } else {
+        known = await get(id).catch(() => null);
+        if (known?.lifecycleState === STATES.GONE) return { closed: false, alreadyGone: true, entry: known };
+        closing = await markClosing(id, reason).catch(() => known);
       }
-      const closing = await markClosing(id, reason).catch(() => known);
       try {
         await tabsApi.remove(id);
       } catch (error) {
@@ -428,7 +484,7 @@
     return Object.freeze({
       ROLES, STATES,
       read, snapshot, get, register, registerManagedWorker, observeTab,
-      markGone, releaseOwnership, managedTabIds, getTabOrThrow,
+      markGone, releaseOwnership, managedTabIds, getTabOrThrow, transferFastPresenceWorker,
       closeTab, reloadTabOrThrow
     });
   }
