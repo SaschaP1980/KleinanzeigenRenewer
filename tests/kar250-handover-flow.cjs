@@ -15,7 +15,7 @@ function moduleFrom(source,relativePath,g={KRDeps:{register(n,api){g[n]=api;}}})
 function loadCore(load){if(typeof require==='function'&&typeof require.resolve==='function')return require('./kar250-worker-handover.cjs');const module={exports:{}};new Function('module','require',load('tests/kar250-worker-handover.cjs'))(module,{main:null});return module.exports;}
 async function fixture(load,opts={}){
  const core=loadCore(load),b=core.fixture(load),url=core.URL_MY_ADS;
- const {auto=true,operationId='op',presencePage=1,staleReload=false,missingIdentity=false,wrongBeforeReload=false,wrongAfterReload=false,navigateBeforeClaim=false,resetBeforeClaim=false,platformBeforeClaim=false,lateNavigate=false,lateOwnerChange=false,candidateChangeAfterReload=false,sourceChangeAfterReload=false,resetAfterReload=false,platformAfterReload=false,documentChangeBeforeDelete=false,concurrentFast=false,concurrentPhase4=false,outcome='normal',proofs=[true],attempts4=1,failCandidate=false}=opts;
+ const {auto=true,operationId='op',presencePage=1,staleReload=false,missingIdentity=false,wrongBeforeReload=false,wrongAfterReload=false,navigateBeforeClaim=false,resetBeforeClaim=false,platformBeforeClaim=false,lateNavigate=false,lateOwnerChange=false,candidateChangeAfterReload=false,sourceChangeAfterReload=false,resetAfterReload=false,platformAfterReload=false,documentChangeBeforeDelete=false,concurrentFast=false,concurrentPhase4=false,outcome='normal',proofs=[true],attempts4=1,failCandidate=false,exactStatus=null,detailRedirect=false}=opts;
  const clone=v=>JSON.parse(JSON.stringify(v));
  let row={...b.session,operationId,autoReplacementAllowed:auto,status:'submitted',stage:'publish-submitted',phaseAttempts:{},verifiedAt:null,fastModePresenceVerifiedAt:null};
  const records={old:{inventoryId:'old',adId:'100',profileName:'Owner',profileId:'p'},new:{inventoryId:'new',adId:null,profileName:'Owner',profileId:'p'}};
@@ -56,13 +56,18 @@ async function fixture(load,opts={}){
    }
    if(m.type==='VERIFY_OWN_AD_ABSENT_BY_ID'){
      if(m.adId!=='100'||entry.kind!=='renewal-phase4-verify'||id===deleteTab)throw Error('nonindependent proof');
-     absenceTab=id;const verified=proofs[Math.min(proofCount++,proofs.length-1)];return {verified,adId:'100',pagesScanned:1,evidence:'synthetic-independent-proof'};
+     absenceTab=id;if(exactStatus){proofCount++;return {verified:false,adId:'100',requiresExactStatus:true,evidence:'roster-count-inconclusive'};}const verified=proofs[Math.min(proofCount++,proofs.length-1)];return {verified,adId:'100',pagesScanned:1,evidence:'synthetic-independent-proof'};
    }
+   if(m.type==='EXTRACT_READONLY_METADATA'&&m.statusOnly===true){if(id!==absenceTab||id===deleteTab||tab.url!=='https://www.kleinanzeigen.de/s-anzeige/100'||m.expectedAdId!=='100'||m.expectedProfileName!=='Owner')throw Error('wrong detail proof');return {adId:'100',profileName:'Owner',status:'deleted',evidence:'explicit-deleted-status',sourceUrl:tab.url,...exactStatus};}
    throw Error('unexpected IPC '+m.type);
  };
  const common={readRenewalSessions,getInventory,persistRenewalSession,logRenewalPhaseAttemptStarted,renewalPhaseAttemptAvailable,renewalAttemptState,normalizeProfileName,logDiagnostic,renewalMaxPhaseAttempts:()=>attempts4,renewalPhaseRetryDelayMs:()=>0,renewalAttemptDetails:empty,logRenewalPhaseAttemptFailed:noop,sessionCorrelationContext:empty,correlationContext:empty,normalBrowserWindowId:async()=>1,createManagedWorkerTab,closeManagedWorkerTab:b.workers.closeManagedWorkerTab,waitForTabComplete,ensureContentConnection,sendTabRequestWithBootstrap,delay:noop,isNonRetryableRenewalSafetyError,normalizeRenewalMode:x=>x};
  const promotionSentinel=Error('fixture guarded promotion boundary');
  const remote=moduleFrom(load('src/background/services/remote-delete-replacement-service.js'),'src/background/services/remote-delete-replacement-service.js').api.create({...common,assertMassRenewalManualActionAllowed:noop,getBulkRunState:async()=>({status:'complete'}),captureEmergencyResetGeneration:()=>generation,assertEmergencyResetGeneration:assertResetGeneration,assertPlatformAccessAllowed,reloadAutomationTab,
+ updateAutomationTab:async(id,o)=>{if(id!==absenceTab||id===deleteTab)throw Error('wrong navigation worker');b.tabs.get(id).url=detailRedirect?'https://www.kleinanzeigen.de/s-anzeige/999':o.url;},
+ directPublicUrlForAdId:id=>'https://www.kleinanzeigen.de/s-anzeige/'+id,
+ waitForRenewalPublicAdComplete:async(id,adId)=>{const t=b.tabs.get(id);if(t.url!=='https://www.kleinanzeigen.de/s-anzeige/'+adId)throw Error('off target');return t;},
+ chromeApi:{tabs:{get:async id=>b.tabs.get(id)}},
  isPhase4DeleteTransportInterruption:e=>String(e?.message).includes('back/forward cache'),openDatabase:async()=>{if(proofCount<1||row.stage!=='source-delete-verified')throw Error('promotion without proof');promotions++;throw promotionSentinel;}});
  async function finishRenewalReplacement(message,...rest){try{return await remote.finishRenewalReplacement(message,...rest);}catch(e){if(e===promotionSentinel)return {promoted:true};finishError=e;throw e;}}
  const controller=load('src/background/controllers/renewal-workflow-controller.js'),start=controller.indexOf('function scheduleAutomaticRenewalReplacement('),end=controller.indexOf('\nasync function retryRenewalVerification(',start);
@@ -111,6 +116,8 @@ async function run(load){
  await scenario('document changes before DELETE delivery: no final action, no replay, durable pending',async()=>{const f=await fixture(load,{documentChangeBeforeDelete:true,proofs:[false],attempts4:2}),s=await f.run();check(s.deleteCount===0&&s.sent.filter(x=>x.type==='DELETE_OWN_AD_BY_ID').length===1&&s.promotions===0&&s.row.sourceDeleteVerificationPendingAt,'document change repeated destructive IPC or lost pending');check(s.remaining.join(',')==='99','worker leak');});
  await scenario('concurrent Fast verification coalesces to one presence worker and handover',()=>success({concurrentFast:true},2,1,true));
  await scenario('concurrent Phase4 request permits only one destructive path',()=>success({auto:false,concurrentPhase4:true},3,0,false));
+ await scenario('W7 explicit deleted proof on same independent worker promotes with no extra worker or DELETE',async()=>{const s=await success({exactStatus:{},outcome:'bfcache'},2,1,true);check(s.sent.some(x=>x.type==='EXTRACT_READONLY_METADATA'&&x.id===s.absenceTab),'detail evidence not obtained');});
+ for(const [name,opts] of [['active',{exactStatus:{status:'active'}}],['unknown',{exactStatus:{status:'unknown'}}],['wrong ID',{exactStatus:{adId:'999'}}],['wrong account',{exactStatus:{profileName:'Other'}}],['wrong evidence',{exactStatus:{evidence:'url-only'}}],['redirect',{exactStatus:{},detailRedirect:true}]])await scenario('W7 detail '+name+' fails closed without replay',async()=>{const f=await fixture(load,{...opts,outcome:'bfcache',attempts4:2}),s=await f.run();check(s.deleteCount===1&&s.promotions===0&&s.row.sourceDeleteVerificationPendingAt&&s.remaining.join(',')==='99','unsafe or leaked detail proof');});
  return results;
 }
 module.exports=Object.assign(run,{fixture});

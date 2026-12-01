@@ -110,6 +110,10 @@ async function run(load, URLClass=URL) {
     ['accumulated count beyond online not ready', {...ready,currentPage:2},{rosterScan:{expectedPage:2,priorIds:['300']}},'waiting','roster-coverage-inconsistent'],
     ['complete exact roster ready',ready,{expectedProfileName:'owner',rosterScan:{expectedPage:1,priorIds:[]}},'ready',null]
   ])await scenario('shared evaluator: '+name,()=>{const r=evaluate(status,options);check(r.state===state&&r.reasonCode===reason,'incorrect readiness '+JSON.stringify(r));});
+  await scenario('post-delete opt-in count mismatch is inconclusive, never absence',async()=>{const f=make({pages:[['100']],online:2});const r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}));check(r.verified===false&&r.requiresExactStatus===true&&r.adId==='999'&&f.elapsed()===0,'no immediate safe fallback marker');clean(f);});
+  await scenario('post-delete opt-in still rejects wrong account',async()=>{const f=make({pages:[['100']],online:2});await reject(f,f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Other',allowExactStatusFallback:true}),'wrong-profile');});
+  await scenario('post-delete opt-in still rejects duplicate cards',async()=>{const f=make({pages:[['100','100']],online:3});await reject(f,f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}),'roster-ids-inconsistent');});
+  await scenario('post-delete opt-in preserves present source evidence',async()=>{const f=make({pages:[['999']],online:2});const r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner',allowExactStatusFallback:true}));check(r.verified===false&&!r.requiresExactStatus&&r.evidence==='source-still-present','present source not rejected');clean(f);});
   return results;
 }
 module.exports=Object.assign(run,{createFixture});
