@@ -1,4 +1,10 @@
 'use strict';
+// Execute exact runtime source with source-position V8 evidence in real Node.
+function compileRuntime(source, params, relativePath) {
+  return typeof require === 'function' && typeof require.resolve === 'function'
+    ? require('node:vm').compileFunction(source, params, {filename:require('node:path').resolve(__dirname,'..',relativePath)})
+    : new Function(...params, source);
+}
 // KAR-250 W1/W2: exact production parser/readiness/delete operations; synthetic DOM and virtual timers.
 // No network or live account. Fixture-only mutations drive the real shared observer code.
 function createFixture(load, URLClass=URL, options={}) {
@@ -19,8 +25,8 @@ function createFixture(load, URLClass=URL, options={}) {
   const normalize=v=>String(v||'').trim(),normalizeKey=v=>normalize(v).toLowerCase(),sleep=async ms=>{elapsed+=ms;};
   class Clock extends Date { constructor(...args){super(...(args.length?args:[elapsed]));} static now(){return elapsed;} }
   const module={exports:{}};
-  new Function('globalThis','module',load('src/shared/my-ads-readiness.js'))(g,module);
-  for(const file of ['inventory-roster-parser.js','inventory-readiness.js','inventory-delete-operations.js'])new Function('globalThis','document','location','URL','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask',load('src/content/'+file))(g,document,location,URLClass,Clock,(fn,ms)=>timer(fn,ms),id=>timers.delete(id),(fn,ms)=>timer(fn,ms,true),id=>timers.delete(id),fn=>Promise.resolve().then(fn));
+  compileRuntime(load('src/shared/my-ads-readiness.js'),['globalThis','module'],'src/shared/my-ads-readiness.js')(g,module);
+  for(const file of ['inventory-roster-parser.js','inventory-readiness.js','inventory-delete-operations.js'])compileRuntime(load('src/content/'+file),['globalThis','document','location','URL','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask'],'src/content/'+file)(g,document,location,URLClass,Clock,(fn,ms)=>timer(fn,ms),id=>timers.delete(id),(fn,ms)=>timer(fn,ms,true),id=>timers.delete(id),fn=>Promise.resolve().then(fn));
   const roster=g.KRInventoryRosterParser.create({MY_ADS_PATH:'/m-meine-anzeigen.html',PAGE_CHANGE_TIMEOUT_MS:1000,normalize,normalizeKey,sleep});
   const readiness=g.KRInventoryReadiness.create({...roster,MyAdsReadiness:module.exports,MY_ADS_READY_TIMEOUT_MS:12000,MY_ADS_ZERO_STABILITY_MS:1200,MY_ADS_SAFETY_RECHECK_MS:1000,normalize,normalizeKey});
   const ops=g.KRInventoryDeleteOperations.create({...roster,MAX_PHASE4_PAGES:5,PAGE_CHANGE_TIMEOUT_MS:1000,waitForMyAdsReady:readiness.waitForMyAdsReady,sleep,normalize,normalizeKey,diagnostic:(event,details)=>logs.push({event,details})});

@@ -1,12 +1,18 @@
 'use strict';
+// Execute exact runtime source with source-position V8 evidence in real Node.
+function compileRuntime(source, params, relativePath) {
+  return typeof require === 'function' && typeof require.resolve === 'function'
+    ? require('node:vm').compileFunction(source, params, {filename:require('node:path').resolve(__dirname,'..',relativePath)})
+    : new Function(...params, source);
+}
 // Actual Fast flow, automatic scheduler, remote replacement service and registry.
 // Synthetic storage/browser ports only; stop at the real guarded promotion boundary.
-function moduleFrom(source,g={KRDeps:{register(n,api){g[n]=api;}}}){
+function moduleFrom(source,relativePath,g={KRDeps:{register(n,api){g[n]=api;}}}){
  const module={exports:{}};
- new Function('globalThis','module',source)(g,module);
+ compileRuntime(source,['globalThis','module'],relativePath)(g,module);
  return {g,api:module.exports};
 }
-function loadCore(load){const module={exports:{}};new Function('module','require',load('tests/kar250-worker-handover.cjs'))(module,{main:null});return module.exports;}
+function loadCore(load){if(typeof require==='function'&&typeof require.resolve==='function')return require('./kar250-worker-handover.cjs');const module={exports:{}};new Function('module','require',load('tests/kar250-worker-handover.cjs'))(module,{main:null});return module.exports;}
 async function fixture(load,opts={}){
  const core=loadCore(load),b=core.fixture(load),url=core.URL_MY_ADS;
  const {auto=true,operationId='op',presencePage=1,staleReload=false,missingIdentity=false,wrongBeforeReload=false,wrongAfterReload=false,navigateBeforeClaim=false,resetBeforeClaim=false,platformBeforeClaim=false,lateNavigate=false,lateOwnerChange=false,candidateChangeAfterReload=false,sourceChangeAfterReload=false,resetAfterReload=false,platformAfterReload=false,documentChangeBeforeDelete=false,concurrentFast=false,concurrentPhase4=false,outcome='normal',proofs=[true],attempts4=1,failCandidate=false}=opts;
@@ -56,14 +62,14 @@ async function fixture(load,opts={}){
  };
  const common={readRenewalSessions,getInventory,persistRenewalSession,logRenewalPhaseAttemptStarted,renewalPhaseAttemptAvailable,renewalAttemptState,normalizeProfileName,logDiagnostic,renewalMaxPhaseAttempts:()=>attempts4,renewalPhaseRetryDelayMs:()=>0,renewalAttemptDetails:empty,logRenewalPhaseAttemptFailed:noop,sessionCorrelationContext:empty,correlationContext:empty,normalBrowserWindowId:async()=>1,createManagedWorkerTab,closeManagedWorkerTab:b.workers.closeManagedWorkerTab,waitForTabComplete,ensureContentConnection,sendTabRequestWithBootstrap,delay:noop,isNonRetryableRenewalSafetyError,normalizeRenewalMode:x=>x};
  const promotionSentinel=Error('fixture guarded promotion boundary');
- const remote=moduleFrom(load('src/background/services/remote-delete-replacement-service.js')).api.create({...common,assertMassRenewalManualActionAllowed:noop,getBulkRunState:async()=>({status:'complete'}),captureEmergencyResetGeneration:()=>generation,assertEmergencyResetGeneration:assertResetGeneration,assertPlatformAccessAllowed,reloadAutomationTab,
+ const remote=moduleFrom(load('src/background/services/remote-delete-replacement-service.js'),'src/background/services/remote-delete-replacement-service.js').api.create({...common,assertMassRenewalManualActionAllowed:noop,getBulkRunState:async()=>({status:'complete'}),captureEmergencyResetGeneration:()=>generation,assertEmergencyResetGeneration:assertResetGeneration,assertPlatformAccessAllowed,reloadAutomationTab,
  isPhase4DeleteTransportInterruption:e=>String(e?.message).includes('back/forward cache'),openDatabase:async()=>{if(proofCount<1||row.stage!=='source-delete-verified')throw Error('promotion without proof');promotions++;throw promotionSentinel;}});
  async function finishRenewalReplacement(message,...rest){try{return await remote.finishRenewalReplacement(message,...rest);}catch(e){if(e===promotionSentinel)return {promoted:true};finishError=e;throw e;}}
  const controller=load('src/background/controllers/renewal-workflow-controller.js'),start=controller.indexOf('function scheduleAutomaticRenewalReplacement('),end=controller.indexOf('\nasync function retryRenewalVerification(',start);
  if(start<0||end<0)throw Error('scheduler fixture anchor missing');
  const ports={automaticReplacementInFlight:inflight,readRenewalSessions,legacyOutcomeBlocked:()=>false,logDiagnostic,sessionCorrelationContext:empty,finishRenewalReplacement,persistRenewalSession,sendRenewalFeedback:noop};
  const schedule=new Function(...Object.keys(ports),controller.slice(start,end)+'\nreturn scheduleAutomaticRenewalReplacement;')(...Object.values(ports));
- const g={KRDeps:{register(n,api){g[n]=api;}}};moduleFrom(load('src/background/services/renewal-verification-flow.js'),g);
+ const g={KRDeps:{register(n,api){g[n]=api;}}};moduleFrom(load('src/background/services/renewal-verification-flow.js'),'src/background/services/renewal-verification-flow.js',g);
  const fast=g.KRRenewalVerificationFlow.create({
    sessionPort:{readRenewalSessions},inventoryPort:{getInventory,putInventoryRecordOnly:async r=>{if(failCandidate)throw Error('fixture candidate persistence failed');records[r.inventoryId]=clone(r);candidateStored=true;},broadcastInventoryChanged:()=>{}},
    tabPort:{...common,retirePublishedRenewalTargetTab:noop,createFastPresenceHandover:b.workers.createFastPresenceHandover},

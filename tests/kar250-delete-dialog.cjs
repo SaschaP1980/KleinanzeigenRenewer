@@ -1,4 +1,10 @@
 'use strict';
+// Execute exact runtime source with source-position V8 evidence in real Node.
+function compileRuntime(source, params, relativePath) {
+  return typeof require === 'function' && typeof require.resolve === 'function'
+    ? require('node:vm').compileFunction(source, params, {filename:require('node:path').resolve(__dirname,'..',relativePath)})
+    : new Function(...params, source);
+}
 // KAR-250 W3: actual public delete operation, synthetic document and virtual timers; no network.
 function fixture(source, opts={}) {
   const {delay=70,mode='active',initial=null,variant='valid',events=[],openerThrows=false,finalThrows=false,hideOnOpen=false,hideOnFinal=false}=opts;
@@ -26,7 +32,7 @@ function fixture(source, opts={}) {
   if(initial)dialogs=[makeDialog(initial)];
   if(mode!=='none')g.MutationObserver=class{constructor(fn){this.fn=fn;}observe(){if(mode==='throws')throw Error('fixture observer failure');observers.add(this);}disconnect(){observers.delete(this);}};
   for(const e of events)set(()=>{if(e.profile)profile=e.profile;if(e.page)page=e.page;if(e.navigate)location.href+='&changed=1';if(e.platform)g.__KR_PLATFORM_SAFETY_STOP__=true;if(e.cardId)cardId=e.cardId;if(e.replaceDocument)document.documentElement={...document.documentElement};if(e.removeCard)rootPresent=false;if(e.hide)for(const fn of [...listeners])fn();if(e.reuseDialog)Object.assign(dialogs[0],makeDialog(e.reuseDialog));if(e.dialog)dialogs=[makeDialog(e.dialog)];emit();},e.at,false,true);
-  new Function('globalThis','document','location','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask',source)(g,document,location,{now:()=>now},(fn,ms)=>set(fn,ms),clear,(fn,ms)=>set(fn,ms,true),clear,fn=>Promise.resolve().then(fn));
+  compileRuntime(source,['globalThis','document','location','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask'],'src/content/inventory-delete-operations.js')(g,document,location,{now:()=>now},(fn,ms)=>set(fn,ms),clear,(fn,ms)=>set(fn,ms,true),clear,fn=>Promise.resolve().then(fn));
   const ops=g.KRInventoryDeleteOperations.create({MAX_PHASE4_PAGES:3,PAGE_CHANGE_TIMEOUT_MS:1000,sleep:ms=>new Promise(resolve=>set(resolve,ms)),normalize:v=>String(v||'').trim(),normalizeKey:v=>String(v||'').trim().toLowerCase(),diagnostic:(event,details)=>logs.push({event,details}),isMyAdsProjectsUrl:()=>projects,currentPageNumber:()=>page,scanListings:()=>rootPresent?[listing]:[],nextPageButton:()=>null,isDisabledControl:n=>!n||n.disabled===true,detectedProfileName:()=>profile,waitForMyAdsReady:async()=>({currentPage:1,profileName:'Owner',expectedOnline:1,listings:[listing],listingIds:['100'],pageFingerprint:'100',hasNext:false})});
   const run=()=>ops.deleteOwnAdById('100',{operationId:'fixture'},{expectedProfileName:'Owner'});
   return {run,drive,logs,stats:()=>({now,opens,finals,finalAt,observerAtOpen,observers:observers.size,listeners:listeners.size,timers:[...timers.values()].filter(t=>!t.external).length})};

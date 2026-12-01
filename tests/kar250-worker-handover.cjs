@@ -1,4 +1,10 @@
 'use strict';
+// Execute exact runtime source with source-position V8 evidence in real Node.
+function compileRuntime(source, params, relativePath) {
+  return typeof require === 'function' && typeof require.resolve === 'function'
+    ? require('node:vm').compileFunction(source, params, {filename:require('node:path').resolve(__dirname,'..',relativePath)})
+    : new Function(...params, source);
+}
 // KAR-250 W4: actual registry and managed-worker authority, synthetic browser/storage only.
 const URL_MY_ADS='https://www.kleinanzeigen.de/m-meine-anzeigen.html?tab=PROJECTS';
 function fixture(load){
@@ -8,7 +14,7 @@ function fixture(load){
  const g={KRDeps:{register(n,api){g[n]=api;}}};
  for(const p of ['tab-registry.js','managed-tab-worker-service.js']){
    const module={exports:{}};
-   new Function('globalThis','module',load('src/background/services/'+p))(g,module);
+   compileRuntime(load('src/background/services/'+p),['globalThis','module'],'src/background/services/'+p)(g,module);
  }
  const registry=g.KRTabRegistry.create({now:()=>clock,storageSession:{
    async get(keys){return Object.fromEntries(keys.filter(k=>Object.hasOwn(state,k)).map(k=>[k,clone(state[k])]));},

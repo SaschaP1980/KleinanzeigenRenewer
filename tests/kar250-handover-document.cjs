@@ -1,4 +1,10 @@
 'use strict';
+// Execute exact runtime source with source-position V8 evidence in real Node.
+function compileRuntime(source, params, relativePath) {
+  return typeof require === 'function' && typeof require.resolve === 'function'
+    ? require('node:vm').compileFunction(source, params, {filename:require('node:path').resolve(__dirname,'..',relativePath)})
+    : new Function(...params, source);
+}
 // KAR-250 W4: actual content facade and message contract, synthetic document and service ports.
 function fixture(load, token, {cryptoUnavailable=false,cryptoThrows=false}={}){
  const deps=new Map(),listeners=[],deletes=[];
@@ -16,7 +22,7 @@ function fixture(load, token, {cryptoUnavailable=false,cryptoThrows=false}={}){
   async deleteOwnAdById(id,correlation,options){deletes.push({id,correlation,options});return {actionTriggered:true,adId:id};},
   async snapshotOwnAdRoster(){return {complete:true,ids:['100']};}
  })});
- const run=p=>new Function('globalThis','module','chrome','location','document',load(p))(g,{exports:{}},chrome,location,document);
+ const run=p=>compileRuntime(load(p),['globalThis','module','chrome','location','document'],p)(g,{exports:{}},chrome,location,document);
  run('src/shared/message-contract-registry.js');run('src/content/inventory-runner.js');
  function request(m){return new Promise((resolve,reject)=>{let replied=false;const result=listeners[0](m,{},v=>{replied=true;resolve(v);});if(!replied&&result!==true)reject(Error('fixture no reply'));});}
  return {request,deletes,snapshot,randomCalls:()=>randomCalls,listenerCount:()=>listeners.length,reinject:()=>run('src/content/inventory-runner.js')};
