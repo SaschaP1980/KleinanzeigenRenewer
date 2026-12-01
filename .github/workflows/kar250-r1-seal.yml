@@ -7,7 +7,8 @@ permissions:
   issues: read
 jobs:
   seal:
-    if: github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): exact R1 2.0.11.4 source and package validation'
+    if: >-
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): correct R1 validation workflow YAML'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -25,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-253
-          test "$(git rev-parse HEAD^)" = 53fad1cd8f25eb8fb5bb5623fc4e6d1f7977bf17
+          test "$(git rev-parse HEAD^)" = 367b45988590a4082f5a02c7cf7ff1a420e8c73d
           test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = .github/workflows/kar250-r1-seal.yml
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
