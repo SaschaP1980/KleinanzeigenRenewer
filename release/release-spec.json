@@ -25,7 +25,7 @@
     "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route.",
     "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation.",
     "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending.",
-    "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary."
+    "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -623,6 +623,6 @@
     "directBasis": "2.0.10.0",
     "sourceCommit": "02edf0a5993d435dc5e9379ca994f47c458b58e7",
     "archiveSha256": "496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba",
-    "implementationCommit": "a60a1cc6120f35a59cc5b066c94adc79e58b2b21"
+    "implementationCommit": "8cfe35099bd7b411f9177f2bd6f76da2f58c68e5"
   }
 }

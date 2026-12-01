@@ -117,8 +117,6 @@ async function run(load, URLClass=URL) {
   // Privacy-safe projections of the four observed 2026-12-01 DOM structures.
   // Never commit the original account data, URLs, tokens, descriptions or IDs.
   const source = load('src/content/content.js');
-  const begin = source.indexOf('  function extractExactAdStatus(');
-  const end = source.indexOf('  function extractReadOnlyListingMetadata(', begin);
   function detailFixture({astro=false,deleted=false,wrongAccount=false,wrongContext=false,wrongBox=false,wrongUrl=false,hiddenDeleted=false,conflict=false,expired=false,pending=false,reserved=false,preview=false,restricted=false,loading=false,duplicate=false,missingFlags=false}={}) {
     const node=(text,attrs={},children=[])=>({
       tagName:attrs.tagName||'DIV',textContent:text,hidden:attrs.hidden===true,children,
@@ -147,8 +145,14 @@ async function run(load, URLClass=URL) {
     const globalThis={__KR_PLATFORM_SAFETY_STOP__:restricted,getComputedStyle:n=>n.css};
     const ManagedNavigation={publicAdIdFromUrl:()=>wrongUrl?'999':adId};
     const location={href:url,origin:'https://www.kleinanzeigen.de'};
-    if(begin<0||end<=begin)throw Error('missing exact status parser');
-    return compileRuntime(source.slice(begin,end)+'\nreturn extractExactAdStatus;', ['document','globalThis','ManagedNavigation','location','URL','normalize'],'src/content/content.js')(document,globalThis,ManagedNavigation,location,URLClass,v=>String(v||'').replace(/\s+/g,' ').trim())(adId,'Owner');
+    // Execute the whole production content script, through its actual existing IPC handler.
+    let listener, reply;
+    globalThis.KRDeps={require:name=>name==='KRManagedNavigation'?ManagedNavigation:name==='KRMessageContractRegistry'?{route:()=>({action:'handle'})}:{}};
+    const chrome={runtime:{onMessage:{addListener:fn=>{listener=fn;}},sendMessage:()=>{}}};
+    compileRuntime(source,['document','globalThis','location','URL','chrome'],'src/content/content.js')(document,globalThis,location,URLClass,chrome);
+    listener({type:'EXTRACT_READONLY_METADATA',statusOnly:true,expectedAdId:adId,expectedProfileName:'Owner',silentFailure:true},{},value=>{reply=value;});
+    if(!reply?.ok)throw Error(reply?.error||'missing status reply');
+    return reply.result;
   }
   for(const astro of [false,true])for(const deleted of [false,true])await scenario('W7 projected '+(astro?'Astro':'legacy')+' '+(deleted?'deleted':'active')+' exact status',()=>{const r=detailFixture({astro,deleted});check(r.status===(deleted?'deleted':'active')&&r.adId==='100'&&r.profileName==='Owner','incorrect exact status '+JSON.stringify(r));});
   for(const [name,opts] of [
