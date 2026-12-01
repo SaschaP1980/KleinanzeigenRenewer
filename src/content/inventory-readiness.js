@@ -122,7 +122,7 @@
           return;
         }
         if (lastEvaluation.state === 'ready' && (!rosterScan || Date.now() <= deadline)) {
-          if (lastEvaluation.evidence !== 'exact-target-card-present' && Number(lastSnapshot.expectedOnline) === 0) {
+          if (!rosterScan?.targetOnly && lastEvaluation.evidence !== 'exact-target-card-present' && Number(lastSnapshot.expectedOnline) === 0) {
             if (zeroReadySince === null) zeroReadySince = Date.now();
             const remaining = MY_ADS_ZERO_STABILITY_MS - (Date.now() - zeroReadySince);
             if (remaining > 0) {
@@ -140,7 +140,7 @@
         }
         // Only a post-delete verifier may request a different, positive proof.
         // Never reinterpret a count mismatch as a complete roster or absence.
-        if (rosterScan?.targetAdId && expectedProfileName &&
+        if (!rosterScan?.targetOnly && rosterScan?.targetAdId && expectedProfileName &&
             !lastSnapshot.listingIds.includes(rosterScan.targetAdId) &&
             lastSnapshot.duplicateExplicitIds !== true &&
             new Set(lastSnapshot.listingIds).size === lastSnapshot.listingIds.length &&
@@ -159,6 +159,13 @@
         }
         zeroReadySince = null;
         if (Date.now() >= deadline) {
+          // A bounded positive search may end without finding its target.
+          // This is a no-action result, never an absence certificate.
+          if (rosterScan?.targetOnly && lastSnapshot.hasNext === false &&
+              ['exact-target-pending','listings-pending'].includes(lastEvaluation?.reasonCode)) {
+            finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'exact-target-unconfirmed' });
+            return;
+          }
           const error = readinessError(lastEvaluation, '„Meine Anzeigen“ wurde nicht rechtzeitig fachlich bereit.', lastSnapshot, expectedOnline);
           error.code = ['single-page-incomplete', 'listing-count-ahead', 'zero-not-empty'].includes(String(lastEvaluation?.reasonCode || ''))
             ? 'KR_MY_ADS_INCONSISTENT'

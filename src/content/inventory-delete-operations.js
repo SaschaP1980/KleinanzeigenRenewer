@@ -292,7 +292,7 @@
     });
   }
 
-  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '', correlation = {}, allowExactStatusFallback = false) {
+  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '', correlation = {}, allowExactStatusFallback = false, targetOnly = false) {
     const wanted = String(adId || '');
     const ids = new Set();
     const pages = [];
@@ -303,17 +303,20 @@
     for (let pageGuard = 0; pageGuard < MAX_PHASE4_PAGES; pageGuard += 1) {
       const page = pageGuard + 1;
       const snapshot = await waitForMyAdsReady({
-        expectedProfileName: profileName, expectedOnline: onlineCount,
+        expectedProfileName: profileName, expectedOnline: targetOnly ? null : onlineCount,
         timeoutMs: pageGuard === 0 ? 6000 : PAGE_CHANGE_TIMEOUT_MS,
-        rosterScan: { expectedPage: page, priorIds: [...ids], ...(wanted ? { targetAdId: wanted } : {}), ...(allowExactStatusFallback ? { allowExactStatusFallback: true } : {}) }
+        rosterScan: { expectedPage: page, priorIds: [...ids], ...(wanted ? { targetAdId: wanted } : {}), ...(targetOnly ? { targetOnly: true } : {}), ...(allowExactStatusFallback ? { allowExactStatusFallback: true } : {}) }
       });
       if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ ||
           !isMyAdsProjectsUrl() || currentPageNumber() !== page ||
           normalizeKey(detectedProfileName(document)) !== normalizeKey(snapshot.profileName)) {
         throw new Error('Bestandsprüfung: Konto, Seite oder Plattformstatus hat sich geändert.');
       }
-      if (snapshot.readinessEvidence === 'roster-count-inconclusive') {
-        return { found: false, requiresExactStatus: true, pagesScanned: pages.length + 1 };
+      if (['roster-count-inconclusive','roster-target-unconfirmed'].includes(snapshot.readinessEvidence)) {
+        return { found: false, requiresExactStatus: true, pagesScanned: pages.length + 1, evidence: snapshot.readinessEvidence };
+      }
+      if (snapshot.readinessEvidence === 'exact-target-unconfirmed') {
+        return { found: false, targetUnconfirmed: true, pagesScanned: pages.length + 1, evidence: snapshot.readinessEvidence };
       }
       if (snapshot.readinessEvidence === 'exact-target-search-page') inconclusiveSearchPage = true;
       profileName = snapshot.profileName;
@@ -358,10 +361,10 @@
     if (deleteOpenerAttempted) throw new Error('In diesem Dokument wurde bereits eine Löschaktion versucht. Ein frischer Prüfworker ist erforderlich.');
     deleteRequestActive = true;
     try {
-      const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
+      const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation, false, Boolean(expectedProfileName));
       if (!scan.found) {
         diagnostic('RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE', { adId: wanted, pagesScanned: scan.pagesScanned }, 'info', correlation);
-        return { deleted: false, actionTriggered: false, alreadyAbsentCandidate: true, adId: wanted, pagesScanned: scan.pagesScanned };
+        return { deleted: false, actionTriggered: false, alreadyAbsentCandidate: true, adId: wanted, pagesScanned: scan.pagesScanned, ...(scan.targetUnconfirmed ? { evidence: scan.evidence } : {}) };
       }
 
       if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ || !isMyAdsProjectsUrl() ||
@@ -424,8 +427,11 @@
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Anzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS gesucht werden.');
-    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation, expectedAbsent === true && allowExactStatusFallback === true);
-    if (scan.requiresExactStatus) return { found: false, adId: wanted, requiresExactStatus: true, pagesScanned: scan.pagesScanned, evidence: 'roster-count-inconclusive' };
+    const exactStatus = expectedAbsent === true && allowExactStatusFallback === true;
+    const targetOnly = Boolean(expectedProfileName) && (!expectedAbsent || exactStatus);
+    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation, exactStatus, targetOnly);
+    if (scan.requiresExactStatus) return { found: false, adId: wanted, requiresExactStatus: true, pagesScanned: scan.pagesScanned, evidence: scan.evidence };
+    if (scan.targetUnconfirmed) return { found: false, adId: wanted, pagesScanned: scan.pagesScanned, evidence: scan.evidence };
     if (!scan.found) {
       diagnostic('RENEWAL_MY_ADS_FALLBACK_NOT_FOUND', { adId: wanted, pagesScanned: scan.pagesScanned, expectedAbsent: Boolean(expectedAbsent) }, notFoundSeverity, correlation);
       return { found: false, adId: wanted, pagesScanned: scan.pagesScanned, evidence: 'not-in-my-ads-full-pagination-scan' };
@@ -452,7 +458,7 @@
     if (!/^\d+$/.test(wanted)) throw new Error('Quell-Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS verifiziert werden.');
     const found = await findOwnAdById(wanted, correlation, { notFoundSeverity: 'info', expectedAbsent: true, expectedProfileName, allowExactStatusFallback });
-    if (found.requiresExactStatus) return { verified: false, adId: wanted, requiresExactStatus: true, pagesScanned: found.pagesScanned, evidence: 'roster-count-inconclusive' };
+    if (found.requiresExactStatus) return { verified: false, adId: wanted, requiresExactStatus: true, pagesScanned: found.pagesScanned, evidence: found.evidence };
     if (found.found) {
       diagnostic('RENEWAL_SOURCE_DELETE_VERIFICATION_FAILED', { adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned }, 'warning', correlation);
       return { verified: false, adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned, evidence: 'source-still-present' };

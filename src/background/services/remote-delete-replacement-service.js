@@ -458,10 +458,12 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
       correlation: correlationContext(session)
     });
 
-    // The roster is not a proof here. Only a fresh positive deleted state for
-    // the same source ID and bound account can independently prove retirement.
-    if (allowExactStatusFallback && verification?.verified === false && verification.requiresExactStatus === true &&
-        verification.evidence === 'roster-count-inconclusive' && verification.adId === String(session.sourceAdId)) {
+    // For the account-bound post-delete path, neither a matching header nor
+    // a roster-only reply (including an older worker reply) proves retirement.
+    // Always require fresh positive deleted status for the exact source ID.
+    if (allowExactStatusFallback && verification?.adId === String(session.sourceAdId) &&
+        (verification.verified === true || (verification.verified === false && verification.requiresExactStatus === true &&
+          ['roster-target-unconfirmed','roster-count-inconclusive'].includes(verification.evidence)))) {
       const sourceAdId = String(session.sourceAdId);
       const resetGeneration = captureResetGeneration();
       const operation = 'renewal-phase4-exact-status';
