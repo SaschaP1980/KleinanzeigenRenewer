@@ -19,7 +19,7 @@
         isPhase4DeleteTransportInterruption, assertMassRenewalManualActionAllowed, getInventory, normalBrowserWindowId,
         renewalPhaseAttemptAvailable, renewalAttemptState, delay, renewalPhaseRetryDelayMs, resetRenewalPhaseAttempts, logRenewalPhaseAttemptStarted,
         logRenewalPhaseAttemptFailed, isNonRetryableRenewalSafetyError, renewalAttemptDetails, setAppNotice,
-        markMassRenewalItemSucceeded, captureEmergencyResetGeneration, assertEmergencyResetGeneration, assertPlatformAccessAllowed, reloadAutomationTab
+        markMassRenewalItemSucceeded, captureEmergencyResetGeneration, assertEmergencyResetGeneration, assertPlatformAccessAllowed, reloadAutomationTab, updateAutomationTab, directPublicUrlForAdId, waitForRenewalPublicAdComplete
       } = options;
       const TRASH_RETENTION_MS = Number(options.TRASH_RETENTION_MS);
       const INVENTORY_STORE = String(options.INVENTORY_STORE || 'inventories');
@@ -446,12 +446,41 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
       throw new Error('Das aktuell angemeldete Kleinanzeigen-Konto wechselte während der Löschverifikation.');
     }
 
-    const verification = await sendTabRequestWithBootstrap(verificationTabId, {
+    const allowExactStatusFallback = purpose === 'post-delete' && Boolean(session.sourceDeleteVerificationPendingAt) &&
+      typeof updateAutomationTab === 'function' && typeof directPublicUrlForAdId === 'function' &&
+      typeof waitForRenewalPublicAdComplete === 'function' && typeof assertPlatformAccessAllowed === 'function' &&
+      typeof chrome?.tabs?.get === 'function';
+    let verification = await sendTabRequestWithBootstrap(verificationTabId, {
       type: 'VERIFY_OWN_AD_ABSENT_BY_ID',
+      ...(allowExactStatusFallback ? { allowExactStatusFallback: true } : {}),
       expectedProfileName: expectedProfile,
       adId: String(session.sourceAdId),
       correlation: correlationContext(session)
     });
+
+    // The roster is not a proof here. Only a fresh positive deleted state for
+    // the same source ID and bound account can independently prove retirement.
+    if (allowExactStatusFallback && verification?.verified === false && verification.requiresExactStatus === true &&
+        verification.evidence === 'roster-count-inconclusive' && verification.adId === String(session.sourceAdId)) {
+      const sourceAdId = String(session.sourceAdId);
+      const resetGeneration = captureResetGeneration();
+      const operation = 'renewal-phase4-exact-status';
+      const context = sessionCorrelationContext(session, { adId: sourceAdId, workerTabId: verificationTabId });
+      await assertPlatformAccessAllowed({ operation, context });
+      assertResetGeneration(resetGeneration, operation);
+      await updateAutomationTab(verificationTabId, { url: directPublicUrlForAdId(sourceAdId) });
+      const detailTab = await waitForRenewalPublicAdComplete(verificationTabId, sourceAdId, { timeoutMs: TAB_LOAD_TIMEOUT_PHASE4_MS, purpose: operation, operation, context });
+      await ensureContentConnection({ tabId: verificationTabId });
+      const detail = await sendTabRequestWithBootstrap(verificationTabId, { type: 'EXTRACT_READONLY_METADATA', statusOnly: true, expectedAdId: sourceAdId, expectedProfileName: expectedProfile, silentFailure: true });
+      const liveTab = await chrome.tabs.get(verificationTabId);
+      await assertPlatformAccessAllowed({ operation, context });
+      assertResetGeneration(resetGeneration, operation);
+      const verified = detail?.adId === sourceAdId && detail.status === 'deleted' && detail.evidence === 'explicit-deleted-status' &&
+        normalizeProfileName(detail.profileName || '').toLocaleLowerCase('de-DE') === expectedProfile.toLocaleLowerCase('de-DE') &&
+        Boolean(detail.sourceUrl) && detail.sourceUrl === detailTab?.url && detail.sourceUrl === liveTab?.url &&
+        liveTab?.status === 'complete' && !liveTab.pendingUrl;
+      verification = { verified, adId: sourceAdId, evidence: verified ? 'explicit-deleted-status' : 'detail-inconclusive', pagesScanned: verification.pagesScanned };
+    }
 
     if (verification?.verified === true && String(verification.adId || '') !== String(session.sourceAdId)) {
       throw new Error('Die Löschverifikation betrifft nicht die exakte ID der Quellanzeige.');
@@ -465,6 +494,7 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
       maxAttempts: renewalMaxPhaseAttempts(session),
       attemptId: attemptState?.attemptId || null,
       verifiedAbsent: Boolean(verification?.verified),
+      evidence: verification?.evidence || null,
       foundPage: verification?.foundPage ?? null,
       pagesScanned: verification?.pagesScanned ?? null,
       purpose
@@ -873,7 +903,7 @@ async function finishRenewalReplacement(message, internalHandover = null) {
 
       if (verification?.verified) break;
       const pageText = verification?.foundPage ? ` (gefunden auf Seite ${verification.foundPage})` : '';
-      throw new Error(`Quellanzeige ist nach der Löschaktion weiterhin in „Meine Anzeigen“ vorhanden${pageText}. Keine erneute automatische Löschung; bitte beide Anzeigen prüfen.`);
+      throw new Error(`Löschung der Quellanzeige ist noch nicht sicher nachgewiesen${pageText}. Keine erneute automatische Löschung; bitte beide Anzeigen prüfen.`);
     } catch (error) {
       // Do not write a stale local copy over a reset, platform-stop or changed
       // origin tombstone. The already persisted pending marker remains safe.

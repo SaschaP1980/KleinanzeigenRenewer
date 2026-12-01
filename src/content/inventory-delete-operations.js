@@ -292,7 +292,7 @@
     });
   }
 
-  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '', correlation = {}) {
+  async function scanOwnAdsAcrossPages(adId, expectedProfileName = '', correlation = {}, allowExactStatusFallback = false) {
     const wanted = String(adId || '');
     const ids = new Set();
     const pages = [];
@@ -304,12 +304,15 @@
       const snapshot = await waitForMyAdsReady({
         expectedProfileName: profileName, expectedOnline: onlineCount,
         timeoutMs: pageGuard === 0 ? 6000 : PAGE_CHANGE_TIMEOUT_MS,
-        rosterScan: { expectedPage: page, priorIds: [...ids], ...(wanted ? { targetAdId: wanted } : {}) }
+        rosterScan: { expectedPage: page, priorIds: [...ids], ...(wanted ? { targetAdId: wanted } : {}), ...(allowExactStatusFallback ? { allowExactStatusFallback: true } : {}) }
       });
       if (globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ ||
           !isMyAdsProjectsUrl() || currentPageNumber() !== page ||
           normalizeKey(detectedProfileName(document)) !== normalizeKey(snapshot.profileName)) {
         throw new Error('Bestandsprüfung: Konto, Seite oder Plattformstatus hat sich geändert.');
+      }
+      if (snapshot.readinessEvidence === 'roster-count-inconclusive') {
+        return { found: false, requiresExactStatus: true, pagesScanned: pages.length + 1 };
       }
       profileName = snapshot.profileName;
       onlineCount = snapshot.expectedOnline;
@@ -414,11 +417,12 @@
     } finally { deleteRequestActive = false; }
   }
 
-  async function findOwnAdById(adId, correlation = {}, { notFoundSeverity = 'warning', expectedAbsent = false, expectedProfileName = '' } = {}) {
+  async function findOwnAdById(adId, correlation = {}, { notFoundSeverity = 'warning', expectedAbsent = false, expectedProfileName = '', allowExactStatusFallback = false } = {}) {
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Anzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS gesucht werden.');
-    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation);
+    const scan = await scanOwnAdsAcrossPages(wanted, expectedProfileName, correlation, expectedAbsent === true && allowExactStatusFallback === true);
+    if (scan.requiresExactStatus) return { found: false, adId: wanted, requiresExactStatus: true, pagesScanned: scan.pagesScanned, evidence: 'roster-count-inconclusive' };
     if (!scan.found) {
       diagnostic('RENEWAL_MY_ADS_FALLBACK_NOT_FOUND', { adId: wanted, pagesScanned: scan.pagesScanned, expectedAbsent: Boolean(expectedAbsent) }, notFoundSeverity, correlation);
       return { found: false, adId: wanted, pagesScanned: scan.pagesScanned, evidence: 'not-in-my-ads-full-pagination-scan' };
@@ -440,11 +444,12 @@
     return result;
   }
 
-  async function verifyOwnAdAbsentById(adId, correlation = {}, { expectedProfileName = '' } = {}) {
+  async function verifyOwnAdAbsentById(adId, correlation = {}, { expectedProfileName = '', allowExactStatusFallback = false } = {}) {
     const wanted = String(adId || '');
     if (!/^\d+$/.test(wanted)) throw new Error('Quell-Anzeigen-ID ist ungültig.');
     if (!isMyAdsProjectsUrl()) throw new Error('Quellanzeige kann nur über „Meine Anzeigen“ mit tab=PROJECTS verifiziert werden.');
-    const found = await findOwnAdById(wanted, correlation, { notFoundSeverity: 'info', expectedAbsent: true, expectedProfileName });
+    const found = await findOwnAdById(wanted, correlation, { notFoundSeverity: 'info', expectedAbsent: true, expectedProfileName, allowExactStatusFallback });
+    if (found.requiresExactStatus) return { verified: false, adId: wanted, requiresExactStatus: true, pagesScanned: found.pagesScanned, evidence: 'roster-count-inconclusive' };
     if (found.found) {
       diagnostic('RENEWAL_SOURCE_DELETE_VERIFICATION_FAILED', { adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned }, 'warning', correlation);
       return { verified: false, adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned, evidence: 'source-still-present' };

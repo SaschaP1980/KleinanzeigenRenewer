@@ -138,6 +138,17 @@
           finishResolve(rosterScan ? { ...lastSnapshot, listings, ...(lastEvaluation.evidence ? { readinessEvidence: lastEvaluation.evidence } : {}) } : lastSnapshot);
           return;
         }
+        // Only a post-delete verifier may request a different, positive proof.
+        // Never reinterpret a count mismatch as a complete roster or absence.
+        if (rosterScan?.allowExactStatusFallback === true && expectedProfileName &&
+            !lastSnapshot.listingIds.includes(rosterScan.targetAdId) &&
+            lastSnapshot.duplicateExplicitIds !== true &&
+            new Set(lastSnapshot.listingIds).size === lastSnapshot.listingIds.length &&
+            lastSnapshot.listingIds.every(id => /^\d+$/.test(id) && !rosterScan.priorIds.includes(id)) &&
+            ['online-count-pending','online-count-mismatch','listing-count-ahead','zero-not-empty','roster-coverage-inconsistent','roster-count-contradiction'].includes(lastEvaluation.reasonCode)) {
+          finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'roster-count-inconclusive' });
+          return;
+        }
         zeroReadySince = null;
         if (Date.now() >= deadline) {
           const error = readinessError(lastEvaluation, '„Meine Anzeigen“ wurde nicht rechtzeitig fachlich bereit.', lastSnapshot, expectedOnline);
