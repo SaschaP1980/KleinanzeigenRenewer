@@ -29,6 +29,13 @@ context.KRDeps.register('KRTemplateSchemaCore',{
 }
 const bgSource=restored?fs.readFileSync(path.join(root,captureOwner(root)),'utf8'):fs.readFileSync(path.join(__dirname,'../background.js'),'utf8');
 if(restored){assert.match(bgSource,/async function saveInventory\(/);assert.match(bgSource,/await downloadInventoryImage\(extracted.images\[index\],/);}
+// KAR-250 startup retires interrupted managed handovers before resuming workflows.
+// This isolated DB fixture has no browser tabs; load the actual owner, not a bypass.
+if(require('../manifest.json').version==='2.0.11.0'){
+ context.chrome.tabs={};
+ vm.runInContext(fs.readFileSync(path.join(root,'src/background/services/managed-tab-worker-service.js'),'utf8'),context);
+ assert.equal(typeof context.KRDeps.require('KRManagedTabWorkerService').create,'function');
+}
 vm.runInContext(bgSource,context);
 const ad = images => ({adId:'123',title:'New',description:'Absatz 1.\n\n- Farbe: grau\n\nAbsatz 3.',images:images.map(url=>({url})),warnings:[]});
 context.downloadInventoryImage=async source=>{const url=typeof source==='string'?source:source.url;return {blob:new Blob([url],{type:'image/jpeg'}),size:url.length,mimeType:'image/jpeg',sourceUrl:url,fetchedUrl:url}};

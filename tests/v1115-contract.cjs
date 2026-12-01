@@ -33,14 +33,17 @@ assert.match(background, /const TAB_LOAD_TIMEOUT_RENEWAL_MS = 45000/);
 assert.match(background, /const TAB_LOAD_TIMEOUT_PHASE4_MS = 60000/);
 assert.match(tabLoad, /TAB_LOAD_TIMING/);
 assert.match(tabLoad, /TAB_LOAD_TIMEOUT/);
-assert.match(background, /purpose: 'renewal-phase4-preverify-delete'/);
-assert.match(background, /renewal-phase4-verify/);
+assert.match(require('../manifest.json').version==='2.0.11.0'?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /purpose: 'renewal-phase4-preverify-delete'/);
+assert.match(require('../manifest.json').version==='2.0.11.0'?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /renewal-phase4-verify/);
 assert.match(background, /purpose: 'renewal-reinventory'/);
 pass('slow-machine tab loading uses contextual budgets and timing diagnostics');
 
-const phase4 = background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '';
-const phase4Delete = background.match(/async function preverifyAndTriggerRenewalSourceDeleteAttempt[\s\S]*?\n}\n\nasync function finishRenewalReplacement/)?.[0] || '';
-const phase4Verifier = background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '';
+const kar250=require('../manifest.json').version==='2.0.11.0';
+const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
+function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
+const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');
+const phase4Delete = kar250?kar250Section(kar250Phase4Owner,"async function preverifyAndTriggerRenewalSourceDeleteAttempt(","\nasync function finishRenewalReplacement("):(background.match(/async function preverifyAndTriggerRenewalSourceDeleteAttempt[\s\S]*?\n}\n\nasync function finishRenewalReplacement/)?.[0] || '');
+const phase4Verifier = kar250?kar250Section(kar250Phase4Owner,"async function verifyRenewalSourceAbsenceFresh(","\nfunction handoverSafetyError("):(background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '');
 assert.match(phase4Delete, /logDiagnostic\('info', 'RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTED'/);
 assert.match(phase4, /RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTION_VERIFIED/);
 assert.match(phase4Verifier, /VERIFY_OWN_AD_ABSENT_BY_ID/);

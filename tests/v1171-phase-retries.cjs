@@ -54,9 +54,12 @@ assert.match(safe, /requirePublicAvailability:\s*false/);
 assert.match(safe, /publicAvailabilityPending/);
 assert.match(safe, /semantic mismatch is authoritative evidence/i); pass('safe mode keeps bounded technical retries while public readiness is decoupled from the authoritative edit comparison');
 
+const kar250=require('../manifest.json').version==='2.0.11.0';
+const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
+function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
 const fastStart = background.indexOf('async function runFastRenewalVerification');
 const fastEnd = background.indexOf('async function runRenewalReinventory', fastStart);
-const fast = background.slice(fastStart, fastEnd);
+const fast = kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/renewal-verification-flow.js'),'utf8'):background.slice(fastStart, fastEnd);
 assert.match(fast, /while \(renewalPhaseAttemptAvailable\(session, 3\)\)/);
 assert.match(fast, /RENEWAL_PHASE3_ATTEMPT_STARTED/);
 assert.match(fast, /RENEWAL_FAST_MODE_PRESENCE_ATTEMPT_FAILED/);
@@ -65,12 +68,12 @@ assert.doesNotMatch(fast, /const retryDelays = \[0, 1500, 3500\]/); pass('fast p
 
 const phase4Start = background.indexOf('async function finishRenewalReplacement');
 const phase4End = background.indexOf('async function discardRenewalDraft', phase4Start);
-const phase4 = background.slice(phase4Start, phase4End);
-assert.match(background, /async function verifyRenewalSourceAbsenceFresh/);
+const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):background.slice(phase4Start, phase4End);
+assert.match(kar250?kar250Phase4Owner:background, /async function verifyRenewalSourceAbsenceFresh/);
 assert.match(phase4, /RENEWAL_PHASE4_ATTEMPT_STARTED/);
 assert.match(phase4, /RENEWAL_PHASE4_ATTEMPT_FAILED/);
-assert.match(background, /RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED/);
-assert.match(background, /VERIFY_OWN_AD_ABSENT_BY_ID/);
+assert.match(kar250?kar250Phase4Owner:background, /RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED/);
+assert.match(kar250?kar250Phase4Owner:background, /VERIFY_OWN_AD_ABSENT_BY_ID/);
 assert.match(phase4, /phase4AttemptsExhaustedAt/);
 assert.doesNotMatch(phase4, /verifyRenewalSourceAbsenceFresh\([^\n]*'pre-delete'/);
 assert.ok(phase4.indexOf('preverifyAndTriggerRenewalSourceDeleteAttempt') < phase4.indexOf("'post-delete'"));
