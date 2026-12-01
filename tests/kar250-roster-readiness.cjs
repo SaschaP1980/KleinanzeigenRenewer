@@ -62,6 +62,30 @@ async function run(load, URLClass=URL) {
   await scenario('checkout full roster uses exact shared complete coverage',async()=>{const f=make({pages:[['100'],['200']],online:2,observerMode:'active'});const r=await f.drive(f.ops.snapshotOwnAdRoster({}, {expectedProfileName:'Owner'}));check(r.complete&&r.onlineCount===2&&r.ids.join(',')==='100,200'&&r.pagesScanned===2,'checkout roster mismatch');clean(f);});
   await scenario('checkout partial roster rejects instead of complete evidence',async()=>{const f=make({pages:[['100']],online:2});await reject(f,f.ops.snapshotOwnAdRoster(),'roster-coverage-inconsistent');});
   await scenario('delete path cannot authorize absence from incomplete roster',async()=>{const f=make({online:3});await reject(f,f.ops.deleteOwnAdById('999'),'listings-pending');check(f.clicks()===0,'unexpected pagination');});
+  // W7: an exact positive ID is independent of the eventually consistent online counter.
+  for (const [label, online] of [['cards ahead',13],['counter ahead',15],['counter absent',null],['counter zero',0]]) {
+    await scenario('W7 positive exact ID: '+label,async()=>{
+      const f=make({pages:[Array.from({length:14},(_,i)=>String(100+i))],online,observerMode:'active'});
+      const result=await f.drive(f.ops.findOwnAdById('113',{}, {expectedProfileName:'Owner'}));
+      check(result.found===true&&result.adId==='113'&&f.elapsed()===0&&f.scans()===1&&f.clicks()===0,'exact-ID lookup waited for global count');
+      clean(f);
+    });
+  }
+  await scenario('W7 exact source still present despite stale counter',async()=>{
+    const f=make({pages:[['100','200']],online:1});
+    const result=await f.drive(f.ops.verifyOwnAdAbsentById('200',{}, {expectedProfileName:'Owner'}));
+    check(result.verified===false&&result.adId==='200','present source not explicitly rejected');
+    clean(f);
+  });
+  await scenario('W7 duplicate target still denied with count mismatch',async()=>{
+    const f=make({pages:[['100','100']],online:0});
+    await reject(f,f.ops.findOwnAdById('100',{}, {expectedProfileName:'Owner'}),'roster-ids-inconsistent');
+  });
+  await scenario('W7 count mismatch with no target cannot prove absence',()=>noAbsence(make({pages:[['100','200']],online:1}),'listing-count-ahead'));
+  await scenario('W7 zero with target cannot bypass account binding',async()=>{
+    const f=make({pages:[['100']],online:0});
+    await reject(f,f.ops.findOwnAdById('100',{}, {expectedProfileName:'Other'}),'wrong-profile');
+  });
   // Evaluate the authoritative shared contract directly, including malformed
   // caller data and contradictory counts not representable by the DOM fixture.
   const evaluatorModule={exports:{}};
