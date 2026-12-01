@@ -62,6 +62,30 @@ async function run(load, URLClass=URL) {
   await scenario('checkout full roster uses exact shared complete coverage',async()=>{const f=make({pages:[['100'],['200']],online:2,observerMode:'active'});const r=await f.drive(f.ops.snapshotOwnAdRoster({}, {expectedProfileName:'Owner'}));check(r.complete&&r.onlineCount===2&&r.ids.join(',')==='100,200'&&r.pagesScanned===2,'checkout roster mismatch');clean(f);});
   await scenario('checkout partial roster rejects instead of complete evidence',async()=>{const f=make({pages:[['100']],online:2});await reject(f,f.ops.snapshotOwnAdRoster(),'roster-coverage-inconsistent');});
   await scenario('delete path cannot authorize absence from incomplete roster',async()=>{const f=make({online:3});await reject(f,f.ops.deleteOwnAdById('999'),'listings-pending');check(f.clicks()===0,'unexpected pagination');});
+  // Evaluate the authoritative shared contract directly, including malformed
+  // caller data and contradictory counts not representable by the DOM fixture.
+  const evaluatorModule={exports:{}};
+  compileRuntime(load('src/shared/my-ads-readiness.js'),['globalThis','module'],'src/shared/my-ads-readiness.js')({},evaluatorModule);
+  const evaluate=evaluatorModule.exports.evaluateMyAdsReadiness;
+  const ready={isMyAdsPage:true,isProjectsTab:true,currentPage:1,profileName:'Owner',expectedOnline:2,listingCount:2,listingIds:['100','200'],hasNext:false,totalAccountAds:2};
+  for(const [name,status,options,state,reason] of [
+    ['non-PROJECTS page rejected', {...ready,isProjectsTab:false},{rosterScan:{expectedPage:1,priorIds:[]}},'invalid','not-projects'],
+    ['invalid expected page rejected', ready,{rosterScan:{expectedPage:0,priorIds:[]}},'invalid','invalid-expected-page'],
+    ['missing account not ready', {...ready,profileName:''},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','profile-pending'],
+    ['invalid expected online rejected', ready,{expectedOnline:-1,rosterScan:{expectedPage:1,priorIds:[]}},'invalid','invalid-expected-online'],
+    ['missing listing count not ready', {...ready,listingCount:null},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','listing-count-pending'],
+    ['card count ahead of online not ready', {...ready,expectedOnline:1},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','listing-count-ahead'],
+    ['malformed prior roster rejected', ready,{rosterScan:{expectedPage:1,priorIds:null}},'invalid','invalid-prior-roster'],
+    ['duplicate prior IDs rejected', ready,{rosterScan:{expectedPage:1,priorIds:['300','300']}},'invalid','invalid-prior-roster'],
+    ['invalid prior ID rejected', ready,{rosterScan:{expectedPage:1,priorIds:['bad']}},'invalid','invalid-prior-roster'],
+    ['missing listing IDs not ready', {...ready,listingIds:null},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','roster-ids-inconsistent'],
+    ['malformed listing ID not ready', {...ready,listingIds:['100','bad']},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','roster-ids-inconsistent'],
+    ['contradictory total account count not ready', {...ready,totalAccountAds:1},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','roster-count-contradiction'],
+    ['unknown pagination control not ready', {...ready,hasNext:null},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','roster-coverage-inconsistent'],
+    ['next control after entire roster not ready', {...ready,hasNext:true},{rosterScan:{expectedPage:1,priorIds:[]}},'waiting','roster-coverage-inconsistent'],
+    ['accumulated count beyond online not ready', {...ready,currentPage:2},{rosterScan:{expectedPage:2,priorIds:['300']}},'waiting','roster-coverage-inconsistent'],
+    ['complete exact roster ready',ready,{expectedProfileName:'owner',rosterScan:{expectedPage:1,priorIds:[]}},'ready',null]
+  ])await scenario('shared evaluator: '+name,()=>{const r=evaluate(status,options);check(r.state===state&&r.reasonCode===reason,'incorrect readiness '+JSON.stringify(r));});
   return results;
 }
 module.exports=Object.assign(run,{createFixture});

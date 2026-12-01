@@ -36,7 +36,7 @@ assert.match(postAction, /RENEWAL_SOURCE_DELETE_NO_FEEDBACK/);
 assert.match(postAction, /listing-still-present/);
 pass('post-delete observation distinguishes modal, toast and no-feedback without making them authoritative');
 
-const deleteFlow = runner.match(/async function deleteOwnAdById\(adId(?:, correlation = \{\})?\) \{[\s\S]*?\n  \}\n\n  async function verifyOwnAdAbsentById/)?.[0] || '';
+const deleteFlow = require('../manifest.json').version==='2.0.11.0'?fs.readFileSync(path.join(root,'src/content/inventory-delete-operations.js'),'utf8').split('async function deleteOwnAdById(')[1].split('async function findOwnAdById(')[0]:(runner.match(/async function deleteOwnAdById\(adId(?:, correlation = \{\})?\) \{[\s\S]*?\n  \}\n\n  async function verifyOwnAdAbsentById/)?.[0] || '');
 assert.match(deleteFlow, require('../manifest.json').version==='2.0.11.0'?/const confirmed = await confirmDeleteDialog\(wanted, correlation, context, deleteControls\[0\]/:/const confirmed = await confirmDeleteDialog\(wanted(?:, correlation)?\)/);
 if (require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version)) {
   assert.ok(require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version));
