@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): seal W8 counter-independent Renewal candidate'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): reconcile W8 successor metadata and targeted-delete witness'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,11 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-250
-          test "$(git rev-parse HEAD^)" = 2f058666e9b5d5ffcb6bca7e2f9a9b235d48faca
+          test "$(git rev-parse HEAD^)" = 7d2de4d7aceca8494da8e085dbcd6920153ee784
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           test "$(gh api repos/$GITHUB_REPOSITORY/issues/250 --jq '.state')" = open
-          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w8-seal.yml' | sort)"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w8-seal.yml' 'tests/current-patch-policy.cjs' 'tests/v1177-performance4-phase4.cjs' | sort)"
           test "$(python3 scripts/product_version.py)" = 2.0.11.0
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip | cut -d' ' -f1)" = be45b40aea25c5d9793ca483fe93e24597cbde4d2e90cc7160702f5124d2d6a7
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip | cut -d' ' -f1)" = 496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba

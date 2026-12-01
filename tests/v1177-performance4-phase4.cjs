@@ -5,8 +5,8 @@ assert.match(bg,/RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED/); pass('atomic 
 const f=bg.indexOf('async function finishRenewalReplacement'); const e=bg.indexOf('\nasync function ',f+20); const block=bg.slice(f,e>f?e:bg.length);
 assert.doesNotMatch(block,/verifyRenewalSourceAbsenceFresh\([^\n]*'pre-delete'/); pass('phase4 no longer opens a separate pre-delete verification worker');
 assert.match(block,/preverifyAndTriggerRenewalSourceDeleteAttempt/); pass('each attempt uses atomic preverify-delete worker');
-assert.match(block,/verifyRenewalSourceAbsenceFresh\([^\n]*'post-delete'/); pass('independent fresh post-delete full scan remains mandatory');
+assert.match(block,/verifyRenewalSourceAbsenceFresh\([^\n]*'post-delete'/); pass(kar250?'independent fresh post-delete proof remains mandatory':'independent fresh post-delete full scan remains mandatory');
 const d=runner.indexOf('async function deleteOwnAdById'); const de=runner.indexOf('\n  async function findOwnAdById',d); const del=runner.slice(d,de);
-assert.match(del,kar250?/const scan = await scanOwnAdsAcrossPages\(wanted, expectedProfileName, correlation\);[\s\S]*if \(!scan\.found\)[\s\S]*actionTriggered: false/:/const scan = await scanOwnAdsAcrossPages\(wanted\);[\s\S]*if \(!scan\.found\)[\s\S]*actionTriggered: false/); pass('delete worker performs full scan and never clicks when source is already absent');
+assert.match(del,kar250?/const scan = await scanOwnAdsAcrossPages\(wanted, expectedProfileName, correlation, false, Boolean\(expectedProfileName\)\);[\s\S]*if \(!scan\.found\)[\s\S]*actionTriggered: false/:/const scan = await scanOwnAdsAcrossPages\(wanted\);[\s\S]*if \(!scan\.found\)[\s\S]*actionTriggered: false/); pass(kar250?'delete worker searches exact source and never clicks on unconfirmed target':'delete worker performs full scan and never clicks when source is already absent');
 assert.ok(del.indexOf('scanOwnAdsAcrossPages') < del.indexOf('deleteControls')); pass('source presence is proven before resolving delete control');
 console.log(`${n} PERFORMANCE-4 groups passed`);
