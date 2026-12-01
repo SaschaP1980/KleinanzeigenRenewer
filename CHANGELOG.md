@@ -4,6 +4,12 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.1 — KAR-250 W8 identity-only HOTFIX (Work source)
+
+- Give the already source-validated W8 implementation its own visible four-component Chrome version. Retain the exact 2.0.11.0 W8 archive and provenance; npm version remains 2.0.11 and package-lock is unchanged.
+- No JavaScript, extension identity, permission or workflow-behavior change from sealed W8. The direct accepted main basis remains 2.0.10.0; the exact immediate unmerged W8 source/package basis is recorded separately in `kar250Hotfix`.
+- New exact version/package validation and native acceptance pending; no release or timing gain claimed.
+
 ## v2.0.11.0 — KAR-250 Phase 3/4 readiness and worker handover (Work source)
 
 - Require coherent account, page, count, unique IDs and complete pagination before interpreting an absent source; distinguish incomplete and explicitly stable empty rosters. Reuse shared event-driven readiness with bounded polling fallback.

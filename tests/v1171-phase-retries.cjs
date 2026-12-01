@@ -54,7 +54,7 @@ assert.match(safe, /requirePublicAvailability:\s*false/);
 assert.match(safe, /publicAvailabilityPending/);
 assert.match(safe, /semantic mismatch is authoritative evidence/i); pass('safe mode keeps bounded technical retries while public readiness is decoupled from the authoritative edit comparison');
 
-const kar250=require('../manifest.json').version==='2.0.11.0';
+const kar250=['2.0.11.0','2.0.11.1'].includes(require('../manifest.json').version);
 const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
 function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
 const fastStart = background.indexOf('async function runFastRenewalVerification');

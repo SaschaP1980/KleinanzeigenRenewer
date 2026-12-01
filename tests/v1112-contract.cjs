@@ -73,7 +73,7 @@ assert.match(resolver, /probeFreshRenewalPublicUrl\(directIdUrl, newAdId, 'id-di
 assert.match(resolver, /findRenewalAdInMyAdsFresh\(newAdId, expectedProfileName, correlation\)/);
 pass('phase 3 uses target-bound fresh tabs for canonical, id-direct and My Ads verification instead of recycling a worker');
 
-const kar250=require('../manifest.json').version==='2.0.11.0';
+const kar250=['2.0.11.0','2.0.11.1'].includes(require('../manifest.json').version);
 const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
 function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
 const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');

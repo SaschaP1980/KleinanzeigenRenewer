@@ -1,5 +1,5 @@
 {
-  "version": "2.0.11.0",
+  "version": "2.0.11.1",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-250 controlled worker handover and event-driven roster/dialog readiness",
   "goldBaseline": "1.21.15",
@@ -64,7 +64,7 @@
     "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending.",
     "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established."
   ],
-  "packageVersion": "2.0.11.0",
+  "packageVersion": "2.0.11.1",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -624,5 +624,19 @@
     "sourceCommit": "02edf0a5993d435dc5e9379ca994f47c458b58e7",
     "archiveSha256": "496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba",
     "implementationCommit": "8aa6a0e6035532d322e1e5ff2e2340c211315bc0"
+  },
+  "kar250Hotfix": {
+    "issue": 250,
+    "version": "2.0.11.1",
+    "directBasis": "2.0.11.0",
+    "sourceCommit": "22afdd5ebff70777e1d5a1500354bad15262389e",
+    "archiveSha256": "4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "84d56f07150fa6f37f3cb199aec6f537883f2812",
+        "after": "a798b4fb4839a76e7b08cc99e71712d8a42bd2be"
+      }
+    ]
   }
 }
