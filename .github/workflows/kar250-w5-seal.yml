@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): preserve exact CP38 historical assertion lineage'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): reconcile source budget and collect remaining RED evidence'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,11 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-250
-          test "$(git rev-parse HEAD^)" = a6dd9fbbab614ecd3653f1627abaacf74d8e1e24
+          test "$(git rev-parse HEAD^)" = 225a2346232e660a3e16b5368aa365b37085154c
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           test "$(gh api repos/$GITHUB_REPOSITORY/issues/250 --jq '.state')" = open
-          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w5-seal.yml' 'tests/kar210-test-disposition-contract.cjs' | sort)"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w5-seal.yml' 'tests/kar210-kar175-budget-schema-baseline.cjs' | sort)"
           test "$(python3 scripts/product_version.py)" = 2.0.11.0
           test ! -e release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip | cut -d' ' -f1)" = 496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba
@@ -58,7 +58,30 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          /usr/bin/time -p bash scripts/coverage-gate.sh
+          if ! /usr/bin/time -p bash scripts/coverage-gate.sh; then
+            echo "MANDATORY_GATE_RED — diagnostic-only execution; no seal or push"
+            python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          commands=json.loads(Path('package.json').read_text())['scripts']['test'].split(' && ')
+          env=dict(os.environ, NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs', NODE_V8_COVERAGE=str(Path('coverage/raw').resolve()))
+          for index, command in enumerate(commands):
+              if index == 0:
+                  command=command.split('; ',1)[-1]
+              if not command.startswith('node '):
+                  print('DIAG_NOT_RUN',index,command,flush=True)
+                  continue
+              try:
+                  result=subprocess.run(command,shell=True,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,timeout=120)
+                  if result.returncode:
+                      print('DIAG_RED',index,command,flush=True)
+                      print(result.stdout[-7500:],flush=True)
+              except subprocess.TimeoutExpired:
+                  print('DIAG_TIMEOUT',index,command,flush=True)
+          print('DIAG_DONE — mandatory gate still RED',flush=True)
+          PY
+            exit 1
+          fi
           python3 tests/kar210-baseline-restore.py
           node tests/kar250-successor-contract.cjs
           cat coverage/coverage-summary.json
