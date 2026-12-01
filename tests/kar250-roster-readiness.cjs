@@ -154,6 +154,8 @@ async function run(load, URLClass=URL) {
   for(const [name,opts] of [
     ['wrong account',{wrongAccount:true}],['wrong context ID',{wrongContext:true}],['wrong visible ID',{wrongBox:true}],['wrong URL',{wrongUrl:true}],['hidden deleted label',{hiddenDeleted:true}],['contradictory edit control',{conflict:true}],['expired',{astro:true,expired:true}],['pending',{astro:true,pending:true}],['reserved',{reserved:true}],['preview',{astro:true,preview:true}],['platform stop',{restricted:true}],['loading',{loading:true}],['duplicate ID box',{duplicate:true}],['missing Astro flags',{astro:true,missingFlags:true}]
   ])await scenario('W7 detail parser rejects '+name,()=>{const r=detailFixture({deleted:true,...opts});check(r.status==='unknown'&&r.evidence==='detail-inconclusive','unsafe proof '+JSON.stringify(r));});
+  await scenario('W7 stale counter on earlier page does not hide exact ID on later page',async()=>{const f=make({pages:[['100'],['200']],online:1});const r=await f.drive(f.ops.findOwnAdById('200',{}, {expectedProfileName:'Owner'}));check(r.found===true&&r.page===2&&f.clicks()===1&&f.elapsed()===0,'later-page exact target blocked');clean(f);});
+  await scenario('W7 earlier inconclusive roster page never authorizes absence',async()=>{const f=make({pages:[['100'],['200']],online:1,countAfterPage:2});let r;try{r=await f.drive(f.ops.verifyOwnAdAbsentById('999',{}, {expectedProfileName:'Owner'}));}catch{}check(r?.verified!==true,'incomplete roster accepted');clean(f);});
   return results;
 }
 module.exports=Object.assign(run,{createFixture});
