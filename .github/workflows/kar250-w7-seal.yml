@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): W7 reseal with historical source-present diagnostic retained'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): reconcile eight W7 validation failures and reseal'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,11 +26,11 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-250
-          test "$(git rev-parse HEAD^)" = b8fe5d777b8f63c98ee936766f86cd2dfcd5dbe9
+          test "$(git rev-parse HEAD^)" = 79f4b84dab999976f034548271fa29f224100027
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
           test "$(gh api repos/$GITHUB_REPOSITORY/issues/250 --jq '.state')" = open
-          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' '.github/workflows/kar250-w7-seal.yml' 'docs/maintenance/KAR250_SUCCESSOR_SCOPE.json' 'tests/current-patch-policy.cjs' 'release/release-spec.json' | sort)"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD | sort)" = "$(printf '%s\n' 'docs/maintenance/KAR250_SUCCESSOR_SCOPE.json' 'tests/current-patch-policy.cjs' 'tests/v185-contract.cjs' 'tests/v1810-contract.cjs' 'tests/kar210-baseline-restore.py' '.github/workflows/kar250-w7-seal.yml' | sort)"
           test "$(python3 scripts/product_version.py)" = 2.0.11.0
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.11.0.zip | cut -d' ' -f1)" = f1479bf840ad146d4870d740ae60f2cb4a4b931aa1cfe7b2697d136d4acfc260
           test "$(sha256sum release/kleinanzeigen-renewal-chrome-v2.0.10.0.zip | cut -d' ' -f1)" = 496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba

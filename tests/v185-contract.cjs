@@ -38,7 +38,7 @@ assert.match(runner, /async function scanOwnAdsAcrossPages/);
 assert.match(runner, /MAX_PHASE4_PAGES = 100/);
 assert.match(runner, /nextPageButton\(\)/);
 assert.match(runner, /waitForPageChange/);
-if(require('../manifest.json').version==='2.0.11.0'){const readiness=fs.readFileSync(require('node:path').resolve(__dirname,'../src/shared/my-ads-readiness.js'),'utf8');assert.match(readiness,/ids\.some\(id => priorSet\.has\(id\)\)/);assert.match(readiness,/roster-ids-inconsistent/);assert.match(runner,/rosterScan: \{ expectedPage: page, priorIds: \[\.\.\.ids\] \}/);assert.match(runner,/ids\.size !== onlineCount/);}else assert.match(runner, /Seitennavigation in „Meine Anzeigen“ wiederholt sich/);
+if(require('../manifest.json').version==='2.0.11.0'){const readiness=fs.readFileSync(require('node:path').resolve(__dirname,'../src/shared/my-ads-readiness.js'),'utf8');assert.match(readiness,/ids\.some\(id => priorSet\.has\(id\)\)/);assert.match(readiness,/roster-ids-inconsistent/);assert.match(runner,/rosterScan: \{ expectedPage: page, priorIds: \[\.\.\.ids\], \.\.\.\(wanted \? \{ targetAdId: wanted \} : \{\}\), \.\.\.\(allowExactStatusFallback \? \{ allowExactStatusFallback: true \} : \{\}\) \}/);assert.match(runner,/if \(inconclusiveSearchPage\) throw new Error/);assert.match(runner,/readinessEvidence === 'exact-target-card-present'/);assert.match(runner,/listing\.root\.getAttribute\?\.\('data-adid'\) !== wanted/);assert.match(runner,/ids\.size !== onlineCount/);}else assert.match(runner, /Seitennavigation in „Meine Anzeigen“ wiederholt sich/);
 pass('source search traverses pagination with loop and page-count guards');
 
 assert.match(runner, /VERIFY_OWN_AD_ABSENT_BY_ID/);
