@@ -11,7 +11,7 @@
       const { normalizeRenewalMode, isNonRetryableRenewalSafetyError, renewalMaxPhaseAttempts, renewalPhaseRetryDelayMs, renewalAttemptState, normalizeProfileName, renewalAttemptDetails, renewalPhaseAttemptAvailable } = policyPort;
       const { renewalInsertionMeta, renewalPublicSnapshot } = validationPort;
       const { persistRenewalSession, scheduleAutomaticRenewalReplacement, sendRenewalFeedback } = flowPort;
-      const { TAB_LOAD_TIMEOUT_RENEWAL_MS, RENEWAL_MODE_FAST, MY_ADS_PROJECTS_URL } = configPort;
+      const { TAB_LOAD_TIMEOUT_RENEWAL_MS, RENEWAL_MODE_FAST, MY_ADS_PROJECTS_URL, enableFastWorkerHandover = false } = configPort;
       const { delay, captureEmergencyResetGeneration, assertEmergencyResetGeneration } = miscPort;
       for (const [name, fn] of Object.entries({ readRenewalSessions, broadcastInventoryChanged, putInventoryRecordOnly, getInventory, ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete, logDiagnostic, sessionCorrelationContext, logRenewalPhaseAttemptFailed, correlationContext, logRenewalPhaseAttemptStarted, normalizeRenewalMode, isNonRetryableRenewalSafetyError, renewalMaxPhaseAttempts, renewalPhaseRetryDelayMs, renewalAttemptState, normalizeProfileName, renewalAttemptDetails, renewalPhaseAttemptAvailable, renewalInsertionMeta, renewalPublicSnapshot, persistRenewalSession, scheduleAutomaticRenewalReplacement, sendRenewalFeedback, delay })) {
         if (typeof fn !== 'function') throw new Error('renewal-verification-flow dependency ' + name + ' is required');
@@ -30,8 +30,11 @@
       }
 
       async function runFastRenewalVerificationOnce(renewalId) {
-        const handoverEnabled = typeof createFastPresenceHandover === 'function' && typeof captureEmergencyResetGeneration === 'function' && typeof assertEmergencyResetGeneration === 'function';
-        const resetGeneration = handoverEnabled ? captureEmergencyResetGeneration() : null;
+        // R1 functional reference: production does not opt into handover. Keep the
+        // emergency-reset authority independent of the worker topology.
+        const resetGuardEnabled = typeof captureEmergencyResetGeneration === 'function' && typeof assertEmergencyResetGeneration === 'function';
+        const handoverEnabled = enableFastWorkerHandover === true && resetGuardEnabled && typeof createFastPresenceHandover === 'function';
+        const resetGeneration = resetGuardEnabled ? captureEmergencyResetGeneration() : null;
         const sessions = await readRenewalSessions();
         const session = sessions[renewalId];
         if (!session) throw new Error('Renewal-Sitzung wurde nicht gefunden.');
@@ -118,7 +121,7 @@
             const candidate = await getInventory(session.skeletonInventoryId);
             if (!candidate) throw new Error('Fast-Mode-Renewal-Kandidat wurde lokal nicht gefunden.');
       
-            if (handoverEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-verification-persist');
+            if (resetGuardEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-verification-persist');
             session.newPublicUrl = /^https:\/\/(www\.)?kleinanzeigen\.de\/s-anzeige\//i.test(String(presence.publicUrl || '')) ? String(presence.publicUrl) : (session.newPublicUrl || '');
             session.lastOwnAdsPresence = true;
             session.lastOwnAdsPage = presence.page ?? null;
@@ -162,7 +165,7 @@
             candidate.listingMeta = fastListingMeta;
             candidate.insertionMeta = renewalInsertionMeta(session);
             candidate.renewal = { ...(candidate.renewal || {}), ...renewalPublicSnapshot(session), updatedAt: new Date().toISOString() };
-            if (handoverEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-candidate-persist');
+            if (resetGuardEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-candidate-persist');
             await putInventoryRecordOnly(candidate);
             broadcastInventoryChanged('renewal-verified', { inventoryId: candidate.inventoryId, renewalId, status: session.status, newAdId, renewalMode: RENEWAL_MODE_FAST });
       
@@ -185,7 +188,7 @@
             }, { module: 'background', operation: 'renewal-fast-verify', context: sessionCorrelationContext(session, { renewalId, adId: newAdId, workerTabId }) }).catch(() => {});
       
             if (session.autoReplacementAllowed) {
-              if (handoverEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-replacement');
+              if (resetGuardEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-replacement');
               const handover = canOffer && presence.page === 1 && status.currentPage === 1 && status.documentUrl === MY_ADS_PROJECTS_URL
                 ? createFastPresenceHandover({ session, expectedProfile, workerTabId, phaseAttemptId: attemptState.attemptId,
                     documentIdentity: status.documentIdentity, resetGeneration, expectedUrl: MY_ADS_PROJECTS_URL }) : null;
