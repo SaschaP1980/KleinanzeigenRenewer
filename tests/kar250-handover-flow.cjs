@@ -9,7 +9,7 @@ function moduleFrom(source,g={KRDeps:{register(n,api){g[n]=api;}}}){
 function loadCore(load){const module={exports:{}};new Function('module','require',load('tests/kar250-worker-handover.cjs'))(module,{main:null});return module.exports;}
 async function fixture(load,opts={}){
  const core=loadCore(load),b=core.fixture(load),url=core.URL_MY_ADS;
- const {auto=true,operationId='op',presencePage=1,staleReload=false,missingIdentity=false,wrongBeforeReload=false,wrongAfterReload=false,navigateBeforeClaim=false,resetBeforeClaim=false,platformBeforeClaim=false,outcome='normal',proofs=[true],attempts4=1,failCandidate=false}=opts;
+ const {auto=true,operationId='op',presencePage=1,staleReload=false,missingIdentity=false,wrongBeforeReload=false,wrongAfterReload=false,navigateBeforeClaim=false,resetBeforeClaim=false,platformBeforeClaim=false,lateNavigate=false,lateOwnerChange=false,candidateChangeAfterReload=false,sourceChangeAfterReload=false,resetAfterReload=false,platformAfterReload=false,documentChangeBeforeDelete=false,concurrentFast=false,concurrentPhase4=false,outcome='normal',proofs=[true],attempts4=1,failCandidate=false}=opts;
  const clone=v=>JSON.parse(JSON.stringify(v));
  let row={...b.session,operationId,autoReplacementAllowed:auto,status:'submitted',stage:'publish-submitted',phaseAttempts:{},verifiedAt:null,fastModePresenceVerifiedAt:null};
  const records={old:{inventoryId:'old',adId:'100',profileName:'Owner',profileId:'p'},new:{inventoryId:'new',adId:null,profileName:'Owner',profileId:'p'}};
@@ -24,11 +24,11 @@ async function fixture(load,opts={}){
  function assertResetGeneration(expected){if(expected!==generation)throw safety('reset generation changed','KR_EMERGENCY_RESET_GENERATION_CHANGED');}
  async function assertPlatformAccessAllowed(){if(platform)throw safety('platform stop','KR_PLATFORM_ACCESS_RESTRICTED');}
  const isNonRetryableRenewalSafetyError=e=>/KR_EMERGENCY_RESET_GENERATION_CHANGED|KR_PLATFORM_ACCESS_RESTRICTED|KR_HANDOVER_RETIREMENT_UNCERTAIN/.test(e?.code||'')||/Inventarprofil der Quellanzeige|Kleinanzeigen-Konto wechselte/.test(e?.message||'');
- const logDiagnostic=async(_level,event,details)=>{logs.push({event,details});if(event==='RENEWAL_FAST_MODE_PRESENCE_VERIFIED'&&navigateBeforeClaim)b.tabs.get(phase3Tab).url='https://www.kleinanzeigen.de/';if(event==='RENEWAL_AUTO_REPLACEMENT_STARTED'){if(resetBeforeClaim)generation++;if(platformBeforeClaim)platform=true;}};
+ const logDiagnostic=async(_level,event,details)=>{logs.push({event,details});if(event==='RENEWAL_FAST_MODE_PRESENCE_VERIFIED'&&navigateBeforeClaim)b.tabs.get(phase3Tab).url='https://www.kleinanzeigen.de/';if(event==='RENEWAL_AUTO_REPLACEMENT_STARTED'){if(resetBeforeClaim)generation++;if(platformBeforeClaim)platform=true;}if(event==='RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED'&&b.tabs.has(phase3Tab)){if(lateNavigate)b.tabs.get(phase3Tab).url='https://www.kleinanzeigen.de/';if(lateOwnerChange)await b.registry.register(phase3Tab,{role:'user',kind:'user',managed:false,owner:{ownerType:'user',ownerId:'other'}});}};
  const createManagedWorkerTab=async(o,kind,owner)=>{await assertPlatformAccessAllowed();const t=await b.workers.createManagedWorkerTab(o,kind,owner);docIds.set(t.id,'doc-'+t.id+'-1');if(kind==='renewal-fast-presence')phase3Tab=t.id;return t;};
  const waitForTabComplete=async id=>{if(!b.tabs.has(id))throw Error('missing tab');await assertPlatformAccessAllowed();};
  const ensureContentConnection=async({tabId})=>{if(!b.tabs.has(tabId))throw Error('missing tab');};
- const reloadAutomationTab=async id=>{await assertPlatformAccessAllowed();if(!b.tabs.has(id))throw Error('missing reload tab');reloads++;b.events.push(['reload',id]);if(!staleReload)docIds.set(id,'doc-'+id+'-fresh');};
+ const reloadAutomationTab=async id=>{await assertPlatformAccessAllowed();if(!b.tabs.has(id))throw Error('missing reload tab');reloads++;b.events.push(['reload',id]);if(!staleReload)docIds.set(id,'doc-'+id+'-fresh');if(candidateChangeAfterReload)records.new.adId='999';if(sourceChangeAfterReload)records.old.profileName='Other';if(resetAfterReload){generation++;row={...row,status:'cancelled',stage:'emergency-reset-unverified',emergencyResetAt:'reset'};}if(platformAfterReload){platform=true;row={...row,status:'needs-review',stage:'platform-access-restricted',platformSafetyStopAt:'stop'};}};
  const sendTabRequestWithBootstrap=async(id,m)=>{
    await assertPlatformAccessAllowed();
    const tab=b.tabs.get(id),entry=await b.registry.get(id);if(!tab||!entry?.managed)throw Error('not managed');
@@ -41,7 +41,8 @@ async function fixture(load,opts={}){
    if(m.type==='FIND_OWN_AD_BY_ID'){if(m.adId!=='200'||entry.kind!=='renewal-fast-presence')throw Error('wrong presence request');return {found:true,adId:'200',page:presencePage,pagesScanned:presencePage};}
    if(m.type==='DELETE_OWN_AD_BY_ID'){
      if(m.adId!=='100'||entry.kind!=='renewal-phase4-delete'||!candidateStored||row.status!=='verified'||!row.sourceDeleteVerificationPendingAt)throw Error('missing durable delete admission');
-     if(m.expectedDocumentIdentity&&m.expectedDocumentIdentity!==docIds.get(id))throw Error('wrong document');
+     if(documentChangeBeforeDelete&&m.expectedDocumentIdentity)docIds.set(id,'doc-changed-before-delete');
+     if(m.expectedDocumentIdentity&&m.expectedDocumentIdentity!==docIds.get(id))throw Object.assign(Error('wrong document'),{code:'KR_MY_ADS_DOCUMENT_CHANGED'});
      deleteTab=id;deleteCount++;
      if(outcome==='bfcache')throw Error('The page keeping the extension port is moved into back/forward cache, so the message channel is closed.');
      if(outcome==='timeout'&&deleteCount===1)return {adId:'100',deleted:false,actionTriggered:false,confirmed:false,outcome:'confirmation-not-triggered',reason:'dialog-timeout',page:1,pagesScanned:1};
@@ -69,8 +70,8 @@ async function fixture(load,opts={}){
    diagnosticsPort:common,policyPort:common,validationPort:{renewalInsertionMeta:empty,renewalPublicSnapshot:clone},flowPort:{persistRenewalSession,scheduleAutomaticRenewalReplacement:schedule,sendRenewalFeedback:noop},
    configPort:{TAB_LOAD_TIMEOUT_RENEWAL_MS:100,RENEWAL_MODE_FAST:'fast',MY_ADS_PROJECTS_URL:url},miscPort:{delay:noop,captureEmergencyResetGeneration:()=>generation,assertEmergencyResetGeneration:assertResetGeneration}
  });
- async function run(){try{await fast.runFastRenewalVerification('r');}catch(e){finishError=e;}
-  if(!auto&&!failCandidate)try{await finishRenewalReplacement({renewalId:'r'});}catch{}
+ async function run(){try{if(concurrentFast)await Promise.all([fast.runFastRenewalVerification('r'),fast.runFastRenewalVerification('r')]);else await fast.runFastRenewalVerification('r');}catch(e){finishError=e;}
+  if(!auto&&!failCandidate)try{if(concurrentPhase4)await Promise.allSettled([finishRenewalReplacement({renewalId:'r'}),finishRenewalReplacement({renewalId:'r'})]);else await finishRenewalReplacement({renewalId:'r'});}catch{}
   for(let i=0;i<2000&&inflight.size;i++)await Promise.resolve();
   if(inflight.size)throw Error('fixture scheduler stalled');
   return stats();
@@ -96,6 +97,14 @@ async function run(load){
  await scenario('candidate persistence failure never schedules destructive worker',async()=>{const f=await fixture(load,{failCandidate:true}),s=await f.run();check(s.deleteCount===0&&s.promotions===0&&s.created===1&&s.remaining.join(',')==='99','candidate failure crossed destructive boundary');});
  await scenario('exact timeout retry uses fresh worker, not a second handover',async()=>{const f=await fixture(load,{outcome:'timeout',attempts4:2}),s=await f.run();check(s.deleteCount===2&&s.proofCount===1&&s.promotions===1&&s.created===3&&s.reloads===1,'wrong retry topology '+JSON.stringify([s.created,s.reloads,s.deleteCount,s.proofCount,s.promotions]));check(s.sent.filter(x=>x.type==='DELETE_OWN_AD_BY_ID').map(x=>x.id).join(',')!==s.phase3Tab+','+s.phase3Tab,'reused destructive worker twice');check(s.remaining.join(',')==='99','worker leak');});
  await scenario('unknown dispatch followed by continued presence never repeats DELETE',async()=>{const f=await fixture(load,{outcome:'bfcache',proofs:[false],attempts4:2}),s=await f.run();check(s.deleteCount===1&&s.proofCount===2&&s.promotions===0&&s.created===3&&s.reloads===1,'unsafe unknown outcome topology '+JSON.stringify([s.created,s.reloads,s.deleteCount,s.proofCount,s.promotions]));check(s.row.sourceDeleteVerificationPendingAt&&s.remaining.join(',')==='99','pending marker or cleanup lost');});
+ await scenario('late navigation after reload falls back before dispatch',()=>success({lateNavigate:true},3,1,false));
+ await scenario('late reassignment never closes or deletes through newly user-owned tab',async()=>{const f=await fixture(load,{lateOwnerChange:true}),s=await f.run();check(s.promotions===1&&s.deleteCount===1&&s.proofCount===1&&s.deleteTab!==s.phase3Tab&&s.reloads===1,'wrong late-owner fallback');check(s.remaining.includes(99)&&s.remaining.includes(s.phase3Tab)&&s.remaining.length===2,'user-owned tab closed');});
+ for(const [name,opts] of [['candidate ID changed after reload',{candidateChangeAfterReload:true}],['source account changed after reload',{sourceChangeAfterReload:true}]])await scenario(name+' rejects before destructive dispatch',async()=>{const f=await fixture(load,opts),s=await f.run();check(s.deleteCount===0&&s.promotions===0,'changed durable record authorized DELETE');check(s.remaining.join(',')==='99','worker leak');});
+ await scenario('reset during reload preserves reset tombstone and prevents DELETE',async()=>{const f=await fixture(load,{resetAfterReload:true}),s=await f.run();check(s.deleteCount===0&&s.promotions===0&&s.row.status==='cancelled'&&s.row.emergencyResetAt==='reset','reset tombstone overwritten or unsafe continuation');check(s.remaining.join(',')==='99','worker leak');});
+ await scenario('platform stop during reload preserves stopped state and prevents DELETE',async()=>{const f=await fixture(load,{platformAfterReload:true}),s=await f.run();check(s.deleteCount===0&&s.promotions===0&&s.row.stage==='platform-access-restricted'&&s.row.platformSafetyStopAt==='stop','platform stop overwritten or unsafe continuation');check(s.remaining.join(',')==='99','worker leak');});
+ await scenario('document changes before DELETE delivery: no final action, no replay, durable pending',async()=>{const f=await fixture(load,{documentChangeBeforeDelete:true,proofs:[false],attempts4:2}),s=await f.run();check(s.deleteCount===0&&s.sent.filter(x=>x.type==='DELETE_OWN_AD_BY_ID').length===1&&s.promotions===0&&s.row.sourceDeleteVerificationPendingAt,'document change repeated destructive IPC or lost pending');check(s.remaining.join(',')==='99','worker leak');});
+ await scenario('concurrent Fast verification coalesces to one presence worker and handover',()=>success({concurrentFast:true},2,1,true));
+ await scenario('concurrent Phase4 request permits only one destructive path',()=>success({auto:false,concurrentPhase4:true},3,0,false));
  return results;
 }
 module.exports=Object.assign(run,{fixture});
