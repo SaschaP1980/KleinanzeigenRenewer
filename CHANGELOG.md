@@ -4,6 +4,22 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.1 — KAR-250 W8 identity-only HOTFIX (Work source)
+
+- Give the already source-validated W8 implementation its own visible four-component Chrome version. Retain the exact 2.0.11.0 W8 archive and provenance; npm version remains 2.0.11 and package-lock is unchanged.
+- No JavaScript, extension identity, permission or workflow-behavior change from sealed W8. The direct accepted main basis remains 2.0.10.0; the exact immediate unmerged W8 source/package basis is recorded separately in `kar250Hotfix`.
+- New exact version/package validation and native acceptance pending; no release or timing gain claimed.
+
+## v2.0.11.0 — KAR-250 Phase 3/4 readiness and worker handover (Work source)
+
+- Require coherent account, page, count, unique IDs and complete pagination before interpreting an absent source; distinguish incomplete and explicitly stable empty rosters. Reuse shared event-driven readiness with bounded polling fallback.
+- Recognize an exact unambiguous delete dialog through request-local observation, preserving the 150 ms fallback, absolute deadline, context checks and fresh-worker-only eligible retry.
+- Transfer an eligible immediate automatic Fast presence worker once, only after durable candidate evidence, revalidate ownership and require a fresh reload with changed document identity. Keep separate fresh independent post-delete verification and no uncertain destructive replay.
+- W5 sealed initial Work source and exact PR CI GREEN; W6 native Fast-3 failed at Phase 3 because the global online counter lagged behind actual cards.
+- W7: positively identified live exact-ID cards and bounded subsequent-page searches no longer depend on count convergence. An incomplete roster is never promoted to absence evidence. For an inconclusive post-delete roster, the independent verifier may read the exact source's short detail URL, requiring matching account, main item IDs, fresh tab and explicit deleted state (Legacy visible label/veil or Astro visible label plus typed flags). Active, expired, pending, reserved, ambiguous, wrong-account and wrong-ID responses do not authorize promotion. No replay or extra normal-path worker.
+- W7 focused synthetic tests green; exact sealed source gate GREEN, independent exact-head Work PR approval/browser gate remained pending. The owner subsequently confirmed the repeated failed Fast-3 used the original W5 archive, not W7.
+- W8: eliminate header-based admission, pagination and no-target decisions from account-bound positive Renewal lookup and pre-delete search; bounded missing-target outcome is not proof of absence. Always require fresh exact deleted-status evidence on the independent post-delete verifier, including a matching-count roster-only reply. Inventory and checkout full-roster contracts remain unchanged; KAR-252 separately tracks inventory admission. W8 focused tests GREEN; exact full gates, reseal and native acceptance pending.
+
 ## v2.0.10.0 — KAR-237 ordered image upload optimization (Work source)
 
 - Wake the existing server-created image predicate on relevant DOM mutations, retaining independent 250 ms polling and the 90-second deadline. Stop on ambiguous confirmation rather than dispatching a later image.

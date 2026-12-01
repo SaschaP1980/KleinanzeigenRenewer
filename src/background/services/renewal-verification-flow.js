@@ -6,18 +6,32 @@
     create({ sessionPort = {}, inventoryPort = {}, tabPort = {}, diagnosticsPort = {}, policyPort = {}, validationPort = {}, flowPort = {}, configPort = {}, miscPort = {} } = {}) {
       const { readRenewalSessions } = sessionPort;
       const { broadcastInventoryChanged, putInventoryRecordOnly, getInventory } = inventoryPort;
-      const { ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete } = tabPort;
+      const { ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete, createFastPresenceHandover } = tabPort;
       const { logDiagnostic, sessionCorrelationContext, logRenewalPhaseAttemptFailed, correlationContext, logRenewalPhaseAttemptStarted } = diagnosticsPort;
       const { normalizeRenewalMode, isNonRetryableRenewalSafetyError, renewalMaxPhaseAttempts, renewalPhaseRetryDelayMs, renewalAttemptState, normalizeProfileName, renewalAttemptDetails, renewalPhaseAttemptAvailable } = policyPort;
       const { renewalInsertionMeta, renewalPublicSnapshot } = validationPort;
       const { persistRenewalSession, scheduleAutomaticRenewalReplacement, sendRenewalFeedback } = flowPort;
       const { TAB_LOAD_TIMEOUT_RENEWAL_MS, RENEWAL_MODE_FAST, MY_ADS_PROJECTS_URL } = configPort;
-      const { delay } = miscPort;
+      const { delay, captureEmergencyResetGeneration, assertEmergencyResetGeneration } = miscPort;
       for (const [name, fn] of Object.entries({ readRenewalSessions, broadcastInventoryChanged, putInventoryRecordOnly, getInventory, ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete, logDiagnostic, sessionCorrelationContext, logRenewalPhaseAttemptFailed, correlationContext, logRenewalPhaseAttemptStarted, normalizeRenewalMode, isNonRetryableRenewalSafetyError, renewalMaxPhaseAttempts, renewalPhaseRetryDelayMs, renewalAttemptState, normalizeProfileName, renewalAttemptDetails, renewalPhaseAttemptAvailable, renewalInsertionMeta, renewalPublicSnapshot, persistRenewalSession, scheduleAutomaticRenewalReplacement, sendRenewalFeedback, delay })) {
         if (typeof fn !== 'function') throw new Error('renewal-verification-flow dependency ' + name + ' is required');
       }
 
+      // One local verification owner per renewal; a concurrent caller joins
+      // the active result instead of closing its persisted workerTabId.
+      const fastVerificationInFlight = new Map();
       async function runFastRenewalVerification(renewalId) {
+        const key = String(renewalId || '');
+        if (fastVerificationInFlight.has(key)) return fastVerificationInFlight.get(key);
+        const running = Promise.resolve().then(() => runFastRenewalVerificationOnce(renewalId));
+        fastVerificationInFlight.set(key, running);
+        try { return await running; }
+        finally { if (fastVerificationInFlight.get(key) === running) fastVerificationInFlight.delete(key); }
+      }
+
+      async function runFastRenewalVerificationOnce(renewalId) {
+        const handoverEnabled = typeof createFastPresenceHandover === 'function' && typeof captureEmergencyResetGeneration === 'function' && typeof assertEmergencyResetGeneration === 'function';
+        const resetGeneration = handoverEnabled ? captureEmergencyResetGeneration() : null;
         const sessions = await readRenewalSessions();
         const session = sessions[renewalId];
         if (!session) throw new Error('Renewal-Sitzung wurde nicht gefunden.');
@@ -63,9 +77,14 @@
           });
       
           let workerTabId = null;
+          let expectedWorkerOwner = null;
           try {
             const windowId = await normalBrowserWindowId();
-            const worker = await createManagedWorkerTab({ ...(windowId ? { windowId } : {}), url: MY_ADS_PROJECTS_URL, active: false }, 'renewal-fast-presence', { ...correlationContext(session), ownerType: 'renewal', ownerId: renewalId, adId: newAdId, phaseAttemptId: attemptState.attemptId });
+            const canOffer = handoverEnabled && session.autoReplacementAllowed === true && typeof session.operationId === 'string' && Boolean(session.operationId) && Boolean(attemptState.attemptId);
+            const workerOwner = { ...correlationContext(session), ownerType: 'renewal', ownerId: renewalId, adId: newAdId, phaseAttemptId: attemptState.attemptId,
+              ...(canOffer ? { renewalId, operationId: session.operationId, handoverId: attemptState.attemptId } : {}) };
+            if (canOffer) expectedWorkerOwner = { kind: 'renewal-fast-presence', owner: workerOwner };
+            const worker = await createManagedWorkerTab({ ...(windowId ? { windowId } : {}), url: MY_ADS_PROJECTS_URL, active: false }, 'renewal-fast-presence', workerOwner);
             if (!worker?.id) throw new Error('Fast-Mode-Prüfworker konnte nicht geöffnet werden.');
             workerTabId = worker.id;
             session.workerTabId = workerTabId;
@@ -74,7 +93,7 @@
       
             await waitForTabComplete(workerTabId, { timeoutMs: TAB_LOAD_TIMEOUT_RENEWAL_MS, purpose: 'renewal-fast-presence', label: 'Fast-Mode-„Meine Anzeigen“-Worker', operation: 'renewal-fast-verify', context: sessionCorrelationContext(session, { renewalId, adId: newAdId, workerTabId, phaseAttempt: attemptState.attempt, phaseAttemptId: attemptState.attemptId }) });
             await ensureContentConnection({ tabId: workerTabId });
-            const status = await sendTabRequestWithBootstrap(workerTabId, { type: 'MY_ADS_STATUS' });
+            const status = await sendTabRequestWithBootstrap(workerTabId, { type: 'MY_ADS_STATUS', ...(canOffer ? { includeDocumentIdentity: true } : {}) });
             const actualProfile = normalizeProfileName(status?.profileName || '');
             if (!status?.isMyAdsPage || !status?.isProjectsTab) throw new Error('Fast-Mode-Prüfung befindet sich nicht eindeutig in „Meine Anzeigen“ / PROJECTS.');
             if (!actualProfile) throw new Error('Das Kleinanzeigen-Konto konnte während der Schnellprüfung nicht eindeutig erkannt werden.');
@@ -82,7 +101,7 @@
               throw new Error('Das aktuell angemeldete Kleinanzeigen-Konto entspricht nicht dem Inventarprofil der Quellanzeige.');
             }
       
-            const presence = await sendTabRequestWithBootstrap(workerTabId, { type: 'FIND_OWN_AD_BY_ID', adId: newAdId, correlation: correlationContext(session) });
+            const presence = await sendTabRequestWithBootstrap(workerTabId, { type: 'FIND_OWN_AD_BY_ID', adId: newAdId, expectedProfileName: expectedProfile, correlation: correlationContext(session) });
             await logDiagnostic(presence?.found ? 'info' : 'warning', 'RENEWAL_FAST_MODE_PRESENCE_ATTEMPT', {
               renewalId,
               sourceAdId: session.sourceAdId,
@@ -99,6 +118,7 @@
             const candidate = await getInventory(session.skeletonInventoryId);
             if (!candidate) throw new Error('Fast-Mode-Renewal-Kandidat wurde lokal nicht gefunden.');
       
+            if (handoverEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-verification-persist');
             session.newPublicUrl = /^https:\/\/(www\.)?kleinanzeigen\.de\/s-anzeige\//i.test(String(presence.publicUrl || '')) ? String(presence.publicUrl) : (session.newPublicUrl || '');
             session.lastOwnAdsPresence = true;
             session.lastOwnAdsPage = presence.page ?? null;
@@ -142,6 +162,7 @@
             candidate.listingMeta = fastListingMeta;
             candidate.insertionMeta = renewalInsertionMeta(session);
             candidate.renewal = { ...(candidate.renewal || {}), ...renewalPublicSnapshot(session), updatedAt: new Date().toISOString() };
+            if (handoverEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-candidate-persist');
             await putInventoryRecordOnly(candidate);
             broadcastInventoryChanged('renewal-verified', { inventoryId: candidate.inventoryId, renewalId, status: session.status, newAdId, renewalMode: RENEWAL_MODE_FAST });
       
@@ -163,9 +184,20 @@
               attemptId: attemptState.attemptId
             }, { module: 'background', operation: 'renewal-fast-verify', context: sessionCorrelationContext(session, { renewalId, adId: newAdId, workerTabId }) }).catch(() => {});
       
-            if (session.autoReplacementAllowed) scheduleAutomaticRenewalReplacement(renewalId, 'fast-mode-presence-verified');
+            if (session.autoReplacementAllowed) {
+              if (handoverEnabled) assertEmergencyResetGeneration(resetGeneration, 'renewal-fast-before-replacement');
+              const handover = canOffer && presence.page === 1 && status.currentPage === 1 && status.documentUrl === MY_ADS_PROJECTS_URL
+                ? createFastPresenceHandover({ session, expectedProfile, workerTabId, phaseAttemptId: attemptState.attemptId,
+                    documentIdentity: status.documentIdentity, resetGeneration, expectedUrl: MY_ADS_PROJECTS_URL }) : null;
+              if (handover) {
+                // The scheduler accepts ownership synchronously. Its finally owns
+                // retirement even if Phase 4 never claims or dispatches the worker.
+                if (scheduleAutomaticRenewalReplacement(renewalId, 'fast-mode-presence-verified', handover) === true) workerTabId = null;
+              } else scheduleAutomaticRenewalReplacement(renewalId, 'fast-mode-presence-verified');
+            }
             return renewalPublicSnapshot(session);
           } catch (error) {
+            if (error?.code === 'KR_EMERGENCY_RESET_GENERATION_CHANGED') throw error;
             lastError = error;
             session.workerTabId = null;
             await logRenewalPhaseAttemptFailed(session, 3, 'RENEWAL_FAST_MODE_PRESENCE_ATTEMPT_FAILED', 'renewal-fast-verify', error, {
@@ -174,7 +206,7 @@
             });
             if (isNonRetryableRenewalSafetyError(error) || !renewalPhaseAttemptAvailable(session, 3)) break;
           } finally {
-            if (workerTabId) await closeManagedWorkerTab(workerTabId).catch(() => {});
+            if (workerTabId) await (expectedWorkerOwner ? closeManagedWorkerTab(workerTabId, expectedWorkerOwner) : closeManagedWorkerTab(workerTabId)).catch(() => {});
           }
         }
       

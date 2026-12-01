@@ -149,13 +149,13 @@
       const verificationFlow = VerificationFlow.create({
         sessionPort: { readRenewalSessions },
         inventoryPort: { broadcastInventoryChanged, putInventoryRecordOnly, getInventory },
-        tabPort: { ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete },
+        tabPort: { ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete, createFastPresenceHandover: options.createFastPresenceHandover },
         diagnosticsPort: { logDiagnostic, sessionCorrelationContext, logRenewalPhaseAttemptFailed, correlationContext, logRenewalPhaseAttemptStarted },
         policyPort: { normalizeRenewalMode, isNonRetryableRenewalSafetyError, renewalMaxPhaseAttempts, renewalPhaseRetryDelayMs, renewalAttemptState, normalizeProfileName, renewalAttemptDetails, renewalPhaseAttemptAvailable },
         validationPort: { renewalInsertionMeta, renewalPublicSnapshot },
         flowPort: { persistRenewalSession, scheduleAutomaticRenewalReplacement, sendRenewalFeedback },
         configPort: { TAB_LOAD_TIMEOUT_RENEWAL_MS, RENEWAL_MODE_FAST, MY_ADS_PROJECTS_URL },
-        miscPort: { delay }
+        miscPort: { delay, captureEmergencyResetGeneration: options.captureEmergencyResetGeneration, assertEmergencyResetGeneration: options.assertEmergencyResetGeneration }
       });
       const reinventoryFlow = ReinventoryFlow.create({
         sessionPort: { readRenewalSessions },
@@ -277,20 +277,22 @@ async function persistRenewalSession(session) {
   return session;
 }
 
-function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-match') {
+function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-match', handover = null) {
   const id = String(renewalId || '');
-  if (!id || automaticReplacementInFlight.has(id)) return false;
+  if (!id || automaticReplacementInFlight.has(id) || (handover && trigger !== 'fast-mode-presence-verified')) return false;
   automaticReplacementInFlight.add(id);
   void (async () => {
     const sessions = await readRenewalSessions().catch(() => ({}));
     const current = sessions[id] || { renewalId: id };
     if (legacyOutcomeBlocked(current)) return;
     await logDiagnostic('info', 'RENEWAL_AUTO_REPLACEMENT_STARTED', { renewalId: id, trigger }, { module: 'background', operation: 'renewal-auto-phase-4', context: sessionCorrelationContext(current, { renewalId: id }) }).catch(() => {});
-    await finishRenewalReplacement({ renewalId: id, automatic: true });
+    if (handover) await finishRenewalReplacement({ renewalId: id, automatic: true }, handover);
+    else await finishRenewalReplacement({ renewalId: id, automatic: true });
   })().catch(async error => {
     const sessions = await readRenewalSessions().catch(() => ({}));
     const latest = sessions[id];
-    if (latest && !legacyOutcomeBlocked(latest)) {
+    const handoverSafetyStop = error?.code === 'KR_RENEWAL_REPLACEMENT_IN_FLIGHT' || (handover && (['KR_EMERGENCY_RESET_GENERATION_CHANGED', 'KR_PLATFORM_ACCESS_RESTRICTED', 'KR_HANDOVER_ORIGIN_CHANGED'].includes(error?.code) || latest?.emergencyResetAt || latest?.platformSafetyStopAt || latest?.status === 'cancelled'));
+    if (latest && !legacyOutcomeBlocked(latest) && !handoverSafetyStop) {
       latest.status = 'verified';
       latest.stage = 'replacement-ready';
       latest.lastError = String(error.message || error).slice(0, 800);
@@ -299,7 +301,11 @@ function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-
       await sendRenewalFeedback(latest, 'Austausch konnte nicht abgeschlossen werden', 'Die neue Anzeige bleibt geprüft. Die bisherige Anzeige wird nicht ungeprüft entfernt; der Austausch kann im Inventar erneut abgeschlossen werden.', ['Der Austausch wurde aus Sicherheitsgründen angehalten. Weitere Einzelheiten stehen in den Diagnosedaten.']).catch(() => {});
     }
     await logDiagnostic('error', 'RENEWAL_AUTO_REPLACEMENT_FAILED', { renewalId: id, trigger, message: String(error.message || error).slice(0, 800) }, { module: 'background', operation: 'renewal-auto-phase-4', context: sessionCorrelationContext(latest || { renewalId: id }, { renewalId: id }) }).catch(() => {});
-  }).finally(() => automaticReplacementInFlight.delete(id));
+  }).finally(async () => {
+    try { if (handover) await handover.close(); }
+    catch (error) { await logDiagnostic('warning', 'RENEWAL_FAST_HANDOVER_RETIREMENT_FAILED', { reason: 'cleanup-unconfirmed' }, { module: 'background', operation: 'renewal-auto-phase-4', context: { renewalId: id } }).catch(() => {}); }
+    finally { automaticReplacementInFlight.delete(id); }
+  });
   return true;
 }
 

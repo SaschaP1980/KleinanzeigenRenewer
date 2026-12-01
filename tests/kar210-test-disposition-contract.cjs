@@ -58,7 +58,14 @@ const original113=readOriginal('tests/kar113-renewal-detached-admission.cjs');
 for(const prefix of ['ok(controller.includes("const required','ok(bg.includes("renewalWorkflowController =']){const line=original113.split('\n').find(l=>l.startsWith(prefix));assert.ok(line&&cp36Witness.includes(line),'exact KAR113 product source check retained');}
 const cp38Witness=readOriginal('tests/kar210-cp38-ingress-product-witness.cjs');
 const ingress=readOriginal('tests/kar99-p6-ingress-closure.cjs');
-for(const [start,end] of [['const ownDelete =','const verify ='],['const verify =','const archiveConfirm ='],['const contentDir =','// Execute the actual']])assert.ok(cp38Witness.includes(ingress.slice(ingress.indexOf(start),ingress.indexOf(end))),'original ingress source assertions retained');
+// Preserve exact historical assertions modulo the explicitly reviewed W5 click ownership relocation.
+let cp38Historical=cp38Witness;
+if(['2.0.11.0','2.0.11.1'].includes(JSON.parse(read('manifest.json')).version)){
+  const successor="   && (['2.0.11.0','2.0.11.1'].includes(require('../manifest.json').version)\n     ? ownDeleteFn.includes('confirmDeleteDialog(wanted, correlation, context, deleteControls[0]')\n       && ownDeleteFn.includes(\"cardAdId && cardAdId !== wanted\")\n       && ownDeleteFn.includes('document.documentElement?.contains(listing.root)')\n       && section(ownDelete, 'function confirmDeleteDialog(', 'async function scanOwnAdsAcrossPages(').includes('opener.click()')\n       && section(ownDelete, 'function confirmDeleteDialog(', 'async function scanOwnAdsAcrossPages(').includes('context.listingRoot.contains(opener)')\n     : ownDeleteFn.includes('deleteControls[0].click()')),";
+  assert.equal(cp38Witness.split(successor).length,2,'exact KAR250 bound-click witness required');
+  cp38Historical=cp38Witness.replace(successor,"   && ownDeleteFn.includes('deleteControls[0].click()'),");
+}
+for(const [start,end] of [['const ownDelete =','const verify ='],['const verify =','const archiveConfirm ='],['const contentDir =','// Execute the actual']])assert.ok(cp38Historical.includes(ingress.slice(ingress.indexOf(start),ingress.indexOf(end))),'original ingress source assertions retained');
 const owners=readOriginal('tests/kar99-additional-owner-producers.cjs');
 assert.ok(cp38Witness.includes(owners.slice(owners.indexOf("  const vm=require('node:vm');",owners.indexOf('// E3B:')),owners.indexOf('  const hints=ids=>'))),'exact PAGE_STATUS product fixture retained');
 const invocation=spawnSync(process.execPath,[path.join(root,'tests/kar210-test-disposition.cjs'),data.entries[0].test],{cwd:root,encoding:'utf8'});

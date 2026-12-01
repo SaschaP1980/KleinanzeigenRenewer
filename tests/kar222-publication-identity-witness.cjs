@@ -113,10 +113,10 @@ function contentIdentityFixture({switchOnScan=false,found=true,profile='Owner'}=
  let live=profile,clicks=0,reads=0;
  const stop=new Error('fixture stops at first click; no remote action');
  const button={textContent:'Löschen',tagName:'BUTTON',querySelector:()=>null,click(){clicks++;throw stop;}};
- const listing={adId:'100',root:{getAttribute:()=> '100',querySelectorAll:()=>[button]}};
- const ctx=vm.createContext({console,document:{},location:{href:'https://www.kleinanzeigen.de/m-meine-anzeigen.html?tab=PROJECTS'},KRDeps:{register(_n,api){ctx.Ops=api;}}});
+ const listing={adId:'100',root:{getAttribute:()=> '100',querySelectorAll:()=>[button],contains:n=>n===button}};
+ const ctx=vm.createContext({console,document:{querySelectorAll:()=>[],documentElement:{contains:n=>n===listing.root||n===button}},location:{href:'https://www.kleinanzeigen.de/m-meine-anzeigen.html?tab=PROJECTS'},KRDeps:{register(_n,api){ctx.Ops=api;}}});
  vm.runInContext(read('src/content/inventory-delete-operations.js'),ctx);
- const api=ctx.Ops.create({MAX_PHASE4_PAGES:2,sleep:async()=>{},normalize:s=>String(s||''),normalizeKey:s=>String(s||'').trim().toLowerCase(),diagnostic:()=>{},isMyAdsProjectsUrl:()=>true,scanListings:()=>found?[listing]:[],currentPageNumber:()=>1,pageFingerprint:()=> 'fixture-page',nextPageButton:()=>null,isDisabledControl:node=>!node,waitForPageChange:async()=>true,waitForListings:async()=>{reads++;if(switchOnScan)live='Other';return found?[listing]:[];},parseOnlineCount:()=>({online:found?1:0}),detectedProfileName:()=>live});
+ const api=ctx.Ops.create({MAX_PHASE4_PAGES:2,sleep:async()=>{},normalize:s=>String(s||''),normalizeKey:s=>String(s||'').trim().toLowerCase(),diagnostic:()=>{},isMyAdsProjectsUrl:()=>true,scanListings:()=>found?[listing]:[],currentPageNumber:()=>1,pageFingerprint:()=> 'fixture-page',nextPageButton:()=>null,isDisabledControl:node=>!node,waitForPageChange:async()=>true,waitForMyAdsReady:async()=>{reads++;if(switchOnScan)live='Other';return {currentPage:1,profileName:profile,expectedOnline:found?1:0,listings:found?[listing]:[],listingIds:found?['100']:[],pageFingerprint:'fixture-page',hasNext:false};},parseOnlineCount:()=>({online:found?1:0}),detectedProfileName:()=>live});
  return {api,stop,clicks:()=>clicks,reads:()=>reads};
 }
 test('S06 actual content scanner finds exact ID; same-profile delete reaches only simulated first click',async()=>{

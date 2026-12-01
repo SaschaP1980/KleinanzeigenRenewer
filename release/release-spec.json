@@ -1,11 +1,11 @@
 {
-  "version": "2.0.10.0",
+  "version": "2.0.11.1",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
-  "epic": "KAR-237 ordered image upload optimization (independent of completed KAR-208)",
+  "epic": "KAR-250 controlled worker handover and event-driven roster/dialog readiness",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.9.0",
+  "directBasis": "2.0.10.0",
   "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact S11 Work 2.0.9.0; accepted fast-PC Fast-3 67.986 s. S12 native evidence exceptions remain explicit; slow-PC 154.182 s did not meet its budget. KAR-237 matched native performance and actual order pending.",
+  "directBasisObservation": "Owner accepted exact KAR-237 Work 2.0.10.0 with native evidence limitations; PR #249 and exact-main CI 46518527447 GREEN. Reported fast-PC Fast-3 48.341 s (3/3, no batch warnings/errors/retries); matched raw diagnostics and slow-PC acceptance not established. KAR-250 native acceptance pending.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -24,13 +24,14 @@
     "KAR-228 S08: B01/B02/B03/B04/B08, retain A16 and all accepted S03–S07/S09 safeguards. No updater, new IPC, or remote mutation path.",
     "KAR-230 S10: bounded truthful diagnostic occupancy, export and reset on existing diagnostics ownership; preserve historical emergency recovery, no updater lock retries or remote mutation route.",
     "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation.",
-    "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending."
+    "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending.",
+    "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence. W8: account-bound targeted Renewal searches and no-action outcomes are independent of header values; independent post-delete exact deleted detail proof is required even if a roster-only reply reported absence. Inventory and checkout complete-roster contracts remain separate."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
   "nativeSmokeRequired": true,
   "performanceRunRequired": true,
-  "performanceRule": "Owner-approved S12 Fast-mode mean budgets: 25 s/ad faster hardware (Fast-3 <=75 s), 45 s/ad slower hardware (Fast-3 <=135 s). Comparable fixtures and separately authorized native operations only after S03/S04/S05. Historical Goldlines retained as historical evidence; no new measurement. S11 additionally requires matched pre/post Fast-3 on exact 2.0.8.0 and 2.0.9.0; no unresolved regression before acceptance. KAR-237 requires matched baseline, A-only and A+B, actual image identity/order, transfer overhead and resource bounds; no native gain is claimed from synthetic fixtures.",
+  "performanceRule": "Owner-approved S12 Fast-mode mean budgets: 25 s/ad faster hardware (Fast-3 <=75 s), 45 s/ad slower hardware (Fast-3 <=135 s). Comparable fixtures and separately authorized native operations only after S03/S04/S05. Historical Goldlines retained as historical evidence; no new measurement. S11 additionally requires matched pre/post Fast-3 on exact 2.0.8.0 and 2.0.9.0; no unresolved regression before acceptance. KAR-237 requires matched baseline, A-only and A+B, actual image identity/order, transfer overhead and resource bounds; no native gain is claimed from synthetic fixtures. KAR-250 requires separate measured roster/dialog/handover contributions and matched native Fast-3 comparison on both hardware lines; fresh reload retained, no native gain established.",
   "safety": {
     "runtimeSubmitCalls": 0,
     "runtimeRequestSubmitCalls": 0,
@@ -47,7 +48,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "Ordered native image confirmation uses event wake-up with the existing polling fallback, plus one local look-ahead image. No native performance acceptance or publication claimed.",
+  "releaseSummary": "Strict event-driven roster completeness, guarded delete-dialog recognition and one-use managed worker handover with mandatory fresh reload. Independent post-delete verification preserved. Native performance acceptance and publication pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -60,9 +61,10 @@
     "S09: synthetic-only retention and IndexedDB fixtures until S03 data compatibility and S04 updater removal are accepted.",
     "S03: isolated migration and rollback using exact committed package; real migration requires S04 and separate owner authorization.",
     "S11: compare matched native Fast-3 on accepted S10 and exact S11 candidate before S11 acceptance; preserve baseline and candidate diagnostic evidence.",
-    "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending."
+    "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending.",
+    "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established."
   ],
-  "packageVersion": "2.0.10.0",
+  "packageVersion": "2.0.11.1",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -435,7 +437,7 @@
       }
     }
   },
-  "validationStatus": "KAR237_GATES_PENDING",
+  "validationStatus": "KAR250_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
@@ -615,5 +617,26 @@
     "archiveSha256": "36d886e92d478c468a4fd2aefe05531d7dfa1d205dde29f1f4b4c9ca6f918fc1",
     "aOnlyCommit": "af3f95e92a3c971dbf5838a2b24f7597ceeef7f0",
     "abCommit": "500927da396f718478cbb099440c2933b4cf7daf"
+  },
+  "kar250": {
+    "issue": 250,
+    "directBasis": "2.0.10.0",
+    "sourceCommit": "02edf0a5993d435dc5e9379ca994f47c458b58e7",
+    "archiveSha256": "496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba",
+    "implementationCommit": "8aa6a0e6035532d322e1e5ff2e2340c211315bc0"
+  },
+  "kar250Hotfix": {
+    "issue": 250,
+    "version": "2.0.11.1",
+    "directBasis": "2.0.11.0",
+    "sourceCommit": "22afdd5ebff70777e1d5a1500354bad15262389e",
+    "archiveSha256": "4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "84d56f07150fa6f37f3cb199aec6f537883f2812",
+        "after": "a798b4fb4839a76e7b08cc99e71712d8a42bd2be"
+      }
+    ]
   }
 }

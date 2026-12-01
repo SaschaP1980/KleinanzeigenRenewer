@@ -40,6 +40,12 @@ core_tests=(
   tests/kar232-listing-url-evidence.cjs
   tests/kar232-successor-contract.cjs
   tests/kar237-successor-contract.cjs
+  tests/kar250-successor-contract.cjs
+  tests/kar250-roster-readiness.cjs
+  tests/kar250-delete-dialog.cjs
+  tests/kar250-worker-handover.cjs
+  tests/kar250-handover-flow.cjs
+  tests/kar250-handover-document.cjs
   tests/kar237-ordered-image-upload.cjs
   tests/kar253-abandon-failed-renewal.cjs
   tests/kar230-successor-contract.cjs

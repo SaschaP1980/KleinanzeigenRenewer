@@ -335,6 +335,73 @@
     return { display: `${match[1]}.${match[2]}.${match[3]}`, iso: `${match[3]}-${match[2]}-${match[1]}` };
   }
 
+  // A positive exact-ID detail observation, not an inference from reachability.
+  // Astro and legacy observations must agree with the live account and main item.
+  function extractExactAdStatus(expectedAdId, expectedProfileName) {
+    const wanted = String(expectedAdId || '');
+    const key = value => normalize(value).toLocaleLowerCase('de-DE');
+    const unknown = () => ({ adId: wanted, status: 'unknown', evidence: 'detail-inconclusive' });
+    const one = (selector, root = document) => {
+      const nodes = [...root.querySelectorAll(selector)];
+      return nodes.length === 1 ? nodes[0] : null;
+    };
+    const visible = node => {
+      if (!node || !document.documentElement?.contains(node)) return false;
+      for (let current = node; current; current = current.parentElement) {
+        if (current.hidden || current.getAttribute('aria-hidden') === 'true' ||
+            current.classList.contains('is-hidden') || current.classList.contains('hidden')) return false;
+        const css = globalThis.getComputedStyle(current);
+        if (css.display === 'none' || css.visibility === 'hidden' || css.visibility === 'collapse') return false;
+      }
+      return true;
+    };
+    if (!/^\d+$/.test(wanted) || !key(expectedProfileName) ||
+        globalThis.__KR_PLATFORM_SAFETY_STOP__ || globalThis.__KR_PLATFORM_ACCESS_RESTRICTED__ ||
+        document.readyState !== 'complete' || ManagedNavigation.publicAdIdFromUrl(location.href) !== wanted) return unknown();
+    const account = one('#user-email, [data-testid="logged-in-user"]');
+    const profileName = normalize(account?.textContent).match(/^angemeldet als:\s*(.+)$/i)?.[1];
+    if (!visible(account) || !profileName || key(profileName) !== key(expectedProfileName)) return unknown();
+    const ctx = one('#ai-mode-page-context');
+    const box = one('#viewad-ad-id-box');
+    const title = one('#viewad-title');
+    let page;
+    try { page = JSON.parse(ctx?.textContent || ''); } catch { return unknown(); }
+    if (ctx?.getAttribute('type') !== 'application/json' || page?.v !== 1 || page?.pageType !== 'vip' ||
+        String(page.ad?.id || '') !== wanted || !visible(box) || !visible(title) ||
+        title.tagName !== 'H1' || normalize(box.textContent).replace(/\s/g, '') !== 'Anzeigen-ID' + wanted) return unknown();
+    const badges = [...title.children].filter(n => n.tagName === 'SPAN' && visible(n)).map(n => normalize(n.textContent));
+    const deleted = badges.length === 1 && badges[0] === 'Gelöscht •';
+    const edit = [...document.querySelectorAll('#pvap-mngad-edit, #seller-vip-box a[href*="anzeige-bearbeiten"]')].filter(visible);
+    const exactEdit = edit.length === 1 && (() => {
+      try {
+        const url = new URL(edit[0].getAttribute('href'), location.href);
+        return url.origin === location.origin && url.pathname === '/p-anzeige-bearbeiten.html' && url.searchParams.get('adId') === wanted;
+      } catch { return false; }
+    })();
+    let status = 'unknown';
+    const islands = [...document.querySelectorAll('astro-island[component-url*="AppliedFeatureBadges."]')];
+    if (islands.length === 1 && document.body?.id !== 'vap') {
+      let flags;
+      try { flags = JSON.parse(islands[0].getAttribute('props')).adStatus; } catch { return unknown(); }
+      if (!Array.isArray(flags) || flags[0] !== 0 || !flags[1]) return unknown();
+      const flag = name => {
+        const value = flags[1][name];
+        return Array.isArray(value) && value.length === 2 && value[0] === 0 && typeof value[1] === 'boolean' ? value[1] : null;
+      };
+      if (flag('viewable') !== true || ['paused','pendingAd','expiredAd','preview'].some(name => flag(name) !== false)) return unknown();
+      if (deleted && flag('deletedOrExpiredAd') === true && edit.length === 0) status = 'deleted';
+      if (badges.length === 0 && flag('deletedOrExpiredAd') === false && exactEdit) status = 'active';
+    } else if (islands.length === 0 && document.body?.id === 'vap') {
+      const veils = [...document.querySelectorAll('#viewad-product .pvap-reserved-image-veil')];
+      const shown = veils.filter(visible).map(n => normalize(n.textContent));
+      if (deleted && shown.length === 1 && shown[0] === 'Gelöscht' && edit.length === 0) status = 'deleted';
+      if (badges.length === 0 && veils.length === 2 && shown.length === 0 && exactEdit &&
+          visible(one('#pvap-mngad-deactivate'))) status = 'active';
+    }
+    if (status === 'unknown') return unknown();
+    return { adId: wanted, profileName, status, evidence: status === 'deleted' ? 'explicit-deleted-status' : 'explicit-active-status', sourceUrl: location.href };
+  }
+
   function extractReadOnlyListingMetadata() {
     const identity = parseAdIdentity();
     if (!/^\d+$/.test(identity.adId || '') || !/\/s-anzeige\//i.test(location.pathname)) {
@@ -560,7 +627,9 @@
     }
     if (message?.type === "EXTRACT_READONLY_METADATA") {
       try {
-        const result = extractReadOnlyListingMetadata();
+        const result = message.statusOnly === true
+          ? extractExactAdStatus(message.expectedAdId, message.expectedProfileName)
+          : extractReadOnlyListingMetadata();
         diagnostic('READONLY_METADATA_EXTRACTED', { adId: result.adId, hasEndDate: Boolean(result.endDateDisplay), hasListingDate: Boolean(result.listingDateDisplay) });
         sendResponse({ ok: true, result });
       } catch (error) {

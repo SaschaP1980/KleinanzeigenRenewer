@@ -210,7 +210,12 @@ assert.deepEqual(S11_SCOPE.performance,{"status":"pending","baseline":"2.0.8.0",
 const KAR237_SCOPE=require('../docs/maintenance/KAR237_SUCCESSOR_SCOPE.json');
 const KAR237_METADATA=Object.freeze({"issue":237,"directBasis":"2.0.9.0","sourceCommit":"418498e0adfbacc5221dce5d3ab5875c9a127bb6","archiveSha256":"36d886e92d478c468a4fd2aefe05531d7dfa1d205dde29f1f4b4c9ca6f918fc1","aOnlyCommit":"af3f95e92a3c971dbf5838a2b24f7597ceeef7f0","abCommit":"500927da396f718478cbb099440c2933b4cf7daf"});
 assert.deepEqual(KAR237_SCOPE,{"schemaVersion":1,"version":"2.0.10.0","issue":237,"directBasis":"2.0.9.0","sourceCommit":"418498e0adfbacc5221dce5d3ab5875c9a127bb6","archiveSha256":"36d886e92d478c468a4fd2aefe05531d7dfa1d205dde29f1f4b4c9ca6f918fc1","aOnlyCommit":"af3f95e92a3c971dbf5838a2b24f7597ceeef7f0","abCommit":"500927da396f718478cbb099440c2933b4cf7daf","runtimeChanges":[{"path":"manifest.json","before":"06c4b94ce149cddf335aa7c2e0ab5b15a14f9fba","after":"e1ab6378da634ae9101f576d8d96850c96b9690d"},{"path":"src/content/template-image-upload.js","before":"c0a0a6cb2fda79d4a2e3bd6b161424bba6d556e1","after":"4351840a41040d4387d3d7d279dc8863b63b0fce"}],"addedRuntime":[],"removedRuntime":[],"performance":{"status":"pending","comparison":"matched native baseline/A-only/A+B on each hardware line; no unresolved regression"}});
-function isKAR237Version(version) { return version === '2.0.10.0'; }
+const KAR250_SCOPE=require('../docs/maintenance/KAR250_SUCCESSOR_SCOPE.json');
+const KAR250_METADATA=Object.freeze({"issue":250,"directBasis":"2.0.10.0","sourceCommit":"02edf0a5993d435dc5e9379ca994f47c458b58e7","archiveSha256":"496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba","implementationCommit":"8aa6a0e6035532d322e1e5ff2e2340c211315bc0"});
+assert.deepEqual(KAR250_SCOPE,{"schemaVersion":1,"version":"2.0.11.0","issue":250,"directBasis":"2.0.10.0","sourceCommit":"02edf0a5993d435dc5e9379ca994f47c458b58e7","archiveSha256":"496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba","implementationCommit":"8aa6a0e6035532d322e1e5ff2e2340c211315bc0","runtimeChanges":[{"path":"manifest.json","before":"e1ab6378da634ae9101f576d8d96850c96b9690d","after":"84d56f07150fa6f37f3cb199aec6f537883f2812"},{"path":"src/background/background.js","before":"eb58b52b993048abae52b11ae3eb4763342b9b0d","after":"b7325f36a032bbfac58dfe2aaf19f87e84d5188d"},{"path":"src/background/controllers/renewal-workflow-controller.js","before":"6c9605e418a494d315cedae5301883daf9dc2e2f","after":"79e92a44499cf0e6c47b840d2c6a614742cac0af"},{"path":"src/background/services/managed-tab-worker-service.js","before":"128a7b48ac95c9c1212c7d4bbf905fdb840fc31d","after":"131956418875e8c21de6b2da9d86317fa298fa9b"},{"path":"src/background/services/paid-checkout-recovery-service.js","before":"2ad0a1667c7f2437d48d66442ea84181ef934bb7","after":"6f8c7b38b570669390c580d9550ccdbbf7b55cbf"},{"path":"src/background/services/remote-delete-replacement-service.js","before":"042d4c111b7ae32b997727c61bc5aafc32f53e63","after":"5023f7f19fbbaca2c376feb59d2cf0f370812a0d"},{"path":"src/background/services/renewal-verification-flow.js","before":"18dacdf05f48f2193a90fdcc039b467e4c8775cb","after":"3254a4334dad338f5b30cd998b97c7743194ea9b"},{"path":"src/background/services/tab-registry.js","before":"72eaf94254e83c54b4bfa75b31af7147f2246b9e","after":"ea4cbd85fdd4bb4285f65fb35251dd4931e35bfe"},{"path":"src/content/content.js","before":"9f33ecf4e5b9329c19aadfc6b15b6b85dd63a258","after":"34b422c69efc64a0b37dfe023aebbd7ce9eae18c"},{"path":"src/content/inventory-delete-operations.js","before":"c2571309116f2a8c3be6f3dd1d42cc644a1c38d3","after":"edfafc91c52cda9986748d16a77217955b2a08e5"},{"path":"src/content/inventory-readiness.js","before":"2edb08c42cb9d07aca84eda05610f66c7c76ac57","after":"34c9e8b1550fbb7ae8055a0baf6c030f98f336cf"},{"path":"src/content/inventory-roster-parser.js","before":"614ccf5d2c553c1fc17ea40f8d6ff21188432ec8","after":"d0e73a0bcb1f8f9b14113ccf89fb9f9b61d2a36e"},{"path":"src/content/inventory-runner.js","before":"5096d1bbe55c7f460476a7cb038aed17709fa8ca","after":"206dccf6564812c04e5c63b6b2c60b56ec6d8797"},{"path":"src/shared/my-ads-readiness.js","before":"71117b2646bfab61453eaad2599fe40e44c40ffa","after":"b9520a478a274681f98103837e7f914def117c5e"}],"addedRuntime":[],"removedRuntime":[],"backgroundBudget":{"chars":191612,"bytes":191740,"lines":3203},"performance":{"status":"pending","comparison":"matched native Fast-3 per hardware line; independently assess roster readiness, dialog recognition and fresh-reload handover; no unresolved regression"}});
+const KAR250_HOTFIX=Object.freeze({"issue":250,"version":"2.0.11.1","directBasis":"2.0.11.0","sourceCommit":"22afdd5ebff70777e1d5a1500354bad15262389e","archiveSha256":"4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66","runtimeChanges":[{"path":"manifest.json","before":"84d56f07150fa6f37f3cb199aec6f537883f2812","after":"a798b4fb4839a76e7b08cc99e71712d8a42bd2be"}]});
+function isKAR250Version(version) { return version === '2.0.11.0' || version === '2.0.11.1'; }
+function isKAR237Version(version) { return version === '2.0.10.0' || isKAR250Version(version); }
 function isS11Version(version) { return version === '2.0.9.0' || isKAR237Version(version); }
 function isS10Version(version) { return version === '2.0.8.0' || isS11Version(version); }
 function isS08Version(version) { return version === '2.0.7.0' || isS10Version(version); }
@@ -244,6 +249,20 @@ function expectedRestoredAbsent(version,target) {
 }
 function expectedRestoredBlob(version, file, historicalBlob) {
   assert.ok(isReviewedRestoreVersion(version), 'unreviewed restored runtime');
+  if(version==='2.0.11.1') {
+    const before=expectedRestoredBlob('2.0.11.0',file,historicalBlob);
+    const entry=KAR250_HOTFIX.runtimeChanges.find(row=>row.path===file);
+    if(!entry)return before;
+    assert.equal(entry.before,before,'KAR-250 HOTFIX exact predecessor blob changed: '+file);
+    return entry.after;
+  }
+  if(isKAR250Version(version)) {
+    const before=expectedRestoredBlob('2.0.10.0',file,historicalBlob);
+    const entry=KAR250_SCOPE.runtimeChanges.find(row=>row.path===file);
+    if(!entry)return before;
+    assert.equal(entry.before,before??null,'KAR-250 exact predecessor blob changed: '+file);
+    return entry.after;
+  }
   if(isKAR237Version(version)) {
     const before=expectedRestoredBlob('2.0.9.0',file,historicalBlob);
     const entry=KAR237_SCOPE.runtimeChanges.find(row=>row.path===file);
@@ -382,6 +401,10 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   else assert.equal(spec.s07Hotfix,undefined,'earlier source must not carry S07 hotfix metadata');
   if(isS07CleanupVersion(actual)) assert.deepEqual(spec.s07Cleanup,S07_CLEANUP);
   else assert.equal(spec.s07Cleanup,undefined,'earlier source must not carry S07 cleanup metadata');
+  if(actual==='2.0.11.1') assert.deepEqual(spec.kar250Hotfix,KAR250_HOTFIX);
+  else assert.equal(spec.kar250Hotfix,undefined,'earlier source must not carry KAR-250 identity HOTFIX metadata');
+  if(isKAR250Version(actual)) assert.deepEqual(spec.kar250,KAR250_METADATA);
+  else assert.equal(spec.kar250,undefined,'earlier source must not carry KAR-250 metadata');
   if(isKAR237Version(actual)) assert.deepEqual(spec.kar237,KAR237_METADATA);
   else assert.equal(spec.kar237,undefined,'earlier source must not carry KAR-237 metadata');
   if(isS11Version(actual)) assert.deepEqual(spec.s11,S11_METADATA);
@@ -393,9 +416,9 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   assert.equal(manifest.version,actual);
   assert.equal(manifest.manifest_version,3);
   assert.equal(manifest.version_name,undefined);
-  assert.equal(pkg.version,isKAR237Version(actual)?'2.0.10':isS11Version(actual)?'2.0.9':isS10Version(actual)?'2.0.8':isS08Version(actual)?'2.0.7':isS07Version(actual)?'2.0.6':isS06Version(actual)?'2.0.5':isS05Version(actual)?'2.0.4':isS04Version(actual)?'2.0.3':isS03Version(actual)?'2.0.2':isS09Version(actual)?'2.0.1':'2.0.0');
+  assert.equal(pkg.version,isKAR250Version(actual)?'2.0.11':isKAR237Version(actual)?'2.0.10':isS11Version(actual)?'2.0.9':isS10Version(actual)?'2.0.8':isS08Version(actual)?'2.0.7':isS07Version(actual)?'2.0.6':isS06Version(actual)?'2.0.5':isS05Version(actual)?'2.0.4':isS04Version(actual)?'2.0.3':isS03Version(actual)?'2.0.2':isS09Version(actual)?'2.0.1':'2.0.0');
   assert.equal(pkg.displayVersion,actual);
-  assert.equal(spec.directBasis,isKAR237Version(actual)?'2.0.9.0':isS11Version(actual)?'2.0.8.0':isS10Version(actual)?'2.0.7.0':isS08Version(actual)?'2.0.6.2':isS07CleanupVersion(actual)?'2.0.6.1':isS07HotfixVersion(actual)?'2.0.6.0':isS07Version(actual)?'2.0.5.1':isS06HotfixVersion(actual)?'2.0.5.0':isS06Version(actual)?'2.0.4.0':isS05Version(actual)?'2.0.3.0':isS04Version(actual)?'2.0.2.0':isS03Version(actual)?'2.0.1.0':isS09Version(actual)?'2.0.0.1':'1.23.48');
+  assert.equal(spec.directBasis,isKAR250Version(actual)?'2.0.10.0':isKAR237Version(actual)?'2.0.9.0':isS11Version(actual)?'2.0.8.0':isS10Version(actual)?'2.0.7.0':isS08Version(actual)?'2.0.6.2':isS07CleanupVersion(actual)?'2.0.6.1':isS07HotfixVersion(actual)?'2.0.6.0':isS07Version(actual)?'2.0.5.1':isS06HotfixVersion(actual)?'2.0.5.0':isS06Version(actual)?'2.0.4.0':isS05Version(actual)?'2.0.3.0':isS04Version(actual)?'2.0.2.0':isS03Version(actual)?'2.0.1.0':isS09Version(actual)?'2.0.0.1':'1.23.48');
   assert.equal(spec.goldBaseline,'1.21.15');
   assert.equal(spec.performanceRunRequired,true);
   assert.deepEqual([...manifest.permissions].sort(),(isS04Version(actual)?[...PERMISSIONS]:[...PERMISSIONS,'nativeMessaging']).sort());
@@ -410,4 +433,4 @@ function assertRestoredBaselineVersion(root = require('node:path').resolve(__dir
   return actual;
 }
 
-module.exports = { KAR237_SCOPE, isKAR237Version, S11_SCOPE, isS11Version, S10_SCOPE, isS10Version, S08_SCOPE, isS08Version, S07_CLEANUP, isS07CleanupVersion, S07_HOTFIX, isS07HotfixVersion, S07_SCOPE, isS07Version, S06_HOTFIX, isS06HotfixVersion, S06_SCOPE, isS06Version, S05_SCOPE, isS05Version, S04_SCOPE, isS04Version, S03_SCOPE, isS03Version, S09_SCOPE, isS09Version, expectedRestoredPackage, expectedRestoredAbsent, isReviewedRestoreVersion, expectedRestoredBlob, assertRestoredBaselineVersion, isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, includesSupportedRelease, expectedManifestPermissions };
+module.exports = { KAR250_HOTFIX, KAR250_SCOPE, isKAR250Version, KAR237_SCOPE, isKAR237Version, S11_SCOPE, isS11Version, S10_SCOPE, isS10Version, S08_SCOPE, isS08Version, S07_CLEANUP, isS07CleanupVersion, S07_HOTFIX, isS07HotfixVersion, S07_SCOPE, isS07Version, S06_HOTFIX, isS06HotfixVersion, S06_SCOPE, isS06Version, S05_SCOPE, isS05Version, S04_SCOPE, isS04Version, S03_SCOPE, isS03Version, S09_SCOPE, isS09Version, expectedRestoredPackage, expectedRestoredAbsent, isReviewedRestoreVersion, expectedRestoredBlob, assertRestoredBaselineVersion, isCurrentPatchVersion, assertCompatibleCurrentPatch, includesActivePatch, includesSupportedRelease, expectedManifestPermissions };

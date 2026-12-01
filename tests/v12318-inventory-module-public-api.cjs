@@ -77,7 +77,7 @@ global.chrome={runtime:{sendMessage(){},lastError:null},storage:{onChanged:{addL
   const diagnostics=[];
   const deleteOps=DeleteOps.create({
     MAX_PHASE4_PAGES:3,sleep:asyncNoop,normalize:clean,normalizeKey:v=>clean(v).toLocaleLowerCase('de-DE'),diagnostic:(e,d,s,c)=>diagnostics.push({e,d,s,c}),
-    isMyAdsProjectsUrl:()=>true,scanListings:()=>[],currentPageNumber:()=>1,pageFingerprint:()=>'',nextPageButton:()=>null,isDisabledControl:()=>true,waitForPageChange:async()=>false,waitForListings:async()=>[],parseOnlineCount:()=>({online:0,total:0}),detectedProfileName:()=> 'konto@example.test'
+    isMyAdsProjectsUrl:()=>true,scanListings:()=>[],currentPageNumber:()=>1,pageFingerprint:()=>'',nextPageButton:()=>null,isDisabledControl:()=>true,waitForPageChange:async()=>false,waitForListings:async()=>[],waitForMyAdsReady:readiness.waitForMyAdsReady,parseOnlineCount:()=>({online:0,total:0}),detectedProfileName:()=> 'konto@example.test'
   });
   assert.deepEqual(Object.keys(deleteOps).sort(),['snapshotOwnAdRoster','deleteOwnAdById','findOwnAdById','verifyOwnAdAbsentById'].sort());
   const rosterResult=await deleteOps.snapshotOwnAdRoster({operationId:'op'});assert.equal(rosterResult.complete,true);assert.deepEqual(rosterResult.ids,[]);

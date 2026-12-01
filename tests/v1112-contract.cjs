@@ -73,10 +73,13 @@ assert.match(resolver, /probeFreshRenewalPublicUrl\(directIdUrl, newAdId, 'id-di
 assert.match(resolver, /findRenewalAdInMyAdsFresh\(newAdId, expectedProfileName, correlation\)/);
 pass('phase 3 uses target-bound fresh tabs for canonical, id-direct and My Ads verification instead of recycling a worker');
 
-const phase4 = background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '';
-const phase4Delete = background.match(/async function preverifyAndTriggerRenewalSourceDeleteAttempt[\s\S]*?\n}\n\nasync function finishRenewalReplacement/)?.[0] || '';
-const phase4Verifier = background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '';
-assert.match(phase4Delete, /finally \{[\s\S]*closeManagedWorkerTab\(deleteTabId\)/);
+const kar250=['2.0.11.0','2.0.11.1'].includes(require('../manifest.json').version);
+const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
+function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
+const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');
+const phase4Delete = kar250?kar250Section(kar250Phase4Owner,"async function preverifyAndTriggerRenewalSourceDeleteAttempt(","\nasync function finishRenewalReplacement("):(background.match(/async function preverifyAndTriggerRenewalSourceDeleteAttempt[\s\S]*?\n}\n\nasync function finishRenewalReplacement/)?.[0] || '');
+const phase4Verifier = kar250?kar250Section(kar250Phase4Owner,"async function verifyRenewalSourceAbsenceFresh(","\nfunction handoverSafetyError("):(background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '');
+if(kar250){assert.match(phase4Delete,/const closeDeleteWorker = \(\) => handoverOwnership \? fastHandover\.close\(\) : closeManagedWorkerTab\(deleteTabId\)/);assert.match(phase4Delete,/finally \{[\s\S]*if \(deleteTabId\) await closeDeleteWorker\(\)/);} else assert.match(phase4Delete, /finally \{[\s\S]*closeManagedWorkerTab\(deleteTabId\)/);
 assert.match(phase4Verifier, /finally \{[\s\S]*closeManagedWorkerTab\(verificationTabId\)/);
 assert.match(phase4Verifier, /VERIFY_OWN_AD_ABSENT_BY_ID/);
 assert.doesNotMatch(phase4, /verifyRenewalSourceAbsenceFresh\([^\n]*'pre-delete'/);
