@@ -4,6 +4,13 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.0 — KAR-250 Phase 3/4 readiness and worker handover (Work source)
+
+- Require coherent account, page, count, unique IDs and complete pagination before interpreting an absent source; distinguish incomplete and explicitly stable empty rosters. Reuse shared event-driven readiness with bounded polling fallback.
+- Recognize an exact unambiguous delete dialog through request-local observation, preserving the 150 ms fallback, absolute deadline, context checks and fresh-worker-only eligible retry.
+- Transfer an eligible immediate automatic Fast presence worker once, only after durable candidate evidence, revalidate ownership and require a fresh reload with changed document identity. Keep separate fresh independent post-delete verification and no uncertain destructive replay.
+- W1–W4 focused synthetic witnesses 129/129; full W5 regression, exact package/CI and W6 native matched acceptance pending. No native time saving or release claimed.
+
 ## v2.0.10.0 — KAR-237 ordered image upload optimization (Work source)
 
 - Wake the existing server-created image predicate on relevant DOM mutations, retaining independent 250 ms polling and the 90-second deadline. Stop on ambiguous confirmation rather than dispatching a later image.

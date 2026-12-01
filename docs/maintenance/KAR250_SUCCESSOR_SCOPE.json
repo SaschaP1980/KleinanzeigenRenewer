@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "version": "2.0.11.0",
+  "issue": 250,
+  "directBasis": "2.0.10.0",
+  "sourceCommit": "02edf0a5993d435dc5e9379ca994f47c458b58e7",
+  "archiveSha256": "496a875a52e1d67a3c036ff700261c2ede7768e2ba3514e1b90ce8fba06578ba",
+  "implementationCommit": "a60a1cc6120f35a59cc5b066c94adc79e58b2b21",
+  "runtimeChanges": [
+    {
+      "path": "manifest.json",
+      "before": "e1ab6378da634ae9101f576d8d96850c96b9690d",
+      "after": "84d56f07150fa6f37f3cb199aec6f537883f2812"
+    },
+    {
+      "path": "src/background/background.js",
+      "before": "eb58b52b993048abae52b11ae3eb4763342b9b0d",
+      "after": "e56d90ec21e7a4cde0fa5da86a8f7466420716ce"
+    },
+    {
+      "path": "src/background/controllers/renewal-workflow-controller.js",
+      "before": "6c9605e418a494d315cedae5301883daf9dc2e2f",
+      "after": "79e92a44499cf0e6c47b840d2c6a614742cac0af"
+    },
+    {
+      "path": "src/background/services/managed-tab-worker-service.js",
+      "before": "128a7b48ac95c9c1212c7d4bbf905fdb840fc31d",
+      "after": "131956418875e8c21de6b2da9d86317fa298fa9b"
+    },
+    {
+      "path": "src/background/services/paid-checkout-recovery-service.js",
+      "before": "2ad0a1667c7f2437d48d66442ea84181ef934bb7",
+      "after": "6f8c7b38b570669390c580d9550ccdbbf7b55cbf"
+    },
+    {
+      "path": "src/background/services/remote-delete-replacement-service.js",
+      "before": "042d4c111b7ae32b997727c61bc5aafc32f53e63",
+      "after": "8600af0dbf04ad784499d7af726adef199269046"
+    },
+    {
+      "path": "src/background/services/renewal-verification-flow.js",
+      "before": "18dacdf05f48f2193a90fdcc039b467e4c8775cb",
+      "after": "3254a4334dad338f5b30cd998b97c7743194ea9b"
+    },
+    {
+      "path": "src/background/services/tab-registry.js",
+      "before": "72eaf94254e83c54b4bfa75b31af7147f2246b9e",
+      "after": "ea4cbd85fdd4bb4285f65fb35251dd4931e35bfe"
+    },
+    {
+      "path": "src/content/inventory-delete-operations.js",
+      "before": "c2571309116f2a8c3be6f3dd1d42cc644a1c38d3",
+      "after": "6f15bce554c9b48453d1da84a11086b420c1a24d"
+    },
+    {
+      "path": "src/content/inventory-readiness.js",
+      "before": "2edb08c42cb9d07aca84eda05610f66c7c76ac57",
+      "after": "1af02b197ab50f96298f34e82732d3ae404781ff"
+    },
+    {
+      "path": "src/content/inventory-roster-parser.js",
+      "before": "614ccf5d2c553c1fc17ea40f8d6ff21188432ec8",
+      "after": "d0e73a0bcb1f8f9b14113ccf89fb9f9b61d2a36e"
+    },
+    {
+      "path": "src/content/inventory-runner.js",
+      "before": "5096d1bbe55c7f460476a7cb038aed17709fa8ca",
+      "after": "4df30c19e014aba280043cdfd61c31ef18366019"
+    },
+    {
+      "path": "src/shared/my-ads-readiness.js",
+      "before": "71117b2646bfab61453eaad2599fe40e44c40ffa",
+      "after": "e835e03e95f22c25f1d63d18650b7e3177a4c423"
+    }
+  ],
+  "addedRuntime": [],
+  "removedRuntime": [],
+  "backgroundBudget": {
+    "chars": 191531,
+    "bytes": 191659,
+    "lines": 3202
+  },
+  "performance": {
+    "status": "pending",
+    "comparison": "matched native Fast-3 per hardware line; independently assess roster readiness, dialog recognition and fresh-reload handover; no unresolved regression"
+  }
+}
