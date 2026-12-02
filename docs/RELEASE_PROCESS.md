@@ -25,7 +25,7 @@ No Candidate. No mandatory PR.
 
 ### Work release
 
-For Feature/Minor/Major:
+For Feature/Minor/Major or an explicitly selected issue-backed Patch/Hotfix Work path:
 
 `Issue → Rolling Comment → work/KAR-N → PR → KAR Work PR GREEN → merge main → KAR Release(mode=work)`
 
@@ -39,7 +39,19 @@ Every accepted push to `main` triggers `.github/workflows/kar-ci.yml`. This is t
 
 Analyze the first real RED on the exact SHA, correct narrowly, and commit again; the new main push should trigger a fresh CI. A trigger is only proven when a matching hosted run actually exists. Do not treat a prior SHA's GREEN as validation of an amended commit.
 
-Manual `KAR Release(mode=fast|work)` remains the only GitHub Release publication entry point and requires explicit owner authorization. It independently executes its own mandatory gates on the to-be-published SHA.
+The existing manual `KAR Release(mode=fast|work)` remains the only GitHub Release publication entry point and requires explicit owner authorization. It independently executes its own mandatory gates on the to-be-published SHA.
+
+### KAR-259 exact publication admission and connector-compatible dispatch
+
+The numeric product version must strictly advance beyond all regular version tags, with the historical correction-tag guard retained. Fast remains restricted to the same major/minor series and a direct product commit. Work is an independently verified development path and may also publish Patch/Hotfix versions within the same series. Never relabel a Work product as Fast.
+
+The official dispatch inputs are mode, expected_main_sha, expected_version, and product_pr (exact merged product PR number for Work; none for Fast). Before build and again immediately before publication the workflow requires the exact current main and checkout, coordinated metadata, absent target release/tag, actual exact-main KAR CI GREEN and the product version-introducing first-parent commit. Work requires the actual product PR with preserved accepted head ancestry, exact Work PR CI GREEN, and identical product paths/metadata/archived ZIP from the accepted product head through current main. A later tooling-only PR is not product provenance. Fast must not use a merged Work product. Ambiguous ancestry or missing proof fails closed. Before publication the fresh built Chrome ZIP must equal the committed accepted ZIP byte-for-byte; the official workflow still runs its complete coverage, integrity, browser and archive gates. Release notes use the canonical generation-aware product version validator.
+
+If direct workflow_dispatch is unavailable, an explicitly authorized owner command on the open owning product Issue may trigger only the official workflow, for example:
+
+    /kar-release work main=<40-char current main SHA> version=2.0.11.6 pr=254
+
+For Fast use pr=none on an authorized open Issue. The dedicated issue_comment workflow accepts only fresh, unedited owner commands, exact repository/default branch/first attempt, verifies live command identity and issue, exact main/version, Work/product and CI proof, and absent target publication and active release run. It has read-only contents/issues/PR permissions and Actions write solely to invoke kar-release.yml on main with the pinned inputs. It cannot create a Release or tag. No automatic publication on ordinary pushes, CI success, status commands or PR merges. Reconcile actual official run and tag/asset state before any new command; never rerun an ambiguous or consumed command blindly. The dispatcher receipt is not release acceptance.
 
 ## 3. Current hosted release gate
 

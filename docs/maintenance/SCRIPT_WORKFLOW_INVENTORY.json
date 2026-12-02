@@ -143,6 +143,11 @@
       "path": "scripts/kar243-stage1.cjs",
       "status": "support-standalone",
       "evidence": "KAR-243 W5 owner-approved blob read-only connector launcher in docs/BOOTSTRAP_START.md; mandatory W4 and W5 executable regression tests in coverage-gate.sh; excluded from Chrome runtime."
+    },
+    {
+      "path": "scripts/kar_release_preflight.py",
+      "status": "release-active",
+      "evidence": "KAR-259 exact main/merged product Work PR/CI and explicit owner release command validation, shared by official release and bounded dispatch."
     }
   ],
   "workflows": [
@@ -185,6 +190,11 @@
       "path": ".github/workflows/kar178-historical-stable-tag.yml",
       "status": "release-active",
       "evidence": "KAR-178 one-shot GitHub main-push historical tag publisher; verifies old merged source/archived SHA-256 and creates only an annotated non-force tag, without GitHub Release or product/updater changes."
+    },
+    {
+      "path": ".github/workflows/kar-release-dispatch.yml",
+      "status": "release-active",
+      "evidence": "KAR-259 restricted owner Issue-comment command dispatches only the official exact-SHA KAR Release using Actions write, with no contents write or direct publication."
     }
   ],
   "retired": [
