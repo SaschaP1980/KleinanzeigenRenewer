@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): repair R2 exact successor contract'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): extend exact predecessor contracts for R2'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-253
-          test "$(git rev-parse HEAD^)" = 2caaec536f3b2fcd171d22d4a2c234257f77c8a7
+          test "$(git rev-parse HEAD^)" = b5c319eddaad9b3e624d790a852bca79638b6e5c
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"

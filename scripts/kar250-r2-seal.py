@@ -67,6 +67,11 @@ s=once(s,'        if HAS_KAR250_R1_HOTFIX:\n','''        if HAS_KAR250_R2_HOTFIX
         if HAS_KAR250_R1_HOTFIX:
 ''')
 write(p,s)
+# Predecessor contracts previously rejected the now explicitly authorized .5.
+for p,expected_count in [('tests/kar232-successor-contract.cjs',1),('tests/kar237-successor-contract.cjs',2)]:
+    s=read(p)
+    assert s.count("'2.0.11.5','2.0.12.0'")==expected_count
+    write(p,s.replace("'2.0.11.5','2.0.12.0'","'2.0.11.6','2.0.12.0'"))
 p='tests/kar250-successor-contract.cjs';s=read(p)
 # .5 is the only newly accepted exact version; .6 remains rejected.
 assert s.count("'2.0.11','2.0.11.5','2.0.12.0'")==2
