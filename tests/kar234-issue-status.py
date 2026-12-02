@@ -49,12 +49,14 @@ class Fake:
             if self.failure == "http":
                 raise StatusError("GitHub API HTTP 403")
             if self.failure != "ignored":
-                self.issue["status"]["name"] = payload["status"]
+                self.issue["status"] = {"name": payload["status"]}
             result = copy.deepcopy(self.issue)
             if self.failure == "drift":
                 self.issue["body"] = "concurrent edit"
             if self.failure == "readback":
                 self.issue["status"]["name"] = "Backlog"
+            if self.failure == "null_readback":
+                self.issue["status"] = None
             return result
         return copy.deepcopy(self.issue)
 
@@ -148,6 +150,40 @@ class StatusTests(unittest.TestCase):
 
     def test_no_native_status(self):
         f = Fake(); del f.issue["status"]; self.rejected(f)
+
+    def test_explicit_null_start_initializes(self):
+        f = Fake(); f.issue["status"] = None; f.event["issue"]["status"] = None
+        result = self.run_case(f)
+        self.assertEqual(result, {"result": "PASS", "issue": 123, "comment": 456,
+            "before": None, "status": "In progress", "changed": True})
+        self.assertEqual(f.calls, [("GET", "/issues/comments/456", None),
+            ("GET", "/issues/123/comments", None), ("GET", "/issues/123", None),
+            ("PATCH", "/issues/123", {"status": "In progress"}), ("GET", "/issues/123", None)])
+
+    def test_explicit_null_backlog_rejected(self):
+        f = Fake(body="/kar-status backlog"); f.issue["status"] = None
+        self.rejected(f)
+
+    def test_malformed_native_status_rejected(self):
+        for status in ({}, {"name": None}, {"name": 1}, "In progress", [], False, ""):
+            with self.subTest(status=status):
+                f = Fake(); f.issue["status"] = status; self.rejected(f)
+
+    def test_null_start_rejects_unauthorized_or_changed_input(self):
+        f = Fake(); f.issue["status"] = None; self.rejected(f, actor=999)
+        f = Fake(); f.issue["status"] = None; self.rejected(f, attempt=2)
+        f = Fake(); f.issue["status"] = None; f.issue["updated_at"] = "2026-11-29T11:59:01Z"; self.rejected(f)
+        f = Fake(); f.issue["status"] = None
+        later = copy.deepcopy(f.comment); later.update(id=457, body="/kar-status backlog")
+        f.later = [later]; self.rejected(f)
+
+    def test_null_start_failures_never_retry(self):
+        for failure in ("http", "ignored", "readback", "null_readback", "drift"):
+            with self.subTest(failure=failure):
+                f = Fake(); f.issue["status"] = None; f.failure = failure
+                with self.assertRaises(StatusError):
+                    self.run_case(f)
+                self.assertEqual(sum(c[0] == "PATCH" for c in f.calls), 1)
 
     def test_event_issue_identity(self):
         for field in ("id", "repository_url"):
