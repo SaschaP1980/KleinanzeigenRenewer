@@ -6,7 +6,7 @@ const {assertPendingS02Release}=require('./kar210-historical-contract-context.cj
 const root=path.resolve(__dirname,'..');
 const metadata=['manifest.json','package.json','package-lock.json','release/release-spec.json'];
 const active=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version;
-const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5'].includes(active);
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(active);
 const kar237=active==='2.0.10.0'||kar250;
 const s11=active==='2.0.9.0'||kar237;
 const s10=active==='2.0.8.0'||s11;

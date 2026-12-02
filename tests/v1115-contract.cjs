@@ -33,12 +33,12 @@ assert.match(background, /const TAB_LOAD_TIMEOUT_RENEWAL_MS = 45000/);
 assert.match(background, /const TAB_LOAD_TIMEOUT_PHASE4_MS = 60000/);
 assert.match(tabLoad, /TAB_LOAD_TIMING/);
 assert.match(tabLoad, /TAB_LOAD_TIMEOUT/);
-assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /purpose: 'renewal-phase4-preverify-delete'/);
-assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /renewal-phase4-verify/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /purpose: 'renewal-phase4-preverify-delete'/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /renewal-phase4-verify/);
 assert.match(background, /purpose: 'renewal-reinventory'/);
 pass('slow-machine tab loading uses contextual budgets and timing diagnostics');
 
-const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5'].includes(require('../manifest.json').version);
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version);
 const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
 function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
 const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');

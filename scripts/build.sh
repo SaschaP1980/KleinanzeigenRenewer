@@ -44,6 +44,7 @@ core_tests=(
   tests/kar250-roster-readiness.cjs
   tests/kar250-delete-dialog.cjs
   tests/kar250-r2-http-shadow.cjs
+  tests/kar250-r3-http-primary.cjs
   tests/kar250-worker-handover.cjs
   tests/kar250-handover-flow.cjs
   tests/kar250-handover-document.cjs
