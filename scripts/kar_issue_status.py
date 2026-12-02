@@ -114,10 +114,15 @@ def command(event, repository, actor_id, attempt, now):
     return number, cid, body, created, issue_id
 
 
-def read_status(issue, number, issue_id):
+def read_status(issue, number, issue_id, *, allow_uninitialized=False):
     require(issue.get("id") == issue_id and issue.get("number") == number and issue.get("repository_url") == API
             and "pull_request" not in issue and issue.get("state") == "open", "Issue identity/state mismatch")
-    status = issue.get("status")
+    require("status" in issue, "native status unavailable")
+    status = issue["status"]
+    # KAR-24 W8a: explicit null is an uninitialized legacy Issue, not a missing field.
+    # Admit it only before an authorized start; mutation response and readback stay strict.
+    if status is None and allow_uninitialized:
+        return None
     require(isinstance(status, dict) and isinstance(status.get("name"), str),
             "native status unavailable")
     return status["name"]
@@ -151,8 +156,10 @@ def apply(event, repository, actor_id, attempt, api, now):
                     and type(other_id) is int and other_id > 0, "invalid live command identity")
             require((stamp, other_id) <= (created, cid), "superseded command; no mutation")
     before = api.request("GET", path)
-    current = read_status(before, number, issue_id)
-    require(current in (source, target), "unexpected source status; no mutation")
+    starting = body == "/kar-status start"
+    current = read_status(before, number, issue_id, allow_uninitialized=starting)
+    require(current in (source, target) or (starting and current is None),
+            "unexpected source status; no mutation")
     changed = current != target
     if changed:
         # A first-attempt duplicate must not undo newer Issue changes.
