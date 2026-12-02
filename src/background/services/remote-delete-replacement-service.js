@@ -24,8 +24,9 @@
       }
       return out;
     };
-    const bodyIds = [], canonicals = [], detail = [], titles = [], scripts = [], contexts = [];
-    let conflict = false, astro = false, restricted = false, inert = 0;
+    const bodyIds = [], canonicals = [], detail = [], titles = [], scripts = [], contexts = [], ogUrls = [];
+    let bodyEnds = 0, htmlEnds = 0;
+    let conflict = false, detailIdConflict = false, astro = false, restricted = false, inert = 0;
     const headingText = s => s.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').replace(/\s+/g,' ').trim().toLowerCase();
     const isRestriction = s => headingText(s).includes('ip-bereich vorübergehend gesperrt') || headingText(s).includes('ip-bereich vor&uuml;bergehend gesperrt');
     for (let m; (m = tag.exec(html));) {
@@ -33,7 +34,11 @@
       if (!match) continue;
       const closing = Boolean(match[1]), name = match[2].toLowerCase();
       if (name === 'template' || name === 'noscript') { inert += closing ? -1 : 1; if (inert < 0) return unknown('invalid-document'); continue; }
-      if (closing) continue;
+      if (closing) {
+        if (!inert && name === 'body') bodyEnds++;
+        if (!inert && name === 'html') htmlEnds++;
+        continue;
+      }
       const a = attrs(t); if (!a) return unknown('duplicate-attribute');
       const id = a.get('id'), cls = (a.get('class') || '').split(/\s+/);
       if (['script','style','textarea','title','xmp','iframe','noembed','noframes'].includes(name)) {
@@ -57,18 +62,22 @@
       if (name === 'body') bodyIds.push(id);
       if (name === 'astro-island') astro = true;
       if (name === 'link' && (a.get('rel') || '').toLowerCase() === 'canonical') canonicals.push(a.get('href'));
+      if (name === 'meta' && (a.get('property') || '').toLowerCase() === 'og:url') ogUrls.push(a.get('content'));
       if (id === 'viewad-title') titles.push({name,hidden:a.has('hidden')||a.get('aria-hidden')==='true'||cls.includes('is-hidden')||cls.includes('hidden')||/display\s*:\s*none|visibility\s*:\s*hidden/i.test(a.get('style')||'')});
       if (id === 'viewad-ad-id-box') {
         const end = /<\/div\s*>/i.exec(html.slice(tag.lastIndex));
         const raw = end ? html.slice(tag.lastIndex,tag.lastIndex+end.index) : '';
-        detail.push(name==='div' && !a.has('hidden') && a.get('aria-hidden')!=='true' && !cls.includes('is-hidden') && !cls.includes('hidden') && !/display\s*:\s*none|visibility\s*:\s*hidden/i.test(a.get('style')||'') && /^\s*<ul\b[^>]*>\s*<li\b[^>]*>\s*Anzeigen-ID\s*<\/li>\s*<li\b[^>]*>\s*(\d+)\s*<\/li>\s*<\/ul>\s*$/i.exec(raw)?.[1]===wanted);
+        const observedId = /^\s*<ul\b[^>]*>\s*<li\b[^>]*>\s*Anzeigen-ID\s*<\/li>\s*<li\b[^>]*>\s*(\d+)\s*<\/li>\s*<\/ul>\s*$/i.exec(raw)?.[1];
+        if (observedId && observedId!==wanted) detailIdConflict=true;
+        detail.push(name==='div' && !a.has('hidden') && a.get('aria-hidden')!=='true' && !cls.includes('is-hidden') && !cls.includes('hidden') && !/display\s*:\s*none|visibility\s*:\s*hidden/i.test(a.get('style')||'') && observedId===wanted);
       }
       if (['pvap-mngad-edit','pvap-mngad-deactivate'].includes(id) || (name==='a' && /(?:^|\/)p-anzeige-bearbeiten\.html(?:\?|$)/i.test(a.get('href')||'')) || cls.includes('pvap-reserved-title') || cls.includes('pvap-reserved-image-veil')) conflict = true;
     }
     if (restricted) return unknown('platform-restricted');
     if (inert || bodyIds.length!==1 || bodyIds[0]!=='vap' || astro) return unknown('unsupported-variant');
-    if (canonicals.length!==1 || detail.length!==1 || !detail[0] || titles.length!==1 || titles[0].name!=='h1' || titles[0].hidden || conflict) return unknown('identity-or-markup-conflict');
+    if (canonicals.length!==1 || detail.length!==1 || !detail[0] || titles.length!==1 || titles[0].name!=='h1' || titles[0].hidden || conflict) return {...unknown('identity-or-markup-conflict'),primaryConflict:detailIdConflict||conflict};
     try { const u=new URL(canonicals[0]); if (u.protocol!=='https:' || !/^(?:www\.)?kleinanzeigen\.de$/.test(u.hostname) || u.username || u.password || u.port || u.search || u.hash || /^\/s-anzeige\/[^/]+\/(\d+)-\d+-\d+\/?$/.exec(u.pathname)?.[1]!==wanted) return unknown('canonical-mismatch'); } catch { return unknown('canonical-mismatch'); }
+    if (ogUrls.some(url=>url && url!==canonicals[0])) return {...unknown('identity-or-markup-conflict'),primaryConflict:true};
     if (contexts.length>1) return unknown('context-mismatch');
     if (contexts.length===1) { try { const c=JSON.parse(contexts[0].raw); if(contexts[0].type!=='application/json'||c.v!==1||c.pageType!=='vip'||String(c.ad?.id)!==wanted) return unknown('context-mismatch'); } catch {return unknown('context-mismatch');} }
     if (scripts.length!==1 || scripts[0].length>256*1024) return unknown('init-missing-or-ambiguous');
@@ -89,8 +98,8 @@
       throw Error('unexpected-end');
     }
     try {
-      let tok;
-      do { tok=next(); } while(tok.start<pos);
+      let tok, priorToken;
+      do { priorToken=tok;tok=next(); } while(tok.start<pos);
       if(tok.start!==pos||tok.value!=='Belen')return unknown('init-not-code');
       const expect=v=>{if(next().value!==v)throw Error('unexpected-token');};
       for(const v of ['.','Search','.','ViewAdView','.','init','(','{'])expect(v);
@@ -102,12 +111,14 @@
       function key(){const v=advance();if(/^[A-Za-z_$][\w$]*$/.test(v))return v;if(/^(['"])[A-Za-z_$][\w$]*\1$/.test(v))return v.slice(1,-1);throw Error('nonliteral-key');}
       function need(v){if(look!==v)throw Error('unexpected-token');advance();}
       function value(depth=0){if(depth>16)throw Error('depth-limit');const v=advance();if(v==='{'){object(depth+1,false);return null;}if(v==='['){while(look!==']'){value(depth+1);if(look===']')break;need(',');}need(']');return null;}if(!/^(?:true|false|null|\d+(?:\.\d+)?|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')$/.test(v))throw Error('nonliteral-value');if(look==='?'){if(v!=='true'&&v!=='false')throw Error('nonliteral-condition');advance();value(depth+1);need(':');value(depth+1);return null;}return v;}
-      function object(depth,top){const keys=new Set();while(look!=='}'){const k=key();if(k==='__proto__'||keys.has(k))throw Error('duplicate-or-unsafe-key');keys.add(k);need(':');const v=value(depth);if(top&&required.has(k))seen.set(k,v);if(look==='}')break;need(',');}need('}');}
+      function object(depth,top){const keys=new Set();while(look!=='}'){const k=key();if(k==='__proto__'||keys.has(k))throw Error('duplicate-or-unsafe-key');keys.add(k);need(':');const v=value(depth);if(top&&(required.has(k)||k==='isPVAP'))seen.set(k,v);if(look==='}')break;need(',');}need('}');}
       object(0,true);if(look!==')')return unknown('init-argument-mismatch');
-      if(seen.size!==4||!/^(['"])\d+\1$/.test(seen.get('adId')||'')||!['true','false'].includes(seen.get('showDeletedVeil'))||!['true','false'].includes(seen.get('showPausedVeil'))||!['true','false'].includes(seen.get('adExpired')))return unknown('nonliteral-required-field');
+      if([...required].some(k=>!seen.has(k))||!/^(['"])\d+\1$/.test(seen.get('adId')||'')||!['true','false'].includes(seen.get('showDeletedVeil'))||!['true','false'].includes(seen.get('showPausedVeil'))||!['true','false'].includes(seen.get('adExpired')))return unknown('nonliteral-required-field');
       if(seen.get('adId').slice(1,-1)!==wanted)return unknown('config-id-mismatch');
       const flags={showDeletedVeil:seen.get('showDeletedVeil')==='true',showPausedVeil:seen.get('showPausedVeil')==='true',adExpired:seen.get('adExpired')==='true'};
-      return {...(flags.showDeletedVeil&&!flags.showPausedVeil&&!flags.adExpired?{status:'deleted-candidate',reason:null}:unknown('not-explicitly-deleted')),flags};
+      const primaryMarkup = ogUrls.length===1 && ogUrls[0]===canonicals[0] && bodyEnds===1 && htmlEnds===1 &&
+        seen.get('isPVAP')==='false' && (!priorToken || [';','{'].includes(priorToken.value)) && /^\s*;/.test(script.slice(cursor));
+      return {...(flags.showDeletedVeil&&!flags.showPausedVeil&&!flags.adExpired?{status:'deleted-candidate',reason:null}:unknown('not-explicitly-deleted')),flags,primaryMarkup};
     } catch {return unknown('unsupported-init-syntax');}
   }
 
@@ -115,7 +126,7 @@
   // is intentionally not shaped like the authoritative verification receipt.
   async function measureRenewalShadowGet(wanted, fetchPort, timeoutMs = 3000) {
     const started = performance.now();
-    const result = { status:'unknown', reason:'not-started', httpStatus:null, exactUrl:false, decodedBytes:0, headersMs:null, bodyEndMs:null, parserMs:null, ageSeconds:null, serverDateMs:null };
+    const result = { requestStartedMs:Date.now(), ageHeaderValid:false, status:'unknown', reason:'not-started', httpStatus:null, exactUrl:false, decodedBytes:0, headersMs:null, bodyEndMs:null, parserMs:null, ageSeconds:null, serverDateMs:null };
     const elapsed = () => Math.round((performance.now()-started)*10)/10;
     if (!/^\d+$/.test(wanted) || typeof fetchPort !== 'function') return {...result,reason:'invalid-input',totalMs:elapsed()};
     const url = 'https://www.kleinanzeigen.de/s-anzeige/'+wanted;
@@ -126,7 +137,8 @@
       const response = await fetchPort(url,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
       result.headersMs=elapsed();result.httpStatus=response.status;result.exactUrl=response.url===url&&!response.redirected;
       const age=response.headers.get('age'), date=response.headers.get('date');
-      if(age!==null&&/^\d{1,9}$/.test(age))result.ageSeconds=Number(age);
+      result.ageHeaderValid=age===null||/^\d{1,9}$/.test(age);
+      if(age!==null&&result.ageHeaderValid)result.ageSeconds=Number(age);
       if(date&&Number.isFinite(Date.parse(date)))result.serverDateMs=Date.parse(date);
       if(response.status===403||response.status===429){result.reason='http-blocked';return result;}
       if(response.status!==200||!result.exactUrl||!/^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body){result.reason='http-or-document-mismatch';return result;}
@@ -166,6 +178,7 @@
       const captureResetGeneration = typeof captureEmergencyResetGeneration === 'function' ? captureEmergencyResetGeneration : (() => 0);
       const assertResetGeneration = typeof assertEmergencyResetGeneration === 'function' ? assertEmergencyResetGeneration : (() => true);
       const replacementInFlight = new Set();
+      const primaryHttpReceipts = new WeakMap();
 
 const localRenewalActions = options.localRenewalActions || new Set();
 
@@ -467,6 +480,10 @@ async function recoverEmergencyResetCandidateAtomic(session) {
 }
 
 async function promoteRenewalCandidateAtomic(session) {
+  const primaryReceipt = session?.sourceDeleteEvidence==='explicit-deleted-http-legacy' ? primaryHttpReceipts.get(session) : null;
+  if (session?.sourceDeleteEvidence==='explicit-deleted-http-legacy' && !primaryReceipt) throw primaryHttpStop('HTTP-Nachweis ist nicht an diesen Vorgang gebunden');
+  const assertPrimaryReset = () => { if(primaryReceipt) assertResetGeneration(primaryReceipt.resetGeneration,'renewal-phase4-http-primary-atomic'); };
+  assertPrimaryReset();
   const sourceInventoryId = String(session?.sourceInventoryId || '');
   const candidateInventoryId = String(session?.skeletonInventoryId || '');
   const newAdId = String(session?.newAdId || '');
@@ -478,6 +495,7 @@ async function promoteRenewalCandidateAtomic(session) {
   let trashExpiresAt = null;
   const db = await openDatabase();
   try {
+    assertPrimaryReset();
     return await new Promise((resolve, reject) => {
       const tx = db.transaction([INVENTORY_STORE, IMAGE_STORE], 'readwrite');
       let failure = null;
@@ -500,10 +518,12 @@ async function promoteRenewalCandidateAtomic(session) {
           if (!source) throw new Error('Quell-Inventareintrag wurde lokal nicht gefunden; Sicherheitskopie im Papierkorb kann nicht erstellt werden.');
           if (isTrashRecord(source)) throw new Error('Quell-Inventareintrag befindet sich bereits im Papierkorb.');
           if (String(candidate.adId || '') !== newAdId) throw new Error('Neue Anzeigen-ID des Kandidaten stimmt nicht mit der Renewal-Sitzung überein.');
+          if(primaryReceipt) {assertPrimaryReset();assertPrimaryInventoryBinding(session,source,candidate,primaryReceipt.expectedProfile);}
           const collisionReq = inventories.get(newAdId);
           collisionReq.onerror = () => { failure = collisionReq.error; tx.abort(); };
           collisionReq.onsuccess = () => {
             try {
+              assertPrimaryReset();
               if (collisionReq.result && String(collisionReq.result.inventoryId || '') !== candidateInventoryId) throw new Error('Für die neue Anzeigen-ID existiert bereits ein anderer Inventareintrag.');
               const fastMode = normalizeRenewalMode(session?.renewalMode) === RENEWAL_MODE_FAST;
               // Safe-Mode moves the freshly downloaded candidate image rows. Fast-Mode
@@ -516,6 +536,7 @@ async function promoteRenewalCandidateAtomic(session) {
               cursorReq.onerror = () => { failure = cursorReq.error; tx.abort(); };
               cursorReq.onsuccess = () => {
                 try {
+                  assertPrimaryReset();
                   const cursor = cursorReq.result;
                   if (cursor) { imageRows.push(cursor.value); cursor.continue(); return; }
                   const imageKeyMap = new Map();
@@ -661,7 +682,7 @@ async function observeFreshSourceDeletion(session, attemptState, resetGeneration
   const report = async (event, data) => logDiagnostic('info', event, {
     renewalId: session.renewalId, sourceAdId: session.sourceAdId, newAdId: session.newAdId,
     attemptId: attemptState?.attemptId || null, attempt: attemptState?.attempt || null,
-    comparisonOnly: true, ...data
+    comparisonOnly: options.enableHttpPrimary!==true, ...data
   }, { module:'background', operation, context }).catch(()=>{});
   let saved;
   try { saved = (await readRenewalSessions())[session.renewalId]; }
@@ -704,6 +725,99 @@ async function logSourceDeleteShadowComparison(session,attemptState,shadow,proof
     authoritativeVerified:error?null:Boolean(proof?.verified),authoritativeEvidence:proof?.evidence||null,
     comparison:error?'authoritative-error':shadow.status==='deleted-candidate'?(proof?.verified?'both-deleted':'candidate-rejected-by-authority'):(proof?.verified?'authority-only-deleted':'neither-deleted')
   },{module:'background',operation:'renewal-phase4-http-shadow',context:sessionCorrelationContext(session,{renewalId:session.renewalId,adId:session.sourceAdId})}).catch(()=>{});
+}
+
+// R3: qualify a fresh independent server statement, not an ownership or
+// destructive-action receipt. The previous verifier remains the fallback.
+function primaryHttpStop(reason) {
+  return Object.assign(Error('HTTP-Löschverifikation: '+reason+'; keine automatische Fortsetzung.'), {
+    code:'KR_HTTP_DELETE_PROOF_CONFLICT', r2ShadowSafetyStop:true
+  });
+}
+
+function assertPrimaryInventoryBinding(session, source, candidate, expectedProfile) {
+  const key=value=>normalizeProfileName(value || '').toLocaleLowerCase('de-DE');
+  if (!source || !candidate || !session.profileId || !session.operationId ||
+      source.inventoryId!==session.sourceInventoryId || candidate.inventoryId!==session.skeletonInventoryId ||
+      session.sourceInventoryId===session.skeletonInventoryId ||
+      String(source.adId || '')!==String(session.sourceAdId) || String(candidate.adId || '')!==String(session.newAdId) ||
+      candidate.recordKind!=='renewal-candidate' || candidate.renewal?.renewalId!==session.renewalId ||
+      String(candidate.renewal?.newAdId || '')!==String(session.newAdId) || candidate.renewal?.status!=='verified' ||
+      String(source.profileId || '')!==String(session.profileId) || String(candidate.profileId || '')!==String(session.profileId) ||
+      !key(expectedProfile) || key(source.profileName)!==key(expectedProfile) || key(candidate.profileName)!==key(expectedProfile) ||
+      (typeof isTrashRecord==='function' && (isTrashRecord(source)||isTrashRecord(candidate)))) throw primaryHttpStop('lokale Quell-/Kandidatenbindung geändert');
+}
+
+async function assertPrimaryHttpBinding(session, receipt, stage) {
+  const operation='renewal-phase4-http-primary';
+  const context=sessionCorrelationContext(session,{renewalId:session.renewalId,adId:session.sourceAdId});
+  try {
+    assertResetGeneration(receipt.resetGeneration,operation);
+    await assertPlatformAccessAllowed({operation,context});
+    const [renewals,source,candidate,bulk]=await Promise.all([readRenewalSessions(),getInventory(session.sourceInventoryId),getInventory(session.skeletonInventoryId),getBulkRunState()]);
+    if (bulk?.status==='running'||bulk?.retryAdId) throw primaryHttpStop('parallele Inventarerfassung');
+    assertResetGeneration(receipt.resetGeneration,operation);
+    const saved=renewals[session.renewalId];
+    if (!saved || saved.status!=='verified' || saved.stage!==stage || saved.localAbandonAt ||
+        saved.platformSafetyStopAt || saved.emergencyResetAt || saved.renewalMode!==RENEWAL_MODE_FAST ||
+        !Number.isFinite(Date.parse(saved.verifiedAt || '')) || !Number.isFinite(Date.parse(saved.fastModePresenceVerifiedAt || '')) ||
+        !saved.phaseAttempts?.['3']?.attemptId || saved.phaseAttempts?.['3']?.attemptId!==session.phaseAttempts?.['3']?.attemptId ||
+        saved.phaseAttempts?.['4']?.attemptId!==receipt.attemptId ||
+        !['renewalId','operationId','profileId','sourceInventoryId','skeletonInventoryId','sourceAdId','newAdId','verifiedAt','fastModePresenceVerifiedAt','sourceDeleteVerificationPendingAt'].every(k=>saved[k]===session[k]) ||
+        saved.sourceDeleteVerificationPendingAt!==receipt.pendingAt ||
+        String(saved.sourceAdId)!==receipt.sourceAdId || String(saved.newAdId)!==receipt.newAdId ||
+        Boolean(saved.sourceDeleteTransportInterrupted)!==receipt.transportInterrupted ||
+        (saved.sourceDeleteAction?.actionTriggered===true)!==receipt.actionTriggered ||
+        (stage==='source-delete-verified' && saved.sourceDeleteEvidence!=='explicit-deleted-http-legacy')) throw primaryHttpStop('persistierter Löschvorgang geändert');
+    assertPrimaryInventoryBinding(session,source,candidate,receipt.expectedProfile);
+    await assertPlatformAccessAllowed({operation,context});
+    assertResetGeneration(receipt.resetGeneration,operation);
+  } catch (error) {
+    if (error?.r2ShadowSafetyStop) throw error;
+    if (error?.code==='KR_EMERGENCY_RESET_GENERATION_CHANGED'||error?.code==='KR_PLATFORM_ACCESS_RESTRICTED') {error.r2ShadowSafetyStop=true;throw error;}
+    throw primaryHttpStop('Vorgangsbindung nicht bestätigt');
+  }
+}
+
+async function qualifyPrimaryHttpProof(session,attemptState,resetGeneration,expectedProfile,measurement) {
+  if (options.enableHttpPrimary!==true || !measurement) return null;
+  const report=async(decision,reason)=>logDiagnostic('info','RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION',{
+    renewalId:session.renewalId,sourceAdId:session.sourceAdId,newAdId:session.newAdId,attemptId:attemptState?.attemptId||null,
+    decision,reason,shadowStatus:measurement.status,primaryMarkup:measurement.primaryMarkup===true,ageSeconds:measurement.ageSeconds,
+    serverDateMs:measurement.serverDateMs,requestStartedMs:measurement.requestStartedMs,totalMs:measurement.totalMs,
+    verificationWorkersAvoided:decision==='accepted'?1:0,verificationNavigationsAvoided:decision==='accepted'?2:0
+  },{module:'background',operation:'renewal-phase4-http-primary',context:sessionCorrelationContext(session,{renewalId:session.renewalId,adId:session.sourceAdId})}).catch(()=>{});
+  if (measurement.primaryConflict===true || ['config-id-mismatch','canonical-mismatch','context-mismatch'].includes(measurement.reason) ||
+      (measurement.flags?.showDeletedVeil===true&&(measurement.flags.showPausedVeil!==false||measurement.flags.adExpired!==false))) {
+    await report('rejected','identity-or-status-conflict');
+    throw primaryHttpStop('widersprüchliche Identität oder Löschmerkmale');
+  }
+  const fallback=async reason=>{await report('fallback',reason);return null;};
+  if(measurement.status!=='deleted-candidate' || measurement.reason!==null) return fallback(measurement.reason||'status-not-confirmed');
+  if(measurement.httpStatus!==200 || measurement.exactUrl!==true || measurement.primaryMarkup!==true ||
+      measurement.flags?.showDeletedVeil!==true || measurement.flags.showPausedVeil!==false || measurement.flags.adExpired!==false) return fallback('primary-markup-unconfirmed');
+  // Date has one-second precision; tolerate bounded clock skew, but do not
+  // accept positive/malformed Age or a response older than the fresh request.
+  // This is a conservative freshness check, not an upstream cache guarantee.
+  const pending=Date.parse(session.sourceDeleteVerificationPendingAt || ''), started=measurement.requestStartedMs, date=measurement.serverDateMs;
+  if (!Number.isFinite(pending)||!Number.isFinite(started)||!Number.isFinite(date)||!Number.isFinite(measurement.totalMs)||
+      started<pending||started-pending>30000||date<started-2000||date>started+measurement.totalMs+5000||
+      measurement.ageHeaderValid!==true||(measurement.ageSeconds!==null&&measurement.ageSeconds!==0)) return fallback('response-freshness-unconfirmed');
+  if (!session.profileId || !session.operationId || !session.phaseAttempts?.['3']?.attemptId ||
+      !Number.isFinite(Date.parse(session.verifiedAt || '')) || !Number.isFinite(Date.parse(session.fastModePresenceVerifiedAt || ''))) return fallback('primary-session-binding-unavailable');
+  const receipt=Object.freeze({attemptId:attemptState?.attemptId,resetGeneration,expectedProfile,pendingAt:session.sourceDeleteVerificationPendingAt,
+    sourceAdId:String(session.sourceAdId),newAdId:String(session.newAdId),transportInterrupted:Boolean(session.sourceDeleteTransportInterrupted),actionTriggered:session.sourceDeleteAction?.actionTriggered===true});
+  if (!receipt.attemptId || (!receipt.actionTriggered&&!receipt.transportInterrupted)) return fallback('fresh-dispatch-unconfirmed');
+  await assertPrimaryHttpBinding(session,receipt,'source-delete-verification-pending');
+  await report('accepted','explicit-deleted-http-legacy');
+  await assertPrimaryHttpBinding(session,receipt,'source-delete-verification-pending');
+  primaryHttpReceipts.set(session,receipt);
+  await logDiagnostic('info','RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT',{
+    renewalId:session.renewalId,sourceAdId:session.sourceAdId,newAdId:session.newAdId,attempt:attemptState.attempt,
+    maxAttempts:renewalMaxPhaseAttempts(session),attemptId:attemptState.attemptId,verifiedAbsent:true,
+    evidence:'explicit-deleted-http-legacy',foundPage:null,pagesScanned:null,purpose:'post-delete',verificationRoute:'http-primary'
+  },{module:'background',operation:'renewal-phase-4',context:sessionCorrelationContext(session,{renewalId:session.renewalId,adId:session.sourceAdId})}).catch(()=>{});
+  return Object.freeze({verified:true,adId:receipt.sourceAdId,evidence:'explicit-deleted-http-legacy',pagesScanned:null});
 }
 
 async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowId, attemptState, purpose = 'post-delete') {
@@ -1197,14 +1311,16 @@ async function finishRenewalReplacement(message, internalHandover = null) {
         }).catch(() => {});
       }
 
-      let proof;
-      try {
-        proof = await verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowId, attemptState, 'post-delete');
-      } catch (error) {
-        await logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, null, error);
-        throw error;
+      let proof = await qualifyPrimaryHttpProof(session, attemptState, resetGeneration, expectedProfile, shadowMeasurement);
+      if (!proof) {
+        try {
+          proof = await verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowId, attemptState, 'post-delete');
+        } catch (error) {
+          await logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, null, error);
+          throw error;
+        }
+        await logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, proof, null);
       }
-      await logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, proof, null);
       assertResetGeneration(resetGeneration, 'renewal-phase4-before-promotion');
       verification = proof;
 
@@ -1256,6 +1372,11 @@ async function finishRenewalReplacement(message, internalHandover = null) {
     throw error;
   }
 
+  const primaryReceipt = primaryHttpReceipts.get(session);
+  if (verification.evidence==='explicit-deleted-http-legacy') {
+    if (!primaryReceipt) throw primaryHttpStop('frischer HTTP-Nachweis fehlt');
+    await assertPrimaryHttpBinding(session,primaryReceipt,'source-delete-verification-pending');
+  }
   session.stage = 'source-delete-verified';
   session.sourceDeletedAt = new Date().toISOString();
   session.sourceDeleteEvidence = verification.evidence || null;
@@ -1295,6 +1416,7 @@ async function finishRenewalReplacement(message, internalHandover = null) {
     }).catch(() => {});
   }
 
+  if (primaryReceipt) await assertPrimaryHttpBinding(session,primaryReceipt,'source-delete-verified');
   const promoted = await promoteRenewalCandidateAtomic(session);
   const latestRenewals = await readRenewalSessions();
   delete latestRenewals[renewalId];
