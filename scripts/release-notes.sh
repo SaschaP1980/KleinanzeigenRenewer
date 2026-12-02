@@ -6,7 +6,7 @@ set -euo pipefail
 : "${GITHUB_SHA:?GITHUB_SHA required}"
 : "${ZIP_BYTES:?ZIP_BYTES required}"
 : "${ZIP_SHA256:?ZIP_SHA256 required}"
-[[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+test "$(python3 "$(dirname "${BASH_SOURCE[0]}")/product_version.py" --version "$VERSION")" = "$VERSION"
 [[ "$MODE" == fast || "$MODE" == work ]]
 [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
 [[ "$ZIP_BYTES" =~ ^[1-9][0-9]*$ ]]

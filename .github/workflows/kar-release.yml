@@ -12,6 +12,19 @@ on:
         options:
           - fast
           - work
+      expected_main_sha:
+        description: Exact authorized main SHA with completed GREEN KAR CI
+        required: true
+        type: string
+      expected_version:
+        description: Exact authorized product version
+        required: true
+        type: string
+      product_pr:
+        description: Merged product PR number for Work, or none for Fast
+        required: true
+        type: string
+        default: none
 
 concurrency:
   group: kar-release
@@ -21,6 +34,7 @@ permissions:
   contents: write
   pull-requests: read
   issues: read
+  actions: read
 
 jobs:
   release:
@@ -44,6 +58,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
+          EXPECTED_MAIN_SHA: ${{ inputs.expected_main_sha }}
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          PRODUCT_PR: ${{ inputs.product_pr }}
         shell: bash
         run: |
           set -euo pipefail
@@ -59,12 +76,10 @@ jobs:
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
 
           if [ "$MODE" = work ]; then
-            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > /tmp/prs.json
-            jq -e '[.[] | select(.merged_at != null and (.head.ref | test("^work/KAR-[0-9]+$")))] | length >= 1' /tmp/prs.json >/dev/null || {
-              echo "work release requires main HEAD to be associated with a merged work/KAR-* PR." >&2
-              exit 1
-            }
+            [[ "$PRODUCT_PR" =~ ^[1-9][0-9]*$ ]]
           fi
+          test "$VERSION" = "$EXPECTED_VERSION"
+          python3 -B scripts/kar_release_preflight.py check --mode "$MODE" --sha "$EXPECTED_MAIN_SHA" --version "$EXPECTED_VERSION" --pr "$PRODUCT_PR"
 
       - name: Install dependencies
         run: npm ci
@@ -81,6 +96,8 @@ jobs:
           ZIP="$RUNNER_TEMP/kar-build/kleinanzeigen-renewal-chrome-v$VERSION.zip"
           test -f "$ZIP"
           unzip -t "$ZIP" >/dev/null
+          # Never publish different bytes than the accepted main archive.
+          cmp "$ZIP" "release/kleinanzeigen-renewal-chrome-v$VERSION.zip"
           rm -f "$RUNNER_TEMP/kar-build/kleinanzeigen-renewal-source-v$VERSION.zip"
           echo "ZIP=$ZIP" >> "$GITHUB_ENV"
           echo "ZIP_SHA256=$(sha256sum "$ZIP" | awk '{print $1}')" >> "$GITHUB_ENV"
@@ -105,9 +122,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MODE: ${{ inputs.mode }}
+          EXPECTED_MAIN_SHA: ${{ inputs.expected_main_sha }}
+          EXPECTED_VERSION: ${{ inputs.expected_version }}
+          PRODUCT_PR: ${{ inputs.product_pr }}
         shell: bash
         run: |
           set -euo pipefail
+          python3 -B scripts/kar_release_preflight.py check --mode "$MODE" --sha "$EXPECTED_MAIN_SHA" --version "$EXPECTED_VERSION" --pr "$PRODUCT_PR"
+          cmp "$ZIP" "release/kleinanzeigen-renewal-chrome-v$VERSION.zip"
+          test "$(sha256sum "$ZIP" | awk '{print $1}')" = "$ZIP_SHA256"
+          test "$(stat -c '%s' "$ZIP")" = "$ZIP_BYTES"
           NOTES="$RUNNER_TEMP/release-notes.md"
           bash scripts/release-notes.sh > "$NOTES"
           gh release create "v$VERSION" "$ZIP"             --target "$GITHUB_SHA"             --title "Kleinanzeigen Renewer v$VERSION"             --notes-file "$NOTES"

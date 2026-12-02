@@ -9,6 +9,7 @@ All script filenames in this directory are **public developer/CI command paths**
 - **Stage-1 bootstrap:** `kar243-stage1.cjs` runs only via the owner-approved [W5 launcher](../docs/BOOTSTRAP_START.md), with strict read-only projections and measured output; no Chrome runtime dependency.
 - **Native Issue status:** `kar_issue_status.py` validates restricted owner-created comments and writes only native status; qualification and operating rules in [GITHUB_HOWTO](../docs/GITHUB_HOWTO.md#native-issue-status-kar-234).
 - **GitHub Work/Fast path:** `kar-atomic-patch.py`, `kar-fast-patch.py`, `kar-issue-title.cjs`, `kar-work-pr-contract.cjs`, `kar-work-pr-preflight.cjs`.
+- **Release admission and dispatch:** `kar_release_preflight.py` checks the exact authorized main/version, actual product PR and mandatory CI, and dispatches only the official release on a fresh owner command (KAR-259).
 - **Release and recovery:** `release_finalize.py`, `release-finalize-gate.sh`, `release-pipeline.sh`, `release-supervisor.sh`, `release-status-heartbeat.py`, `release-notes.sh`, `archive-release-zip.sh`.
 - **Historical Windows packaging:** `package-oneclick-setup.py` is retained for legacy evidence only; not part of Generation 2 delivery.
 - **Required historical layout contract:** `source-layout.json` is consumed by the release finalizer and historic tests, so it must remain at its exact path.

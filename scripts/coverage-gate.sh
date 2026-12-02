@@ -13,6 +13,7 @@ python3 tests/kar210-package-version.py
 python3 tests/kar210-atomic-patch-version.py
 python3 tests/kar210-ci-version.py
 python3 tests/kar210-release-version.py
+python3 -B tests/kar259-release-preflight.py
 python3 tests/kar210-archive-version.py
 python3 tests/kar210-work-pr-version.py
 python3 tests/kar210-hotfix.py

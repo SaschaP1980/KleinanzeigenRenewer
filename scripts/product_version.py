@@ -118,8 +118,10 @@ def validate_release_transition(product, mode, tags):
     if ordinary:
         old = max(ordinary)
         require(new > old, 'release version must advance')
-        require((new[:2] == old[:2]) == (mode == 'fast'),
-                'release mode does not match major/minor change')
+        # Work is a provenance choice, not a numeric change class. The
+        # release workflow independently requires the actual merged product PR.
+        require(mode == 'work' or new[:2] == old[:2],
+                'Fast release cannot change major/minor')
     return product
 
 

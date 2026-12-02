@@ -58,7 +58,10 @@ class ReleaseVersion(unittest.TestCase):
                 ('2.0.0.0', '2.0.0', 'work', ['v1.23.20_c1', 'v1.25.36', 'v1.23.48']),
                 ('2.0.0.10', '2.0.0', 'fast', ['v2.0.0.2', 'v2.0.0.9']),
                 ('2.0.1.0', '2.0.1', 'fast', ['v2.0.0.10']),
-                ('2.1.0.0', '2.1.0', 'work', ['v2.0.1.0'])):
+                ('2.1.0.0', '2.1.0', 'work', ['v2.0.1.0']),
+                ('2.0.11.6', '2.0.11', 'work', ['v1.23.22','v1.23.23','v1.23.24','v1.23.48','v1.25.36','v2.0.8.0']),
+                ('2.0.0.10', '2.0.0', 'work', ['v2.0.0.9']),
+                ('1.25.13', '1.25.13', 'work', ['v1.25.12'])):
             with self.subTest(version=version):
                 result, exported = self.run_step(version, npm, mode, tags)
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -71,7 +74,9 @@ class ReleaseVersion(unittest.TestCase):
                 ('2.0.0.2', '2.0.0', 'fast', ['v2.0.0.1', 'v2.0.0.10'], False),
                 ('2.0.0.9', '2.0.0', 'fast', ['v2.0.0.9'], False),
                 ('2.1.0.0', '2.1.0', 'fast', ['v2.0.1.0'], False),
-                ('2.0.1.0', '2.0.1', 'work', ['v2.0.0.0'], False),
+                ('2.0.1.0', '2.0.1', 'work', ['v2.0.1.0'], False),
+                ('2.0.0.9', '2.0.0', 'work', ['v2.0.0.10'], False),
+                ('2.0.11.6', '2.0.11', 'unknown', ['v2.0.8.0'], False),
                 ('2.0.0.0', '2.0.0', 'work', ['v1.25.36_c1'], False),
                 ('2.0.0.0', '2.0.0', 'work', ['v1.25.36', 'v1.25.37_c1'], False)):
             with self.subTest(version=version, tags=tags, mode=mode, corrupt=corrupt):
