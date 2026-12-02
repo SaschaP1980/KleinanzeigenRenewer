@@ -19,7 +19,7 @@ assert.match(classifier, /message channel closed/);
 assert.match(classifier, /message port closed/);
 pass('Phase-4 classifier recognizes observed post-confirmation channel loss');
 
-const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4'].includes(require('../manifest.json').version);
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5'].includes(require('../manifest.json').version);
 const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
 function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
 const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');
@@ -54,7 +54,8 @@ if (restored) {
   assert.match(phase4, kar250?/if \(handoverSafetyError\(error\) \|\| isNonRetryableRenewalSafetyError\(error\) \|\| !renewalPhaseAttemptAvailable\(session, 4\)\) break/:/if \(isNonRetryableRenewalSafetyError\(error\) \|\| !renewalPhaseAttemptAvailable\(session, 4\)\) break/);
   const pending = phase4.indexOf("session.stage = 'source-delete-verification-pending'");
   const persist = phase4.indexOf('await persistRenewalSession(session)', pending);
-  const verify = phase4.indexOf(require('./current-patch-policy.cjs').isS06Version(manifest.version)?'const proof = await verifyRenewalSourceAbsenceFresh(session':'verification = await verifyRenewalSourceAbsenceFresh(session', persist);
+  const verify = phase4.indexOf(manifest.version==='2.0.11.5'?'proof = await verifyRenewalSourceAbsenceFresh(session':require('./current-patch-policy.cjs').isS06Version(manifest.version)?'const proof = await verifyRenewalSourceAbsenceFresh(session':'verification = await verifyRenewalSourceAbsenceFresh(session', persist);
+  if(manifest.version==='2.0.11.5') { const shadow=phase4.indexOf('shadowMeasurement = await observeFreshSourceDeletion(session',persist);assert.ok(shadow>persist&&verify>shadow,'shadow observation must follow persistence and precede authoritative proof');assert.match(phase4.slice(verify),/verification = proof;/); }
   const reject = phase4.indexOf('if (!verification?.verified)', verify);
   const success = phase4.indexOf("session.stage = 'source-delete-verified'", reject);
   assert.ok(pending >= 0 && persist > pending && verify > persist && reject > verify && success > reject);

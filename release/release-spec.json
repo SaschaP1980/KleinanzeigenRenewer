@@ -1,5 +1,5 @@
 {
-  "version": "2.0.11.4",
+  "version": "2.0.11.5",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-250 controlled worker handover and event-driven roster/dialog readiness",
   "goldBaseline": "1.21.15",
@@ -66,7 +66,7 @@
     "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established.",
     "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions."
   ],
-  "packageVersion": "2.0.11.4",
+  "packageVersion": "2.0.11.5",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -730,6 +730,30 @@
         "path": "src/content/inventory-delete-operations.js",
         "before": "77cc01d8f379dfb3fc36db76171874bd7b5d03c2",
         "after": "17b0cc58df8d547e0753af4adc3e74e374ed83cd"
+      }
+    ]
+  },
+  "kar250R2Hotfix": {
+    "issue": 250,
+    "version": "2.0.11.5",
+    "directBasis": "2.0.11.4",
+    "sourceCommit": "b44b6da1a336fa17c4e1507073c11abac3e54e64",
+    "archiveSha256": "c3a7efd2c6a0f5d8995c45bd755206afbd0a089c9fd5fd12fbc95b1e881be0c5",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "5af81889dad53bc3ed5fad3a31bb3c4f50b6ee42",
+        "after": "27052083fb805f9affc12d5c9294267ace970f4e"
+      },
+      {
+        "path": "src/background/background.js",
+        "before": "2ace777e1740cb1b61ace681756eebe1f733e7f2",
+        "after": "b8c6fe72bf8946b7fe928d73264192b5ac6d60d6"
+      },
+      {
+        "path": "src/background/services/remote-delete-replacement-service.js",
+        "before": "4e6d619ebffbcbd42e776aea7d5397e2aa7d6fc9",
+        "after": "2e3db05c233b246cabdaf35c7d86b918ff028ea1"
       }
     ]
   }

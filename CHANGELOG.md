@@ -4,6 +4,11 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.5 — KAR-250 R2 comparative HTTP deletion observation (Work candidate)
+
+- After a fresh Fast source-delete dispatch or BFCache transport interruption and durable pending receipt, perform one bounded public anonymous GET for the exact old listing ID. Statically inspect Legacy literal configuration without executing page scripts; log status candidate, timing, freshness metadata and agreement with the retained independent verifier. The HTTP candidate never authorizes promotion; existing account-bound verifier and exact-ID/no-replay guards remain authoritative. No repeat GET during read-only recovery, no handover or Phase 1/3 change, no release or native acceptance claimed.
+- Detect HTTP 403/429 or known platform-restriction evidence and stop the current attempt without alternate navigation. Existing platform restriction activation retained for its known headline. No new permission, endpoint or remote mutation.
+
 ## v2.0.11.4 — KAR-250 R1 functional Phase 4 re-baseline (Work candidate)
 
 - Restore 150 ms polling with the absolute five-second delete-dialog deadline, exact pre-opener source card and single new visible exact confirmation dialog. Post-opener card unmount alone no longer blocks confirmation; contradictory IDs, stale/ambiguous/hidden dialogs, live context changes and unknown dispatch remain fail-closed. Add bounded dialog shape and timing diagnostics.
