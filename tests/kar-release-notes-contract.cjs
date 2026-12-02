@@ -22,6 +22,14 @@ const expected=[
   '- Native real-account smoke: not performed by hosted CI',''
 ].join('\n');
 assert.equal(actual.stdout,expected,'release body must retain every literal Markdown metadata value');
+for(const VERSION of ['2.0.11.6','2.0.0.10','2.0.0.65535']){
+ const r=run({...values,VERSION,MODE:'work'});
+ assert.equal(r.status,0,r.stderr);
+ assert.equal(r.stdout,expected.replace('v1.23.22','v'+VERSION).replace('`fast`','`work`'));
+}
+for(const VERSION of ['2.0.11','2.0.0.01','2.0.0.65536','1.23.22.1','0.0.0.0','2.0.0.0.1']){
+ assert.notEqual(run({...values,VERSION}).status,0,'reject invalid canonical version '+VERSION);
+}
 for(const [field,bad] of [['GITHUB_SHA','$(echo UNSAFE)'],['MODE','unsafe'],['ZIP_BYTES','nan'],['ZIP_SHA256','broken'],['VERSION','1.23.22;bad']]){
  const r=run({...values,[field]:bad});
  assert.notEqual(r.status,0,'reject invalid '+field);
