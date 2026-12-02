@@ -57,6 +57,8 @@ First chat:
 
 Additional working chats append their own visible marker under **Chat origin**. Do not invent ChatGPT internal IDs or URLs.
 
+A historical omission remains `no`. A later marker is continuation evidence, not a retroactive origin claim. Only a separately integrated, exact, owner-approved reviewed-base policy may admit a pinned historical exception; see [Development Guidelines §4](../DEVELOPMENT_GUIDELINES.md#4-work-chat-id). Do not alter the scaffold or its original history to obtain CI admission.
+
 ### Executable contract parity (KAR-22)
 
 The complete fenced scaffold below is the **normative** PR recovery document. Its field labels (including `**Work branch / exact head:**`), `- Originating Work-Chat-ID:` and full `###` headings are checked by `scripts/kar-work-pr-contract.cjs` in `KAR Work PR`; `tests/kar-work-pr-contract.cjs` must accept an instantiated scaffold and reject missing or altered fields. Do not add shorter legacy aliases merely to satisfy an old grep contract.

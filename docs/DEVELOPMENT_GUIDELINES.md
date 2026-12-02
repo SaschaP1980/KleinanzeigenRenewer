@@ -167,6 +167,10 @@ A new working chat creates a new marker after the Issue number is known. The mar
 
 Additional chats append their Work-Chat-ID to the same Rolling Comment.
 
+### Historical origin omission recovery (KAR-257)
+
+An omitted original Work-Chat-ID must remain recorded as `no`; a later visible continuation marker does not retroactively repair history. A narrowly scoped exception is possible only through a separately owner-authorized and independently reviewed governance change integrated into trusted `main` before the affected PR is admitted. The executable policy pins repository, Issue, PR, exact sealed Work HEAD, canonical comment identity/creation time, original base/bootstrap/marker, continuation marker and immutable owner authorization comment (identity, timestamps and exact body). The original Rolling Comment, all historical failures and one-comment rule are retained. The Work PR admission job checks out and verifies the exact event base SHA, and obtains PR number from the GitHub event, not free text. The affected PR cannot supply its own authorization; changes to the pinned head, missing or altered authorization or historical marker, and unknown recovery requests fail closed. Ordinary original-marker `yes` admission remains unchanged outside the one recorded historical case. All mandatory technical CI, package parity, browser, native (when applicable), merge and release requirements remain in force. No general recovery switch, automatic approval or release bypass.
+
 ## 5. Test-first defect contract
 
 For every confirmed bug/regression:

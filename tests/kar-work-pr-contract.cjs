@@ -108,6 +108,12 @@ for (const file of [
 
 const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/kar-work-pr.yml'), 'utf8');
 assert.match(workflow, /node scripts\/kar-work-pr-contract\.cjs/, 'PR workflow must execute shared validator');
+const contractJob=workflow.split('\n  validation:')[0];
+assert.match(contractJob, /ref: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/, 'admission must load reviewed base policy');
+assert.match(contractJob, /EXPECTED_BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \}\}/);
+assert.match(contractJob, /test "\$\(git rev-parse HEAD\)" = "\$EXPECTED_BASE_SHA"/);
+assert.match(contractJob, /PR_NUMBER: \$\{\{ github\.event\.pull_request\.number \}\}/);
+assert.doesNotMatch(contractJob, /ref: \$\{\{ github\.event\.pull_request\.head\.sha \}\}/, 'PR cannot supply its own admission policy');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 assert.ok(pkg.scripts.test.includes('node tests/kar-work-pr-contract.cjs'), 'contract test must run in mandatory coverage gate');
 // KAR-134: the canonical Rolling Comment can exceed Linux's per-argument

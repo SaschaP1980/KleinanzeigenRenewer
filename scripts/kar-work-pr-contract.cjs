@@ -20,7 +20,51 @@ function requireCondition(ok, reason) {
   if (!ok) throw new Error(reason);
 }
 
-function validateContract({ issue, comments, headRef, headSha, prBody, repositoryFullName }) {
+// KAR-257: one reviewed historical recovery, never a caller-provided allowlist.
+// The Work PR workflow executes this validator from the exact reviewed base SHA.
+// The saved approval is immutable evidence, not a free-text authorization rule.
+const HISTORICAL_RECOVERY = Object.freeze({
+  repository: 'SaschaP1980/KleinanzeigenRenewer',
+  issue: 253,
+  pr: 254,
+  head: 'b4d65539d40e47ec11db3eda0e2fe34b03a78a7b',
+  originalBase: '02edf0a5993d435dc5e9379ca994f47c458b58e7',
+  canonicalId: 7316371268,
+  canonicalCreated: '2026-12-01T15:42:29Z',
+  bootstrap: '2026-12-01T15:42:27.475Z',
+  original: 'KAR253CHAT5E6A10B7D493',
+  continuation: 'KAR253CHAT7E4B29D1A6C0',
+  ownerId: 75809108,
+  approvalId: 7341836091,
+  approvalTime: '2026-12-02T10:01:14Z',
+  approvalBody: "Owner-approved recovery record (recorded by the agent via the connected owner identity, not a separately typed GitHub comment).\n\nRepository: SaschaP1980/KleinanzeigenRenewer\nIssue: 253\nPR: 254\nAccepted Work SHA: b4d65539d40e47ec11db3eda0e2fe34b03a78a7b\nCanonical comment: 7316371268\nOriginal Work-Chat-ID: KAR253CHAT5E6A10B7D493\nOriginal marker visibly issued: no\nContinuation marker visibly issued in chat: KAR253CHAT7E4B29D1A6C0\nOwner authorization: explicit yes to the controlled recovery rule on 2026-12-02; prior merge/release authorization for 2.0.11.6 retained. No technical-gate waiver.\nGovernance review: KAR-257 must be integrated independently before use."
+});
+
+function verifyHistoricalRecovery({ repositoryFullName, number, prNumber, headSha, canonical, comments, field }) {
+  const pin = HISTORICAL_RECOVERY;
+  const requireRecovery = (ok, detail) => requireCondition(ok, 'KAR-257 historical recovery denied: ' + detail);
+  requireRecovery(repositoryFullName === pin.repository && number === pin.issue &&
+    prNumber === pin.pr && headSha === pin.head, 'exact repository/Issue/PR/HEAD required');
+  requireRecovery(canonical.id === pin.canonicalId && canonical.user?.id === pin.ownerId &&
+    canonical.author_association === 'OWNER' && canonical.created_at === pin.canonicalCreated,
+    'original canonical comment identity required');
+  requireRecovery(field('**Base main:**') === BT + pin.originalBase + BT &&
+    field('**Bootstrap creation ISO:**') === pin.bootstrap &&
+    field('- Originating Work-Chat-ID:') === BT + pin.original + BT &&
+    field('- Marker visibly issued in chat:') === 'no', 'original history must remain truthful');
+  const continuation = field('- Additional Work-Chat-IDs:');
+  requireRecovery(continuation.split(pin.continuation).length === 2 &&
+    continuation.split(BT + pin.continuation + BT + ' (visibly issued for recovery)').length === 2,
+    'one exact visible continuation marker required');
+  const records = comments.filter(c => c?.id === pin.approvalId);
+  requireRecovery(records.length === 1, 'unique saved owner authorization required');
+  const record = records[0];
+  requireRecovery(record.user?.id === pin.ownerId && record.author_association === 'OWNER' &&
+    record.created_at === pin.approvalTime && record.updated_at === pin.approvalTime &&
+    record.body === pin.approvalBody, 'authorization identity, time or body changed');
+}
+
+function validateContract({ issue, comments, headRef, headSha, prBody, repositoryFullName, prNumber }) {
   const number = Number(issue?.number);
   requireCondition(Number.isSafeInteger(number) && number > 0, 'invalid issue number');
   requireCondition(validateIssueTitle(issue).kind === 'issue', 'Work PR owner must be a GitHub Issue');
@@ -66,8 +110,14 @@ function validateContract({ issue, comments, headRef, headSha, prBody, repositor
   field('**Next action:**');
   requireCondition(field('**Canonical comment ID:**') === String(canonical.id),
     'canonical comment ID must match saved GitHub comment');
-  requireCondition(field('- Marker visibly issued in chat:') === 'yes',
-    'Work-Chat-ID must be visibly issued before the Rolling Comment');
+  const originMarker = field('- Marker visibly issued in chat:');
+  // Do not allow rewriting the known omitted historical origin to "yes".
+  if (repositoryFullName === HISTORICAL_RECOVERY.repository && number === HISTORICAL_RECOVERY.issue) {
+    verifyHistoricalRecovery({ repositoryFullName, number, prNumber, headSha, canonical, comments, field });
+  } else {
+    requireCondition(originMarker === 'yes',
+      'Work-Chat-ID must be visibly issued before the Rolling Comment');
+  }
   requireCondition(new RegExp('^' + BT + 'KAR' + number + 'CHAT[0-9A-F]{12}' + BT + '$')
     .test(field('- Originating Work-Chat-ID:')), 'invalid originating Work-Chat-ID');
   for (const heading of HEADINGS) {
@@ -88,7 +138,8 @@ function main() {
     headRef: process.env.HEAD_REF,
     headSha: process.env.HEAD_SHA,
     prBody: process.env.PR_BODY,
-    repositoryFullName: process.env.GITHUB_REPOSITORY
+    repositoryFullName: process.env.GITHUB_REPOSITORY,
+    prNumber: Number(process.env.PR_NUMBER)
   });
   process.stdout.write('PASS KAR Work PR canonical Rolling Comment: #' + result.issueNumber +
     ', comment ' + result.commentId + ', head ' + result.headSha + '\n');
