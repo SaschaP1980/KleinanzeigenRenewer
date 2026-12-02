@@ -186,10 +186,11 @@ function requireArchiveInsertionService() {
   return archiveInsertionService;
 }
 
+const localRenewalActions = new Set();
 let remoteDeleteReplacementService = null;
 function requireRemoteDeleteReplacementService() {
   if (!remoteDeleteReplacementService) remoteDeleteReplacementService = RemoteDeleteReplacementService.create({
-    readRenewalSessions, writeRenewalSessions, getBulkRunState, moveInventoryToTrash, readFillSessions, writeFillSessions,
+    localRenewalActions, readRenewalSessions, writeRenewalSessions, getBulkRunState, moveInventoryToTrash, readFillSessions, writeFillSessions,
     logDiagnostic, sessionCorrelationContext, broadcastInventoryChanged, TRASH_RETENTION_MS, openDatabase, INVENTORY_STORE, IMAGE_STORE,
     isTrashRecord, normalizeRenewalMode, RENEWAL_MODE_FAST, trashRecordFrom, getTrashRetentionConfiguration, persistRenewalSession, tabRegistry, chromeApi: chrome,
     closeRegistryTab, TabRegistry, createManagedWorkerTab, correlationContext, MY_ADS_PROJECTS_URL, waitForTabComplete,
@@ -197,7 +198,9 @@ function requireRemoteDeleteReplacementService() {
     renewalMaxPhaseAttempts, isPhase4DeleteTransportInterruption, assertMassRenewalManualActionAllowed, getInventory, normalBrowserWindowId,
     renewalPhaseAttemptAvailable, renewalAttemptState, delay, renewalPhaseRetryDelayMs, resetRenewalPhaseAttempts, logRenewalPhaseAttemptStarted,
     logRenewalPhaseAttemptFailed, isNonRetryableRenewalSafetyError, renewalAttemptDetails, setAppNotice, markMassRenewalItemSucceeded,
-    IDBKeyRangeCtor: globalThis.IDBKeyRange, captureEmergencyResetGeneration, assertEmergencyResetGeneration
+    IDBKeyRangeCtor: globalThis.IDBKeyRange, captureEmergencyResetGeneration, assertEmergencyResetGeneration, assertPlatformAccessAllowed, reloadAutomationTab,
+    updateAutomationTab, directPublicUrlForAdId, waitForRenewalPublicAdComplete,
+    shadowFetch: (...args) => globalThis.fetch(...args), activatePlatformAccessRestriction, enableHttpPrimary: true
   });
   return remoteDeleteReplacementService;
 }
@@ -401,7 +404,8 @@ async function getTabRegistrySnapshot() { return requireManagedTabWorkerService(
 async function createManagedWorkerTab(createOptions, kind, owner = {}) { return requireManagedTabWorkerService().createManagedWorkerTab(createOptions, kind, owner); }
 async function closeRegistryTab(tabId, reason = 'workflow-close', label = 'Kleinanzeigen-Tab') { return requireManagedTabWorkerService().closeRegistryTab(tabId, reason, label); }
 async function closeRegistryTabs(tabIds, reason = 'workflow-close', label = 'Kleinanzeigen-Tab') { return requireManagedTabWorkerService().closeRegistryTabs(tabIds, reason, label); }
-async function closeManagedWorkerTab(tabId) { return requireManagedTabWorkerService().closeManagedWorkerTab(tabId); }
+async function closeManagedWorkerTab(tabId, expectedHandover = null) { return requireManagedTabWorkerService().closeManagedWorkerTab(tabId, expectedHandover); }
+function createFastPresenceHandover(details) { return requireManagedTabWorkerService().createFastPresenceHandover(details); }
 async function registerShadowTab(tabId, role, owner = {}, options = {}) { return requireManagedTabWorkerService().registerShadowTab(tabId, role, owner, options); }
 
 function bulkRunOwnerExpectation(state = {}) {
@@ -1101,7 +1105,7 @@ async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowI
 
 async function preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState) { return requireRemoteDeleteReplacementService().preverifyAndTriggerRenewalSourceDeleteAttempt(session, expectedProfile, windowId, attemptState); }
 
-async function finishRenewalReplacement(message) { return requireRemoteDeleteReplacementService().finishRenewalReplacement(message); }
+async function finishRenewalReplacement(message, internalHandover = null) { return requireRemoteDeleteReplacementService().finishRenewalReplacement(message, internalHandover); }
 
 async function discardRenewalDraft(message) {
   const renewalId = String(message?.renewalId || '');
@@ -1991,7 +1995,7 @@ async function findRenewalAdInMyAdsFresh(adId, expectedProfileName, correlation 
         throw new Error('Der „Meine Anzeigen“-Fallback ist mit einem anderen Kleinanzeigen-Konto angemeldet.');
       }
     }
-    const result = await sendTabRequestWithBootstrap(tabInfo.tabId, { type: 'FIND_OWN_AD_BY_ID', adId: String(adId), correlation: correlationContext(correlation) });
+    const result = await sendTabRequestWithBootstrap(tabInfo.tabId, { type: 'FIND_OWN_AD_BY_ID', adId: String(adId), expectedProfileName: expectedProfile || actualProfile, correlation: correlationContext(correlation) });
     await logDiagnostic(result?.found ? 'info' : 'warning', result?.found ? 'RENEWAL_MY_ADS_FRESH_FOUND' : 'RENEWAL_MY_ADS_FRESH_NOT_FOUND', {
       newAdId: String(adId || ''),
       workerTabId: tabInfo.tabId,
@@ -2221,7 +2225,7 @@ async function readInventoryRefreshOwnAdsEndDate(adId, expectedProfileName, wind
       }
     };
     assertOwnerProfile(await sendTabRequestWithBootstrap(ownerTabId, { type: 'MY_ADS_STATUS' }));
-    const card = await sendTabRequestWithBootstrap(ownerTabId, { type: 'FIND_OWN_AD_BY_ID', adId: wanted });
+    const card = await sendTabRequestWithBootstrap(ownerTabId, { type: 'FIND_OWN_AD_BY_ID', adId: wanted, expectedProfileName: expected });
     assertOwnerProfile(await sendTabRequestWithBootstrap(ownerTabId, { type: 'MY_ADS_STATUS' }));
     if (!card?.found) throw new Error('Anzeigenkarte für Ablaufdatumprüfung nicht gefunden.');
     if (String(card.adId || '') !== wanted) throw new Error('Anzeigen-ID der gefundenen Anzeigenkarte stimmt nicht überein.');
@@ -2545,7 +2549,8 @@ let renewalWorkflowController = null;
 function requireRenewalWorkflowController() {
   if (!renewalWorkflowController) {
     renewalWorkflowController = RenewalWorkflowController.create({
-      assertMassRenewalManualActionAllowed, broadcastInventoryChanged, closeManagedWorkerTab, closeRegistryTab,
+      localRenewalActions, removeReplacementReadyLocal, assertMassRenewalManualActionAllowed, broadcastInventoryChanged, closeManagedWorkerTab, closeRegistryTab,
+      createFastPresenceHandover, captureEmergencyResetGeneration, assertEmergencyResetGeneration,
       compareRenewalRecords, correlationContext, createManagedWorkerTab, delay, detectPublishedAdForFill,
       dropMassRenewalProgress, ensureContentConnection, evaluateCheckoutRecoveryProof, finishRenewalReplacement,
       recoverEmergencyResetCandidateAtomic, flushDiagnosticBuffer, getInventory, isCheckoutAbortedRecoveryCandidate, isNonRetryableRenewalSafetyError,
@@ -3189,7 +3194,10 @@ void bulkRunWatchdogTick().catch(() => {});
 if (typeof setInterval === 'function') setInterval(() => { void bulkRunWatchdogTick().catch(() => {}); }, BULK_RUN_WATCHDOG_TICK_MS);
 
 // Recover persisted workflows only when no platform safety stop is active.
-void readPlatformAccessRestriction().then(state => {
+void requireManagedTabWorkerService().retireInterruptedFastHandovers().then(async retirement => {
+  if (retirement.retired || retirement.failed) await logDiagnostic(retirement.failed ? 'warning' : 'info', 'RENEWAL_FAST_HANDOVER_RECOVERY', retirement, { module: 'background', operation: 'renewal-resume' }).catch(() => {});
+  return readPlatformAccessRestriction();
+}).then(state => {
   if (state?.active) return;
   void resumePendingRenewals().finally(() => resumeMassRenewalBatch().catch(() => {})).catch(() => {});
   void resumePendingArchiveInsertions().catch(() => {});

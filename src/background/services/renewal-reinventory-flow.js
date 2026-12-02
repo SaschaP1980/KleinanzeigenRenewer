@@ -21,6 +21,7 @@
         const sessions = await readRenewalSessions();
         const session = sessions[renewalId];
         if (!session) throw new Error('Renewal-Sitzung wurde nicht gefunden.');
+        if (session.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
         const newAdId = String(session.newAdId || '');
         if (!/^\d+$/.test(newAdId)) throw new Error('Neue Anzeigen-ID wurde noch nicht bestätigt.');
         if (session.status === 'verified') return renewalPublicSnapshot(session);

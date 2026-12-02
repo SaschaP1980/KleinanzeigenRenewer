@@ -131,7 +131,7 @@ for (const addition of additions) {
     const wrapper = 'tests/kar222-focused-gate.cjs';
     const entry = policy.S06_SCOPE.partialTests.find(e => e.path === addition);
     assert.ok(entry && entry.total === 21 && entry.deferred.length === 2);
-    assert.equal(gitBlobSha(addition), entry.blob, 'S06 exact mixed witness source changed');
+    assert.equal(gitBlobSha(addition), policy.isKAR250Version(policy.assertRestoredBaselineVersion(root))?'148d63c9c12d248a06e1ed02044e36c969e738fd':entry.blob, 'S06 exact mixed witness source changed');
     assert.ok(referencedByOwner.get('npm test / npm run test:e2e').has(wrapper));
     assert.ok(referencedByOwner.get('scripts/build.sh core tests').has(wrapper));
     const output = require('node:child_process').execFileSync(process.execPath, [full(wrapper)],

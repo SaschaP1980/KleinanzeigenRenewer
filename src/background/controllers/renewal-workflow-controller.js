@@ -145,16 +145,17 @@
         if (typeof value !== 'function') throw new Error(`renewal workflow dependency ${name} is required`);
       }
       const automaticReplacementInFlight = new Set();
+      const localRenewalActions = options.localRenewalActions || new Set();
       const verificationFlow = VerificationFlow.create({
         sessionPort: { readRenewalSessions },
         inventoryPort: { broadcastInventoryChanged, putInventoryRecordOnly, getInventory },
-        tabPort: { ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete },
+        tabPort: { ensureContentConnection, createManagedWorkerTab, retirePublishedRenewalTargetTab, normalBrowserWindowId, sendTabRequestWithBootstrap, closeManagedWorkerTab, waitForTabComplete, createFastPresenceHandover: options.createFastPresenceHandover },
         diagnosticsPort: { logDiagnostic, sessionCorrelationContext, logRenewalPhaseAttemptFailed, correlationContext, logRenewalPhaseAttemptStarted },
         policyPort: { normalizeRenewalMode, isNonRetryableRenewalSafetyError, renewalMaxPhaseAttempts, renewalPhaseRetryDelayMs, renewalAttemptState, normalizeProfileName, renewalAttemptDetails, renewalPhaseAttemptAvailable },
         validationPort: { renewalInsertionMeta, renewalPublicSnapshot },
         flowPort: { persistRenewalSession, scheduleAutomaticRenewalReplacement, sendRenewalFeedback },
         configPort: { TAB_LOAD_TIMEOUT_RENEWAL_MS, RENEWAL_MODE_FAST, MY_ADS_PROJECTS_URL },
-        miscPort: { delay }
+        miscPort: { delay, captureEmergencyResetGeneration: options.captureEmergencyResetGeneration, assertEmergencyResetGeneration: options.assertEmergencyResetGeneration }
       });
       const reinventoryFlow = ReinventoryFlow.create({
         sessionPort: { readRenewalSessions },
@@ -227,7 +228,7 @@ async function createRenewalSkeleton(source, renewalId, { operationId = null, pa
 
 async function updateRenewalSkeleton(session, patch = {}) {
   const skeleton = await getInventory(session.skeletonInventoryId);
-  if (!skeleton) return null;
+  if (!skeleton || skeleton.recordKind === 'trash') return null;
   const now = new Date().toISOString();
   const nextRenewal = {
     ...(skeleton.renewal || {}),
@@ -261,6 +262,7 @@ async function sendRenewalFeedback(session, title, text, issues = []) {
 async function persistRenewalSession(session) {
   session.updatedAt = new Date().toISOString();
   const sessions = await readRenewalSessions();
+  if (sessions[session.renewalId]?.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
   sessions[session.renewalId] = session;
   await writeRenewalSessions(sessions);
   await updateRenewalSkeleton(session).catch(() => null);
@@ -275,20 +277,22 @@ async function persistRenewalSession(session) {
   return session;
 }
 
-function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-match') {
+function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-match', handover = null) {
   const id = String(renewalId || '');
-  if (!id || automaticReplacementInFlight.has(id)) return false;
+  if (!id || automaticReplacementInFlight.has(id) || (handover && trigger !== 'fast-mode-presence-verified')) return false;
   automaticReplacementInFlight.add(id);
   void (async () => {
     const sessions = await readRenewalSessions().catch(() => ({}));
     const current = sessions[id] || { renewalId: id };
     if (legacyOutcomeBlocked(current)) return;
     await logDiagnostic('info', 'RENEWAL_AUTO_REPLACEMENT_STARTED', { renewalId: id, trigger }, { module: 'background', operation: 'renewal-auto-phase-4', context: sessionCorrelationContext(current, { renewalId: id }) }).catch(() => {});
-    await finishRenewalReplacement({ renewalId: id, automatic: true });
+    if (handover) await finishRenewalReplacement({ renewalId: id, automatic: true }, handover);
+    else await finishRenewalReplacement({ renewalId: id, automatic: true });
   })().catch(async error => {
     const sessions = await readRenewalSessions().catch(() => ({}));
     const latest = sessions[id];
-    if (latest && !legacyOutcomeBlocked(latest)) {
+    const handoverSafetyStop = error?.code === 'KR_RENEWAL_REPLACEMENT_IN_FLIGHT' || (handover && (['KR_EMERGENCY_RESET_GENERATION_CHANGED', 'KR_PLATFORM_ACCESS_RESTRICTED', 'KR_HANDOVER_ORIGIN_CHANGED'].includes(error?.code) || latest?.emergencyResetAt || latest?.platformSafetyStopAt || latest?.status === 'cancelled'));
+    if (latest && !legacyOutcomeBlocked(latest) && !handoverSafetyStop) {
       latest.status = 'verified';
       latest.stage = 'replacement-ready';
       latest.lastError = String(error.message || error).slice(0, 800);
@@ -297,17 +301,25 @@ function scheduleAutomaticRenewalReplacement(renewalId, trigger = 'verification-
       await sendRenewalFeedback(latest, 'Austausch konnte nicht abgeschlossen werden', 'Die neue Anzeige bleibt geprüft. Die bisherige Anzeige wird nicht ungeprüft entfernt; der Austausch kann im Inventar erneut abgeschlossen werden.', ['Der Austausch wurde aus Sicherheitsgründen angehalten. Weitere Einzelheiten stehen in den Diagnosedaten.']).catch(() => {});
     }
     await logDiagnostic('error', 'RENEWAL_AUTO_REPLACEMENT_FAILED', { renewalId: id, trigger, message: String(error.message || error).slice(0, 800) }, { module: 'background', operation: 'renewal-auto-phase-4', context: sessionCorrelationContext(latest || { renewalId: id }, { renewalId: id }) }).catch(() => {});
-  }).finally(() => automaticReplacementInFlight.delete(id));
+  }).finally(async () => {
+    try { if (handover) await handover.close(); }
+    catch (error) { await logDiagnostic('warning', 'RENEWAL_FAST_HANDOVER_RETIREMENT_FAILED', { reason: 'cleanup-unconfirmed' }, { module: 'background', operation: 'renewal-auto-phase-4', context: { renewalId: id } }).catch(() => {}); }
+    finally { automaticReplacementInFlight.delete(id); }
+  });
   return true;
 }
 
 async function retryRenewalVerification(message) {
-  await assertMassRenewalManualActionAllowed(message);
   const renewalId = String(typeof message === 'string' ? message : message?.renewalId || '');
   if (!renewalId) throw new Error('Renewal-ID fehlt.');
+  if (localRenewalActions.has(renewalId)) throw new Error('Eine Aktion für diesen Austausch läuft bereits.');
+  localRenewalActions.add(renewalId);
+  try {
+  await assertMassRenewalManualActionAllowed(message);
   const sessions = await readRenewalSessions();
   const session = sessions[renewalId];
   if (!session) throw new Error('Renewal-Sitzung wurde nicht gefunden.');
+  if (session.localAbandonAt) throw new Error('Der Austausch wurde lokal verworfen oder wird verworfen.');
   if (legacyOutcomeBlocked(session)) throw Object.assign(new Error('Der frühere Vorgang ist ungeklärt. Bitte zunächst unabhängig prüfen.'), { code: 'KR_LEGACY_OUTCOME_UNRESOLVED' });
   const newAdId = String(session.newAdId || '');
   if (!/^\d+$/.test(newAdId)) throw new Error('Neue Anzeigen-ID wurde noch nicht bestätigt.');
@@ -328,7 +340,8 @@ async function retryRenewalVerification(message) {
     renewalId, sourceAdId: session.sourceAdId, newAdId, previousStatus: session.status || null, renewalMode,
     verificationOrder: renewalMode === RENEWAL_MODE_FAST ? ['my-ads-presence'] : ['edit', 'fresh-canonical-public', 'fresh-id-direct-public', 'fresh-my-ads']
   }, { module: 'background', operation: 'renewal-retry', context: sessionCorrelationContext(session, { renewalId, adId: newAdId }) }).catch(() => {});
-  return renewalMode === RENEWAL_MODE_FAST ? runFastRenewalVerification(renewalId) : runRenewalReinventory(renewalId);
+  return await (renewalMode === RENEWAL_MODE_FAST ? runFastRenewalVerification(renewalId) : runRenewalReinventory(renewalId));
+  } finally { localRenewalActions.delete(renewalId); }
 }
 
 async function markRenewalPublishClicked(message, sender) {
@@ -413,6 +426,14 @@ async function resumePendingRenewals() {
     // Imported donor uncertainty is evidence, not authority to resume.
     if (legacyOutcomeBlocked(renewal)) continue;
     try {
+      if (renewal?.localAbandonAt) {
+        if (!renewal.localAbandonCompletedAt && typeof options.removeReplacementReadyLocal === 'function') {
+          await options.removeReplacementReadyLocal({renewalId:renewal.renewalId,abandonFailed:true,confirmed:true,
+            inventoryId:renewal.skeletonInventoryId,sourceAdId:renewal.sourceAdId,newAdId:renewal.newAdId,
+            profileId:renewal.profileId,expectedStage:renewal.stage});
+        }
+        continue;
+      }
       if (renewal?.status === 'cancelled' && renewal?.stage === 'emergency-reset-unverified'
           && /^\d+$/.test(String(renewal?.newAdId || ''))) {
         if (typeof recoverEmergencyResetCandidateAtomic === 'function') {

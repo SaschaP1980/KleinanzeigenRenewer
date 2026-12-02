@@ -36,30 +36,35 @@ assert.match(postAction, /RENEWAL_SOURCE_DELETE_NO_FEEDBACK/);
 assert.match(postAction, /listing-still-present/);
 pass('post-delete observation distinguishes modal, toast and no-feedback without making them authoritative');
 
-const deleteFlow = runner.match(/async function deleteOwnAdById\(adId(?:, correlation = \{\})?\) \{[\s\S]*?\n  \}\n\n  async function verifyOwnAdAbsentById/)?.[0] || '';
-assert.match(deleteFlow, /const confirmed = await confirmDeleteDialog\(wanted(?:, correlation)?\)/);
+const deleteFlow = ['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?fs.readFileSync(path.join(root,'src/content/inventory-delete-operations.js'),'utf8').split('async function deleteOwnAdById(')[1].split('async function findOwnAdById(')[0]:(runner.match(/async function deleteOwnAdById\(adId(?:, correlation = \{\})?\) \{[\s\S]*?\n  \}\n\n  async function verifyOwnAdAbsentById/)?.[0] || '');
+assert.match(deleteFlow, ['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?/const confirmed = await confirmDeleteDialog\(wanted, correlation, context, deleteControls\[0\]/:/const confirmed = await confirmDeleteDialog\(wanted(?:, correlation)?\)/);
 if (require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version)) {
   assert.ok(require('./current-patch-policy.cjs').isS06HotfixVersion(manifest.version));
-  const timeoutReturn = deleteFlow.match(/if \(!confirmed\) return \{[\s\S]*?\n    \};/)?.[0] || '';
+  const timeoutReturn = deleteFlow.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?/if \(!confirmed\) return \{[\s\S]*?\n      \};/:/if \(!confirmed\) return \{[\s\S]*?\n    \};/)?.[0] || '';
   assert.match(timeoutReturn, /deleted: false, actionTriggered: false, confirmed: false, adId: wanted/);
   assert.match(timeoutReturn, /outcome: 'confirmation-not-triggered', reason: 'dialog-timeout'/);
   assert.ok(deleteFlow.indexOf(timeoutReturn) < deleteFlow.indexOf('const postAction = await waitForDeletePostAction'));
 } else {
   assert.match(deleteFlow, /if \(!confirmed\) throw new Error/);
 }
-assert.match(deleteFlow, /const postAction = await waitForDeletePostAction\(wanted, listing\.root(?:, 5000, correlation)?\)/);
+assert.match(deleteFlow, ['2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(manifest.version)
+  ? /const postAction = await waitForDeletePostAction\(wanted, context\.listingRoot, 5000, correlation\)/
+  : /const postAction = await waitForDeletePostAction\(wanted, listing\.root(?:, 5000, correlation)?\)/);
 assert.doesNotMatch(deleteFlow, /Quellanzeige blieb auf der aktuellen Seite sichtbar/);
 assert.doesNotMatch(deleteFlow, /if \(!outcome\.verified\)/);
 pass('a still-visible card after confirmation no longer aborts before the authoritative reload verification');
 
 assert.match(deleteFlow, /feedback: postAction\.feedback/);
 assert.match(deleteFlow, /localEvidence: postAction\.localEvidence/);
-assert.match(background, /feedbackType: result\.deletion\?\.feedback\?\.type \|\| null/);
-assert.match(background, /feedbackMethod: result\.deletion\?\.feedback\?\.method \|\| null/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /feedbackType: result\.deletion\?\.feedback\?\.type \|\| null/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /feedbackMethod: result\.deletion\?\.feedback\?\.method \|\| null/);
 pass('optional success-feedback evidence is propagated into Phase-4 diagnostics');
 
-const phase4 = background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '';
-const phase4Verifier = background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '';
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version);
+const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
+function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
+const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');
+const phase4Verifier = kar250?kar250Section(kar250Phase4Owner,"async function verifyRenewalSourceAbsenceFresh(","\nfunction handoverSafetyError("):(background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '');
 assert.ok(phase4, 'finishRenewalReplacement must exist');
 assert.match(phase4, /source-delete-verification-pending/);
 assert.match(phase4Verifier, /const verifyTab = await createManagedWorkerTab\([\s\S]*url: MY_ADS_PROJECTS_URL/);

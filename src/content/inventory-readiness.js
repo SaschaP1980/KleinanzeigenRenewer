@@ -9,9 +9,8 @@
       MyAdsReadiness, MY_ADS_READY_TIMEOUT_MS, MY_ADS_ZERO_STABILITY_MS, MY_ADS_SAFETY_RECHECK_MS, normalize, normalizeKey, parseOnlineCount, scanListings, isMyAdsUrl, isMyAdsProjectsUrl, currentPageNumber, isDisabledControl, nextPageButton, detectedProfileName
     } = options;
 
-  function currentMyAdsStatusSnapshot() {
+  function currentMyAdsStatusSnapshot(listings = scanListings()) {
     const parsed = parseOnlineCount(document.body?.innerText || '');
-    const listings = scanListings();
     return {
       isMyAdsPage: isMyAdsUrl(),
       isProjectsTab: isMyAdsProjectsUrl(),
@@ -51,7 +50,7 @@
     return error;
   }
 
-  async function waitForMyAdsReady({ expectedProfileName = '', expectedOnline = null, timeoutMs = MY_ADS_READY_TIMEOUT_MS } = {}) {
+  async function waitForMyAdsReady({ expectedProfileName = '', expectedOnline = null, timeoutMs = MY_ADS_READY_TIMEOUT_MS, rosterScan = null } = {}) {
     if (!MyAdsReadiness?.evaluateMyAdsReadiness) throw new Error('Die fachliche „Meine Anzeigen“-Readiness ist nicht verfügbar.');
     const started = Date.now();
     const deadline = started + Math.max(1000, Number(timeoutMs || MY_ADS_READY_TIMEOUT_MS));
@@ -64,10 +63,12 @@
     let safetyTimer = null;
     let deadlineTimer = null;
     let observer = null;
+    let readinessChecks = 0, mutationWakeups = 0, fallbackWakeups = 0, observerAttached = false;
 
     return new Promise((resolve, reject) => {
       const cleanup = () => {
         observer?.disconnect?.();
+        if (rosterScan) globalThis.removeEventListener?.('pagehide', onPageHide);
         if (zeroTimer) clearTimeout(zeroTimer);
         if (safetyTimer) clearInterval(safetyTimer);
         if (deadlineTimer) clearTimeout(deadlineTimer);
@@ -76,7 +77,7 @@
         if (settled) return;
         settled = true;
         cleanup();
-        resolve({ ...snapshot, readinessWaitMs: Date.now() - started });
+        resolve({ ...snapshot, readinessWaitMs: Date.now() - started, ...(rosterScan ? { readinessChecks, mutationWakeups, fallbackWakeups, observerAttached } : {}) });
       };
       const finishReject = error => {
         if (settled) return;
@@ -84,10 +85,14 @@
         cleanup();
         reject(error);
       };
-      const scheduleCheck = () => {
-        if (settled || checkQueued) return;
+      const onPageHide = () => finishReject(new Error('Bestandsprüfung durch Dokumentwechsel abgebrochen.'));
+      const scheduleCheck = source => {
+        if (settled) return;
+        if (Array.isArray(source)) mutationWakeups++;
+        else if (source === 'fallback') fallbackWakeups++;
+        if (checkQueued) return;
         checkQueued = true;
-        queueMicrotask(() => { checkQueued = false; check(); });
+        queueMicrotask(() => { checkQueued = false; safeCheck(); });
       };
       const check = () => {
         if (settled) return;
@@ -97,27 +102,70 @@
           finishReject(error);
           return;
         }
-        lastSnapshot = currentMyAdsStatusSnapshot();
-        lastEvaluation = MyAdsReadiness.evaluateMyAdsReadiness(lastSnapshot, { expectedProfileName, expectedOnline });
+        readinessChecks++;
+        const evidence = rosterScan ? {} : null;
+        const listings = rosterScan ? scanListings(document, evidence) : scanListings();
+        lastSnapshot = currentMyAdsStatusSnapshot(listings);
+        if (rosterScan) {
+          lastSnapshot.duplicateExplicitIds = evidence.duplicateExplicitIds === true;
+          if (rosterScan.targetAdId) {
+            const target = listings.find(item => item.adId === rosterScan.targetAdId);
+            const card = target?.root;
+            lastSnapshot.exactTargetCard = Boolean(card &&
+              document.documentElement?.contains(card) &&
+              card.getAttribute?.('data-adid') === rosterScan.targetAdId);
+          }
+        }
+        lastEvaluation = MyAdsReadiness.evaluateMyAdsReadiness(lastSnapshot, { expectedProfileName, expectedOnline, rosterScan });
         if (lastEvaluation.state === 'invalid') {
           finishReject(readinessError(lastEvaluation, undefined, lastSnapshot, expectedOnline));
           return;
         }
-        if (lastEvaluation.state === 'ready') {
-          if (Number(lastSnapshot.expectedOnline) === 0) {
+        if (lastEvaluation.state === 'ready' && (!rosterScan || Date.now() <= deadline)) {
+          if (!rosterScan?.targetOnly && lastEvaluation.evidence !== 'exact-target-card-present' && Number(lastSnapshot.expectedOnline) === 0) {
             if (zeroReadySince === null) zeroReadySince = Date.now();
             const remaining = MY_ADS_ZERO_STABILITY_MS - (Date.now() - zeroReadySince);
             if (remaining > 0) {
+              if (rosterScan && Date.now() + remaining > deadline && Date.now() >= deadline) {
+                finishReject(readinessError({ state: 'waiting', reasonCode: 'zero-not-stable', reason: 'Leerer Anzeigenbestand nicht rechtzeitig stabil bestätigt.' }, undefined, lastSnapshot, expectedOnline));
+                return;
+              }
               if (zeroTimer) clearTimeout(zeroTimer);
-              zeroTimer = setTimeout(scheduleCheck, remaining);
+              zeroTimer = setTimeout(scheduleCheck, rosterScan ? Math.min(remaining, Math.max(1, deadline - Date.now())) : remaining);
               return;
             }
           }
-          finishResolve(lastSnapshot);
+          finishResolve(rosterScan ? { ...lastSnapshot, listings, ...(lastEvaluation.evidence ? { readinessEvidence: lastEvaluation.evidence } : {}) } : lastSnapshot);
           return;
+        }
+        // Only a post-delete verifier may request a different, positive proof.
+        // Never reinterpret a count mismatch as a complete roster or absence.
+        if (!rosterScan?.targetOnly && rosterScan?.targetAdId && expectedProfileName &&
+            !lastSnapshot.listingIds.includes(rosterScan.targetAdId) &&
+            lastSnapshot.duplicateExplicitIds !== true &&
+            new Set(lastSnapshot.listingIds).size === lastSnapshot.listingIds.length &&
+            lastSnapshot.listingIds.every(id => /^\d+$/.test(id) && !rosterScan.priorIds.includes(id)) &&
+            ['online-count-pending','online-count-mismatch','listing-count-ahead','zero-not-empty','roster-coverage-inconsistent','roster-count-contradiction'].includes(lastEvaluation.reasonCode)) {
+          if (rosterScan.allowExactStatusFallback === true) {
+            finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'roster-count-inconclusive' });
+            return;
+          }
+          // Positive search may inspect subsequent pages even when the global
+          // counter lags. This is not a complete roster or absence certificate.
+          if (lastSnapshot.hasNext === true && lastSnapshot.listingIds.length > 0) {
+            finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'exact-target-search-page' });
+            return;
+          }
         }
         zeroReadySince = null;
         if (Date.now() >= deadline) {
+          // A bounded positive search may end without finding its target.
+          // This is a no-action result, never an absence certificate.
+          if (rosterScan?.targetOnly && lastSnapshot.hasNext === false &&
+              ['exact-target-pending','listings-pending'].includes(lastEvaluation?.reasonCode)) {
+            finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'exact-target-unconfirmed' });
+            return;
+          }
           const error = readinessError(lastEvaluation, '„Meine Anzeigen“ wurde nicht rechtzeitig fachlich bereit.', lastSnapshot, expectedOnline);
           error.code = ['single-page-incomplete', 'listing-count-ahead', 'zero-not-empty'].includes(String(lastEvaluation?.reasonCode || ''))
             ? 'KR_MY_ADS_INCONSISTENT'
@@ -126,14 +174,21 @@
         }
       };
 
+      const safeCheck = () => { try { check(); } catch (error) { finishReject(error); } };
       const Observer = globalThis.MutationObserver;
+      if (rosterScan) globalThis.addEventListener?.('pagehide', onPageHide, { once: true });
       if (typeof Observer === 'function' && document.documentElement) {
-        observer = new Observer(scheduleCheck);
-        observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-disabled', 'disabled', 'href', 'data-adid'] });
+        try {
+          observer = new Observer(scheduleCheck);
+          observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['aria-disabled', 'disabled', 'href', 'data-adid', 'aria-current', 'data-testid'] });
+          observerAttached = true;
+        } catch { observer?.disconnect?.(); observer = null; }
       }
-      safetyTimer = setInterval(scheduleCheck, MY_ADS_SAFETY_RECHECK_MS);
+      safetyTimer = rosterScan
+        ? setInterval(() => scheduleCheck('fallback'), Math.min(MY_ADS_SAFETY_RECHECK_MS, rosterScan.expectedPage === 1 ? 500 : 250))
+        : setInterval(scheduleCheck, MY_ADS_SAFETY_RECHECK_MS);
       deadlineTimer = setTimeout(scheduleCheck, Math.max(1, deadline - Date.now()));
-      check();
+      safeCheck();
     });
   }
   function validateFreshBulkSnapshot({ expectedTotal, listings, hasNextPage, detectedProfile, expectedProfile }) {

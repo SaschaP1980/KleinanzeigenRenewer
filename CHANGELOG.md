@@ -4,6 +4,46 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.11.6 — KAR-250 R3 primary public HTTP deletion proof (Work candidate)
+
+- Fresh Fast deletion attempts with a durable verified candidate and possible final dispatch can use one qualified anonymous exact-ID HTTP GET as primary independent deletion evidence. Require literal positive deleted-only Legacy configuration, exact canonical/detail/config/og identity, complete document, nearby Date and no positive or malformed Age, and current persisted operation/profile/attempt/candidate binding. A successful primary proof creates no independent verification worker; no roster absence is claimed. The in-process receipt is rechecked before promotion and source/candidate identity/reset are checked inside the atomic transaction. No authorization from cached/persisted-only HTTP evidence.
+- Unsupported/unknown or freshness-unconfirmed responses retain the existing independent verifier; explicit identity/status conflicts and platform blocks stop. Safe mode, recovery, and already-absent cases retain existing proof. No destructive replay, new permissions or endpoint, worker handover or Phase 1/3 change. Native R3 acceptance and formal PR approval remain pending.
+
+## v2.0.11.5 — KAR-250 R2 comparative HTTP deletion observation (Work candidate)
+
+- After a fresh Fast source-delete dispatch or BFCache transport interruption and durable pending receipt, perform one bounded public anonymous GET for the exact old listing ID. Statically inspect Legacy literal configuration without executing page scripts; log status candidate, timing, freshness metadata and agreement with the retained independent verifier. The HTTP candidate never authorizes promotion; existing account-bound verifier and exact-ID/no-replay guards remain authoritative. No repeat GET during read-only recovery, no handover or Phase 1/3 change, no release or native acceptance claimed.
+- Detect HTTP 403/429 or known platform-restriction evidence and stop the current attempt without alternate navigation. Existing platform restriction activation retained for its known headline. No new permission, endpoint or remote mutation.
+
+## v2.0.11.4 — KAR-250 R1 functional Phase 4 re-baseline (Work candidate)
+
+- Restore 150 ms polling with the absolute five-second delete-dialog deadline, exact pre-opener source card and single new visible exact confirmation dialog. Post-opener card unmount alone no longer blocks confirmation; contradictory IDs, stale/ambiguous/hidden dialogs, live context changes and unknown dispatch remain fail-closed. Add bounded dialog shape and timing diagnostics.
+- Default Fast Phase 4 to a separate fresh managed worker with independent post-delete proof; retain reset authority, W8 exact-ID/header-independent readiness, positive deleted-detail verification and KAR-253 local abandonment. No live acceptance, merge or publication claimed.
+
+## v2.0.11.3 — KAR-250 W10 delete dialog context HOTFIX (test candidate)
+
+- Rebind a replaced source card only on a unique live exact-ID witness after the opener. Wait within the existing deadline for temporary card absence, reject ambiguous/changed context, retain strict dialog binding and no-replay/independent retirement gates. Add per-condition diagnostics. Native cause remains unconfirmed; no release acceptance claimed.
+
+## v2.0.11.2 — KAR-253 local abandonment (combined Work candidate)
+
+- Add an explicitly confirmed local-only action to abandon a failed published renewal before Phase 4; preserve the candidate in the configured trash and release source protection only after durable preservation. Keep ordinary independent inventory reconciliation and remote mutation safety boundaries.
+- Include the exact KAR-250 W9 predecessor and retain its archive. No new runtime module or IPC route; no release or native acceptance claimed.
+
+## v2.0.11.1 — KAR-250 W8 identity-only HOTFIX (Work source)
+
+- Give the already source-validated W8 implementation its own visible four-component Chrome version. Retain the exact 2.0.11.0 W8 archive and provenance; npm version remains 2.0.11 and package-lock is unchanged.
+- No JavaScript, extension identity, permission or workflow-behavior change from sealed W8. The direct accepted main basis remains 2.0.10.0; the exact immediate unmerged W8 source/package basis is recorded separately in `kar250Hotfix`.
+- New exact version/package validation and native acceptance pending; no release or timing gain claimed.
+
+## v2.0.11.0 — KAR-250 Phase 3/4 readiness and worker handover (Work source)
+
+- Require coherent account, page, count, unique IDs and complete pagination before interpreting an absent source; distinguish incomplete and explicitly stable empty rosters. Reuse shared event-driven readiness with bounded polling fallback.
+- Recognize an exact unambiguous delete dialog through request-local observation, preserving the 150 ms fallback, absolute deadline, context checks and fresh-worker-only eligible retry.
+- Transfer an eligible immediate automatic Fast presence worker once, only after durable candidate evidence, revalidate ownership and require a fresh reload with changed document identity. Keep separate fresh independent post-delete verification and no uncertain destructive replay.
+- W5 sealed initial Work source and exact PR CI GREEN; W6 native Fast-3 failed at Phase 3 because the global online counter lagged behind actual cards.
+- W7: positively identified live exact-ID cards and bounded subsequent-page searches no longer depend on count convergence. An incomplete roster is never promoted to absence evidence. For an inconclusive post-delete roster, the independent verifier may read the exact source's short detail URL, requiring matching account, main item IDs, fresh tab and explicit deleted state (Legacy visible label/veil or Astro visible label plus typed flags). Active, expired, pending, reserved, ambiguous, wrong-account and wrong-ID responses do not authorize promotion. No replay or extra normal-path worker.
+- W7 focused synthetic tests green; exact sealed source gate GREEN, independent exact-head Work PR approval/browser gate remained pending. The owner subsequently confirmed the repeated failed Fast-3 used the original W5 archive, not W7.
+- W8: eliminate header-based admission, pagination and no-target decisions from account-bound positive Renewal lookup and pre-delete search; bounded missing-target outcome is not proof of absence. Always require fresh exact deleted-status evidence on the independent post-delete verifier, including a matching-count roster-only reply. Inventory and checkout full-roster contracts remain unchanged; KAR-252 separately tracks inventory admission. W8 focused tests GREEN; exact full gates, reseal and native acceptance pending.
+
 ## v2.0.10.0 — KAR-237 ordered image upload optimization (Work source)
 
 - Wake the existing server-created image predicate on relevant DOM mutations, retaining independent 250 ms polling and the 90-second deadline. Stop on ambiguous confirmation rather than dispatching a later image.

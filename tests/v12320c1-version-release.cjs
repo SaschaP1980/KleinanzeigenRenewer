@@ -11,7 +11,7 @@ pass('v1.23.20_c1 release evidence remains explicit under later correction build
   assert.equal(arch.packageVersion,'1.23.20_c1');
   if (require('./current-patch-policy.cjs').isReviewedRestoreVersion(manifest.version)) {
     assertRestoredBaselineVersion();
-    assert.equal(spec.directBasis,manifest.version==='2.0.10.0'?'2.0.9.0':manifest.version==='2.0.9.0'?'2.0.8.0':manifest.version==='2.0.8.0'?'2.0.7.0':manifest.version==='2.0.7.0'?'2.0.6.2':manifest.version==='2.0.6.2'?'2.0.6.1':manifest.version==='2.0.6.1'?'2.0.6.0':manifest.version==='2.0.6.0'?'2.0.5.1':manifest.version==='2.0.5.1'?'2.0.5.0':manifest.version==='2.0.5.0'?'2.0.4.0':manifest.version==='2.0.4.0'?'2.0.3.0':manifest.version==='2.0.3.0'?'2.0.2.0':manifest.version==='2.0.2.0'?'2.0.1.0':manifest.version==='2.0.1.0'?'2.0.0.1':'1.23.48');
+    assert.equal(spec.directBasis,['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(manifest.version)?'2.0.10.0':manifest.version==='2.0.10.0'?'2.0.9.0':manifest.version==='2.0.9.0'?'2.0.8.0':manifest.version==='2.0.8.0'?'2.0.7.0':manifest.version==='2.0.7.0'?'2.0.6.2':manifest.version==='2.0.6.2'?'2.0.6.1':manifest.version==='2.0.6.1'?'2.0.6.0':manifest.version==='2.0.6.0'?'2.0.5.1':manifest.version==='2.0.5.1'?'2.0.5.0':manifest.version==='2.0.5.0'?'2.0.4.0':manifest.version==='2.0.4.0'?'2.0.3.0':manifest.version==='2.0.3.0'?'2.0.2.0':manifest.version==='2.0.2.0'?'2.0.1.0':manifest.version==='2.0.1.0'?'2.0.0.1':'1.23.48');
   } else if (manifest.version === '1.23.20') {
     assert.equal(manifest.version_name,'1.23.20_c1');
     assert.equal(pkg.version,'1.23.20');

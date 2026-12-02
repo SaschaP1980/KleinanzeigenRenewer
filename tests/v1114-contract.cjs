@@ -85,9 +85,12 @@ const reinventory = fs.readFileSync(path.join(root,'src/background/services/rene
 assert.match(reinventory, /createManagedWorkerTab\([\s\S]*'renewal-reinventory'/);
 assert.match(reinventory, /closeManagedWorkerTab\(workerTabId\)/);
 assert.match(background, /createFreshRenewalVerificationTab\([\s\S]*registerManagedWorkerTab/);
-const phase4 = background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '';
-const phase4Delete = background.match(/async function preverifyAndTriggerRenewalSourceDeleteAttempt[\s\S]*?\n}\n\nasync function finishRenewalReplacement/)?.[0] || '';
-const phase4Verifier = background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '';
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version);
+const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
+function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
+const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement\(message(?:, admissionReceipt = null)?\) \{[\s\S]*?\n\}\n\nasync function discardRenewalDraft/)?.[0] || '');
+const phase4Delete = kar250?kar250Section(kar250Phase4Owner,"async function preverifyAndTriggerRenewalSourceDeleteAttempt(","\nasync function finishRenewalReplacement("):(background.match(/async function preverifyAndTriggerRenewalSourceDeleteAttempt[\s\S]*?\n}\n\nasync function finishRenewalReplacement/)?.[0] || '');
+const phase4Verifier = kar250?kar250Section(kar250Phase4Owner,"async function verifyRenewalSourceAbsenceFresh(","\nfunction handoverSafetyError("):(background.match(/async function verifyRenewalSourceAbsenceFresh[\s\S]*?\n}\n\nasync function preverifyAndTriggerRenewalSourceDeleteAttempt/)?.[0] || '');
 assert.match(phase4Delete, /createManagedWorkerTab\([\s\S]*'renewal-phase4-delete'/);
 assert.match(phase4Delete, /closeManagedWorkerTab\(deleteTabId\)/);
 assert.match(phase4Verifier, /createManagedWorkerTab\([\s\S]*'renewal-phase4-(?:preverify|verify)'/);

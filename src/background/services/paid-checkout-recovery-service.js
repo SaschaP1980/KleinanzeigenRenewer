@@ -80,7 +80,7 @@
           workerTabId = worker.id;
           await waitForTabComplete(workerTabId, { timeoutMs: TAB_LOAD_TIMEOUT_PHASE4_MS, purpose: 'renewal-checkout-recovery', label: 'Checkout-Recovery-Prüftab', operation: 'renewal-checkout-recovery', context: sessionCorrelationContext(session, { renewalId: session.renewalId, adId: session.sourceAdId, workerTabId }) });
           await ensureContentConnection({ tabId: workerTabId });
-          const roster = await sendTabRequestWithBootstrap(workerTabId, { type: 'MY_ADS_STATUS', fullRoster: true, correlation: correlationContext(session) });
+          const roster = await sendTabRequestWithBootstrap(workerTabId, { type: 'MY_ADS_STATUS', fullRoster: true, expectedProfileName: baseline.expectedProfile, correlation: correlationContext(session) });
           const proof = evaluateCheckoutRecoveryProof({ session, expectedProfile: baseline.expectedProfile, baselineIds: baseline.baselineIds, roster: { ...roster, ids: roster?.ids || roster?.listingIds || [] } });
           const event = proof.verified ? 'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_CONFIRMED' : 'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED';
           await logDiagnostic(proof.verified ? 'info' : 'warning', event, {

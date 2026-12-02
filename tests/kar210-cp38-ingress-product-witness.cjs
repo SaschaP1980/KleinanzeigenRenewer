@@ -10,7 +10,13 @@ const ownDelete = source('src/content/inventory-delete-operations.js');
 const ownDeleteFn = section(ownDelete, 'async function deleteOwnAdById(', 'async function ');
 ok(ownDeleteFn.includes('exactDeleteControls(listing.root)')
    && ownDeleteFn.includes('deleteControls.length !== 1')
-   && ownDeleteFn.includes('deleteControls[0].click()'),
+   && (['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(require('../manifest.json').version)
+     ? ownDeleteFn.includes('confirmDeleteDialog(wanted, correlation, context, deleteControls[0]')
+       && ownDeleteFn.includes("cardAdId && cardAdId !== wanted")
+       && ownDeleteFn.includes('document.documentElement?.contains(listing.root)')
+       && section(ownDelete, 'function confirmDeleteDialog(', 'async function scanOwnAdsAcrossPages(').includes('opener.click()')
+       && section(ownDelete, 'function confirmDeleteDialog(', 'async function scanOwnAdsAcrossPages(').includes('context.listingRoot.contains(opener)')
+     : ownDeleteFn.includes('deleteControls[0].click()')),
   'only an unambiguous exact-ad-id own-listing Delete control may proceed');
 
 

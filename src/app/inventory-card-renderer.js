@@ -148,6 +148,41 @@ function makeCompactInventoryExportButton(record) {
   return exportButton;
 }
 
+function appendFailedRenewalAbandonAction(record, actions, compact) {
+  const r = record?.renewal;
+  if (record?.recordKind !== 'renewal-candidate' || r?.status !== 'verification-failed' ||
+      !['fast-presence-failed','phase2-failed','phase3-failed'].includes(r.stage) ||
+      !r.renewalId || !record.profileId || !/^\d+$/.test(String(record.adId || '')) ||
+      !Number.isFinite(Date.parse(r.newIdConfirmedAt || '')) || r.remoteVerificationRequired ||
+      r.remoteVerification || r.emergencyResetAt || r.sourceDeleteVerificationOnly || r.phaseAttempts?.['4'] ||
+      r.phase4AttemptsExhaustedAt || r.autoReplacementFailedAt) return;
+  const button = compact ? makeCompactIconButton({icon:'delete',label:'Austausch verwerfen',title:'Beendet ausschließlich den lokalen Austausch.',danger:true}) : document.createElement('button');
+  if (!compact) {
+    button.type = 'button'; button.className = 'danger-button compact-action';
+    button.textContent = 'Austausch verwerfen'; button.title = 'Beendet ausschließlich den lokalen Austausch.';
+  }
+  button.addEventListener('click',async()=>{
+    if (!requireVerifiedTrashRetention()) return;
+    if (!await confirmAction({title:'Austausch verwerfen?',text:'Der fehlgeschlagene Austausch wird lokal beendet. Der neue lokale Eintrag wird im Papierkorb gesichert.',
+      detail:'Bei Kleinanzeigen wird nichts gelöscht, geändert oder erneut veröffentlicht. Die bisherige Anzeige bleibt im Inventar, bis der normale Bestandsabgleich sie unabhängig prüft.',
+      confirmLabel:'Austausch verwerfen',danger:true})) return;
+    if (!requireVerifiedTrashRetention()) return;
+    const peers = Array.from(actions.querySelectorAll('button')).map(peer=>[peer,peer.disabled]);
+    for (const [peer] of peers) peer.disabled = true;
+    try {
+      await runtimeMessage({type:'REMOVE_REPLACEMENT_READY_LOCAL',abandonFailed:true,confirmed:true,
+        renewalId:String(r.renewalId),inventoryId:String(record.inventoryId),sourceAdId:String(r.sourceAdId||''),
+        newAdId:String(record.adId),profileId:String(record.profileId),expectedStage:r.stage});
+      setStatus('ready','Austausch verworfen','Der neue lokale Eintrag liegt im Papierkorb. Bei Kleinanzeigen wurde nichts verändert.');
+      await refreshInventories();
+    } catch (error) {
+      for (const [peer,disabled] of peers) peer.disabled = disabled;
+      setFriendlyErrorStatus(error,'Austausch nicht verworfen');
+    }
+  });
+  actions.append(button);
+}
+
 function renderCompactInventoryRow(record) {
   const { row, actions } = createCompactListRow(record);
   const isRenewal = Boolean(record?.renewal?.renewalId);
@@ -265,6 +300,7 @@ function renderCompactInventoryRow(record) {
       actions.append(retryButton);
     }
     actions.append(exportButton);
+    appendFailedRenewalAbandonAction(record, actions, true);
     if (canDiscardRenewalDraft(record)) {
       const discardButton = makeCompactIconButton({ icon: 'delete', label: 'Entwurf verwerfen', title: 'Entfernt nur diesen lokalen Entwurf.', danger: true });
       discardButton.addEventListener('click', async () => {
@@ -664,6 +700,7 @@ function renderInventories(records = currentRecords) {
           actions.append(discardButton);
         }
         actions.append(exportButton);
+        appendFailedRenewalAbandonAction(record, actions, false);
       }
       card.append(actions);
     } else {

@@ -193,15 +193,19 @@
     return '';
   }
 
-  function scanListings(root = document) {
+  function scanListings(root = document, evidence = null) {
     const found = new Map();
+    if (evidence) evidence.duplicateExplicitIds = false;
 
     // Current Kleinanzeigen own-ad cards expose a stable card marker plus the ad id.
     // Prefer this explicit boundary so nested action <li> elements can never be mistaken
     // for the complete listing card.
     for (const card of root.querySelectorAll?.('[data-testid="ad-card"][data-adid]') || []) {
       const adId = String(card.getAttribute('data-adid') || '').trim();
-      if (!/^\d+$/.test(adId) || found.has(adId)) continue;
+      if (!/^\d+$/.test(adId) || found.has(adId)) {
+        if (evidence) evidence.duplicateExplicitIds = true;
+        continue;
+      }
       const editLink = [...card.querySelectorAll('a[href*="p-anzeige-bearbeiten"]')]
         .find(link => adIdFromHref(link.getAttribute('href')) === adId);
       const editHref = editLink?.getAttribute('href') || '';

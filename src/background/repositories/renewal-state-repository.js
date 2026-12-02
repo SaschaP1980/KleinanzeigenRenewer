@@ -43,8 +43,16 @@
     const incoming = incomingSessions && typeof incomingSessions === 'object' ? incomingSessions : {};
     const merged = { ...incoming };
     for (const [renewalId, current] of Object.entries(existing)) {
-      if (!current?.emergencyResetAt) continue;
       const proposed = incoming[renewalId];
+      if (current?.localAbandonAt) {
+        const completes = !current.localAbandonCompletedAt &&
+          proposed?.localAbandonAt === current.localAbandonAt &&
+          proposed?.status === 'cancelled' && proposed?.stage === 'local-abandon-complete' &&
+          Number.isFinite(Date.parse(proposed?.localAbandonCompletedAt || ''));
+        if (!completes) merged[renewalId] = current;
+        continue;
+      }
+      if (!current?.emergencyResetAt) continue;
       if (!proposed || String(proposed.emergencyResetAt || '') !== String(current.emergencyResetAt || '')) merged[renewalId] = current;
     }
     return merged;
@@ -141,6 +149,7 @@
         const cutoff = Date.now() - maxAgeMs;
         let changed = false;
         for (const [renewalId, session] of Object.entries(sessions)) {
+          if (session?.localAbandonAt && !session.localAbandonCompletedAt) continue;
           // Unresolved remote outcome evidence must not expire on read.
           if ((row => ['source-delete-outcome-unverified', 'source-delete-status-unverified', 'publish-intent-blocked'].includes(String(row?.stage || '')) || String(row?.status || '') === 'publish-blocked')(session) || session?.remoteVerificationRequired === true) continue;
           if (!session?.createdAt || Date.parse(session.createdAt) < cutoff) {
@@ -193,6 +202,7 @@
           checkoutPath: session.checkoutPath || null,
           checkoutRecovery: session.checkoutRecovery ? structuredClone(session.checkoutRecovery) : null,
           emergencyResetAt: session.emergencyResetAt || null,
+          localAbandonAt: session.localAbandonAt || null,
           remoteVerification: session.remoteVerification || null,
           remoteVerificationRequired: session.remoteVerificationRequired === true,
           autoReplacementFailedAt: session.autoReplacementFailedAt || null,
