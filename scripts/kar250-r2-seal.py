@@ -74,8 +74,8 @@ s=s.replace("'2.0.11','2.0.11.5','2.0.12.0'","'2.0.11','2.0.11.6','2.0.12.0'")
 # All earlier expectations are evaluated unchanged, then overlay the exact
 # R2 pin only for affected runtime paths in the reviewed new version.
 s=s.replace("const expected=active==='2.0.11.4'?","const r1=['2.0.11.4','2.0.11.5'].includes(active)?")
-for old in ['??dialog):dialog;','??row.after):row.after;']:
-    s=s.replace(old,old+"const expected=active==='2.0.11.5'?(policy.KAR250_R2_HOTFIX.runtimeChanges.find(x=>x.path===row.path)?.after??r1):r1;")
+s,n=re.subn(r"(const r1=\['2\.0\.11\.4','2\.0\.11\.5'\]\.includes\(active\)\?[^;\n]+;)",lambda m:m.group(0)+"const expected=active==='2.0.11.5'?(policy.KAR250_R2_HOTFIX.runtimeChanges.find(x=>x.path===row.path)?.after??r1):r1;",s)
+assert n==3,n
 s=once(s,"if(active==='2.0.11.4'){","if(['2.0.11.4','2.0.11.5'].includes(active)){")
 s=once(s,"assert.equal(policy.expectedRestoredBlob(active,row.path,original),row.after);assert.equal(blob(read(row.path)),row.after);","const expected=active==='2.0.11.5'?(policy.KAR250_R2_HOTFIX.runtimeChanges.find(x=>x.path===row.path)?.after??row.after):row.after;assert.equal(policy.expectedRestoredBlob('2.0.11.4',row.path,original),row.after);assert.equal(policy.expectedRestoredBlob(active,row.path,original),expected);assert.equal(blob(read(row.path)),expected);")
 s=once(s,"console.log('PASS KAR-250 exact successor", """if(active==='2.0.11.5'){
