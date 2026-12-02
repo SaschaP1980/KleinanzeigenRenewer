@@ -91,6 +91,10 @@ s=once(s,"console.log('PASS KAR-250 exact successor", """if(active==='2.0.11.5')
 }
 console.log('PASS KAR-250 exact successor""")
 write(p,s)
+# Retain the strict ordering check across the R2 try/catch observation wrapper.
+p='tests/v1811-contract.cjs';s=read(p)
+s=once(s,"const verify = phase4.indexOf(require('./current-patch-policy.cjs').isS06Version(manifest.version)?'const proof = await verifyRenewalSourceAbsenceFresh(session':'verification = await verifyRenewalSourceAbsenceFresh(session', persist);","const verify = phase4.indexOf(manifest.version==='2.0.11.5'?'proof = await verifyRenewalSourceAbsenceFresh(session':require('./current-patch-policy.cjs').isS06Version(manifest.version)?'const proof = await verifyRenewalSourceAbsenceFresh(session':'verification = await verifyRenewalSourceAbsenceFresh(session', persist);\n  if(manifest.version==='2.0.11.5') { const shadow=phase4.indexOf('shadowMeasurement = await observeFreshSourceDeletion(session',persist);assert.ok(shadow>persist&&verify>shadow,'shadow observation must follow persistence and precede authoritative proof');assert.match(phase4.slice(verify),/verification = proof;/); }")
+write(p,s)
 # Exact background composition delta: one injected private observation port.
 p='tests/kar210-kar175-budget-schema-baseline.cjs';s=read(p)
 s=once(s,"assert.deepEqual({chars,bytes,lines},","assert.deepEqual({chars,bytes,lines},version==='2.0.11.5'?{chars:191814,bytes:191942,lines:3205}:")
