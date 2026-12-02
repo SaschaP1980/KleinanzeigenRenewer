@@ -121,4 +121,52 @@ assert.match(preflightScript, /JSON\.stringify\(\{\s*body:\s*changed\s*\}\)/,
 assert.doesNotMatch(preflightScript, /'body='\s*\+\s*changed/,
   'never put an oversized canonical comment in process argv');
 
+
+// KAR-257: independently reviewed, exact historical origin recovery.
+// This witness must be RED on the original unconditional marker check.
+function recoveryFixture() {
+  const x = fixture();
+  x.issue = { number:253, state:'open', title:'[KAR-253] Accepted recovery target' };
+  x.headRef='work/KAR-253'; x.headSha='b4d65539d40e47ec11db3eda0e2fe34b03a78a7b'; x.prNumber=254; x.prBody='Refs #253';
+  const lines=x.comments[0].body.replaceAll('KAR-22','KAR-253').replaceAll('/issues/22)','/issues/253)').split('\n');
+  const set=(prefix,value)=>{const j=lines.findIndex(l=>l.startsWith(prefix));assert.ok(j>=0,prefix);lines[j]=prefix+' '+value;};
+  set('**Base main:**',BT+'02edf0a5993d435dc5e9379ca994f47c458b58e7'+BT);
+  set('**Work branch / exact head:**',BT+x.headRef+BT+' / '+BT+x.headSha+BT);
+  set('**Bootstrap creation ISO:**','2026-12-01T15:42:27.475Z');
+  set('**Canonical comment ID:**','7316371268');
+  set('- Originating Work-Chat-ID:',BT+'KAR253CHAT5E6A10B7D493'+BT);
+  set('- Marker visibly issued in chat:','no');
+  set('- Additional Work-Chat-IDs:',BT+'KAR253CHAT7E4B29D1A6C0'+BT+' (visibly issued for recovery)');
+  x.comments=[{id:7316371268,created_at:'2026-12-01T15:42:29Z',user:{id:75809108},author_association:'OWNER',body:lines.join('\n')},
+    {id:7341836091,created_at:'2026-12-02T10:01:14Z',updated_at:'2026-12-02T10:01:14Z',user:{id:75809108},author_association:'OWNER',body:"Owner-approved recovery record (recorded by the agent via the connected owner identity, not a separately typed GitHub comment).\n\nRepository: SaschaP1980/KleinanzeigenRenewer\nIssue: 253\nPR: 254\nAccepted Work SHA: b4d65539d40e47ec11db3eda0e2fe34b03a78a7b\nCanonical comment: 7316371268\nOriginal Work-Chat-ID: KAR253CHAT5E6A10B7D493\nOriginal marker visibly issued: no\nContinuation marker visibly issued in chat: KAR253CHAT7E4B29D1A6C0\nOwner authorization: explicit yes to the controlled recovery rule on 2026-12-02; prior merge/release authorization for 2.0.11.6 retained. No technical-gate waiver.\nGovernance review: KAR-257 must be integrated independently before use."}];
+  return x;
+}
+assert.doesNotThrow(()=>validateContract(recoveryFixture()),'KAR-257 exact owner-approved recovery must pass without rewriting historical no');
+const rejectRecovery=(name,mutate)=>{const x=recoveryFixture();mutate(x);assert.throws(()=>validateContract(x),Error,name);};
+const alter=(x,from,to)=>{x.comments[0].body=x.comments[0].body.replace(from,to);};
+rejectRecovery('no approval',x=>x.comments.pop());
+rejectRecovery('wrong approval ID',x=>x.comments[1].id++);
+rejectRecovery('duplicate approval',x=>x.comments.push({...x.comments[1]}));
+rejectRecovery('wrong approver',x=>x.comments[1].user.id++);
+rejectRecovery('non-owner',x=>x.comments[1].author_association='MEMBER');
+rejectRecovery('edited approval',x=>x.comments[1].updated_at='2026-12-02T10:01:15Z');
+rejectRecovery('altered approval body',x=>x.comments[1].body+='\nextra');
+rejectRecovery('unapproved repo',x=>{x.repositoryFullName='Another/Repo';alter(x,'SaschaP1980/KleinanzeigenRenewer','Another/Repo');});
+rejectRecovery('wrong PR number',x=>x.prNumber=255);
+rejectRecovery('no actual PR number',x=>delete x.prNumber);
+rejectRecovery('stale head even if comment synchronized',x=>{alter(x,x.headSha,'d'.repeat(40));x.headSha='d'.repeat(40);});
+rejectRecovery('wrong canonical ID',x=>{x.comments[0].id++;alter(x,'**Canonical comment ID:** 7316371268','**Canonical comment ID:** 7316371269');});
+rejectRecovery('wrong canonical creator',x=>x.comments[0].user.id++);
+rejectRecovery('different canonical creation time',x=>x.comments[0].created_at='2026-12-02T10:01:14Z');
+rejectRecovery('changed original base',x=>alter(x,'02edf0a5993d435dc5e9379ca994f47c458b58e7','a'.repeat(40)));
+rejectRecovery('changed bootstrap timestamp',x=>alter(x,'2026-12-01T15:42:27.475Z','2026-12-02T10:01:14Z'));
+rejectRecovery('changed origin ID',x=>alter(x,'KAR253CHAT5E6A10B7D493','KAR253CHATAAAAAAAAAAAA'));
+rejectRecovery('historical no must not be rewritten yes',x=>alter(x,'- Marker visibly issued in chat: no','- Marker visibly issued in chat: yes'));
+rejectRecovery('historical no must not become unverified',x=>alter(x,'- Marker visibly issued in chat: no','- Marker visibly issued in chat: unverified'));
+rejectRecovery('missing continuation marker',x=>alter(x,'KAR253CHAT7E4B29D1A6C0','KAR253CHATAAAAAAAAAAAA'));
+rejectRecovery('duplicate continuation marker',x=>alter(x,BT+'KAR253CHAT7E4B29D1A6C0'+BT,BT+'KAR253CHAT7E4B29D1A6C0'+BT+', '+BT+'KAR253CHAT7E4B29D1A6C0'+BT));
+rejectRecovery('missing required heading',x=>alter(x,'### Failures, corrections and risks','### Failure notes'));
+rejectRecovery('no exact issue reference',x=>x.prBody='Refs #257');
+console.log('PASS KAR-257 exact recovery witness and 23 fail-closed cases');
+
 console.log('PASS KAR-22 normative rolling scaffold and ' + rejected + ' strict fail-closed cases');
