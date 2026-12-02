@@ -262,6 +262,8 @@ Verified operational evidence and configuration: [DEV_OPS.md](DEV_OPS.md#histori
 
 The current normative scaffold is `docs/templates/WORK_PATH_ROLLING_COMMENT.md`. The executable `scripts/kar-work-pr-contract.cjs` is used by `KAR Work PR`; its positive and fail-closed regression tests are `tests/kar-work-pr-contract.cjs`. The validator requires the scaffold's **exact** field labels/headings, saved comment ID, issued Work-Chat-ID, open Issue, one marker, matching branch and PR HEAD, and a real PR closing reference. Do not maintain a separate independent list of legacy headings in the workflow.
 
+For the narrowly reviewed historical omission recovery, see [Development Guidelines §4](DEVELOPMENT_GUIDELINES.md#4-work-chat-id). The exact base SHA owns admission policy; the PR's code is still tested by the mandatory exact-head technical jobs. Do not edit the historical marker to yes, accept a caller-provided authorization, or bypass a blocked formal PR.
+
 ## KAR-52 reusable ZIP-only Work build and PR preflight
 
 The new generic Work builder is scripts/kar-atomic-patch.py, with read-only --mode plan and explicitly dispatched --mode build. It reads the current four-file metadata version and calculates the next compatible regular 1.23.x PATCH; it has no embedded source SHA, issue number, prior ZIP checksum, or next version literal. It verifies the current archived ZIP against exact main and rejects metadata drift, source/main ref changes, duplicate-version ZIPs, and foreign branches. An authorized build stages exactly four version JSON files and a new ZIP, independently rebuilds the ZIP and requires full safety/regression/coverage; only then does it commit one five-path Git commit.

@@ -18,8 +18,10 @@ jobs:
     name: Issue / Rolling Comment contract
     runs-on: ubuntu-latest
     steps:
+      # Admission policy must come from the reviewed base, not from the PR being admitted.
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           persist-credentials: false
       - name: Enforce issue, branch, exact PR HEAD and normative Rolling Comment
         env:
@@ -27,9 +29,12 @@ jobs:
           HEAD_REF: ${{ github.head_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EXPECTED_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
           set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_BASE_SHA"
           [[ "$HEAD_REF" =~ ^work/KAR-([0-9]+)$ ]] || {
             echo "Feature/Minor/Major PRs must use work/KAR-<issue>." >&2
             exit 1
