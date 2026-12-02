@@ -104,9 +104,15 @@ def read_authorization(subject, marker):
     canonical = [c for c in comments if "<!-- KAR-ROLLING-COMMENT -->" in (c.get("body") or "")]
     issue_num, base = marker_contract(subject, "", data.get("state"), len(canonical),
                                       git("rev-parse", "HEAD^"))
-    require(data.get("title", "").startswith(f"[KAR-{issue_num}]"),
+    require(type(data.get("number")) is int and data["number"] == issue_num,
             "unmatched issue identity")
-    require(not data.get("pull_request"), "issue must not be a pull request")
+    require(data.get("pull_request") is None, "issue must not be a pull request")
+    # Reuse the exact Issue-title contract used by Work PR admission.
+    with tempfile.TemporaryDirectory(prefix="kar58-issue-") as directory:
+        issue_file = Path(directory) / "issue.json"
+        issue_file.write_text(json.dumps({"number": data["number"], "title": data.get("title")}),
+                              encoding="utf-8")
+        run("node", "scripts/kar-issue-title.cjs", str(issue_file))
     content = canonical[0]["body"]
     require(f"**Issue:** [KAR-{issue_num}]" in content and
             f"**Base main:** `{base}`" in content and

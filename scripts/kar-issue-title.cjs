@@ -4,7 +4,7 @@
 const fs = require('node:fs');
 
 /**
- * Validate the literal, leading [KAR-N] prefix against the actual GitHub Issue number.
+ * Validate exactly one leading [KAR-N] or [EPIC-N] identity against the actual Issue number.
  * A GitHub Pull Request can be returned from the Issues API; it must not be
  * renamed or treated as an Issue by this validation contract.
  * This function has no mutation side effects.
@@ -23,16 +23,16 @@ function validateIssueTitle(issue) {
   if (typeof issue.title !== 'string') {
     throw new Error('GitHub Issue title must be a string');
   }
-  const match = /^\[KAR-([1-9]\d*)\] ([^\r\n]+)$/.exec(issue.title);
-  if (!match || Number(match[1]) !== number || match[1] !== String(number)) {
-    throw new Error('Issue title must start with exact [KAR-' + number + '] and a description');
+  const match = /^\[(?:KAR|EPIC)-([1-9]\d*)\] ([^\r\n]+)$/.exec(issue.title);
+  if (!match || match[0] !== issue.title || Number(match[1]) !== number || match[1] !== String(number)) {
+    throw new Error('Issue title must start with exact [KAR-' + number + '] or [EPIC-' + number + '] and a description');
   }
   const description = match[2];
   if (!description.trim() || description !== description.trim()) {
     throw new Error('Issue description is empty or padded');
   }
-  if (/\[KAR-\d+\]/.test(description)) {
-    throw new Error('duplicate KAR Issue prefix');
+  if (/\[(?:KAR|EPIC)-\d+\]/i.test(description)) {
+    throw new Error('duplicate numbered Issue identity');
   }
   return { kind: 'issue', number };
 }
@@ -47,7 +47,7 @@ function main() {
     process.stdout.write('SKIP GitHub Pull Request: not an Issue-title target\n');
     return;
   }
-  process.stdout.write('PASS GitHub Issue title [KAR-' + result.number + ']\n');
+  process.stdout.write('PASS GitHub Issue title ' + issue.title.slice(0, issue.title.indexOf(']') + 1) + '\n');
 }
 
 if (require.main === module) {
