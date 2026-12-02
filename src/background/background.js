@@ -199,7 +199,8 @@ function requireRemoteDeleteReplacementService() {
     renewalPhaseAttemptAvailable, renewalAttemptState, delay, renewalPhaseRetryDelayMs, resetRenewalPhaseAttempts, logRenewalPhaseAttemptStarted,
     logRenewalPhaseAttemptFailed, isNonRetryableRenewalSafetyError, renewalAttemptDetails, setAppNotice, markMassRenewalItemSucceeded,
     IDBKeyRangeCtor: globalThis.IDBKeyRange, captureEmergencyResetGeneration, assertEmergencyResetGeneration, assertPlatformAccessAllowed, reloadAutomationTab,
-    updateAutomationTab, directPublicUrlForAdId, waitForRenewalPublicAdComplete
+    updateAutomationTab, directPublicUrlForAdId, waitForRenewalPublicAdComplete,
+    shadowFetch: (...args) => globalThis.fetch(...args), activatePlatformAccessRestriction
   });
   return remoteDeleteReplacementService;
 }

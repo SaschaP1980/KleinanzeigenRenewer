@@ -8,6 +8,138 @@
     && reply.adId === String(sourceAdId) && reply.deleted === false
     && reply.actionTriggered === false && reply.confirmed === false
     && !reply.alreadyAbsentCandidate;
+  // R2 observation only. A conservative, non-executing subset parser; a positive
+  // candidate is NEVER a deletion receipt and cannot authorize local promotion.
+  function inspectRenewalShadowHtml(html, wanted) {
+    const unknown = reason => ({ status: 'unknown', reason });
+    if (typeof html !== 'string' || !/^\d+$/.test(wanted) || html.length > 4 * 1024 * 1024) return unknown('invalid-document');
+    const tag = /<!--[\s\S]*?-->|<![^>]*>|<\/?[A-Za-z][\w:-]*(?:\s+[^\s"'<>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'<>`=]+))?)*\s*\/?>/g;
+    const attrs = text => {
+      const out = new Map(), head = /^<\/?[\w:-]+/.exec(text);
+      if (!head) return out;
+      const attr = /\s+([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`=]+)))?/g;
+      for (const m of text.slice(head[0].length).matchAll(attr)) {
+        const key = m[1].toLowerCase(); if (out.has(key)) return null;
+        out.set(key, m[2] ?? m[3] ?? m[4] ?? '');
+      }
+      return out;
+    };
+    const bodyIds = [], canonicals = [], detail = [], titles = [], scripts = [], contexts = [];
+    let conflict = false, astro = false, restricted = false, inert = 0;
+    const headingText = s => s.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').replace(/\s+/g,' ').trim().toLowerCase();
+    const isRestriction = s => headingText(s).includes('ip-bereich vorübergehend gesperrt') || headingText(s).includes('ip-bereich vor&uuml;bergehend gesperrt');
+    for (let m; (m = tag.exec(html));) {
+      const t = m[0], match = /^<(\/?)([\w:-]+)/.exec(t);
+      if (!match) continue;
+      const closing = Boolean(match[1]), name = match[2].toLowerCase();
+      if (name === 'template' || name === 'noscript') { inert += closing ? -1 : 1; if (inert < 0) return unknown('invalid-document'); continue; }
+      if (closing) continue;
+      const a = attrs(t); if (!a) return unknown('duplicate-attribute');
+      const id = a.get('id'), cls = (a.get('class') || '').split(/\s+/);
+      if (['script','style','textarea','title','xmp','iframe','noembed','noframes'].includes(name)) {
+        const end = new RegExp('</'+name+'\\s*>','gi'); end.lastIndex = tag.lastIndex;
+        const close = end.exec(html); if (!close) return unknown('unterminated-raw-text');
+        const raw = html.slice(tag.lastIndex, close.index); tag.lastIndex = end.lastIndex;
+        if (inert) continue;
+        if (name === 'title' && isRestriction(raw)) restricted = true;
+        if (name === 'script') {
+          if (id === 'ai-mode-page-context') contexts.push({type:a.get('type'),raw});
+          if (raw.includes('ViewAdView') && !a.has('src') && ['', 'text/javascript','application/javascript','module'].includes((a.get('type') || '').trim().toLowerCase())) scripts.push(raw);
+        }
+        continue;
+      }
+      if (name === 'plaintext') return unknown('unsupported-document');
+      if (inert) continue;
+      if (['h1','h2'].includes(name) || a.get('role') === 'heading') {
+        const end = new RegExp('</'+name+'\\s*>','i').exec(html.slice(tag.lastIndex));
+        if (end && isRestriction(html.slice(tag.lastIndex, tag.lastIndex+end.index))) restricted = true;
+      }
+      if (name === 'body') bodyIds.push(id);
+      if (name === 'astro-island') astro = true;
+      if (name === 'link' && (a.get('rel') || '').toLowerCase() === 'canonical') canonicals.push(a.get('href'));
+      if (id === 'viewad-title') titles.push({name,hidden:a.has('hidden')||a.get('aria-hidden')==='true'||cls.includes('is-hidden')||cls.includes('hidden')||/display\s*:\s*none|visibility\s*:\s*hidden/i.test(a.get('style')||'')});
+      if (id === 'viewad-ad-id-box') {
+        const end = /<\/div\s*>/i.exec(html.slice(tag.lastIndex));
+        const raw = end ? html.slice(tag.lastIndex,tag.lastIndex+end.index) : '';
+        detail.push(name==='div' && !a.has('hidden') && a.get('aria-hidden')!=='true' && !cls.includes('is-hidden') && !cls.includes('hidden') && !/display\s*:\s*none|visibility\s*:\s*hidden/i.test(a.get('style')||'') && /^\s*<ul\b[^>]*>\s*<li\b[^>]*>\s*Anzeigen-ID\s*<\/li>\s*<li\b[^>]*>\s*(\d+)\s*<\/li>\s*<\/ul>\s*$/i.exec(raw)?.[1]===wanted);
+      }
+      if (['pvap-mngad-edit','pvap-mngad-deactivate'].includes(id) || (name==='a' && /(?:^|\/)p-anzeige-bearbeiten\.html(?:\?|$)/i.test(a.get('href')||'')) || cls.includes('pvap-reserved-title') || cls.includes('pvap-reserved-image-veil')) conflict = true;
+    }
+    if (restricted) return unknown('platform-restricted');
+    if (inert || bodyIds.length!==1 || bodyIds[0]!=='vap' || astro) return unknown('unsupported-variant');
+    if (canonicals.length!==1 || detail.length!==1 || !detail[0] || titles.length!==1 || titles[0].name!=='h1' || titles[0].hidden || conflict) return unknown('identity-or-markup-conflict');
+    try { const u=new URL(canonicals[0]); if (u.protocol!=='https:' || !/^(?:www\.)?kleinanzeigen\.de$/.test(u.hostname) || u.username || u.password || u.port || u.search || u.hash || /^\/s-anzeige\/[^/]+\/(\d+)-\d+-\d+\/?$/.exec(u.pathname)?.[1]!==wanted) return unknown('canonical-mismatch'); } catch { return unknown('canonical-mismatch'); }
+    if (contexts.length>1) return unknown('context-mismatch');
+    if (contexts.length===1) { try { const c=JSON.parse(contexts[0].raw); if(contexts[0].type!=='application/json'||c.v!==1||c.pageType!=='vip'||String(c.ad?.id)!==wanted) return unknown('context-mismatch'); } catch {return unknown('context-mismatch');} }
+    if (scripts.length!==1 || scripts[0].length>256*1024) return unknown('init-missing-or-ambiguous');
+    const script=scripts[0], marker='Belen.Search.ViewAdView.init';
+    const pos=script.indexOf(marker);
+    if (pos<0 || script.indexOf(marker,pos+marker.length)>=0 || /[\w$.]/.test(script[pos-1]||'')) return unknown('init-missing-or-ambiguous');
+    // Lex the prefix to ensure the marker is not inside a string/comment. The
+    // restricted grammar intentionally rejects regex/template syntax rather than
+    // approximating executable JavaScript semantics.
+    const lex=/\s+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\\r\n])*"|'(?:\\[\s\S]|[^'\\\r\n])*'|[A-Za-z_$][\w$]*|\d+(?:\.\d+)?|[{}\[\](),.:?;!<>=+*%&|~^\-]/gy;
+    let cursor=0;
+    function next() {
+      while (cursor<script.length) {
+        lex.lastIndex=cursor; const token=lex.exec(script); if(!token) throw Error('unsupported-syntax');
+        const start=cursor;cursor=lex.lastIndex;
+        if (!/^(?:\s|\/\/|\/\*)/.test(token[0])) return {value:token[0],start};
+      }
+      throw Error('unexpected-end');
+    }
+    try {
+      let tok;
+      do { tok=next(); } while(tok.start<pos);
+      if(tok.start!==pos||tok.value!=='Belen')return unknown('init-not-code');
+      const expect=v=>{if(next().value!==v)throw Error('unexpected-token');};
+      for(const v of ['.','Search','.','ViewAdView','.','init','(','{'])expect(v);
+      const required=new Set(['adId','showDeletedVeil','showPausedVeil','adExpired']), seen=new Map();
+      // Strict object-property grammar: static keys only; unrelated values may
+      // be primitive literals, literal objects/arrays or a boolean ternary.
+      let look=next().value;
+      function advance(){const v=look;look=next().value;return v;}
+      function key(){const v=advance();if(/^[A-Za-z_$][\w$]*$/.test(v))return v;if(/^(['"])[A-Za-z_$][\w$]*\1$/.test(v))return v.slice(1,-1);throw Error('nonliteral-key');}
+      function need(v){if(look!==v)throw Error('unexpected-token');advance();}
+      function value(depth=0){if(depth>16)throw Error('depth-limit');const v=advance();if(v==='{'){object(depth+1,false);return null;}if(v==='['){while(look!==']'){value(depth+1);if(look===']')break;need(',');}need(']');return null;}if(!/^(?:true|false|null|\d+(?:\.\d+)?|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*')$/.test(v))throw Error('nonliteral-value');if(look==='?'){if(v!=='true'&&v!=='false')throw Error('nonliteral-condition');advance();value(depth+1);need(':');value(depth+1);return null;}return v;}
+      function object(depth,top){const keys=new Set();while(look!=='}'){const k=key();if(k==='__proto__'||keys.has(k))throw Error('duplicate-or-unsafe-key');keys.add(k);need(':');const v=value(depth);if(top&&required.has(k))seen.set(k,v);if(look==='}')break;need(',');}need('}');}
+      object(0,true);if(look!==')')return unknown('init-argument-mismatch');
+      if(seen.size!==4||!/^(['"])\d+\1$/.test(seen.get('adId')||'')||!['true','false'].includes(seen.get('showDeletedVeil'))||!['true','false'].includes(seen.get('showPausedVeil'))||!['true','false'].includes(seen.get('adExpired')))return unknown('nonliteral-required-field');
+      if(seen.get('adId').slice(1,-1)!==wanted)return unknown('config-id-mismatch');
+      const flags={showDeletedVeil:seen.get('showDeletedVeil')==='true',showPausedVeil:seen.get('showPausedVeil')==='true',adExpired:seen.get('adExpired')==='true'};
+      return {...(flags.showDeletedVeil&&!flags.showPausedVeil&&!flags.adExpired?{status:'deleted-candidate',reason:null}:unknown('not-explicitly-deleted')),flags};
+    } catch {return unknown('unsupported-init-syntax');}
+  }
+
+  // A single bounded public GET, without cookies, redirects or retry. A result
+  // is intentionally not shaped like the authoritative verification receipt.
+  async function measureRenewalShadowGet(wanted, fetchPort, timeoutMs = 3000) {
+    const started = performance.now();
+    const result = { status:'unknown', reason:'not-started', httpStatus:null, exactUrl:false, decodedBytes:0, headersMs:null, bodyEndMs:null, parserMs:null, ageSeconds:null, serverDateMs:null };
+    const elapsed = () => Math.round((performance.now()-started)*10)/10;
+    if (!/^\d+$/.test(wanted) || typeof fetchPort !== 'function') return {...result,reason:'invalid-input',totalMs:elapsed()};
+    const url = 'https://www.kleinanzeigen.de/s-anzeige/'+wanted;
+    const abort = new AbortController();
+    const timer = setTimeout(()=>abort.abort(),timeoutMs);
+    let reader, drained=false;
+    try {
+      const response = await fetchPort(url,{method:'GET',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal:abort.signal});
+      result.headersMs=elapsed();result.httpStatus=response.status;result.exactUrl=response.url===url&&!response.redirected;
+      const age=response.headers.get('age'), date=response.headers.get('date');
+      if(age!==null&&/^\d{1,9}$/.test(age))result.ageSeconds=Number(age);
+      if(date&&Number.isFinite(Date.parse(date)))result.serverDateMs=Date.parse(date);
+      if(response.status===403||response.status===429){result.reason='http-blocked';return result;}
+      if(response.status!==200||!result.exactUrl||!/^text\/html(?:\s*;|$)/i.test(response.headers.get('content-type')||'')||!response.body){result.reason='http-or-document-mismatch';return result;}
+      reader=response.body.getReader();const chunks=[];
+      while(true){const {done,value}=await reader.read();if(done){drained=true;break;}result.decodedBytes+=value.byteLength;if(result.decodedBytes>4*1024*1024){result.reason='body-size-limit';return result;}chunks.push(value);}
+      result.bodyEndMs=elapsed();const bytes=new Uint8Array(result.decodedBytes);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+      const html=new TextDecoder('utf-8',{fatal:true}).decode(bytes);
+      const parserStart=performance.now();Object.assign(result,inspectRenewalShadowHtml(html,wanted));result.parserMs=Math.round((performance.now()-parserStart)*10)/10;
+      return result;
+    }catch{result.reason=abort.signal.aborted?'timeout':'fetch-or-decode-failed';return result;}
+    finally{clearTimeout(timer);if(!drained)abort.abort();if(reader&&!drained)void reader.cancel().catch(()=>{});result.totalMs=elapsed();}
+  }
+
   const API = Object.freeze({
     create(options = {}) {
       const {
@@ -519,6 +651,61 @@ async function closeCompletedRenewalTargetTab(session) {
   }
 }
 
+// R2 shadow comparison is deliberately not an authority port. Keep the
+// existing account-bound verifier and promotion receipt unchanged.
+async function observeFreshSourceDeletion(session, attemptState, resetGeneration, result) {
+  if (typeof options.shadowFetch !== 'function' || normalizeRenewalMode(session.renewalMode) !== RENEWAL_MODE_FAST ||
+      result?.deletion?.alreadyAbsentCandidate || !(result?.transportInterrupted || result?.deletion?.actionTriggered === true)) return null;
+  const operation = 'renewal-phase4-http-shadow';
+  const context = sessionCorrelationContext(session, { renewalId: session.renewalId, adId: session.sourceAdId });
+  const report = async (event, data) => logDiagnostic('info', event, {
+    renewalId: session.renewalId, sourceAdId: session.sourceAdId, newAdId: session.newAdId,
+    attemptId: attemptState?.attemptId || null, attempt: attemptState?.attempt || null,
+    comparisonOnly: true, ...data
+  }, { module:'background', operation, context }).catch(()=>{});
+  let saved;
+  try { saved = (await readRenewalSessions())[session.renewalId]; }
+  catch { await report('RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED',{reason:'pending-read-unavailable'});return null; }
+  if (!saved || saved.status !== 'verified' || saved.stage !== 'source-delete-verification-pending' ||
+      saved.platformSafetyStopAt || saved.emergencyResetAt || !attemptState?.attemptId ||
+      saved.phaseAttempts?.['4']?.attemptId !== attemptState.attemptId ||
+      !Number.isFinite(Date.parse(saved.sourceDeleteVerificationPendingAt || '')) ||
+      !/^\d+$/.test(String(session.sourceAdId || '')) || !/^\d+$/.test(String(session.newAdId || '')) ||
+      String(session.sourceAdId) === String(session.newAdId) ||
+      !['renewalId','operationId','profileId','sourceInventoryId','skeletonInventoryId','sourceAdId','newAdId','sourceDeleteVerificationPendingAt'].every(key=>saved[key]===session[key])) {
+    await report('RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED',{reason:'pending-binding-unconfirmed'});return null;
+  }
+  const checkSafety = async () => {
+    try { assertResetGeneration(resetGeneration, operation);await assertPlatformAccessAllowed({operation,context});assertResetGeneration(resetGeneration, operation); }
+    catch (error) { error.r2ShadowSafetyStop=true;throw error; }
+  };
+  await checkSafety();
+  const pendingToGetMs = Math.max(0,Date.now()-Date.parse(saved.sourceDeleteVerificationPendingAt));
+  const measurement = await measureRenewalShadowGet(String(session.sourceAdId), options.shadowFetch);
+  await report('RENEWAL_SOURCE_DELETE_HTTP_SHADOW', {...measurement,pendingToGetMs,transportInterrupted:Boolean(result.transportInterrupted),actionTriggered:result.deletion?.actionTriggered??null});
+  if (measurement.reason==='platform-restricted'||measurement.reason==='http-blocked') {
+    // Never switch to the old navigation route to bypass a detected block.
+    // Only the actual known restriction headline admits the existing global stop.
+    if (measurement.reason==='platform-restricted'&&typeof options.activatePlatformAccessRestriction==='function') {
+      try { await options.activatePlatformAccessRestriction({evidence:{headline:'IP-Bereich vorübergehend gesperrt',url:'https://www.kleinanzeigen.de/s-anzeige/'+session.sourceAdId}}); }
+      catch { /* still stop this attempt, without remote fallback */ }
+    }
+    throw Object.assign(Error('Öffentliche Löschstatus-Diagnose meldet eine Zugriffsbeschränkung; keine weitere automatische Prüfung.'),{code:'KR_PLATFORM_ACCESS_RESTRICTED',r2ShadowSafetyStop:true});
+  }
+  await checkSafety();
+  return measurement;
+}
+
+async function logSourceDeleteShadowComparison(session,attemptState,shadow,proof,error) {
+  if (!shadow) return;
+  await logDiagnostic('info','RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON',{
+    renewalId:session.renewalId,sourceAdId:session.sourceAdId,newAdId:session.newAdId,attemptId:attemptState?.attemptId||null,
+    comparisonOnly:true,shadowStatus:shadow.status,shadowReason:shadow.reason,shadowTotalMs:shadow.totalMs,
+    authoritativeVerified:error?null:Boolean(proof?.verified),authoritativeEvidence:proof?.evidence||null,
+    comparison:error?'authoritative-error':shadow.status==='deleted-candidate'?(proof?.verified?'both-deleted':'candidate-rejected-by-authority'):(proof?.verified?'authority-only-deleted':'neither-deleted')
+  },{module:'background',operation:'renewal-phase4-http-shadow',context:sessionCorrelationContext(session,{renewalId:session.renewalId,adId:session.sourceAdId})}).catch(()=>{});
+}
+
 async function verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowId, attemptState, purpose = 'post-delete') {
   let verificationTabId = null;
   try {
@@ -946,6 +1133,7 @@ async function finishRenewalReplacement(message, internalHandover = null) {
     });
 
     try {
+      let shadowMeasurement = null;
       if (!readOnlyResolutionRequired) {
         // DELETE_OWN_AD_BY_ID already performs a fresh full-pagination scan in this
         // worker before it can resolve a delete control. If the source is already
@@ -996,6 +1184,7 @@ async function finishRenewalReplacement(message, internalHandover = null) {
           operation: 'renewal-phase-4',
           context: sessionCorrelationContext(session, { renewalId, adId: session.sourceAdId })
         }).catch(() => {});
+        shadowMeasurement = await observeFreshSourceDeletion(session, attemptState, resetGeneration, result);
 
       } else {
         await logDiagnostic('info', 'RENEWAL_SOURCE_DELETE_READONLY_RECOVERY', {
@@ -1008,7 +1197,14 @@ async function finishRenewalReplacement(message, internalHandover = null) {
         }).catch(() => {});
       }
 
-      const proof = await verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowId, attemptState, 'post-delete');
+      let proof;
+      try {
+        proof = await verifyRenewalSourceAbsenceFresh(session, expectedProfile, windowId, attemptState, 'post-delete');
+      } catch (error) {
+        await logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, null, error);
+        throw error;
+      }
+      await logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, proof, null);
       assertResetGeneration(resetGeneration, 'renewal-phase4-before-promotion');
       verification = proof;
 
@@ -1019,6 +1215,7 @@ async function finishRenewalReplacement(message, internalHandover = null) {
       }
       throw new Error(`Löschung der Quellanzeige ist noch nicht sicher nachgewiesen${pageText}. Keine erneute automatische Löschung; bitte beide Anzeigen prüfen.`);
     } catch (error) {
+      if (error?.r2ShadowSafetyStop) throw error;
       // Do not write a stale local copy over a reset, platform-stop or changed
       // origin tombstone. The already persisted pending marker remains safe.
       if (fastHandover && ['KR_EMERGENCY_RESET_GENERATION_CHANGED', 'KR_PLATFORM_ACCESS_RESTRICTED', 'KR_HANDOVER_ORIGIN_CHANGED'].includes(error?.code)) throw error;
