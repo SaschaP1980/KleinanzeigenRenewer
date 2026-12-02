@@ -8,7 +8,7 @@ permissions:
 jobs:
   seal:
     if: >-
-      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): validate and seal R3 2.0.11.6'
+      github.repository == 'SaschaP1980/KleinanzeigenRenewer' && github.run_attempt == 1 && github.event.head_commit.message == 'ci(KAR-250): run R3 historical witness with official bridge'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = refs/heads/work/KAR-253
-          test "$(git rev-parse HEAD^)" = 9f79c5136aa18f5267ff4dd555362f4ff8ce3f23
+          test "$(git rev-parse HEAD^)" = 82857f3d3f49c47e5964ec7d531f385e65e7c2f7
           test "$(git ls-remote origin refs/heads/main | cut -f1)" = 02edf0a5993d435dc5e9379ca994f47c458b58e7
           test "$(git ls-remote origin refs/heads/work/KAR-250 | cut -f1)" = cb746ea96916e4476ab1e4f5b723332226c1440a
           test "$(git ls-remote origin "$GITHUB_REF" | cut -f1)" = "$GITHUB_SHA"
@@ -58,7 +58,7 @@ jobs:
           node tests/kar250-successor-contract.cjs
           node tests/kar232-successor-contract.cjs
           node tests/kar237-successor-contract.cjs
-          node tests/v1811-contract.cjs
+          NODE_OPTIONS='--require ./tests/v12222-vm-legacy-bridge.cjs' node tests/v1811-contract.cjs
           python3 tests/kar210-baseline-restore.py
       - name: Seal reproducible Chrome candidate and retire temporary helper
         shell: bash
