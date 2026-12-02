@@ -11,7 +11,7 @@ Copy the [W5 startup launcher](BOOTSTRAP_START.md) into a new chat before any re
 - [GitHub How-To](GITHUB_HOWTO.md) — Work branches, single Rolling Comment and recovery
 - [Release process](RELEASE_PROCESS.md) — packaging, CI, native acceptance and authorization
 - [Rolling Comment template](templates/WORK_PATH_ROLLING_COMMENT.md) — mandatory exact field/headings scaffold
-- [DEV_OPS configuration record](DEV_OPS.md) — historical ruleset configuration evidence, **not** a substitute for live ruleset readback
+- [DevOps operational runbook](DEV_OPS.md) — setup, verified capabilities and scoped fallbacks, CI/Release, branch lifecycle, recovery and limitations; historical evidence does not substitute for live readback
 
 ## Historical Windows update documentation (1.x only)
 

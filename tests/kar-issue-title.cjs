@@ -27,6 +27,95 @@ rejects('newline injection', { number: 26, title: '[KAR-26] Valid\nFake title' }
 rejects('leading whitespace', { number: 26, title: ' [KAR-26] Not at start' });
 rejects('missing separator', { number: 26, title: '[KAR-26]No separator' });
 
+// KAR-24 W9: one exact numbered title identity; historical unnumbered tags remain readable.
+for (const [label, title, allowed] of [
+  [
+    "ordinary",
+    "[KAR-22] Contract validation",
+    true
+  ],
+  [
+    "epic",
+    "[EPIC-22] Contract validation",
+    true
+  ],
+  [
+    "legacy unnumbered Epic",
+    "[KAR-22] [EPIC] Historical title",
+    true
+  ],
+  [
+    "technical reference",
+    "[KAR-22] EPIC-REF-003 architecture",
+    true
+  ],
+  [
+    "wrong Epic number",
+    "[EPIC-23] Wrong",
+    false
+  ],
+  [
+    "dual KAR then EPIC",
+    "[KAR-22] [EPIC-22] Duplicate",
+    false
+  ],
+  [
+    "dual EPIC then KAR",
+    "[EPIC-22] [KAR-22] Duplicate",
+    false
+  ],
+  [
+    "duplicate EPIC",
+    "[EPIC-22] [EPIC-22] Duplicate",
+    false
+  ],
+  [
+    "other-number second EPIC",
+    "[KAR-22] [EPIC-99] Duplicate",
+    false
+  ],
+  [
+    "leading zero",
+    "[EPIC-022] Wrong",
+    false
+  ],
+  [
+    "missing marker",
+    "No prefix",
+    false
+  ],
+  [
+    "wrong case",
+    "[epic-22] Wrong",
+    false
+  ],
+  [
+    "lowercase secondary",
+    "[KAR-22] [epic-22] Wrong",
+    false
+  ],
+  [
+    "empty description",
+    "[EPIC-22] ",
+    false
+  ],
+  [
+    "newline",
+    "[EPIC-22] x\nFake",
+    false
+  ]
+]) {
+  const issue = { number: 22, title };
+  const snapshot = JSON.stringify(issue);
+  if (allowed) assert.deepEqual(validateIssueTitle(issue), { kind: 'issue', number: 22 }, label);
+  else rejects(label, issue);
+  assert.equal(JSON.stringify(issue), snapshot, 'title validation is read-only');
+}
+rejects('trailing newline', { number: 22, title: '[KAR-22] Invalid\n' });
+assert.deepEqual(validateIssueTitle({ number: 23, title: '[EPIC-23] PR', pull_request: {} }),
+  { kind: 'pull_request', checked: false });
+console.log('PASS KAR-24 W9 ordinary/Epic title matrix: 15/' + 15 + ', trailing-newline rejection and PR exclusion');
+
 const pr = { number: 38, title: 'docs: free-form PR title', pull_request: { url: 'https://api.github.com/repos/a/b/pulls/38' }, body: 'do not alter' };
 const before = JSON.stringify(pr);
 assert.deepEqual(validateIssueTitle(pr), { kind: 'pull_request', checked: false },

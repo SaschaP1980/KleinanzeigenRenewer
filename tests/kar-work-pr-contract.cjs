@@ -51,6 +51,94 @@ rejects('closed issue', input => { input.issue.state = 'closed'; });
 rejects('missing Issue title prefix', input => { input.issue.title = 'Incorrect'; });
 rejects('wrong Issue title prefix', input => { input.issue.title = '[KAR-23] Wrong number'; });
 rejects('duplicate Issue title prefix', input => { input.issue.title = '[KAR-22] [KAR-22] Duplicate'; });
+// The same title witnesses run through real Work admission; internal work/KAR-N and RC identity are unchanged.
+for (const [label, title, allowed] of [
+  [
+    "ordinary",
+    "[KAR-22] Contract validation",
+    true
+  ],
+  [
+    "epic",
+    "[EPIC-22] Contract validation",
+    true
+  ],
+  [
+    "legacy unnumbered Epic",
+    "[KAR-22] [EPIC] Historical title",
+    true
+  ],
+  [
+    "technical reference",
+    "[KAR-22] EPIC-REF-003 architecture",
+    true
+  ],
+  [
+    "wrong Epic number",
+    "[EPIC-23] Wrong",
+    false
+  ],
+  [
+    "dual KAR then EPIC",
+    "[KAR-22] [EPIC-22] Duplicate",
+    false
+  ],
+  [
+    "dual EPIC then KAR",
+    "[EPIC-22] [KAR-22] Duplicate",
+    false
+  ],
+  [
+    "duplicate EPIC",
+    "[EPIC-22] [EPIC-22] Duplicate",
+    false
+  ],
+  [
+    "other-number second EPIC",
+    "[KAR-22] [EPIC-99] Duplicate",
+    false
+  ],
+  [
+    "leading zero",
+    "[EPIC-022] Wrong",
+    false
+  ],
+  [
+    "missing marker",
+    "No prefix",
+    false
+  ],
+  [
+    "wrong case",
+    "[epic-22] Wrong",
+    false
+  ],
+  [
+    "lowercase secondary",
+    "[KAR-22] [epic-22] Wrong",
+    false
+  ],
+  [
+    "empty description",
+    "[EPIC-22] ",
+    false
+  ],
+  [
+    "newline",
+    "[EPIC-22] x\nFake",
+    false
+  ]
+]) {
+  if (allowed) {
+    const input = fixture();
+    input.issue.title = title;
+    assert.doesNotThrow(() => validateContract(input), label);
+  } else {
+    rejects(label, input => { input.issue.title = title; });
+  }
+}
+rejects('trailing newline in Issue title', input => { input.issue.title = '[KAR-22] Invalid\n'; });
+console.log('PASS KAR-24 W9 Work PR title matrix: 15/15; exact branch/RC gates retained');
 rejects('PR masquerading as Issue', input => { input.issue.pull_request = { url: 'https://api.github.com/repos/a/b/pulls/22' }; });
 rejects('wrong issue identity', input => { input.issue.number = 23; });
 rejects('incorrect heading number', input => { input.comments[0].body = input.comments[0].body.replace('## KAR-22 — Rolling Development State', '## KAR-23 — Rolling Development State'); });

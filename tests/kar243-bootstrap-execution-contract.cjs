@@ -14,6 +14,8 @@ async function check(initial, how, gate, api) {
   eq(page.length,2,'exclude PRs without dropping actual Issues');
   eq(page[0],[42,'[KAR-42] Test',['priority: high','epic: X'],'In progress','parent',2,3],'preserve identity/status/relationship fields');
   eq(page[1][3],null,'unknown status stays unknown');
+  const epicPage=issuePage([{number:22,title:'[EPIC-22] Epic delivery',labels:[],sub_issues_summary:{total:2},body:large},{number:23,title:'[EPIC-23] PR',pull_request:{},body:large}]);
+  eq(epicPage,[[22,'[EPIC-22] Epic delivery',[],null,null,2,null]],'KAR-24 W9 numbered Epic discovery preserves title and child relationship, excludes PR');
   ok(!JSON.stringify(page).includes('PRIVATE_BODY_SENTINEL'),'no unrelated body leakage');
   const url='https://api.github.com/repos/SaschaP1980/KleinanzeigenRenewer/issues/42';
   const body=['<!-- KAR-ROLLING-COMMENT -->','**Issue:** [KAR-42](https://github.com/SaschaP1980/KleinanzeigenRenewer/issues/42)','**Canonical comment ID:** 123','**Agent-State:** STOPPED','**Current phase:** GREEN','**Last safe checkpoint:** exact evidence','**Next action:** review','**Work branch / exact head:** work/KAR-42 / abc','**Target version / class:** 2.0.9.0','### Chat origin',large,'- PR: #99','- Current blockers: none'].join('\n');
