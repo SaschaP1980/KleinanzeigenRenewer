@@ -10,7 +10,7 @@
         massRenewalKicker, massRenewalIntro, massRenewalSelectionPanel, massRenewalOrderPanel,
         massRenewalOrderList, massRenewalStopOnError, massRenewalStopOnErrorStatus,
         massRenewalProgressPanel, massRenewalSummaryPanel, massRenewalSelectionBody,
-        massRenewalSelectionCount, massRenewalSearchInput, massRenewalSearchClear, massRenewalProgressTitle, massRenewalProgressCount,
+        massRenewalSelectionCount, massRenewalSearchInput, massRenewalSearchClear, massRenewalFilterButton, massRenewalFilterPopover, massRenewalLifetimeFilter, massRenewalProgressTitle, massRenewalProgressCount,
         massRenewalProgressList, massRenewalSummaryCount, massRenewalSummaryList
       } = elements;
       const MASS_RENEWAL_MAX_ITEMS = Number(options.maxItems || 10);
@@ -50,6 +50,15 @@
       let stopOnErrorReady = false;
       let stopOnErrorSaving = false;
       let installed = false;
+      const lifetimeFilterKey = 'massRenewalLifetimeFilterV1';
+      // The feature is composed through the existing optional controller dependencies.
+      const remainingCalendarDays = options.remainingCalendarDays;
+      const lifetimeFilterAvailable = typeof remainingCalendarDays === 'function';
+      let lifetimeFilterReady = !lifetimeFilterAvailable;
+      let lifetimeFilterActive = false;
+      let lifetimeFilterError = '';
+      let lifetimeFilterWrite = null;
+      let openingDialog = false;
 function massRenewalEndTimestamp(record) {
   const iso = String(record?.listingMeta?.endDateIso || '').trim();
   if (iso) {
@@ -72,6 +81,7 @@ function eligibleMassRenewalRecords() {
 }
 
 function setMassRenewalStep(step, { completeCurrent = false } = {}) {
+  if (Number(step) !== 1) closeLifetimeFilterPopover(false);
   for (const item of massRenewalDialog?.querySelectorAll('[data-mass-step]') || []) {
     const itemStep = Number(item.dataset.massStep || 0);
     const completed = itemStep < Number(step) || (completeCurrent && itemStep === Number(step));
@@ -119,11 +129,11 @@ function updateMassRenewalSelectionState() {
   const gate = accountGateModel();
   if (massRenewalSelectionCount) massRenewalSelectionCount.textContent = `${selectedCount} von ${MASS_RENEWAL_MAX_ITEMS} ausgewählt`;
   if (massRenewalNext) {
-    massRenewalNext.disabled = !gate.allowed || selectedCount === 0 || insertionLockActive();
+    massRenewalNext.disabled = !gate.allowed || selectedCount === 0 || insertionLockActive() || !lifetimeFilterReady || Boolean(lifetimeFilterWrite);
     massRenewalNext.title = !gate.allowed ? gate.tooltip : insertionLockActive() ? insertionLockUiText() : '';
   }
   for (const checkbox of massRenewalSelectionBody?.querySelectorAll('input[type="checkbox"]') || []) {
-    if (!gate.allowed) checkbox.disabled = true;
+    if (!gate.allowed || !lifetimeFilterReady) checkbox.disabled = true;
     else if (checkbox.checked) checkbox.disabled = false;
     else checkbox.disabled = selectedCount >= MASS_RENEWAL_MAX_ITEMS;
     const row = checkbox.closest('tr');
@@ -134,6 +144,10 @@ function updateMassRenewalSelectionState() {
 
 function applyMassRenewalCheckboxChange(record, checkbox, row) {
   const id = String(record.inventoryId);
+  if (!lifetimeFilterReady) {
+    checkbox.checked = massRenewalSelectedIds.has(id);
+    return;
+  }
   if (checkbox.checked) {
     if (massRenewalSelectedIds.size >= MASS_RENEWAL_MAX_ITEMS && !massRenewalSelectedIds.has(id)) {
       checkbox.checked = false;
@@ -148,6 +162,75 @@ function applyMassRenewalCheckboxChange(record, checkbox, row) {
   updateMassRenewalSelectionState();
 }
 
+function updateLifetimeFilterControls() {
+  if (!massRenewalFilterButton || !massRenewalLifetimeFilter) return;
+  const active = lifetimeFilterReady && lifetimeFilterActive;
+  const label = active ? 'Filter aktiv' : 'Filter';
+  massRenewalFilterButton.classList.toggle('active', active);
+  massRenewalFilterButton.setAttribute('aria-label', label);
+  massRenewalFilterButton.setAttribute('aria-expanded', String(Boolean(massRenewalFilterPopover && !massRenewalFilterPopover.hidden)));
+  massRenewalFilterButton.title = label;
+  massRenewalFilterButton.disabled = !lifetimeFilterReady;
+  massRenewalLifetimeFilter.checked = active;
+  massRenewalLifetimeFilter.disabled = !lifetimeFilterReady || Boolean(lifetimeFilterWrite);
+}
+
+function closeLifetimeFilterPopover(returnFocus) {
+  if (!massRenewalFilterPopover || massRenewalFilterPopover.hidden) return;
+  massRenewalFilterPopover.hidden = true;
+  massRenewalFilterButton?.setAttribute('aria-expanded', 'false');
+  if (returnFocus) massRenewalFilterButton?.focus();
+}
+
+async function restoreLifetimeFilterPreference() {
+  if (!lifetimeFilterAvailable) return;
+  lifetimeFilterReady = false;
+  lifetimeFilterError = '';
+  updateLifetimeFilterControls();
+  try {
+    if (lifetimeFilterWrite) await lifetimeFilterWrite;
+    if (!storageLocal?.get) throw new Error('Lokaler Einstellungsspeicher nicht verfügbar.');
+    const stored = await storageLocal.get(lifetimeFilterKey);
+    const value = stored?.[lifetimeFilterKey];
+    if (value !== undefined && typeof value !== 'boolean') throw new Error('Ungültiger gespeicherter Wert.');
+    lifetimeFilterActive = value === undefined ? true : value;
+    lifetimeFilterReady = true;
+    lifetimeFilterError = '';
+  } catch (error) {
+    lifetimeFilterError = 'Filtereinstellung konnte nicht gelesen werden. Bitte öffne den Dialog erneut.';
+    setStatus('error', 'Filtereinstellung nicht verfügbar', friendlyErrorMessage(error));
+  }
+  updateLifetimeFilterControls();
+}
+
+function saveLifetimeFilterPreference(value) {
+  if (!lifetimeFilterReady || lifetimeFilterWrite) return;
+  const previous = lifetimeFilterActive;
+  lifetimeFilterActive = value;
+  // Apply locally immediately, but do not claim persistence before readback.
+  lifetimeFilterWrite = Promise.resolve().then(async () => {
+    try {
+      if (!storageLocal?.set || !storageLocal?.get) throw new Error('Lokaler Einstellungsspeicher nicht verfügbar.');
+      await storageLocal.set({ [lifetimeFilterKey]: value });
+      const readback = await storageLocal.get(lifetimeFilterKey);
+      if (readback?.[lifetimeFilterKey] !== value) throw new Error('Gespeicherte Filtereinstellung konnte nicht bestätigt werden.');
+    } catch (error) {
+      lifetimeFilterActive = previous;
+      lifetimeFilterReady = false;
+      lifetimeFilterError = 'Filtereinstellung konnte nicht gespeichert werden. Bitte öffne den Dialog erneut.';
+      closeLifetimeFilterPopover(false);
+      setStatus('error', 'Filtereinstellung nicht gespeichert', friendlyErrorMessage(error));
+    } finally {
+      lifetimeFilterWrite = null;
+      updateLifetimeFilterControls();
+      renderMassRenewalSelection();
+    }
+  });
+  updateLifetimeFilterControls();
+  renderMassRenewalSelection();
+  return lifetimeFilterWrite;
+}
+
 function renderMassRenewalSelection() {
   if (!massRenewalSelectionBody) return;
   massRenewalSelectionBody.replaceChildren();
@@ -158,14 +241,24 @@ function renderMassRenewalSelection() {
   // Reuse the inventory view's NFKD, case, whitespace and multi-term matching semantics.
   // Keep the Step 1 expiry and identity ordering instead of re-sorting the matches.
   const matching = query.trim() ? new Set(inventoryView.deriveInventoryView(eligible, { query })) : null;
-  const records = matching ? eligible.filter(record => matching.has(record)) : eligible;
-  if (!eligible.length || !records.length) {
+  const now = new Date();
+  const records = !lifetimeFilterReady ? [] : eligible.filter(record => {
+    if (matching && !matching.has(record)) return false;
+    if (!lifetimeFilterActive) return true;
+    const days = remainingCalendarDays(record, now);
+    return Number.isInteger(days) && days < 60;
+  });
+  if (!lifetimeFilterReady || !eligible.length || !records.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');
     cell.colSpan = 5;
-    cell.textContent = eligible.length
-      ? 'Keine Anzeigen mit diesem Titel gefunden.'
-      : 'Für dieses Inventarprofil sind aktuell keine vollständig gespeicherten Vorlagen verfügbar.';
+    cell.textContent = !lifetimeFilterReady
+      ? lifetimeFilterError || 'Filtereinstellung wird geladen …'
+      : !eligible.length
+        ? 'Für dieses Inventarprofil sind aktuell keine vollständig gespeicherten Vorlagen verfügbar.'
+        : lifetimeFilterActive
+          ? 'Keine Anzeigen entsprechen den aktiven Filtern.'
+          : 'Keine Anzeigen mit diesem Titel gefunden.';
     row.append(cell);
     massRenewalSelectionBody.append(row);
     updateMassRenewalSelectionState();
@@ -214,7 +307,7 @@ function renderMassRenewalSelection() {
     const priceCell = document.createElement('td');
     priceCell.textContent = displayPrice(record);
     const endCell = document.createElement('td');
-    endCell.textContent = endDateWithRelativeLabel(record);
+    endCell.textContent = endDateWithRelativeLabel(record, now);
     row.append(selectCell, imageCell, titleCell, priceCell, endCell);
     massRenewalSelectionBody.append(row);
   });
@@ -803,6 +896,7 @@ async function refreshMassRenewalBatchStatus({ forceOpen = false, recoveryOnly =
 }
 
 function closeMassRenewalDialog() {
+  closeLifetimeFilterPopover(false);
   if (massRenewalDialog?.open) massRenewalDialog.close();
 }
 
@@ -832,10 +926,28 @@ function syncMassRenewalUiFromLock() {
         currentMassRenewalBatch = null; massRenewalSelectedIds = new Set(); massRenewalOrderedIds = []; massRenewalDraggedId = '';
         if (massRenewalSearchInput) massRenewalSearchInput.value = '';
         if (massRenewalSearchClear) massRenewalSearchClear.hidden = true;
+        closeLifetimeFilterPopover(false);
         setMassRenewalKicker(currentRenewalConfiguration.renewalMode); setMassRenewalStep(1); updateMassRenewalCloseAccessibility(null); renderMassRenewalSelection();
       }
       function install() {
         if (installed) return; installed = true;
+        updateLifetimeFilterControls();
+        massRenewalFilterButton?.addEventListener('click', () => {
+          if (!lifetimeFilterReady || !massRenewalFilterPopover) return;
+          if (!massRenewalFilterPopover.hidden) { closeLifetimeFilterPopover(true); return; }
+          massRenewalFilterPopover.hidden = false;
+          massRenewalFilterButton.setAttribute('aria-expanded', 'true');
+          massRenewalLifetimeFilter?.focus();
+        });
+        massRenewalLifetimeFilter?.addEventListener('change', () => saveLifetimeFilterPreference(massRenewalLifetimeFilter.checked));
+        massRenewalDialog?.addEventListener('click', event => {
+          if (!massRenewalFilterPopover || massRenewalFilterPopover.hidden || massRenewalFilterPopover.contains(event.target) || massRenewalFilterButton?.contains(event.target)) return;
+          closeLifetimeFilterPopover(massRenewalFilterPopover.contains(document.activeElement));
+        });
+        massRenewalDialog?.addEventListener('keydown', event => {
+          if (event.key !== 'Escape' || !massRenewalFilterPopover || massRenewalFilterPopover.hidden) return;
+          event.preventDefault(); event.stopPropagation(); closeLifetimeFilterPopover(true);
+        });
         massRenewalSearchInput?.addEventListener('input', renderMassRenewalSelection);
         massRenewalSearchClear?.addEventListener('click', () => {
           if (!massRenewalSearchInput) return;
@@ -844,23 +956,25 @@ function syncMassRenewalUiFromLock() {
           massRenewalSearchInput.focus();
         });
         massRenewalButton?.addEventListener('click', async () => {
-          if (!requireAccountBoundAction()) return;
+          if (!requireAccountBoundAction() || openingDialog || massRenewalDialog?.open) return;
+          openingDialog = true;
           try {
             const existing = await runtimeMessage({ type: 'GET_MASS_RENEWAL_BATCH_STATUS' }).catch(() => null);
             if (existing && String(existing.status || '') === 'running') { currentMassRenewalBatch = existing; setMassRenewalKicker(existing.renewalMode); renderMassRenewalBatch(existing); }
-            else { resetSelection(); await restoreStopOnErrorPreference(); }
+            else { await restoreLifetimeFilterPreference(); resetSelection(); await restoreStopOnErrorPreference(); }
             if (massRenewalDialog && !massRenewalDialog.open) massRenewalDialog.showModal();
             void logAppEvent('USER_MASS_RENEWAL_OPENED', { existingBatchId: existing?.batchId || null, status: existing?.status || null, renewalMode: normalizeRenewalMode(existing?.renewalMode || currentRenewalConfiguration.renewalMode) });
           } catch (error) { setStatus('error', 'Neu inserieren nicht geöffnet', friendlyErrorMessage(error)); }
+          finally { openingDialog = false; }
         });
         massRenewalNext?.addEventListener('click', () => {
-          if (!requireAccountBoundAction()) { updateMassRenewalSelectionState(); return; }
+          if (!requireAccountBoundAction() || !lifetimeFilterReady || lifetimeFilterWrite) { updateMassRenewalSelectionState(); return; }
           normalizeMassRenewalOrder();
           if (!massRenewalOrderedIds.length) return;
           renderMassRenewalOrder(); setMassRenewalStep(2);
           void logAppEvent('USER_MASS_RENEWAL_ORDER_OPENED', { itemCount: massRenewalOrderedIds.length, inventoryIds: [...massRenewalOrderedIds] });
         });
-        massRenewalBack?.addEventListener('click', () => { setMassRenewalStep(1); updateMassRenewalSelectionState(); });
+        massRenewalBack?.addEventListener('click', () => { setMassRenewalStep(1); renderMassRenewalSelection(); });
         massRenewalStopOnError?.addEventListener('change', () => { void saveStopOnErrorPreference(massRenewalStopOnError.checked); });
         massRenewalStart?.addEventListener('click', async () => {
           if (!requireAccountBoundAction()) { updateMassRenewalOrderState(); return; }
@@ -884,7 +998,7 @@ function syncMassRenewalUiFromLock() {
           catch (error) { massRenewalStopAfterCurrent.disabled = false; setStatus('error', 'Stopp nicht vorgemerkt', 'Bitte versuche es erneut.'); }
         });
         massRenewalClose?.addEventListener('click', closeMassRenewalDialog); massRenewalCancel?.addEventListener('click', closeMassRenewalDialog); massRenewalDone?.addEventListener('click', closeMassRenewalDialog);
-        massRenewalDialog?.addEventListener('cancel', event => { event.preventDefault(); closeMassRenewalDialog(); });
+        massRenewalDialog?.addEventListener('cancel', event => { event.preventDefault(); if (massRenewalFilterPopover && !massRenewalFilterPopover.hidden) closeLifetimeFilterPopover(true); else closeMassRenewalDialog(); });
       }
       return Object.freeze({ install, updateContext, status, resetSelection, renderSelection: renderMassRenewalSelection, applyBatchSnapshot: applyMassRenewalBatchSnapshot, refreshStatus: refreshMassRenewalBatchStatus, syncFromLock: syncMassRenewalUiFromLock, updateSelectionState: updateMassRenewalSelectionState, updateOrderState: updateMassRenewalOrderState, close: closeMassRenewalDialog });
     }
