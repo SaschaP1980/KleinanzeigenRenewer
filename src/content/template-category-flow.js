@@ -86,11 +86,64 @@
   }
   function exactModernChoice(state, name) {
     const matched = modernChoices(state).filter(item => modernLabel(item.label) === modernLabel(name));
+    if (matched.length === 0) return null;
     if (matched.length !== 1) throw new Error('Kategorie „' + name + '“ ist nicht eindeutig (' + matched.length + ' Treffer).');
     const button = matched[0].button;
     if (button.disabled || button.getAttribute('aria-disabled') === 'true')
       throw new Error('Kategorie „' + name + '“ ist deaktiviert.');
     return button;
+  }
+
+  // KAR-265: an open dialog or a matching breadcrumb does not prove that
+  // its list has hydrated. Retry only read-only observations, never clicks.
+  // Return terminal failures as values because the shared waitFor catches
+  // thrown getter errors and would otherwise retry ambiguous/disabled choices.
+  async function waitForModernEvidence(fillId, prior, kind, probe, timeoutError) {
+    const started = Date.now();
+    let polls = 0, reason = 'dialog-not-ready';
+    try {
+      const result = await waitFor(() => {
+        polls++;
+        let current;
+        try { current = modernState(); }
+        catch { reason = 'structure-not-ready'; return null; }
+        if (!current || !sameModernPath(current.path, prior)) {
+          reason = 'path-not-ready';
+          return null;
+        }
+        try {
+          const value = probe(current);
+          reason = value ? 'ready' : 'no-exact-evidence';
+          return value ? { value } : null;
+        } catch (error) {
+          reason = 'unsafe-choice';
+          return { error };
+        }
+      }, { timeout: 10000, description: 'Kategorieoptionen' });
+      if (result.error) throw result.error;
+      void diagnostic(fillId, 'CATEGORY_MODAL_OPTIONS_READY', {
+        kind, level: prior.length, polls, retries: Math.max(0, polls - 1), elapsedMs: Date.now() - started
+      });
+      return result.value;
+    } catch (error) {
+      void diagnostic(fillId, 'CATEGORY_MODAL_OPTIONS_FAILED', {
+        kind, level: prior.length, polls, retries: Math.max(0, polls - 1), elapsedMs: Date.now() - started, reason
+      }, 'warning');
+      if (reason === 'unsafe-choice') throw error;
+      throw new Error(timeoutError);
+    }
+  }
+
+  async function waitForModernExtension(template, wanted, path, fillId) {
+    return await waitForModernEvidence(fillId, path, 'terminal-path', current => {
+      const byId = resolveModernCategoryPathById(wanted, path);
+      const byAttribute = byId ? null : capturedTerminalAttributePath(template, path, current);
+      const extended = byId || byAttribute?.path;
+      if (!extended) return null;
+      if (!sameModernPath(extended.slice(0, path.length), path) || extended.length <= path.length)
+        throw new Error('Endkategorienpfad ist nicht eindeutig.');
+      return { extended, byAttribute };
+    }, 'Endkategorie nach „' + path.at(-1) + '“ nicht eindeutig aus den verfügbaren Unterkategorien nachgewiesen.');
   }
 
   // KAR-132 native regression: some archived templates store a parent path
@@ -225,11 +278,9 @@
     }
     for (let i = 0; i < path.length; i += 1) {
       const prior = path.slice(0, i), name = path[i];
-      const state = await waitFor(() => {
-        const current = modernState();
-        return current && sameModernPath(current.path, prior) ? current : null;
-      }, { timeout: 10000, description: 'Kategorieebene „' + prior.join(' › ') + '“' });
-      const button = exactModernChoice(state, name);
+      const button = await waitForModernEvidence(fillId, prior, 'exact-option',
+        current => exactModernChoice(current, name),
+        'Kategorie „' + name + '“ wurde nicht rechtzeitig eindeutig verfügbar.');
       let leaf = i === path.length - 1;
       const branch = Boolean(button.querySelector('svg[data-title="arrowRight"]'));
       const selectable = button.hasAttribute('aria-pressed');
@@ -239,17 +290,7 @@
       // available for exact Typ/Art matching. Never infer a leaf in advance.
       if (leaf && branch && !selectable) {
         button.click();
-        const childState = await waitFor(() => {
-          const current = modernState();
-          return current && sameModernPath(current.path, [...prior, name]) ? current : null;
-        }, { timeout: 10000, description: 'Unterkategorien nach „' + name + '“' });
-        const byId = resolveModernCategoryPathById(wanted, path);
-        const byAttribute = byId ? null : capturedTerminalAttributePath(template, path, childState);
-        const extended = byId || byAttribute?.path;
-        if (!extended || !sameModernPath(extended.slice(0, path.length), path) ||
-            extended.length <= path.length) {
-          throw new Error('Endkategorie nach „' + name + '“ nicht eindeutig aus den verfügbaren Unterkategorien nachgewiesen.');
-        }
+        const { extended, byAttribute } = await waitForModernExtension(template, wanted, path, fillId);
         void diagnostic(fillId, byAttribute
           ? (byAttribute.label === 'typ' ? 'CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE' : 'CATEGORY_MODAL_PATH_EXTENDED_BY_ART')
           : 'CATEGORY_MODAL_PATH_EXTENDED_BY_ID', {
@@ -292,14 +333,7 @@
           return selected.length === 1 && modernLabel(selected[0].label) === modernLabel(name) ? 'leaf' : null;
         }, { timeout: 10000, description: 'Endkategorie oder Unterkategorie „' + name + '“' });
         if (outcome === 'drilldown') {
-          const current = modernState();
-          const byId = resolveModernCategoryPathById(wanted, path);
-          const byAttribute = byId ? null : capturedTerminalAttributePath(template, path, current);
-          const extended = byId || byAttribute?.path;
-          if (!extended || !sameModernPath(extended.slice(0, path.length), path) ||
-              extended.length <= path.length) {
-            throw new Error('Endkategorie nach „' + name + '“ nicht eindeutig aus den verfügbaren Unterkategorien nachgewiesen.');
-          }
+          const { extended, byAttribute } = await waitForModernExtension(template, wanted, path, fillId);
           void diagnostic(fillId, byAttribute
             ? (byAttribute.label === 'typ' ? 'CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE' : 'CATEGORY_MODAL_PATH_EXTENDED_BY_ART')
             : 'CATEGORY_MODAL_PATH_EXTENDED_BY_ID', {
