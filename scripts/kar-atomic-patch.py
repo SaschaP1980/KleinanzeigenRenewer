@@ -70,7 +70,7 @@ def metadata_plan(meta, change_class="patch"):
         next_version = successor(current)
     spec = meta["release/release-spec.json"]
     expected_next_minor = "1.24.0" if current.startswith("1.23.") else "TBD"
-    expected_basis = "2.0.11.6" if current in ("2.0.12.0", "2.0.13.0") else "2.0.10.0" if current in ("2.0.11.0", "2.0.11.1", "2.0.11.2", "2.0.11.3", "2.0.11.4", "2.0.11.5", "2.0.11.6") else "2.0.9.0" if current == "2.0.10.0" else "2.0.8.0" if current == "2.0.9.0" else "2.0.7.0" if current == "2.0.8.0" else "2.0.6.2" if current == "2.0.7.0" else "2.0.6.1" if current == "2.0.6.2" else "2.0.6.0" if current == "2.0.6.1" else "2.0.5.1" if current == "2.0.6.0" else "2.0.5.0" if current == "2.0.5.1" else "2.0.4.0" if current == "2.0.5.0" else "2.0.3.0" if current == "2.0.4.0" else "2.0.2.0" if current == "2.0.3.0" else "2.0.1.0" if current == "2.0.2.0" else "2.0.0.1" if current == "2.0.1.0" else ("1.23.48" if current.startswith("2.") else "1.23.20_c1")
+    expected_basis = "2.0.13.0" if current == "2.0.14.0" else "2.0.11.6" if current in ("2.0.12.0", "2.0.13.0") else "2.0.10.0" if current in ("2.0.11.0", "2.0.11.1", "2.0.11.2", "2.0.11.3", "2.0.11.4", "2.0.11.5", "2.0.11.6") else "2.0.9.0" if current == "2.0.10.0" else "2.0.8.0" if current == "2.0.9.0" else "2.0.7.0" if current == "2.0.8.0" else "2.0.6.2" if current == "2.0.7.0" else "2.0.6.1" if current == "2.0.6.2" else "2.0.6.0" if current == "2.0.6.1" else "2.0.5.1" if current == "2.0.6.0" else "2.0.5.0" if current == "2.0.5.1" else "2.0.4.0" if current == "2.0.5.0" else "2.0.3.0" if current == "2.0.4.0" else "2.0.2.0" if current == "2.0.3.0" else "2.0.1.0" if current == "2.0.2.0" else "2.0.0.1" if current == "2.0.1.0" else ("1.23.48" if current.startswith("2.") else "1.23.20_c1")
     require(spec.get("directBasis") == expected_basis and
             spec.get("nextPlannedBuild") == expected_next_minor,
             "basis/next-minor policy drift")
@@ -97,6 +97,13 @@ def metadata_plan(meta, change_class="patch"):
         review = spec.get("kar233Count")
         require(review is not None and review.get("issue") == 233 and review.get("version") == next_version
                 and review.get("directBasis") == current, "KAR-233 count successor metadata mismatch")
+    if current == "2.0.13.0" and next_version == "2.0.14.0":
+        review = spec.get("kar265")
+        require(review is not None and review.get("issue") == 265 and review.get("version") == next_version
+                and review.get("directBasis") == current, "KAR-265 exact successor metadata mismatch")
+        future["release/release-spec.json"]["directBasis"] = current
+        future["release/release-spec.json"]["directBasisObservation"] = "Owner accepted exact KAR-233 Work 2.0.13.0; PR #264 and exact-main CI 47192095096 GREEN, closed Done. Individual native observations beyond owner acceptance not independently established. KAR-265 native acceptance pending."
+        future["release/release-spec.json"]["validationStatus"] = "KAR265_GATES_PENDING"
     require(product_version.validate_metadata(future) == next_version,
             "next metadata version mismatch")
     require({p for p in META if meta[p] != future[p]} == set(expected),

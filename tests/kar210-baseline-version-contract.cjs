@@ -6,7 +6,7 @@ const {assertPendingS02Release}=require('./kar210-historical-contract-context.cj
 const root=path.resolve(__dirname,'..');
 const metadata=['manifest.json','package.json','package-lock.json','release/release-spec.json'];
 const active=JSON.parse(fs.readFileSync(path.join(root,'manifest.json'),'utf8')).version;
-const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0'].includes(active);
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(active);
 const kar237=active==='2.0.10.0'||kar250;
 const s11=active==='2.0.9.0'||kar237;
 const s10=active==='2.0.8.0'||s11;
@@ -37,7 +37,7 @@ try {
     ['manifest.json',m=>m.version='2.0.0'],
     ['package.json',p=>p.version='2.0.0.0'],
     ['package.json',p=>p.displayVersion='2.0.0'],
-    ['package-lock.json',l=>l.packages[''].version=active==='2.0.13.0'?'2.0.14':active==='2.0.12.0'?'2.0.13':kar250?'2.0.12':kar237?'2.0.11':s11?'2.0.10':s10?'2.0.9':s08?'2.0.8':s07?'2.0.7':s06?'2.0.6':s05?'2.0.5':s04?'2.0.4':s03?'2.0.3':s09?'2.0.2':'2.0.1'],
+    ['package-lock.json',l=>l.packages[''].version=active==='2.0.14.0'?'2.0.15':active==='2.0.13.0'?'2.0.14':active==='2.0.12.0'?'2.0.13':kar250?'2.0.12':kar237?'2.0.11':s11?'2.0.10':s10?'2.0.9':s08?'2.0.8':s07?'2.0.7':s06?'2.0.6':s05?'2.0.5':s04?'2.0.4':s03?'2.0.3':s09?'2.0.2':'2.0.1'],
     ['release/release-spec.json',s=>s.packageVersion=s09?'2.0.1.1':'2.0.1.0'],
     ['manifest.json',m=>m.key='ZmFrZQ=='],
     ['manifest.json',m=>m.permissions.push('tabs')],
@@ -81,14 +81,19 @@ try {
   // A coherent successor still needs explicit review, not merely metadata parity.
   for(const f of metadata){const x=read(f);if(f==='manifest.json')x.version='2.0.0.1';if(f==='package.json')x.displayVersion='2.0.0.1';if(f.startsWith('release/')){x.version=x.packageVersion='2.0.0.1';delete x.hotfix;}write(f,x);}
   assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;
-  if((['2.0.12.0','2.0.13.0'].includes(active))) {
+  if((['2.0.12.0','2.0.13.0','2.0.14.0'].includes(active))) {
     for(const f of metadata)fs.copyFileSync(path.join(root,f),path.join(fixture,f));
     const spec=read('release/release-spec.json');spec.kar233.runtimeChanges[0].after='0'.repeat(40);write('release/release-spec.json',spec);
     assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;
   }
-  if(active==='2.0.13.0') {
+  if(['2.0.13.0','2.0.14.0'].includes(active)) {
     for(const f of metadata)fs.copyFileSync(path.join(root,f),path.join(fixture,f));
     const spec=read('release/release-spec.json');spec.kar233Count.runtimeChanges[0].after='0'.repeat(40);write('release/release-spec.json',spec);
+    assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;
+  }
+  if(active==='2.0.14.0') {
+    for(const f of metadata)fs.copyFileSync(path.join(root,f),path.join(fixture,f));
+    const spec=read('release/release-spec.json');spec.kar265.runtimeChanges[0].after='0'.repeat(40);write('release/release-spec.json',spec);
     assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;
   }
   if(s09) {

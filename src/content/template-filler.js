@@ -405,7 +405,9 @@
     const paidAfterCategory = paidInsertionDetection();
     if (paidAfterCategory.required) return await stopForPaidInsertion(session, paidAfterCategory, 'after-category');
 
-    if (String(form.querySelector('input[name="categoryId"]')?.value || '') === String(template.categoryId || '')) {
+    const categoryConfirmed = categoryState?.confirmed === true && /^\d+$/.test(String(template.categoryId || '')) &&
+      String(form.querySelector('input[name="categoryId"]')?.value || '') === String(template.categoryId);
+    if (categoryConfirmed) {
       const attributeIssues = await fillDynamicAttributes(template, fillId, proof => {
         if (!proof?.key || !proof.technicalValue || !proof.displayValue || recoveredDisplayOnly.has(proof.key))
           throw new Error('Nicht eindeutiger wiederhergestellter Auswahlwert.');
@@ -432,8 +434,19 @@
     issues.push(...locationIssues);
     void diagnostic(fillId, 'TEMPLATE_LOCATION_FINISHED', { issueCount: locationIssues.length }, locationIssues.length ? 'warning' : 'info');
 
-    await runtimeMessage({ type: 'UPDATE_TEMPLATE_FILL_SESSION', fillId, status: 'running', stage: 'images' });
-    const imageOutcome = await uploadImages(fillId, template);
+    // A terminal category failure cannot yield a verified fill. Avoid remote
+    // image transfers on that attempt, including if the current form drifted.
+    const imageForm = resolveActivePostingForm(null);
+    let imageOutcome;
+    if (categoryConfirmed && String(imageForm?.querySelector('input[name="categoryId"]')?.value || '') === String(template.categoryId)) {
+      await runtimeMessage({ type: 'UPDATE_TEMPLATE_FILL_SESSION', fillId, status: 'running', stage: 'images' });
+      imageOutcome = await uploadImages(fillId, template);
+    } else {
+      imageOutcome = { complete: false, states: [], issues: ['Bilderprüfung und Upload wurden übersprungen, weil die Kategorie nicht bestätigt wurde.'] };
+      void diagnostic(fillId, 'TEMPLATE_IMAGE_UPLOAD_SKIPPED_CATEGORY_UNCONFIRMED', {
+        configured: (template.images || []).length, categoryConfirmed
+      }, 'warning');
+    }
     issues.push(...imageOutcome.issues);
     let verificationForm = resolveActivePostingForm(null);
     try {
