@@ -57,7 +57,12 @@ pass('image upload returns a terminal all-images stability gate');
 const runStart = filler.indexOf('async function runFillSession');
 const runEnd = filler.indexOf('\n  async function runPendingFill', runStart);
 const run = filler.slice(runStart, runEnd);
-assert.match(run, /const imageOutcome = await uploadImages\(fillId, template\)/);
+const kar265 = require('./current-patch-policy.cjs').isKAR265Version(JSON.parse(fs.readFileSync(path.join(__dirname, '../manifest.json'), 'utf8')).version);
+const uploadCall = kar265 ? 'imageOutcome = await uploadImages' : 'const imageOutcome = await uploadImages';
+if (kar265) {
+  assert.match(run, /if \(categoryConfirmed &&[^\n]+\) \{[\s\S]*?imageOutcome = await uploadImages\(fillId, template\);[\s\S]*?\} else \{\s*imageOutcome = \{ complete: false,/);
+  assert.match(run, /TEMPLATE_IMAGE_UPLOAD_SKIPPED_CATEGORY_UNCONFIRMED/);
+} else assert.match(run, /const imageOutcome = await uploadImages\(fillId, template\)/);
 assert.match(run, /const imagesComplete = imageOutcome\.complete === true/);
 assert.match(run, /const complete = (?:!partialPrefill && )?uniqueIssues\.length === 0 && imagesComplete/);
 if (restored) {
@@ -68,7 +73,7 @@ if (restored) {
   if (s05) {
     assert.match(run, /const verificationTemplate = recoveredDisplayOnly\.size \? \{ \.\.\.template, dynamicAttributes:/);
     assert.match(run, /issues\.push\(\.\.\.\(session\.archiveInsertionId \? verifyArchiveTemplate\(verificationTemplate, verificationForm\) : verify\(verificationTemplate, verificationForm\)\)\)/);
-    assert.ok(run.indexOf('const imageOutcome = await uploadImages') < run.indexOf('const verificationTemplate = recoveredDisplayOnly.size'));
+    assert.ok(run.indexOf(uploadCall) < run.indexOf('const verificationTemplate = recoveredDisplayOnly.size'));
   } else assert.match(run, /issues\.push\(\.\.\.\(session\.archiveInsertionId \? verifyArchiveTemplate\(template, verificationForm\) : verify\(template, verificationForm\)\)\)/);
   assert.match(run, /status: complete \? 'running' : 'needs-review'/);
   assert.match(run, /if \(complete\) \{\s*const continuation = await advanceAfterVerifiedFill/);
@@ -77,7 +82,7 @@ if (restored) {
   assert.match(run, /issues\.push\(\.\.\.schemaPreflightReport\.issues\)/,
     'partial archive prefill must preserve all preflight errors and never publish automatically');
 }
-assert.ok(run.indexOf('const imageOutcome = await uploadImages') < run.indexOf("'Vorlage vollständig übernommen'"));
+assert.ok(run.indexOf(uploadCall) < run.indexOf("'Vorlage vollständig übernommen'"));
 pass('final success feedback is gated by stable images as well as form verification');
 
 console.log(`${n} v1.1.6 sequential-image tests passed`);
