@@ -1,11 +1,11 @@
 {
   "version": "2.0.11.6",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
-  "epic": "KAR-250 controlled worker handover and event-driven roster/dialog readiness",
+  "epic": "KAR-233 persistent remaining-lifetime filter",
   "goldBaseline": "1.21.15",
   "directBasis": "2.0.10.0",
   "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact KAR-237 Work 2.0.10.0 with native evidence limitations; PR #249 and exact-main CI 46518527447 GREEN. Reported fast-PC Fast-3 48.341 s (3/3, no batch warnings/errors/retries); matched raw diagnostics and slow-PC acceptance not established. KAR-250 native acceptance pending.",
+  "directBasisObservation": "Exact main 373cf15d6e1207eced12047a3646e306c32a55d7, CI 46906976489 GREEN, official v2.0.11.6 published and KAR-250/KAR-253 closed Done. Historical native acceptance limitations retained in owning Issues; KAR-233 native acceptance pending.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -26,7 +26,8 @@
     "KAR-232 S11: two bounded in-process extractions with unchanged historical behavior and pre/post test-first evidence, no extra storage calls, URL parses, IPC, or remote mutation. Separate current 2.x guidance from historical 1.x updater documentation.",
     "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending.",
     "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence. W8: account-bound targeted Renewal searches and no-action outcomes are independent of header values; independent post-delete exact deleted detail proof is required even if a roster-only reply reported absence. Inventory and checkout complete-roster contracts remain separate.",
-    "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8."
+    "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8.",
+    "KAR-233: Step 1 local persistent strict remaining-lifetime filter below 60 calendar days, combined with title search; shared validated calendar-day calculation; existing eligibility, global selections, order and exact batch identity unchanged. No new IPC, permissions or remote actions."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -49,7 +50,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-250 R1 functional Phase-4 re-baseline: exact polling dialog and fresh managed worker; preserve W8 and KAR-253. All formal, native and publication gates pending.",
+  "releaseSummary": "KAR-233: persistent local remaining-lifetime filter in batch re-insertion selection. Native UI acceptance and formal publication remain pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -64,7 +65,8 @@
     "S11: compare matched native Fast-3 on accepted S10 and exact S11 candidate before S11 acceptance; preserve baseline and candidate diagnostic evidence.",
     "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending.",
     "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established.",
-    "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions."
+    "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions.",
+    "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization."
   ],
   "packageVersion": "2.0.11.6",
   "directBasisNativePending": false,
@@ -439,7 +441,7 @@
       }
     }
   },
-  "validationStatus": "KAR250_GATES_PENDING",
+  "validationStatus": "KAR233_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
@@ -780,5 +782,55 @@
         "after": "3b255134333ecc9e60fbc3f3ab712e8779d1f614"
       }
     ]
+  },
+  "kar233": {
+    "schemaVersion": 1,
+    "version": "2.0.12.0",
+    "issue": 233,
+    "directBasis": "2.0.11.6",
+    "sourceCommit": "373cf15d6e1207eced12047a3646e306c32a55d7",
+    "archiveSha256": "66631d1690e7f5c07dff8be357018f295ae3f579faef18357f737ad4c315bb67",
+    "implementationCommit": "0e5ec891748d5e9257cd21881a8c0734cb12ec72",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "8fe0396e223fae2aca08d76c0eff367e88549400",
+        "after": "013cd1fee2b81cfbee5d44b97dd2ae13979c1e80"
+      },
+      {
+        "path": "src/app/app-elements.js",
+        "before": "4359e8b5b911b80de4db1139b4f64325c9eb18bf",
+        "after": "43781b6cd84dc2121e9d5ce2c07f80b60b48e42b"
+      },
+      {
+        "path": "src/app/app.css",
+        "before": "8e33f9044e0ce188e983fe8113fea510523c788b",
+        "after": "4cdec2365b62e4616d2c1459e8097a25442aaec5"
+      },
+      {
+        "path": "src/app/app.html",
+        "before": "7beb417815b2a937b92fde70d5c8cf621ce92491",
+        "after": "54634079366c43896157de7dadf0b4500ee1b103"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "3fa8dda7f2c08fa7503b5b31c4105fecf41bccb3",
+        "after": "26c4e6da7342e638c0a077cf0a0ad5a1aca36858"
+      },
+      {
+        "path": "src/app/mass-renewal-ui-controller.js",
+        "before": "444b01ecc09e305fd29bb6db5e31625397b75aa4",
+        "after": "1944a0314e93321169ca83d8d1b4293294402dd9"
+      },
+      {
+        "path": "src/app/shared-ui-helpers.js",
+        "before": "cb6e9736e958dc831384a1f478913ddb8c22d5fd",
+        "after": "3bafdef7262fa5ef98bf837ac3b41aac915d2143"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 1,
+    "domBindingDelta": 3
   }
 }
