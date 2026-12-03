@@ -39,7 +39,9 @@ test('actual fill runner transfers all 11 image records in order and never advan
     const run=extract('../src/content/template-filler.js','async function runFillSession(','  async function runPendingFill(',ctx,'runFillSession');
     const before=clone(template);
     const result=await run({fillId:'fill',archiveInsertionId:'archive',template});
-    assert.deepEqual(uploads,[template.images.map(x=>x.imageKey)]);
+    const readinessGate = require('./current-patch-policy.cjs').isKAR265Version(require('../manifest.json').version);
+    assert.deepEqual(uploads,readinessGate && opts.wrongCategory ? [] : [template.images.map(x=>x.imageKey)]);
+    if(readinessGate && opts.wrongCategory) assert.ok(result.issues.some(issue=>issue.includes('Bilderprüfung und Upload wurden übersprungen')));
     assert.deepEqual(template,before);
     const complete=Object.keys(opts).length===0;
     assert.equal(result.complete,complete);
