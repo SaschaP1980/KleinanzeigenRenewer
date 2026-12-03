@@ -1,4 +1,6 @@
 'use strict';
+// Exercise local calendar boundaries in the actual deployment timezone.
+if (typeof process !== 'undefined') process.env.TZ = 'Europe/Berlin';
 const assert = require('node:assert/strict');
 require('../src/shared/runtime-deps.js');
 const InventoryView = require('../src/app/inventory-view.js');

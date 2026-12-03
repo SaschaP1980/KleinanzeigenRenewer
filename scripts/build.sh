@@ -28,6 +28,7 @@ core_tests=(
   tests/kar157-legacy-terminal-status.cjs
   tests/kar150-ui-preference.cjs
   tests/kar151-mass-title-search.cjs
+  tests/kar233-lifetime-filter.cjs
   tests/kar158-compact-category.cjs
   tests/kar185-startup-inventory-regression.cjs
   tests/kar188-loading-state.cjs
