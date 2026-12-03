@@ -10,7 +10,7 @@
         massRenewalKicker, massRenewalIntro, massRenewalSelectionPanel, massRenewalOrderPanel,
         massRenewalOrderList, massRenewalStopOnError, massRenewalStopOnErrorStatus,
         massRenewalProgressPanel, massRenewalSummaryPanel, massRenewalSelectionBody,
-        massRenewalSelectionCount, massRenewalSearchInput, massRenewalSearchClear, massRenewalFilterButton, massRenewalFilterPopover, massRenewalLifetimeFilter, massRenewalProgressTitle, massRenewalProgressCount,
+        massRenewalSelectionCount, massRenewalResultCount, massRenewalSearchInput, massRenewalSearchClear, massRenewalFilterButton, massRenewalFilterPopover, massRenewalLifetimeFilter, massRenewalProgressTitle, massRenewalProgressCount,
         massRenewalProgressList, massRenewalSummaryCount, massRenewalSummaryList
       } = elements;
       const MASS_RENEWAL_MAX_ITEMS = Number(options.maxItems || 10);
@@ -248,6 +248,9 @@ function renderMassRenewalSelection() {
     const days = remainingCalendarDays(record, now);
     return Number.isInteger(days) && days < 60;
   });
+  if (massRenewalResultCount) {
+    massRenewalResultCount.textContent = `${lifetimeFilterReady ? records.length : '–'} von ${eligible.length} Anzeigen angezeigt`;
+  }
   if (!lifetimeFilterReady || !eligible.length || !records.length) {
     const row = document.createElement('tr');
     const cell = document.createElement('td');

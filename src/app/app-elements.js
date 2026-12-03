@@ -192,6 +192,7 @@
       massRenewalSummaryPanel: "#massRenewalSummaryPanel",
       massRenewalSelectionBody: "#massRenewalSelectionBody",
       massRenewalSelectionCount: "#massRenewalSelectionCount",
+      massRenewalResultCount: "#massRenewalResultCount",
       massRenewalSearchInput: "#massRenewalSearchInput",
       massRenewalSearchClear: "#massRenewalSearchClear",
       massRenewalFilterButton: "#massRenewalFilterButton",

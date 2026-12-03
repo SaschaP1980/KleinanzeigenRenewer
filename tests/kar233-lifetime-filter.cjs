@@ -98,7 +98,7 @@ function ui(records, { allowed = true, storage = makeStorage() } = {}) {
     'massRenewalCancel', 'massRenewalBack', 'massRenewalNext',
     'massRenewalStart', 'massRenewalStopOnError', 'massRenewalSearchInput',
     'massRenewalSearchClear', 'massRenewalFilterButton', 'massRenewalFilterPopover', 'massRenewalLifetimeFilter', 'massRenewalSelectionPanel', 'massRenewalOrderPanel',
-    'massRenewalSelectionBody', 'massRenewalOrderList', 'massRenewalSelectionCount'
+    'massRenewalSelectionBody', 'massRenewalOrderList', 'massRenewalSelectionCount', 'massRenewalResultCount'
   ];
   const controls = Object.fromEntries(keys.map(name => [name, element()]));
   controls.massRenewalFilterPopover.hidden = true;
@@ -174,8 +174,10 @@ async function run() {
   const h=ui(records),c=h.controls;
   h.controller.renderSelection();
   assert.deepEqual(ids(c),[],'no list before preference hydration');
+  assert.equal(c.massRenewalResultCount.textContent,'– von 9 Anzeigen angezeigt');
   await c.massRenewalButton.emit('click');
   assert.deepEqual(ids(c),['-1','0','1','30','59']);
+  assert.equal(c.massRenewalResultCount.textContent,'5 von 9 Anzeigen angezeigt');
   assert.equal(c.massRenewalLifetimeFilter.checked,true);
   assert.equal(c.massRenewalFilterButton.attributes['aria-label'],'Filter aktiv');
   assert.equal(c.massRenewalFilterButton.attributes['aria-expanded'],'false');
@@ -194,11 +196,14 @@ async function run() {
   pass();
   await filter(c,'SCHONE SCHUHE');
   assert.deepEqual(ids(c),['30']);
+  assert.equal(c.massRenewalResultCount.textContent,'1 von 9 Anzeigen angezeigt');
   await filter(c,'no-match');
   assert.equal(ids(c).length,0);
+  assert.equal(c.massRenewalResultCount.textContent,'0 von 9 Anzeigen angezeigt');
   assert.ok(c.massRenewalSelectionBody.children[0].children[0].textContent.includes('Filter'));
   await c.massRenewalSearchClear.emit('click');
   assert.deepEqual(ids(c),['-1','0','1','30','59']);
+  assert.equal(c.massRenewalResultCount.textContent,'5 von 9 Anzeigen angezeigt');
   assert.equal(c.massRenewalLifetimeFilter.checked,true);
   pass();
   await toggle(c,false);
@@ -206,11 +211,13 @@ async function run() {
   assert.equal(c.massRenewalFilterButton.classList.contains('active'),false);
   assert.equal(c.massRenewalFilterButton.attributes['aria-label'],'Filter');
   assert.ok(ids(c).includes('60')&&ids(c).includes('61')&&ids(c).includes('unknown')&&ids(c).includes('invalid'));
+  assert.equal(c.massRenewalResultCount.textContent,'9 von 9 Anzeigen angezeigt');
   await select(c,'60');
   await select(c,'1');
   await toggle(c,true);
   assert.deepEqual(h.controller.status().selectedIds,['60','1']);
   assert.equal(c.massRenewalSelectionCount.textContent,'2 von 10 ausgewählt');
+  assert.equal(c.massRenewalResultCount.textContent,'5 von 9 Anzeigen angezeigt');
   assert.ok(!ids(c).includes('60'));
   await c.massRenewalNext.emit('click');
   assert.deepEqual(h.controller.status().orderedIds,['1','60']);
@@ -225,6 +232,7 @@ async function run() {
   await reopened.controls.massRenewalButton.emit('click');
   assert.equal(reopened.controls.massRenewalLifetimeFilter.checked,false);
   assert.ok(ids(reopened.controls).includes('61'));
+  assert.equal(reopened.controls.massRenewalResultCount.textContent,'9 von 9 Anzeigen angezeigt');
   await toggle(reopened.controls,true);
   await reopened.controls.massRenewalCancel.emit('click');
   await reopened.controls.massRenewalButton.emit('click');
@@ -245,6 +253,7 @@ async function run() {
   const badRead=makeStorage({[KEY]:'invalid'});
   const invalid=ui(records,{storage:badRead});await invalid.controls.massRenewalButton.emit('click');
   assert.deepEqual(ids(invalid.controls),[]);
+  assert.equal(invalid.controls.massRenewalResultCount.textContent,'– von 9 Anzeigen angezeigt');
   assert.equal(invalid.controls.massRenewalNext.disabled,true);
   assert.ok(invalid.errors.length>0);
   assert.equal(badRead.values[KEY],'invalid');
@@ -254,6 +263,7 @@ async function run() {
   assert.equal(badWrite.values[KEY],true);
   assert.ok(failed.errors.length>0);
   assert.deepEqual(ids(failed.controls),[]);
+  assert.equal(failed.controls.massRenewalResultCount.textContent,'– von 9 Anzeigen angezeigt');
   assert.equal(failed.controls.massRenewalNext.disabled,true);
   pass();
   const cap=ui(Array.from({length:12},(_,i)=>record(String(i),'Token '+i,dateAt(i===0?60:i))),{storage:makeStorage({[KEY]:false})});
@@ -261,15 +271,18 @@ async function run() {
   for(let i=0;i<10;i++)await select(cap.controls,String(i));
   await toggle(cap.controls,true);
   assert.equal(cap.controller.status().selectedIds.length,10);
+  assert.equal(cap.controls.massRenewalResultCount.textContent,'11 von 12 Anzeigen angezeigt');
   assert.equal(checkbox(rows(cap.controls).find(row=>row.dataset.massInventoryId==='10')).disabled,true);
   assert.equal(cap.calls.length,0);
   cap.controller.updateContext({records:[record('other','Other',dateAt(61))]});
   cap.controller.renderSelection();
   assert.deepEqual(cap.controller.status().selectedIds,[]);
+  assert.equal(cap.controls.massRenewalResultCount.textContent,'0 von 1 Anzeigen angezeigt');
   assert.ok(cap.controls.massRenewalSelectionBody.children[0].children[0].textContent.includes('Filter'));
   cap.controller.updateContext({records:[record('unready','No template',dateAt(1),false)]});
   cap.controller.renderSelection();
   assert.ok(cap.controls.massRenewalSelectionBody.children[0].children[0].textContent.includes('vollständig gespeicherten'));
+  assert.equal(cap.controls.massRenewalResultCount.textContent,'0 von 0 Anzeigen angezeigt');
   pass();
   return checks;
 }

@@ -515,6 +515,8 @@ button { font: inherit; }
 .mass-renewal-stepper li.completed strong { color:#d8f5ec; }
 .mass-renewal-panel { min-height:360px; }
 .mass-renewal-selection-meta,.mass-renewal-progress-head { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:0 0 8px; color:#9ca9ac; font-size:11px; }
+.mass-renewal-selection-meta { flex-wrap:wrap; }
+#massRenewalResultCount { color:#8dd9c5; font-weight:600; }
 .mass-renewal-selection-meta strong,.mass-renewal-progress-head strong { color:#dbe4e3; font-size:12px; }
 .mass-renewal-table-wrap { max-height:clamp(160px,calc(100dvh - 350px),420px); overflow:auto; overscroll-behavior:contain; border:1px solid #303a3f; border-radius:11px; background:#111719; }
 .mass-renewal-table { width:100%; border-collapse:collapse; table-layout:fixed; }
