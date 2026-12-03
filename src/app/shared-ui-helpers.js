@@ -105,9 +105,9 @@
         return listingDatePresentation(record).value;
       }
 
-      function endDateWithRelativeLabel(record, now = new Date()) {
+      function remainingCalendarDays(record, now = new Date()) {
         const base = endDateLabel(record);
-        if (!base || base === '–') return '–';
+        if (!base || base === '–') return null;
         let parts = null;
         const iso = String(record?.listingMeta?.endDateIso || '').trim();
         let match = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -116,11 +116,21 @@
           match = String(base).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
           if (match) parts = [Number(match[3]), Number(match[2]), Number(match[1])];
         }
-        if (!parts) return base;
+        if (!parts || !Number.isFinite(now.getTime())) return null;
         const [year, month, day] = parts;
-        const targetOrdinal = Date.UTC(year, month - 1, day);
+        const target = new Date(0);
+        target.setUTCFullYear(year, month - 1, day);
+        // Reject calendar overflow (e.g. 31 February) rather than silently normalizing.
+        if (target.getUTCFullYear() !== year || target.getUTCMonth() !== month - 1 || target.getUTCDate() !== day) return null;
         const todayOrdinal = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-        const days = Math.round((targetOrdinal - todayOrdinal) / 86400000);
+        return Math.round((target.getTime() - todayOrdinal) / 86400000);
+      }
+
+      function endDateWithRelativeLabel(record, now = new Date()) {
+        const base = endDateLabel(record);
+        if (!base || base === '–') return '–';
+        const days = remainingCalendarDays(record, now);
+        if (days === null) return base;
         if (days === 0) return `${base} (heute)`;
         if (days === 1) return `${base} (morgen)`;
         if (days > 1) return `${base} (in ${days} Tagen)`;
@@ -136,7 +146,7 @@
         return 'Noch nicht geprüft';
       }
 
-      return Object.freeze({ formatDate, displayPrice, displayPriceWithType, categoryLabel, compactCategoryLabel, compactActionIcon, makeCompactIconButton, artLabel, endDateLabel, formatCalendarDate, listingDatePresentation, listingDateLabel, endDateWithRelativeLabel, comparisonStatusLabel });
+      return Object.freeze({ formatDate, displayPrice, displayPriceWithType, categoryLabel, compactCategoryLabel, compactActionIcon, makeCompactIconButton, artLabel, endDateLabel, formatCalendarDate, listingDatePresentation, listingDateLabel, remainingCalendarDays, endDateWithRelativeLabel, comparisonStatusLabel });
     }
   });
   globalThis.KRDeps?.register?.('KRSharedUiHelpers', API);

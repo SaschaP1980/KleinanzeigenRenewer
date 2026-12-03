@@ -515,6 +515,8 @@ button { font: inherit; }
 .mass-renewal-stepper li.completed strong { color:#d8f5ec; }
 .mass-renewal-panel { min-height:360px; }
 .mass-renewal-selection-meta,.mass-renewal-progress-head { display:flex; justify-content:space-between; gap:12px; align-items:center; margin:0 0 8px; color:#9ca9ac; font-size:11px; }
+.mass-renewal-selection-meta { flex-wrap:wrap; }
+#massRenewalResultCount { color:#8dd9c5; font-weight:600; }
 .mass-renewal-selection-meta strong,.mass-renewal-progress-head strong { color:#dbe4e3; font-size:12px; }
 .mass-renewal-table-wrap { max-height:clamp(160px,calc(100dvh - 350px),420px); overflow:auto; overscroll-behavior:contain; border:1px solid #303a3f; border-radius:11px; background:#111719; }
 .mass-renewal-table { width:100%; border-collapse:collapse; table-layout:fixed; }
@@ -902,11 +904,18 @@ select:not([multiple]) { appearance:none; -webkit-appearance:none; background-im
 
 /* KAR-228: mass selection search and durable stop preference. */
 .mass-renewal-search { display:flex; align-items:center; gap:6px; margin:0 0 8px; }
-.mass-renewal-search input { flex:1; min-width:0; height:32px; padding:5px 11px; border:1px solid #344044; border-radius:8px; background:#111719; color:#edf3f2; font:inherit; font-size:12px; }
+.mass-renewal-search input[type="search"] { flex:1; min-width:0; height:32px; padding:5px 11px; border:1px solid #344044; border-radius:8px; background:#111719; color:#edf3f2; font:inherit; font-size:12px; }
 .mass-renewal-search input:focus-visible,.mass-renewal-search button:focus-visible { outline:2px solid #4de0b7; outline-offset:2px; }
 .mass-renewal-search button { display:inline-flex; align-items:center; justify-content:center; height:32px; width:32px; flex:0 0 32px; padding:0; border:1px solid #344044; border-radius:8px; background:#192225; color:#c7d0d2; cursor:pointer; font-size:19px; }
 .mass-renewal-search button[hidden] { display:none; }
 .mass-renewal-search input::-webkit-search-cancel-button { display:none; }
+.mass-renewal-filter-anchor { position:relative; flex:0 0 32px; }
+.mass-renewal-search .mass-renewal-filter-button.active { color:#4de0b7; border-color:#397d6a; background:#173029; }
+.mass-renewal-search .mass-renewal-filter-button:disabled { opacity:.45; cursor:not-allowed; }
+.mass-renewal-filter-popover { position:absolute; z-index:5; right:0; top:calc(100% + 6px); width:max-content; max-width:min(290px,calc(100vw - 72px)); box-sizing:border-box; padding:11px 12px; border:1px solid #40514e; border-radius:9px; background:#192225; box-shadow:0 8px 24px rgba(0,0,0,.4); color:#edf3f2; font-size:12px; }
+.mass-renewal-filter-popover[hidden] { display:none; }
+.mass-renewal-filter-popover label { display:flex; align-items:center; gap:8px; cursor:pointer; }
+.mass-renewal-filter-popover input[type="checkbox"] { flex:0 0 auto; margin:0; width:15px; height:15px; accent-color:#4de0b7; }
 .mass-renewal-stop-policy { position:relative; display:flex; justify-content:flex-end; align-items:center; gap:0; margin:7px 2px 0; text-align:right; }
 .mass-renewal-stop-policy-label { display:inline-flex; align-items:center; gap:10px; color:#dce8e5; font-size:12px; font-weight:700; cursor:pointer; }
 .mass-renewal-stop-policy-label input { appearance:none; position:relative; width:36px; height:20px; margin:0; border:1px solid #526662; border-radius:999px; background:#303d3c; cursor:pointer; transition:background .15s ease; }

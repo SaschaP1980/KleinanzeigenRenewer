@@ -4,6 +4,17 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.13.0 — KAR-233 result-count follow-up (Work candidate)
+
+- Show the filtered result count versus all eligible templates in Step 1, using the same filtered records as the visible list. Preserve the independent selection cap, search/filter intersection and hidden selected IDs. Show an unknown numerator while filter preference is unavailable. Accessible live status and responsive layout; no additional remote requests or IPC.
+- Preserve the sealed 2.0.12.0 archive and exact predecessor scope. Native acceptance and official publication remain separate.
+
+## v2.0.12.0 — KAR-233 persistent remaining-lifetime filter (Work candidate)
+
+- Add a compact funnel popover next to the Step 1 title search in mass re-insertion. The first filter shows only otherwise eligible listings with a known remaining lifetime strictly below 60 calendar days, using the existing expiry-date source and shared validated calendar-day calculation. Unknown or invalid dates are excluded while enabled; disabling restores all eligible records subject to title search.
+- Persist the first-use enabled / explicitly saved disabled preference globally in local extension storage. Hydrate before the selection list appears; handle failed read/write without a silent unfiltered fallback. Accessible active/expanded state, Escape and outside-click close, and preserved title-search, selection cap, hidden selected IDs and exact Step 2 order.
+- Local presentation only; no new IPC, permissions, Kleinanzeigen requests or remote mutation. Native acceptance, full hosted gates and official publication remain separate.
+
 ## v2.0.11.6 — KAR-250 R3 primary public HTTP deletion proof (Work candidate)
 
 - Fresh Fast deletion attempts with a durable verified candidate and possible final dispatch can use one qualified anonymous exact-ID HTTP GET as primary independent deletion evidence. Require literal positive deleted-only Legacy configuration, exact canonical/detail/config/og identity, complete document, nearby Date and no positive or malformed Age, and current persisted operation/profile/attempt/candidate binding. A successful primary proof creates no independent verification worker; no roster absence is claimed. The in-process receipt is rechecked before promotion and source/candidate identity/reset are checked inside the atomic transaction. No authorization from cached/persisted-only HTTP evidence.

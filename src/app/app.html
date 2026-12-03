@@ -437,10 +437,18 @@
         </ol>
 
         <section id="massRenewalSelectPanel" class="mass-renewal-panel">
-          <div class="mass-renewal-selection-meta"><strong id="massRenewalSelectionCount">0 von 10 ausgewählt</strong><span>Sortiert nach frühestem Ende</span></div>
+          <div class="mass-renewal-selection-meta"><strong id="massRenewalSelectionCount">0 von 10 ausgewählt</strong><span id="massRenewalResultCount" role="status" aria-live="polite" aria-atomic="true">– Anzeigen angezeigt</span><span>Sortiert nach frühestem Ende</span></div>
           <div class="mass-renewal-search">
             <input id="massRenewalSearchInput" type="search" aria-label="Anzeigen nach Titel suchen" placeholder="Anzeigen nach Titel suchen …" autocomplete="off" spellcheck="false">
             <button id="massRenewalSearchClear" type="button" aria-label="Titelsuche zurücksetzen" title="Suche löschen" hidden>×</button>
+            <div class="mass-renewal-filter-anchor">
+              <button id="massRenewalFilterButton" class="mass-renewal-filter-button" type="button" aria-label="Filter" title="Filter" aria-expanded="false" aria-controls="massRenewalFilterPopover" disabled>
+                <svg aria-hidden="true" focusable="false" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v7l-4 2v-9z"/></svg>
+              </button>
+              <div id="massRenewalFilterPopover" class="mass-renewal-filter-popover" role="group" aria-label="Anzeigenfilter" hidden>
+                <label for="massRenewalLifetimeFilter"><input id="massRenewalLifetimeFilter" type="checkbox" disabled> <span>Restlaufzeit unter 60 Tagen</span></label>
+              </div>
+            </div>
           </div>
           <div class="mass-renewal-table-wrap">
             <table class="mass-renewal-table">

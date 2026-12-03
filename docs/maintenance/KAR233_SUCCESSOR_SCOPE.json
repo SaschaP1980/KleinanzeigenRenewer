@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "version": "2.0.12.0",
+  "issue": 233,
+  "directBasis": "2.0.11.6",
+  "sourceCommit": "373cf15d6e1207eced12047a3646e306c32a55d7",
+  "archiveSha256": "66631d1690e7f5c07dff8be357018f295ae3f579faef18357f737ad4c315bb67",
+  "implementationCommit": "0e5ec891748d5e9257cd21881a8c0734cb12ec72",
+  "runtimeChanges": [
+    {
+      "path": "manifest.json",
+      "before": "8fe0396e223fae2aca08d76c0eff367e88549400",
+      "after": "013cd1fee2b81cfbee5d44b97dd2ae13979c1e80"
+    },
+    {
+      "path": "src/app/app-elements.js",
+      "before": "4359e8b5b911b80de4db1139b4f64325c9eb18bf",
+      "after": "43781b6cd84dc2121e9d5ce2c07f80b60b48e42b"
+    },
+    {
+      "path": "src/app/app.css",
+      "before": "8e33f9044e0ce188e983fe8113fea510523c788b",
+      "after": "4cdec2365b62e4616d2c1459e8097a25442aaec5"
+    },
+    {
+      "path": "src/app/app.html",
+      "before": "7beb417815b2a937b92fde70d5c8cf621ce92491",
+      "after": "54634079366c43896157de7dadf0b4500ee1b103"
+    },
+    {
+      "path": "src/app/app.js",
+      "before": "3fa8dda7f2c08fa7503b5b31c4105fecf41bccb3",
+      "after": "26c4e6da7342e638c0a077cf0a0ad5a1aca36858"
+    },
+    {
+      "path": "src/app/mass-renewal-ui-controller.js",
+      "before": "444b01ecc09e305fd29bb6db5e31625397b75aa4",
+      "after": "1944a0314e93321169ca83d8d1b4293294402dd9"
+    },
+    {
+      "path": "src/app/shared-ui-helpers.js",
+      "before": "cb6e9736e958dc831384a1f478913ddb8c22d5fd",
+      "after": "3bafdef7262fa5ef98bf837ac3b41aac915d2143"
+    }
+  ],
+  "addedRuntime": [],
+  "removedRuntime": [],
+  "publicFunctionDelta": 1,
+  "domBindingDelta": 3
+}
