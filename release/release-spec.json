@@ -1,5 +1,5 @@
 {
-  "version": "2.0.12.0",
+  "version": "2.0.13.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-233 persistent remaining-lifetime filter",
   "goldBaseline": "1.21.15",
@@ -69,7 +69,7 @@
     "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization.",
     "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence."
   ],
-  "packageVersion": "2.0.12.0",
+  "packageVersion": "2.0.13.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
