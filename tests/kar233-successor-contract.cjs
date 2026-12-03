@@ -4,12 +4,23 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const policy=require('./current-patch-policy.cjs'),target=j('docs/maintenance/KAR210_BASELINE_TARGET.json'),scope=policy.KAR233_SCOPE;
 const active=policy.assertRestoredBaselineVersion(root);
-assert.equal(active,scope.version);assert.equal(policy.isKAR233Version(active),true);
-for(const v of ['2.0.11.7','2.0.12.1','2.0.13.0','2.1.0.0'])assert.equal(policy.isReviewedRestoreVersion(v),false);
+assert.ok([scope.version,policy.KAR233_COUNT_SCOPE.version].includes(active));assert.equal(policy.isKAR233Version(active),true);
+for(const v of ['2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.0','2.1.0.0'])assert.equal(policy.isReviewedRestoreVersion(v),false);
 assert.deepEqual(j('release/release-spec.json').kar233,scope);
 assert.equal(crypto.createHash('sha256').update(read('release/kleinanzeigen-renewal-chrome-v2.0.11.6.zip')).digest('hex'),scope.archiveSha256);
-for(const row of scope.runtimeChanges){const original=target.expected.find(x=>x.path===row.path)?.sha;assert.equal(policy.expectedRestoredBlob(scope.directBasis,row.path,original),row.before);assert.equal(policy.expectedRestoredBlob(active,row.path,original),row.after);assert.equal(blob(read(row.path)),row.after);}
+for(const row of scope.runtimeChanges){const original=target.expected.find(x=>x.path===row.path)?.sha;assert.equal(policy.expectedRestoredBlob(scope.directBasis,row.path,original),row.before);assert.equal(policy.expectedRestoredBlob(scope.version,row.path,original),row.after);assert.equal(blob(read(row.path)),policy.expectedRestoredBlob(active,row.path,original));}
 assert.deepEqual(policy.expectedRestoredPackage(active,target),policy.expectedRestoredPackage(scope.directBasis,target));
 assert.deepEqual(policy.expectedRestoredAbsent(active,target),policy.expectedRestoredAbsent(scope.directBasis,target));
 assert.equal(policy.expectedRestoredPackage(active,target).length,125);
 console.log('PASS KAR-233 exact reviewed successor, seven runtime pins, preserved predecessor archive and package membership');
+
+if(policy.isKAR233CountVersion(active)) {
+ const count=policy.KAR233_COUNT_SCOPE;
+ assert.deepEqual(j('release/release-spec.json').kar233Count,count);
+ assert.equal(crypto.createHash('sha256').update(read('release/kleinanzeigen-renewal-chrome-v2.0.12.0.zip')).digest('hex'),count.archiveSha256);
+ for(const row of count.runtimeChanges){const original=target.expected.find(x=>x.path===row.path)?.sha;assert.equal(policy.expectedRestoredBlob(count.directBasis,row.path,original),row.before);assert.equal(policy.expectedRestoredBlob(active,row.path,original),row.after);assert.equal(blob(read(row.path)),row.after);}
+ assert.deepEqual(policy.expectedRestoredPackage(active,target),policy.expectedRestoredPackage(count.directBasis,target));
+ assert.deepEqual(policy.expectedRestoredAbsent(active,target),policy.expectedRestoredAbsent(count.directBasis,target));
+ assert.equal(count.publicFunctionDelta,0);assert.equal(count.domBindingDelta,1);
+ console.log('PASS KAR-233 exact count successor, six runtime pins, sealed 2.0.12.0 archive retained');
+}

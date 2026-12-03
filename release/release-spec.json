@@ -50,7 +50,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-233: persistent local remaining-lifetime filter in batch re-insertion selection. Native UI acceptance and formal publication remain pending.",
+  "releaseSummary": "KAR-233: persistent local remaining-lifetime filter and live filtered/eligible result count. Native UI acceptance and formal publication remain pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -66,7 +66,8 @@
     "KAR-237: compare ordered 5/11/20-image Fast-3 baseline, A-only and A+B; verify native final exact image order and consumer safety. Owner acceptance pending.",
     "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established.",
     "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions.",
-    "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization."
+    "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization.",
+    "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence."
   ],
   "packageVersion": "2.0.12.0",
   "directBasisNativePending": false,
@@ -832,5 +833,50 @@
     "removedRuntime": [],
     "publicFunctionDelta": 1,
     "domBindingDelta": 3
+  },
+  "kar233Count": {
+    "schemaVersion": 1,
+    "version": "2.0.13.0",
+    "issue": 233,
+    "directBasis": "2.0.12.0",
+    "sourceCommit": "08ae3a321a7137094ceaae05c04215bf39f85600",
+    "archiveSha256": "14605cc9c1f4635468d6337d12eed13fc0466801c64a04db37fc22519e8b5aba",
+    "implementationCommit": "634f91045bd28e7b96f7eca2a834e85c35841f29",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "013cd1fee2b81cfbee5d44b97dd2ae13979c1e80",
+        "after": "28e5ca1152652cfd3c800717e332cc17ab87ec78"
+      },
+      {
+        "path": "src/app/app-elements.js",
+        "before": "43781b6cd84dc2121e9d5ce2c07f80b60b48e42b",
+        "after": "2ae50b108a625e347597418d61ef9f873cd71151"
+      },
+      {
+        "path": "src/app/app.css",
+        "before": "4cdec2365b62e4616d2c1459e8097a25442aaec5",
+        "after": "16fd05aeb5398b9e6b3c2e447f30b2b26cd84589"
+      },
+      {
+        "path": "src/app/app.html",
+        "before": "54634079366c43896157de7dadf0b4500ee1b103",
+        "after": "85001c89cd17d8685d70b98852d5cf2847c0a1ca"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "26c4e6da7342e638c0a077cf0a0ad5a1aca36858",
+        "after": "1c2ac2a393b4defd2ad7de9a9b9b5b7c70c33692"
+      },
+      {
+        "path": "src/app/mass-renewal-ui-controller.js",
+        "before": "1944a0314e93321169ca83d8d1b4293294402dd9",
+        "after": "1b18919ec954489ced74043ef31658f314251981"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
+    "domBindingDelta": 1
   }
 }

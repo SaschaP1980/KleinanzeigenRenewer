@@ -37,7 +37,9 @@ assert.equal(addedTrashSort, 2, 'KAR-164 exact selector registry includes both s
 const kar233 = require('./current-patch-policy.cjs').isKAR233Version(require('../manifest.json').version);
 const filterSelectors=['massRenewalFilterButton','massRenewalFilterPopover','massRenewalLifetimeFilter'];
 for(const key of filterSelectors)assert.equal(selectors.get(key),kar233?'#'+key:undefined,'exact successor filter binding '+key);
-const addedFilter=kar233?3:0;
+const count=require('./current-patch-policy.cjs').isKAR233CountVersion(require('../manifest.json').version);
+assert.equal(selectors.get('massRenewalResultCount'),count?'#massRenewalResultCount':undefined);
+const addedFilter=(kar233?3:0)+(count?1:0);
 const s10=require('./current-patch-policy.cjs').isS10Version(require('../manifest.json').version);
 if(s10)assert.equal(addedOccupancy,3);
 const s08=require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version);

@@ -24,7 +24,9 @@ if(!restored || s09)assert.equal(trashSortExtra, 2, 'KAR-164 trash ascending and
 const kar233 = require('./current-patch-policy.cjs').isKAR233Version(require('../manifest.json').version);
 const filterKeys = ['massRenewalFilterButton','massRenewalFilterPopover','massRenewalLifetimeFilter'];
 for(const key of filterKeys)assert.equal(result.flat[key]?.sel,kar233?'#'+key:undefined,'exact successor filter binding '+key);
-const filterExtra=kar233?3:0;
+const count=require('./current-patch-policy.cjs').isKAR233CountVersion(require('../manifest.json').version);
+assert.equal(result.flat.massRenewalResultCount?.sel,count?'#massRenewalResultCount':undefined);
+const filterExtra=(kar233?3:0)+(count?1:0);
 const expected = filterExtra + 235 + occupancyExtra + errorStopExtra + massSearchExtra + retentionExtra + descriptionExtra + trashSortExtra;
 const s10=require('./current-patch-policy.cjs').isS10Version(require('../manifest.json').version);
 if(s10)assert.equal(occupancyExtra,3);

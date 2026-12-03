@@ -53,7 +53,7 @@ assert.match(html, /Für jedes erkannte Kleinanzeigen-Konto führt die App ein e
 assert.match(app, /Kein Kleinanzeigen-Konto erkannt/);
 assert.match(app, /Prüfung erforderlich/);
 assert.match(app, /mit Prüfbedarf/);
-assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Das aktuell angemeldete Kleinanzeigen-Konto konnte für Phase 4 nicht eindeutig erkannt werden/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Das aktuell angemeldete Kleinanzeigen-Konto konnte für Phase 4 nicht eindeutig erkannt werden/);
 assert.match(inventoryRunner, /Kleinanzeigen-Konto stimmt nicht mit dem ausgewählten Inventarprofil überein/);
 pass('visible account, verification and attention copy is user-facing and consistent');
 
