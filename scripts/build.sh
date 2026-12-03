@@ -30,6 +30,7 @@ core_tests=(
   tests/kar151-mass-title-search.cjs
   tests/kar233-lifetime-filter.cjs
   tests/kar233-successor-contract.cjs
+  tests/kar265-category-readiness.cjs
   tests/kar158-compact-category.cjs
   tests/kar185-startup-inventory-regression.cjs
   tests/kar188-loading-state.cjs

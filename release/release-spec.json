@@ -50,7 +50,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-233: persistent local remaining-lifetime filter and live filtered/eligible result count. Native UI acceptance and formal publication remain pending.",
+  "releaseSummary": "KAR-265: await exact modern category choices and terminal path evidence; skip image transfer when category confirmation fails. Native acceptance and formal publication remain pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -67,7 +67,8 @@
     "KAR-250: after separate authorization, compare exact 2.0.10.0 and 2.0.11.0 packages, 5/11/20 images, both hardware lines, complete multi-page/empty fixtures; verify independent absence, BFCache/unknown outcome, fallback and safety. Native performance not established.",
     "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions.",
     "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization.",
-    "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence."
+    "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence.",
+    "KAR-265: verify successful first-attempt category selection, delayed root/child evidence, exact committed numeric ID, and no image upload on terminal category failure; observe bounded diagnostics and normal-path latency."
   ],
   "packageVersion": "2.0.13.0",
   "directBasisNativePending": false,
@@ -878,5 +879,35 @@
     "removedRuntime": [],
     "publicFunctionDelta": 0,
     "domBindingDelta": 1
+  },
+  "kar265": {
+    "schemaVersion": 1,
+    "version": "2.0.14.0",
+    "issue": 265,
+    "directBasis": "2.0.13.0",
+    "sourceCommit": "b761581b3e8403e018f3bb0537b8fc37cd9efcdf",
+    "archiveSha256": "aec6cce02bb52738e3095cea0723c6a60433754a99ee1544971331a94eb9851c",
+    "implementationCommit": "a059eb49de7fc2d4fffc4979901357758c78ccf8",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "28e5ca1152652cfd3c800717e332cc17ab87ec78",
+        "after": "566a86622165aafa183f2295e14c740d914b7cc7"
+      },
+      {
+        "path": "src/content/template-category-flow.js",
+        "before": "241708472828576096c2d936061116c1dfc6c056",
+        "after": "6e8310cf46d2ac112283b164357db24227ff4f60"
+      },
+      {
+        "path": "src/content/template-filler.js",
+        "before": "1281e2c514cc7a412bbd5f6fca45d0454cd2d445",
+        "after": "ab373801313643a3b67b8adbe7325698a53d7041"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
+    "domBindingDelta": 0
   }
 }

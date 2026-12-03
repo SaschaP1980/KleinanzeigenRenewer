@@ -4,6 +4,11 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.14.0 — KAR-265 category readiness (Work candidate)
+
+- Await a unique enabled exact category option and terminal-path evidence at the expected breadcrumb before clicking. Bounded read-only local retries handle delayed root and child hydration; no extra click replay. Preserve numeric category-ID verification and legacy flow.
+- Skip image upload when category confirmation fails or the current category drifts; preserve incomplete verification and existing retry/manual-review handling. Add bounded readiness and skip diagnostics without title/image data. Native acceptance and official publication remain separate.
+
 ## v2.0.13.0 — KAR-233 result-count follow-up (Work candidate)
 
 - Show the filtered result count versus all eligible templates in Step 1, using the same filtered records as the visible list. Preserve the independent selection cap, search/filter intersection and hidden selected IDs. Show an unknown numerator while filter preference is unavailable. Accessible live status and responsive layout; no additional remote requests or IPC.
