@@ -21,12 +21,16 @@ assert.equal(descriptionExtra,2,'both trash texts use centralized DOM bindings')
 const trashSortKeys = ['trashSortAsc', 'trashSortDesc'];
 const trashSortExtra = trashSortKeys.every(key => result.flat[key]?.sel === '#' + key) ? 2 : 0;
 if(!restored || s09)assert.equal(trashSortExtra, 2, 'KAR-164 trash ascending and descending buttons have typed DOM bindings');
-const expected = 235 + occupancyExtra + errorStopExtra + massSearchExtra + retentionExtra + descriptionExtra + trashSortExtra;
+const kar233 = require('./current-patch-policy.cjs').isKAR233Version(require('../manifest.json').version);
+const filterKeys = ['massRenewalFilterButton','massRenewalFilterPopover','massRenewalLifetimeFilter'];
+for(const key of filterKeys)assert.equal(result.flat[key]?.sel,kar233?'#'+key:undefined,'exact successor filter binding '+key);
+const filterExtra=kar233?3:0;
+const expected = filterExtra + 235 + occupancyExtra + errorStopExtra + massSearchExtra + retentionExtra + descriptionExtra + trashSortExtra;
 const s10=require('./current-patch-policy.cjs').isS10Version(require('../manifest.json').version);
 if(s10)assert.equal(occupancyExtra,3);
 const s08=require('./current-patch-policy.cjs').isS08Version(require('../manifest.json').version);
 if(s08){assert.equal(errorStopExtra,2);assert.equal(massSearchExtra,2);}
-if(restored){for(const key of [...(s10?[]:occupancyKeys),...(s08?[]:[...errorStopKeys,...massSearchKeys]),...(s09?[]:[...retentionKeys,'trashIntroFull','trashIntroSticky',...trashSortKeys])])assert.equal(Object.hasOwn(result.flat,key),false,'deferred binding '+key);ok(expected===(s10?249:s08?246:s09?242:235),'exact historical bindings plus seven S09-only selectors');}else ok(errorStopExtra === 2 && massSearchExtra === 2, 'mass-renewal stop-on-error and two title-search bindings remain present');
+if(restored){for(const key of [...(s10?[]:occupancyKeys),...(s08?[]:[...errorStopKeys,...massSearchKeys]),...(s09?[]:[...retentionKeys,'trashIntroFull','trashIntroSticky',...trashSortKeys])])assert.equal(Object.hasOwn(result.flat,key),false,'deferred binding '+key);ok(expected===(s10?249:s08?246:s09?242:235)+filterExtra,'exact historical bindings plus seven S09-only selectors');}else ok(errorStopExtra === 2 && massSearchExtra === 2, 'mass-renewal stop-on-error and two title-search bindings remain present');
 ok(Object.keys(result.flat).length===expected,'collects historical DOM bindings plus occupancy, stop-on-error, mass-search and trash-sort bindings');
 ok(seen.length===expected && new Set(seen).size===expected,'queries each selector exactly once');
 ok(Object.keys(result.groups).length>=8,'exposes structured element groups');

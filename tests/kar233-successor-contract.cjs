@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p)),j=p=>JSON.parse(read(p));
-const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\\0').update(b).digest('hex');
+const blob=b=>crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
 const policy=require('./current-patch-policy.cjs'),target=j('docs/maintenance/KAR210_BASELINE_TARGET.json'),scope=policy.KAR233_SCOPE;
 const active=policy.assertRestoredBaselineVersion(root);
 assert.equal(active,scope.version);assert.equal(policy.isKAR233Version(active),true);
