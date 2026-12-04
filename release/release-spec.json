@@ -1,11 +1,11 @@
 {
-  "version": "2.0.17.0",
+  "version": "2.0.18.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-233 persistent remaining-lifetime filter",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.16.0",
-  "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact KAR-227 Work 2.0.16.0; PR #268 and exact-main CI 47316749708 GREEN, closed Done. KAR-269 native acceptance pending.",
+  "directBasis": "2.0.17.0",
+  "directBasisNativeGreen": false,
+  "directBasisObservation": "Exact KAR-269 Work 2.0.17.0: PR #270 exact-head CI 47320856244 GREEN; native RED 4/5 (refresh-induced Trash offset collapse), not integrated. 2.0.18.0 correction native acceptance pending.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -78,7 +78,7 @@
     "KAR-269: manual Trash/Inventory roundtrips from middle/end, independent offsets in both list modes, shorter lists and profile changes; verify KAR-227 one-shot reveal remains intact. Native acceptance pending.",
     "KAR-269 correction: repeat rejected lock/capture/reveal/Trash roundtrip, genuine list refresh, profile change, and compact/detailed lock controls. Verify retained offsets and no unaffected list rebuild; native acceptance pending."
   ],
-  "packageVersion": "2.0.17.0",
+  "packageVersion": "2.0.18.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -296,7 +296,7 @@
       "averageSeconds": 33.111
     }
   },
-  "directBasisNativeRed": false,
+  "directBasisNativeRed": true,
   "performanceGoldlines": [
     {
       "label": "bestehende Referenzmessung",
