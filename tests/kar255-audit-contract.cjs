@@ -45,6 +45,13 @@ assert.ok(policyErrors({...policy,siteDecisions:[exact,exact]},sites).some(e=>e.
 assert.ok(policyErrors({...policy,siteDecisions:[{...exact,id:'stale'}]},sites).some(e=>e.startsWith('stale site')));
 assert.ok(policyErrors({...policy,eventDecisions:[{...policy.eventDecisions[0],event:'STALE'}]},sites).some(e=>e.startsWith('stale event')));
 assert.ok(policyErrors(provisional,sites).some(e=>e.includes('provisional')));
+
+const aliases=collect("const emit=logDiagnostic; let f; f=logDiagnostic; const { diagnostic: diag } = handlers; logDiagnostic.call(null,'info','UNKNOWN',{});",file);
+assert.equal(aliases.length,4);
+assert.ok(aliases.every(s=>s.kind==='route' && resolve(s,policy,blob(source)).status==='pending'));
+assert.equal(collect("storageLocal.get('diagnostics');", 'src/background/services/diagnostics-service.js')[0].kind,'sink');
+assert.equal(collect("storeGalleryDiagnostic('reason',{});", 'src/content/content.js')[0].kind,'route');
+
 const full=report();
 assert.equal(full.drift.length,0,JSON.stringify(full.drift));
 assert.equal(full.pendingHtml.length,0);

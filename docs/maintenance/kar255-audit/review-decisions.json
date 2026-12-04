@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceHead": "9737ffa5e5fba64db0dcede0df038fa599133773",
-  "reviewStatus": "source-site-review-complete-pending-strict-verification",
+  "sourceHead": "4b55a9e0bd9fd51449f33ec3af0a27471de9a9ff",
+  "reviewStatus": "source-site-review-complete-pending-build",
   "sourceBlobs": {
     "manifest.json": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f",
     "src/app/account-gate.js": "445e2199531c949ab76c9c3d94293826984eedfc",
@@ -9186,6 +9186,116 @@
           "dynamic": []
         },
         "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:ef282d15e1e4d06757f37ef31551cf1a42784b89b5c4824891504c31659ccb0b:1",
+      "classification": "route",
+      "reviewStatus": "reviewed",
+      "reason": "Background gallery wrapper forwards message and sender to the separately bounded and sanitized diagnostic gallery store.",
+      "condition": "Source sealed; no new runtime filtering or authority.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 693,
+        "kind": "route",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        }
+      }
+    },
+    {
+      "id": "src/background/background.js:cf72b397829dc8b744799c49354ccfa2b0fb69fc01ad5a35ef5319436d1b8594:1",
+      "classification": "route",
+      "reviewStatus": "reviewed",
+      "reason": "Message handler forwards client diagnostics to logClientDiagnostic, preserving message and sender for severity and correlation.",
+      "condition": "Source sealed; no new runtime filtering or authority.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 3046,
+        "kind": "route",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        }
+      }
+    },
+    {
+      "id": "src/background/background.js:dbc86051b7fd3d9ba3411f25e0187d6eacf59e2df17ca490ff21ff3d44f14a4f:1",
+      "classification": "route",
+      "reviewStatus": "reviewed",
+      "reason": "Message handler forwards gallery capture to the background gallery wrapper, distinct from raw event transport.",
+      "condition": "Source sealed; no new runtime filtering or authority.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 3048,
+        "kind": "route",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        }
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:84cdc2d59e9f21e4889f9e78f5b120acd809cf11f50182b581b4f2d816b87fee:1",
+      "classification": "sink",
+      "reviewStatus": "reviewed",
+      "reason": "Legacy diagnostics read fallback runs only when current retained store is empty; it sanitizes legacy details and does not create new observations.",
+      "condition": "Source sealed; no new runtime filtering or authority.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 456,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        }
+      }
+    },
+    {
+      "id": "src/content/content.js:dbc0eaf418465e69de70e3dff3734a289eb66508e7383b2001d6799a1953981b:1",
+      "classification": "route",
+      "reviewStatus": "reviewed",
+      "reason": "Unresolved public-ad image gallery capture requests diagnostic snapshot, with no change to extraction outcome.",
+      "condition": "Source sealed; no new runtime filtering or authority.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/content.js",
+        "line": 284,
+        "kind": "route",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        }
       }
     }
   ],

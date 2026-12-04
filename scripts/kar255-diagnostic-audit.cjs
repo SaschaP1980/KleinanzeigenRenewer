@@ -50,9 +50,24 @@ function collect(source, file, acorn = loadAcorn()) {
     sites.push({ id:file+':'+fingerprint+':'+count, file, line:node.loc.start.line, column:node.loc.start.column+1, kind, callee, event, severity, note, code });
   }
   const fixed = values => ({ values, dynamic:[] });
+  const diagnosticReference=n=>CALLS.has(member(n)) || ['storeGallery','storeGalleryDiagnostic','logClientDiagnostic'].includes(member(n));
   walk(ast,(node,parent)=>{
+    // An alias requires explicit binding review; never treat it as a literal event.
+    if(node.type==='VariableDeclarator' && node.id?.type==='Identifier' && diagnosticReference(node.init) && node.id.name!==member(node.init))
+      add(node,'route','logger-alias',fixed([]),fixed([]),'renamed logger requires explicit binding review');
+    if(node.type==='AssignmentExpression' && diagnosticReference(node.right) && member(node.left)!==member(node.right))
+      add(node,'route','logger-alias',fixed([]),fixed([]),'assigned logger requires explicit binding review');
+    if(node.type==='ObjectPattern')for(const prop of node.properties||[])
+      if(prop.type==='Property' && diagnosticReference(prop.key) && prop.value?.type==='Identifier' && member(prop.key)!==member(prop.value))
+        add(prop,'route','logger-alias',fixed([]),fixed([]),'destructured logger requires explicit binding review');
     if (node.type !== 'CallExpression') return;
     const callee = member(node.callee), args = node.arguments;
+    if (['bind','call','apply'].includes(callee) && diagnosticReference(node.callee?.object)) {
+      add(node,'route','logger-indirect',fixed([]),fixed([]),'indirect logger invocation requires explicit binding review'); return;
+    }
+    if (['storeGallery','storeGalleryDiagnostic','logClientDiagnostic'].includes(callee)) {
+      add(node,'route',callee,fixed([]),fixed([]),'diagnostic receiver/gallery forwarding route'); return;
+    }
     if (callee === 'logSourceDeleteShadowComparison') {
       add(node,'route',callee,fixed(['RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON']),fixed(['info']),'wrapper invocation'); return;
     }
@@ -78,7 +93,7 @@ function collect(source, file, acorn = loadAcorn()) {
     if (callee==='push' && file.endsWith('/diagnostics-service.js')) {
       for(const arg of args){const event=property(arg,'event');if(event?.type==='Literal')add(node,'derived',callee,choices(event,source),fixed(['info']),'derived retained summary, not a new raw observation');}
     }
-    if (['get','set','remove'].includes(callee) && /(?:diagnosticsKey|galleryKey|diagnosticsV2|galleryDiagnosticsV1|boundaryKey)/.test(source.slice(node.start,node.end))) {
+    if (['get','set','remove'].includes(callee) && (/(?:diagnosticsKey|galleryKey|diagnosticsV2|galleryDiagnosticsV1|boundaryKey)/.test(source.slice(node.start,node.end)) || args[0]?.value==='diagnostics')) {
       add(node,'sink',callee,fixed([]),fixed([]),'diagnostic store access');
     }
   });
