@@ -50,11 +50,12 @@
     return error;
   }
 
-  async function waitForMyAdsReady({ expectedProfileName = '', expectedOnline = null, timeoutMs = MY_ADS_READY_TIMEOUT_MS, rosterScan = null } = {}) {
+  async function waitForMyAdsReady({ expectedProfileName = '', expectedOnline = null, timeoutMs = MY_ADS_READY_TIMEOUT_MS, rosterScan = null, inventoryCapture = false } = {}) {
     if (!MyAdsReadiness?.evaluateMyAdsReadiness) throw new Error('Die fachliche „Meine Anzeigen“-Readiness ist nicht verfügbar.');
     const started = Date.now();
     const deadline = started + Math.max(1000, Number(timeoutMs || MY_ADS_READY_TIMEOUT_MS));
     let zeroReadySince = null;
+    let captureMismatchKey = null, captureMismatchSince = null;
     let lastSnapshot = null;
     let lastEvaluation = null;
     let settled = false;
@@ -103,8 +104,8 @@
           return;
         }
         readinessChecks++;
-        const evidence = rosterScan ? {} : null;
-        const listings = rosterScan ? scanListings(document, evidence) : scanListings();
+        const evidence = rosterScan || inventoryCapture ? { inventoryCapture: inventoryCapture === true } : null;
+        const listings = evidence ? scanListings(document, evidence) : scanListings();
         lastSnapshot = currentMyAdsStatusSnapshot(listings);
         if (rosterScan) {
           lastSnapshot.duplicateExplicitIds = evidence.duplicateExplicitIds === true;
@@ -121,7 +122,37 @@
           finishReject(readinessError(lastEvaluation, undefined, lastSnapshot, expectedOnline));
           return;
         }
-        if (lastEvaluation.state === 'ready' && (!rosterScan || Date.now() <= deadline)) {
+        // Positive inventory capture is a separate, explicitly scoped admission:
+        // a stable partial set can be captured, but is never a completeness proof.
+        if (inventoryCapture === true && !rosterScan) {
+          const ids = lastSnapshot.listingIds;
+          const validIds = ids.length === listings.length && ids.every(id => /^\d+$/.test(id)) &&
+            new Set(ids).size === ids.length && evidence?.duplicateExplicitIds !== true && evidence?.unresolvedCardIds !== true;
+          if (!normalize(expectedProfileName)) {
+            finishReject(readinessError({ state: 'invalid', reasonCode: 'inventory-profile-required', reason: 'Die Inventarisierung benötigt ein gebundenes Kleinanzeigen-Konto.' }, undefined, lastSnapshot));
+            return;
+          }
+          if (!validIds || (!listings.length && lastSnapshot.hasNext)) {
+            lastEvaluation = { state: 'waiting', reasonCode: 'inventory-ids-inconsistent', reason: 'Anzeigenkarten oder Anzeigen-IDs sind noch nicht eindeutig.' };
+          }
+          const positiveMismatch = validIds && listings.length > 0 &&
+            ['single-page-incomplete', 'listing-count-ahead', 'zero-not-empty'].includes(lastEvaluation.reasonCode);
+          if (positiveMismatch && Date.now() <= deadline) {
+            const key = JSON.stringify([lastSnapshot.expectedOnline, lastSnapshot.pageFingerprint, lastSnapshot.hasNext]);
+            if (key !== captureMismatchKey) {
+              captureMismatchKey = key;
+              captureMismatchSince = Date.now();
+            }
+            if (Date.now() - captureMismatchSince >= MY_ADS_SAFETY_RECHECK_MS) {
+              finishResolve({ ...lastSnapshot, listings, readinessEvidence: 'inventory-count-inconclusive' });
+              return;
+            }
+          } else {
+            captureMismatchKey = null;
+            captureMismatchSince = null;
+          }
+        }
+        if (lastEvaluation.state === 'ready' && (!(rosterScan || inventoryCapture) || Date.now() <= deadline)) {
           if (!rosterScan?.targetOnly && lastEvaluation.evidence !== 'exact-target-card-present' && Number(lastSnapshot.expectedOnline) === 0) {
             if (zeroReadySince === null) zeroReadySince = Date.now();
             const remaining = MY_ADS_ZERO_STABILITY_MS - (Date.now() - zeroReadySince);
@@ -135,7 +166,7 @@
               return;
             }
           }
-          finishResolve(rosterScan ? { ...lastSnapshot, listings, ...(lastEvaluation.evidence ? { readinessEvidence: lastEvaluation.evidence } : {}) } : lastSnapshot);
+          finishResolve(rosterScan || inventoryCapture ? { ...lastSnapshot, listings, ...(lastEvaluation.evidence ? { readinessEvidence: lastEvaluation.evidence } : {}) } : lastSnapshot);
           return;
         }
         // Only a post-delete verifier may request a different, positive proof.
@@ -191,7 +222,7 @@
       safeCheck();
     });
   }
-  function validateFreshBulkSnapshot({ expectedTotal, listings, hasNextPage, detectedProfile, expectedProfile }) {
+  function validateFreshBulkSnapshot({ expectedTotal, listings, hasNextPage, detectedProfile, expectedProfile, inventoryCapture = false }) {
     const online = Number(expectedTotal);
     const items = Array.isArray(listings) ? listings : [];
     const detected = normalize(detectedProfile);
@@ -199,6 +230,15 @@
     if (!Number.isInteger(online) || online < 0) throw new Error('Erwartete Anzahl laufender Anzeigen ist ungültig.');
     if (expected && normalizeKey(detected) !== normalizeKey(expected)) {
       throw new Error('Das nach dem Neuladen erkannte Kleinanzeigen-Konto stimmt nicht mit dem ausgewählten Inventarprofil überein.');
+    }
+    if (inventoryCapture === true) {
+      if (!expected || !detected || !Number.isInteger(expectedTotal)) throw new Error('Inventur-Snapshot ohne verifiziertes Konto oder gültigen Online-Zähler.');
+      if (!items.length && hasNextPage) throw new Error('Leere Anzeigenseite mit weiterer Seitennavigation.');
+      const ids = items.map(item => String(item?.adId || ''));
+      if (ids.some(id => !/^\d+$/.test(id)) || new Set(ids).size !== ids.length) throw new Error('Der Inventur-Snapshot enthält ungültige oder doppelte Anzeigen-IDs.');
+      if (online > 0 && !items.length) throw new Error('Keine Anzeigenkarten mit Bearbeiten-Aktion erkannt.');
+      return { expectedTotal: online, listingCount: items.length, hasNextPage: Boolean(hasNextPage), profileName: detected,
+        captureCountUncertain: items.length > online || (!hasNextPage && items.length !== online) };
     }
     if (online > 0 && !items.length) throw new Error('Keine Anzeigenkarten mit Bearbeiten-Aktion erkannt.');
     const ids = items.map(item => String(item?.adId || '')).filter(Boolean);

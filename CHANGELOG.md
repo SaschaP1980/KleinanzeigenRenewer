@@ -4,6 +4,12 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.15.0 — KAR-252 inventory capture readiness (Work candidate)
+
+- Permit authenticated, uniquely identified positive bulk inventory capture when the online header count is temporarily inconsistent; stabilize the initial mismatch and preserve strict readiness for other consumers.
+- Preserve the header as diagnostic metadata, defer local trash reconciliation on uncertain initial/changed count evidence, and retain the established verified terminal multi-page roster path. Report actionable review and retry feedback; no remote account changes.
+- Focused behavioral regression and package/native acceptance are separate gates; no publication implied.
+
 ## v2.0.14.0 — KAR-265 category readiness (Work candidate)
 
 - Await a unique enabled exact category option and terminal-path evidence at the expected breadcrumb before clicking. Bounded read-only local retries handle delayed root and child hydration; no extra click replay. Preserve numeric category-ID verification and legacy flow.
