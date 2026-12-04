@@ -999,7 +999,8 @@ function requireDiagnosticExportService() {
     diagnosticBoundaryKey: DIAGNOSTIC_BOUNDARY_KEY, accountGateDiagnosticStateKey: ACCOUNT_GATE_DIAGNOSTIC_STATE_KEY,
     readDiagnostics, getBulkRunState, listInventories, readFillSessions, readRenewalSessions, getProfileState,
     readRecentGalleryDiagnostics, readMassRenewalBatch, sanitizeDiagnosticValue, currentDiagnosticSessionId,
-    normalizeRenewalPhaseAttempts, renewalPublicSnapshot, massRenewalPublicSnapshot, redactUrl, representedDiagnosticEventCount
+    normalizeRenewalPhaseAttempts, renewalPublicSnapshot, massRenewalPublicSnapshot, redactUrl, representedDiagnosticEventCount,
+    readDiagnosticVerbosity: () => requireDiagnosticsService().verbosity()
   });
   return diagnosticExportService;
 }

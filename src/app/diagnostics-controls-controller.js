@@ -21,6 +21,58 @@
       const occupancyRetry = elements.occupancyRetry || doc?.getElementById?.('diagnosticOccupancyRetry');
       const occupancyStatus = elements.occupancyStatus || doc?.getElementById?.('diagnosticOccupancyStatus');
       const accordion = elements.accordion || doc?.getElementById?.('diagnosticsAccordion');
+      const verbosityKey = 'diagnosticVerbosityV1';
+      const verbositySelect = elements.verbositySelect || doc?.getElementById?.('diagnosticVerbositySelect');
+      const verbosityStatus = elements.verbosityStatus || doc?.getElementById?.('diagnosticVerbosityStatus');
+      const verbosityRetry = elements.verbosityRetry || doc?.getElementById?.('diagnosticVerbosityRetry');
+      let verbosityMode = 'unknown';
+      let verbosityRevision = 0;
+      let verbosityBusy = false;
+      function diagnosticVerbosity() { return verbosityMode; }
+      function displayVerbosity(value, message = '') {
+        verbosityMode = value === undefined ? 'standard' : ['standard', 'extended'].includes(value) ? value : 'unknown';
+        if (verbositySelect) {
+          verbositySelect.value = verbosityMode;
+          verbositySelect.disabled = verbosityBusy || verbosityMode === 'unknown';
+        }
+        if (verbosityStatus) verbosityStatus.textContent = message || (verbosityMode === 'unknown' ? 'Diagnosemodus nicht bestätigt. Details werden vorsorglich beibehalten.' : 'Gilt für neue Ereignisse; vorhandene Einträge bleiben unverändert.');
+        if (verbosityRetry) verbosityRetry.hidden = verbosityMode !== 'unknown';
+      }
+      async function refreshVerbosity() {
+        if (!verbositySelect || verbosityBusy) return;
+        const revision = ++verbosityRevision;
+        verbosityBusy = true;
+        verbositySelect.disabled = true;
+        try {
+          const result = await boundedTask(() => options.storageLocal.get(verbosityKey), occupancyTimeoutMs);
+          if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid preference');
+          if (revision === verbosityRevision) displayVerbosity(result[verbosityKey]);
+        } catch {
+          if (revision === verbosityRevision) displayVerbosity('unknown');
+        } finally {
+          verbosityBusy = false;
+          verbositySelect.disabled = verbosityMode === 'unknown';
+        }
+      }
+      async function saveVerbosity() {
+        if (!verbositySelect || verbosityBusy) return;
+        const value = verbositySelect.value;
+        if (!['standard', 'extended'].includes(value)) return;
+        const revision = ++verbosityRevision;
+        verbosityBusy = true;
+        verbositySelect.disabled = true;
+        try {
+          await boundedTask(() => options.storageLocal.set({ [verbosityKey]: value }), occupancyTimeoutMs);
+          const result = await boundedTask(() => options.storageLocal.get(verbosityKey), occupancyTimeoutMs);
+          if (result?.[verbosityKey] !== value) throw new Error('Preference unverified');
+          if (revision === verbosityRevision) displayVerbosity(value);
+        } catch {
+          displayVerbosity('unknown', 'Diagnosemodus konnte nicht bestätigt werden. Bitte erneut prüfen.');
+        } finally {
+          verbosityBusy = false;
+          verbositySelect.disabled = verbosityMode === 'unknown';
+        }
+      }
       let occupancyMaximum = null;
       let occupancyRevision = 0;
       let occupancyRequest = null;
@@ -110,6 +162,10 @@
       }
 
       function onDiagnosticStorageChanged(changes) {
+        if (Object.prototype.hasOwnProperty.call(changes || {}, verbosityKey)) {
+          verbosityRevision += 1;
+          displayVerbosity(changes[verbosityKey]?.newValue);
+        }
         if (!occupancy || !Object.prototype.hasOwnProperty.call(changes || {}, 'diagnosticsV2')) return;
         const next = changes.diagnosticsV2?.newValue;
         if (!Array.isArray(next)) {
@@ -300,9 +356,13 @@
       elements.zipButton?.addEventListener('click', () => { void exportZip(); });
       elements.resetButton?.addEventListener('click', () => { void resetDiagnostics(); });
       elements.emergencyButton?.addEventListener('click', () => { void emergencyReset(); });
+      verbositySelect?.addEventListener('change', saveVerbosity);
+      verbosityRetry?.addEventListener('click', refreshVerbosity);
+      // Load at construction only when the actual control is present.
+      if (verbositySelect) void refreshVerbosity();
       syncEmergencyUi();
       syncResetUi();
-      return Object.freeze({ resetBlockReason, syncResetUi, resetDiagnostics, refreshOccupancy, onDiagnosticStorageChanged });
+      return Object.freeze({ resetBlockReason, syncResetUi, resetDiagnostics, refreshOccupancy, onDiagnosticStorageChanged, refreshVerbosity, diagnosticVerbosity });
     }
   });
 

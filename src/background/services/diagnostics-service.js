@@ -210,6 +210,7 @@
             const candidate = retained[index];
             if (String(candidate?.sessionId || '') !== sessionId) continue;
             if (String(candidate?.event || '') !== eventName) continue;
+            if (candidate.diagnosticVerbosity !== entry.diagnosticVerbosity || candidate.verbosityEpoch !== entry.verbosityEpoch) continue;
             if (aggregationKeyForStoredEvent(candidate) !== aggregation.key) continue;
             const candidateTime = Date.parse(candidate?.lastTimestamp || candidate?.timestamp || candidate?.time || '');
             if (!Number.isFinite(candidateTime) || nowMs - candidateTime > aggregation.windowMs) break;

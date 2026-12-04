@@ -3509,7 +3509,7 @@ function requireDiagnosticsControlsController() {
   if (diagnosticsControlsController) return diagnosticsControlsController;
   if (!DiagnosticsControlsController?.create) throw new Error('diagnostics-controls-controller.js must load before diagnostic controls are used');
   diagnosticsControlsController = DiagnosticsControlsController.create({
-    document, DiagnosticZip,
+    document, DiagnosticZip, storageLocal: chrome.storage.local,
     elements: { occupancy: diagnosticOccupancy, occupancyFill: diagnosticOccupancyFill, occupancyText: diagnosticOccupancyText, accordion: diagnosticsAccordion, zipButton: diagnosticZipButton, resetButton: diagnosticResetButton, emergencyButton: emergencyWorkflowResetButton, status: diagnosticZipStatus, resetBlockReason: diagnosticResetBlockReasonElement },
     runtimeMessage, logEvent: logAppEvent, profileTransferLocked, insertionLockActive,
     getInsertionLock: () => currentInsertionLock,
@@ -3577,7 +3577,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     return;
   }
   if (areaName !== 'local') return;
-  if (Object.prototype.hasOwnProperty.call(changes, 'diagnosticsV2')) requireDiagnosticsControlsController().onDiagnosticStorageChanged(changes);
+  if (Object.prototype.hasOwnProperty.call(changes, 'diagnosticsV2') || Object.prototype.hasOwnProperty.call(changes, 'diagnosticVerbosityV1')) requireDiagnosticsControlsController().onDiagnosticStorageChanged(changes);
   if (changes.trashRetentionDaysV1) void refreshTrashRetentionConfiguration().catch(() => {});
   if (changes[BULK_RUN_STORAGE_KEY]) {
     void ensureDismissedUiMessagesLoaded().then(() => {

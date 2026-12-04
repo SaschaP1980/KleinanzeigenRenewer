@@ -234,8 +234,23 @@ async function buildDiagnosticExport() {
     inCurrentSessionWindow(run.completedAt)
   ) ? sanitizeDiagnosticValue(run) : null;
 
+  const preference = await Promise.resolve().then(() => options.readDiagnosticVerbosity?.()).catch(() => null);
+  const preferenceMode = ['standard', 'extended'].includes(preference?.mode) ? preference.mode : 'unknown';
+  const verbosityCounts = { standard: 0, extended: 0, unknown: 0, legacy: 0 };
+  for (const event of sessionEvents) {
+    const mode = event?.diagnosticVerbosity;
+    verbosityCounts[['standard', 'extended', 'unknown'].includes(mode) ? mode : 'legacy'] += 1;
+  }
   const manifest = chrome.runtime.getManifest();
   const environment = {
+    diagnosticVerbosity: {
+      preferenceAtExport: preferenceMode,
+      effectiveAtExport: preferenceMode === 'unknown' ? 'extended' : preferenceMode,
+      storedRowsByMode: verbosityCounts,
+      historicalDetailRecoverable: false,
+      emittedTotal: null,
+      suppressedTotal: null
+    },
     generatedAt: new Date().toISOString(),
     diagnosticSessionId: hasManualBoundary ? diagnosticBoundaryId : currentDiagnosticSessionId(),
     diagnosticSessionStartedAt: Number.isFinite(sessionStartMs) ? new Date(sessionStartMs).toISOString() : null,
@@ -292,6 +307,9 @@ async function buildDiagnosticExport() {
     'Exportumfang: nur aktuelle Diagnose-Session',
     `Diagnose-Session: ${environment.diagnosticSessionId}`,
     `Session-Beginn: ${environment.diagnosticSessionStartedAt || 'unbekannt'}`,
+    `Diagnosemodus beim Export: ${preferenceMode === 'standard' ? 'Standard' : preferenceMode === 'extended' ? 'Erweitert' : 'unbekannt (Details vorsorglich beibehalten)'}`,
+    `Gespeicherte Einträge nach Modus: Standard ${verbosityCounts.standard} / Erweitert ${verbosityCounts.extended} / Unbekannt ${verbosityCounts.unknown} / Altbestand ${verbosityCounts.legacy}`,
+    'Aggregierte oder nicht aufgezeichnete Einzeldetails sind nicht rückwirkend wiederherstellbar; Gesamtzahl aller erzeugten/unterdrückten Ereignisse nicht gemessen.',
     `Exportierte Diagnoseeinträge: ${sessionEvents.length}`,
     `Repräsentierte Diagnoseereignisse: ${representedDiagnosticEventCount(sessionEvents)}`,
     `Aggregierte Wiederholungen: ${Math.max(0, representedDiagnosticEventCount(sessionEvents) - sessionEvents.length)}`,
