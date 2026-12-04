@@ -4,6 +4,12 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.16.0 — KAR-227 trash-template capture reveal (Work candidate)
+
+- After successful persisted capture of a newly published trash-template listing, switch to Inventory and reveal only its exact new inventory, listing and profile identity. Wait for the existing verified render and dialog dismissal; scroll once and show a bounded 1.6-second reduced-motion-aware highlight.
+- Preserve search, sort and display mode. Include only the exact target as a labelled search exception until deliberate navigation or filtering; cancel stale reveal intent on profile/view changes or reset. No remote action, IPC, publication retry or permission change.
+- Focused behavioral witnesses, complete technical gates and native acceptance remain distinct. No official publication implied.
+
 ## v2.0.15.0 — KAR-252 inventory capture readiness (Work candidate)
 
 - Permit authenticated, uniquely identified positive bulk inventory capture when the online header count is temporarily inconsistent; stabilize the initial mismatch and preserve strict readiness for other consumers.
