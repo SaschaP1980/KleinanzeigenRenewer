@@ -34,6 +34,7 @@ core_tests=(
   tests/kar252-inventory-capture-readiness.cjs
   tests/kar227-trash-capture-reveal.cjs
   tests/kar269-main-view-scroll.cjs
+  tests/kar269-refresh-scope.cjs
   tests/kar158-compact-category.cjs
   tests/kar185-startup-inventory-regression.cjs
   tests/kar188-loading-state.cjs
