@@ -20,6 +20,8 @@ assert.equal(sites[5].kind,'route');
 assert.equal(sites[6].kind,'alternate');
 const policy={sourceBlobs:{[file]:blob(source)},eventDecisions:[{file,event:'START',classification:'standard',reason:'lifecycle'}],siteDecisions:[]};
 assert.equal(resolve(sites[0],policy,blob(source)).status,'reviewed');
+const provisional={...policy,eventDecisions:[{...policy.eventDecisions[0],reviewStatus:'provisional'}]};
+assert.equal(resolve(sites[0],provisional,blob(source)).status,'pending');
 assert.equal(resolve(sites[1],policy,blob(source)).status,'pending');
 assert.equal(resolve(sites[2],policy,blob(source)).classification,'standard');
 assert.equal(resolve(sites[2],policy,blob(source)).status,'pending');
