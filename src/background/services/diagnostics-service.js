@@ -27,6 +27,29 @@
       let pendingEntries = [];
       let flushTimer = null;
       let storedCache = null;
+      const verbosityKey = 'diagnosticVerbosityV1';
+      let mode = 'unknown';
+      let modeEpoch = 0;
+      const normalizeMode = value => value === undefined ? 'standard'
+        : value === 'standard' || value === 'extended' ? value : 'unknown';
+      const applyMode = value => {
+        const next = normalizeMode(value);
+        if (next !== mode) { mode = next; modeEpoch += 1; }
+      };
+      let preferenceRevision = 0;
+      options.storageEvents?.addListener?.((changes, area) => {
+        if (area !== 'local' || !Object.prototype.hasOwnProperty.call(changes || {}, verbosityKey)) return;
+        preferenceRevision += 1;
+        applyMode(changes[verbosityKey]?.newValue);
+      });
+      const initialRevision = preferenceRevision;
+      const preferenceReady = Promise.resolve().then(() => storageLocal.get(verbosityKey)).then(result => {
+        if (preferenceRevision === initialRevision && result && typeof result === 'object' && !Array.isArray(result)) applyMode(result[verbosityKey]);
+      }).catch(() => {});
+      async function verbosity() {
+        await preferenceReady;
+        return { mode, effective: mode === 'unknown' ? 'extended' : mode };
+      }
 
       function redactUrl(raw) {
         try {
@@ -109,6 +132,8 @@
           timestamp,
           time: timestamp,
           sessionId,
+          diagnosticVerbosity: mode,
+          verbosityEpoch: modeEpoch,
           severity: String(level || 'info'),
           level: String(level || 'info'),
           event: eventName,
@@ -119,7 +144,61 @@
         };
       }
 
+      // Only a positively identified successful progress observation is compacted.
+      // Warnings, fallback, unknown shapes and final verification remain separate.
+      function routineImageProgress(entry) {
+        const d = entry.details;
+        return entry.diagnosticVerbosity === 'standard' && entry.level === 'info'
+          && entry.event === 'TEMPLATE_IMAGE_PROGRESS'
+          && entry.module === 'template-filler' && entry.operation === 'template-fill'
+          && typeof entry.context?.fillId === 'string' && entry.context.fillId.trim() !== ''
+          && d && Object.keys(d).sort().join(',') === 'detail,image,phase,total'
+          && Number.isInteger(d.image) && Number.isInteger(d.total)
+          && d.image >= 1 && d.image <= d.total && d.total <= 100
+          && ((['uploading', 'checking'].includes(d.phase) && d.detail === '')
+            || (d.phase === 'stable' && d.detail === 'CDN-Vorschau'));
+      }
+
+      function imageScope(context) {
+        return JSON.stringify(Object.keys(context || {}).sort().map(key => [key, context[key]]));
+      }
+
+      function appendImageProgress(retained, entry) {
+        const { image, total, phase } = entry.details;
+        const phases = ['uploading', 'checking', 'stable'];
+        const scope = imageScope(entry.context);
+        const index = retained.findLastIndex(row =>
+          row.event === 'TEMPLATE_IMAGE_PROGRESS_SUMMARY'
+          && row.sessionId === entry.sessionId && row.verbosityEpoch === entry.verbosityEpoch
+          && row.diagnosticVerbosity === 'standard' && row.level === 'info'
+          && row.details?.expected === total && imageScope(row.context) === scope
+          && phases.every(p => Array.isArray(row.details?.observedImages?.[p])
+            && row.details.observedImages[p].length <= total
+            && row.details.observedImages[p].every(n => Number.isInteger(n) && n >= 1 && n <= total))
+          && Number.isSafeInteger(row.occurrences) && row.occurrences > 0
+          && row.occurrences < Number.MAX_SAFE_INTEGER);
+        const prior = index < 0 ? null : retained.splice(index, 1)[0];
+        const observedImages = Object.fromEntries(phases.map(p => [p, [...(prior?.details.observedImages[p] || [])]]));
+        if (!observedImages[phase].includes(image)) observedImages[phase].push(image);
+        const firstTimestamp = prior?.firstTimestamp || entry.timestamp;
+        const previous = retained.at(-1);
+        retained.push({
+          ...entry, event: 'TEMPLATE_IMAGE_PROGRESS_SUMMARY',
+          details: {
+            evidence: 'progress-only', expected: total,
+            uploading: observedImages.uploading.length,
+            checking: observedImages.checking.length, stable: observedImages.stable.length,
+            observedImages, lastImage: image, lastPhase: phase,
+            durationMs: Math.max(0, Date.parse(entry.timestamp) - Date.parse(firstTimestamp))
+          },
+          previousEvent: previous ? { timestamp: previous.timestamp || previous.time || null, event: previous.event || null, module: previous.module || null, operation: previous.operation || null } : null,
+          occurrences: (prior?.occurrences || 0) + 1,
+          firstTimestamp, lastTimestamp: entry.timestamp
+        });
+      }
+
       function appendEntry(retained, entry) {
+        if (routineImageProgress(entry)) { appendImageProgress(retained, entry); return; }
         const eventName = String(entry?.event || 'UNKNOWN_EVENT');
         const aggregation = String(entry?.level || 'info') === 'info'
           ? aggregationRule(eventName, entry?.details || {}, { context: entry?.context || {} })
@@ -313,6 +392,7 @@
         redactUrl,
         sanitize,
         representedEventCount,
+        verbosity,
         read,
         occupancy,
         flush,

@@ -665,6 +665,7 @@ function requireDiagnosticsService() {
   if (diagnosticsService) return diagnosticsService;
   if (!DiagnosticsService?.create) throw new Error('diagnostics-service.js must load before diagnostics are used');
   diagnosticsService = DiagnosticsService.create({
+    storageEvents: chrome.storage?.onChanged,
     storageLocal: chrome.storage.local,
     randomUUID: () => crypto.randomUUID(),
     correlationContext,
