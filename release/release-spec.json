@@ -976,7 +976,7 @@
     "directBasis": "2.0.15.0",
     "sourceCommit": "28386272b5d7cbfa0bc64dcb11a3bb6586fe4f20",
     "archiveSha256": "02b62512749257335128e0a96ae1f464a70c61f421771777b58fd85d7cd4441f",
-    "implementationCommit": "ecde6df9c7ec6f52735ec0b097116d96716286dc",
+    "implementationCommit": "1dcd7f982e53d26d3df87d9c960e7a7d207e93db",
     "runtimeChanges": [
       {
         "path": "manifest.json",
@@ -996,7 +996,7 @@
       {
         "path": "src/app/inventory-card-renderer.js",
         "before": "6b85517a520672b5e0b1f4fc349d375b9313148c",
-        "after": "ef267313e6d786ed8db346875927182daeb837ce"
+        "after": "a62d9ddd9e2e5deab1169ce03927f41715d00a29"
       },
       {
         "path": "src/app/inventory-render-controller.js",
