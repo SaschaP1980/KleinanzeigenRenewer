@@ -2657,55 +2657,55 @@
       "file": "src/app/tab-page-inspection-controller.js",
       "event": "TAB_EXPECTED_CLOSED_DURING_REQUEST",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Expected workflow-owned closure is lifecycle evidence, not a healthy request.",
+      "condition": "Info; retain tabId, message and operation when explicit expected-close is mapped to gone.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/app/tab-page-inspection-controller.js",
       "event": "TAB_GONE_DURING_REQUEST",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Unexpected disappearance is relevant to request failure and recovery.",
+      "condition": "Info; both explicit gone and missing-tab lookup variants remain literal, with tabId, message and operation.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/app/tab-page-inspection-controller.js",
       "event": "TAB_DISCARDED_DURING_REQUEST",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Chrome discard/paused state is relevant to recovery.",
+      "condition": "Info; preserve tabId, discarded flag and request operation; not healthy ready telemetry.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/app/tab-page-inspection-controller.js",
       "event": "TAB_MESSAGE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Terminal initial or post-bootstrap message failure; retry outcome must stay visible.",
+      "condition": "Error; retain initial and exhausted/nontransient retry variants, tabId, transient/terminal flags, retry budget and timing when supplied.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/app/tab-page-inspection-controller.js",
       "event": "TAB_CONNECTION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bridge/bootstrap request failed, distinct from an ordinary ready observation.",
+      "condition": "Error; retain tabId, original and final message, terminal flag, operation and elapsed duration.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/app/tab-page-inspection-controller.js",
       "event": "TAB_CONNECTION_RECOVERED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Successful recovery after an initial transient message failure is abnormal lifecycle evidence.",
+      "condition": "Info; preserve exact recovery attempt, bootstrap flag, tabId, operation and elapsed duration; never merge with routine CONTENT_CONNECTION_READY.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/app/trash-card-renderer.js",
@@ -3188,28 +3188,28 @@
       "file": "src/background/controllers/platform-safety-controller.js",
       "event": "PLATFORM_ACCESS_ACTION_BLOCKED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Platform restriction, action block and explicit user clearance are safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Each blocked operation is explicit safety-gate evidence, even though its severity is info.",
+      "condition": "Info; retain requestedOperation/requestType, restriction code/time and context; repeated blocks remain separate.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/background/controllers/platform-safety-controller.js",
       "event": "PLATFORM_ACCESS_RESTRICTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Platform restriction, action block and explicit user clearance are safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Newly confirmed platform restriction and safety-stop boundary.",
+      "condition": "Warning on transition from inactive to active; repeat detection while already active preserves existing behavior; retain code, headline, tab and redacted URL.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/background/controllers/platform-safety-controller.js",
       "event": "PLATFORM_ACCESS_RESTRICTION_CLEARED_BY_USER",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Platform restriction, action block and explicit user clearance are safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit user clearing of the persisted restriction is a safety-state transition.",
+      "condition": "Info; retain previous detection time and code or explicit null; no automatic clearance implied.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
     },
     {
       "file": "src/background/controllers/single-inventory-controller.js",
@@ -4193,7 +4193,24 @@
       "witness": null
     }
   ],
-  "siteDecisions": [],
+  "siteDecisions": [
+    {
+      "id": "src/app/app.js:9f3f130b45153a2ef59ce3494bf2a80e60bb69c76ca95027878d70249b125e75:1",
+      "classification": "route",
+      "reviewStatus": "reviewed",
+      "reason": "Dedicated tab inspection transport forwards the six literal producer event types with original severity, operation and details to LOG_DIAGNOSTIC_EVENT; it does not apply the general UI view filter. Receiver and retention verified in the scoped fixture; not a claim of closure of all application diagnostic routes.",
+      "condition": "Exact app.js and tab-page-inspection-controller.js source seals; actual producer binding and payload forwarding; unknown future producer drift requires review.",
+      "forwardedEvents": [
+        "TAB_EXPECTED_CLOSED_DURING_REQUEST",
+        "TAB_GONE_DURING_REQUEST",
+        "TAB_DISCARDED_DURING_REQUEST",
+        "TAB_MESSAGE_FAILED",
+        "TAB_CONNECTION_FAILED",
+        "TAB_CONNECTION_RECOVERED"
+      ],
+      "witness": "tests/kar255-connection-verbosity.cjs"
+    }
+  ],
   "unresolvedPolicy": "All unclassified variants stay detailed. Strict audit must fail until every actual route and event variant is classified; source seal detects any new or changed JS/HTML/manifest until reviewed. Historical lexical shards are candidate evidence only.",
   "prospectiveManifestBlob": "5ad5043d7cfb8b5de8402aab23a01cd984b09dc5"
 }
