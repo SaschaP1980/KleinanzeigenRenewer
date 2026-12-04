@@ -35,6 +35,17 @@ core_tests=(
   tests/kar227-trash-capture-reveal.cjs
   tests/kar269-main-view-scroll.cjs
   tests/kar269-refresh-scope.cjs
+  tests/kar255-diagnostic-image-verbosity.cjs
+  tests/kar255-diagnostic-verbosity-ui.cjs
+  tests/kar255-diagnostic-ui-classification.cjs
+  tests/kar255-diagnostic-export.cjs
+  tests/kar255-sidebar-verbosity.cjs
+  tests/kar255-inventory-image-verbosity.cjs
+  tests/kar255-view-verbosity.cjs
+  tests/kar255-connection-verbosity.cjs
+  tests/kar255-retained-diagnostic-integrity.cjs
+  tests/kar255-existing-aggregation-verbosity.cjs
+  tests/kar255-audit-contract.cjs
   tests/kar158-compact-category.cjs
   tests/kar185-startup-inventory-regression.cjs
   tests/kar188-loading-state.cjs

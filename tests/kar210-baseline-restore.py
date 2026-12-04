@@ -45,34 +45,37 @@ KAR237 = json.loads((ROOT / 'docs/maintenance/KAR237_SUCCESSOR_SCOPE.json').read
 KAR237_CHANGES = {row['path']: row for row in KAR237['runtimeChanges']}
 KAR250 = json.loads((ROOT / 'docs/maintenance/KAR250_SUCCESSOR_SCOPE.json').read_text(encoding='utf-8'))
 KAR250_CHANGES = {row['path']: row for row in KAR250['runtimeChanges']}
-HAS_KAR250 = VERSION in ('2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR250 = VERSION in ('2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR250_HOTFIX = {"issue":250,"version":"2.0.11.1","directBasis":"2.0.11.0","sourceCommit":"22afdd5ebff70777e1d5a1500354bad15262389e","archiveSha256":"4e247759332359a2929ae271ed6f2415872562e2314493edfe9323a2325b3b66","runtimeChanges":[{"path":"manifest.json","before":"84d56f07150fa6f37f3cb199aec6f537883f2812","after":"a798b4fb4839a76e7b08cc99e71712d8a42bd2be"}]}
-HAS_KAR250_HOTFIX = VERSION in ('2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR250_HOTFIX = VERSION in ('2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR253_HOTFIX = {"issue":253,"version":"2.0.11.2","directBasis":"2.0.11.1","sourceCommit":"cb746ea96916e4476ab1e4f5b723332226c1440a","archiveSha256":"f9e377084817118cec049a4c09c276050a219890e094dc7343ec9db5fe0ffa11","runtimeChanges":[{"path":"manifest.json","before":"a798b4fb4839a76e7b08cc99e71712d8a42bd2be","after":"288900ad9c99fe864c74f3e36c51fab36aab207c"},{"path":"src/app/inventory-card-renderer.js","before":"90b5ee0dfaf33e33cedf731cb545f45dbf509d63","after":"6b85517a520672b5e0b1f4fc349d375b9313148c"},{"path":"src/background/background.js","before":"b7325f36a032bbfac58dfe2aaf19f87e84d5188d","after":"2ace777e1740cb1b61ace681756eebe1f733e7f2"},{"path":"src/background/controllers/renewal-workflow-controller.js","before":"79e92a44499cf0e6c47b840d2c6a614742cac0af","after":"42d2ff83011b329b9aba21599b12fe109612231d"},{"path":"src/background/repositories/renewal-state-repository.js","before":"f0a613b698fb3a22e0799c38e57d1602a3f8414e","after":"7fd175fbbb813d18cdb569c40691566856b5c357"},{"path":"src/background/services/remote-delete-replacement-service.js","before":"5023f7f19fbbaca2c376feb59d2cf0f370812a0d","after":"4e6d619ebffbcbd42e776aea7d5397e2aa7d6fc9"},{"path":"src/background/services/renewal-reinventory-flow.js","before":"e86870f3a224fb74ac5efefccd872b49da4694be","after":"be5f4ddf729209d527caae3f4c7e0c86f8786a76"},{"path":"src/background/services/renewal-verification-flow.js","before":"3254a4334dad338f5b30cd998b97c7743194ea9b","after":"ac770063ac75005c3f7fb0c2682a206a56d5c028"}]}
-HAS_KAR253_HOTFIX = VERSION in ('2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR253_HOTFIX = VERSION in ('2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR250_DIALOG_HOTFIX = {"issue":250,"version":"2.0.11.3","directBasis":"2.0.11.2","sourceCommit":"948e9cd1d227d26ae83cf969ea601ce968b1cd1f","archiveSha256":"806c395a3a54a23d607c25f824a4053a293f138836919042701bbc4e5bf1304a","runtimeChanges":[{"path":"manifest.json","before":"288900ad9c99fe864c74f3e36c51fab36aab207c","after":"e91e1986ae117dcb27282529db7aa301fd5d8e89"},{"path":"src/content/inventory-delete-operations.js","before":"edfafc91c52cda9986748d16a77217955b2a08e5","after":"77cc01d8f379dfb3fc36db76171874bd7b5d03c2"}]}
-HAS_KAR250_DIALOG_HOTFIX = VERSION in ('2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR250_DIALOG_HOTFIX = VERSION in ('2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR250_R1_HOTFIX = {"issue":250,"version":"2.0.11.4","directBasis":"2.0.11.3","sourceCommit":"18286668fc55113043b338d68ef8270051a8335a","archiveSha256":"2bb589b3e2d77819e449100596f2ac329c56247928a45332728cd7e90a0a51a9","runtimeChanges":[{"path":"manifest.json","before":"e91e1986ae117dcb27282529db7aa301fd5d8e89","after":"5af81889dad53bc3ed5fad3a31bb3c4f50b6ee42"},{"path":"src/background/services/renewal-verification-flow.js","before":"ac770063ac75005c3f7fb0c2682a206a56d5c028","after":"a703f3a9b031e995b027b605e33781a7cd30f0cf"},{"path":"src/content/inventory-delete-operations.js","before":"77cc01d8f379dfb3fc36db76171874bd7b5d03c2","after":"17b0cc58df8d547e0753af4adc3e74e374ed83cd"}]}
-HAS_KAR250_R1_HOTFIX = VERSION in ('2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR250_R1_HOTFIX = VERSION in ('2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR250_R2_HOTFIX = {"issue":250,"version":"2.0.11.5","directBasis":"2.0.11.4","sourceCommit":"b44b6da1a336fa17c4e1507073c11abac3e54e64","archiveSha256":"c3a7efd2c6a0f5d8995c45bd755206afbd0a089c9fd5fd12fbc95b1e881be0c5","runtimeChanges":[{"path":"manifest.json","before":"5af81889dad53bc3ed5fad3a31bb3c4f50b6ee42","after":"27052083fb805f9affc12d5c9294267ace970f4e"},{"path":"src/background/background.js","before":"2ace777e1740cb1b61ace681756eebe1f733e7f2","after":"b8c6fe72bf8946b7fe928d73264192b5ac6d60d6"},{"path":"src/background/services/remote-delete-replacement-service.js","before":"4e6d619ebffbcbd42e776aea7d5397e2aa7d6fc9","after":"2e3db05c233b246cabdaf35c7d86b918ff028ea1"}]}
-HAS_KAR250_R2_HOTFIX = VERSION in ('2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR250_R2_HOTFIX = VERSION in ('2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR250_R3_HOTFIX = {"issue":250,"version":"2.0.11.6","directBasis":"2.0.11.5","sourceCommit":"9f79c5136aa18f5267ff4dd555362f4ff8ce3f23","archiveSha256":"68585791e1c70fafc0613539a3242a3d4a3f9d5da8cbb37cc010663fd97df764","runtimeChanges":[{"path":"manifest.json","before":"27052083fb805f9affc12d5c9294267ace970f4e","after":"8fe0396e223fae2aca08d76c0eff367e88549400"},{"path":"src/background/background.js","before":"b8c6fe72bf8946b7fe928d73264192b5ac6d60d6","after":"f9bfb3659dfa3c850fd22ab1bb9470f184cb71be"},{"path":"src/background/services/remote-delete-replacement-service.js","before":"2e3db05c233b246cabdaf35c7d86b918ff028ea1","after":"3b255134333ecc9e60fbc3f3ab712e8779d1f614"}]}
-HAS_KAR250_R3_HOTFIX = VERSION in ('2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_KAR233 = VERSION in ('2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_KAR233_COUNT = VERSION in ('2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_KAR269_CORRECTION = VERSION == '2.0.18.0'
-HAS_KAR269 = VERSION in ('2.0.17.0', '2.0.18.0')
+HAS_KAR250_R3_HOTFIX = VERSION in ('2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_KAR233 = VERSION in ('2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_KAR233_COUNT = VERSION in ('2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_KAR255 = VERSION == '2.0.19.0'
+KAR255 = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar255', {})
+KAR255_CHANGES = {entry['path']: entry for entry in KAR255.get('runtimeChanges', [])}
+HAS_KAR269_CORRECTION = VERSION in ('2.0.18.0', '2.0.19.0')
+HAS_KAR269 = VERSION in ('2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR269_CORRECTION = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar269Correction', {})
 KAR269_CORRECTION_CHANGES = {entry['path']: entry for entry in KAR269_CORRECTION.get('runtimeChanges', [])}
 KAR269 = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar269', {})
 KAR269_CHANGES = {entry['path']: entry for entry in KAR269.get('runtimeChanges', [])}
-HAS_KAR227 = VERSION in ('2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR227 = VERSION in ('2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR227 = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar227', {})
 KAR227_CHANGES = {entry['path']: entry for entry in KAR227.get('runtimeChanges', [])}
-HAS_KAR252 = VERSION in ('2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR252 = VERSION in ('2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR252 = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar252', {})
 KAR252_CHANGES = {entry['path']: entry for entry in KAR252.get('runtimeChanges', [])}
-HAS_KAR265 = VERSION in ('2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_KAR265 = VERSION in ('2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 KAR265 = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar265', {})
 KAR265_CHANGES = {entry['path']: entry for entry in KAR265.get('runtimeChanges', [])}
 KAR233_COUNT = json.loads((ROOT / 'release/release-spec.json').read_text(encoding='utf-8')).get('kar233Count', {})
@@ -86,17 +89,17 @@ KAR250_DIALOG_CHANGES = {row['path']:row for row in KAR250_DIALOG_HOTFIX['runtim
 KAR253_CHANGES = {row['path']:row for row in KAR253_HOTFIX['runtimeChanges']}
 HAS_KAR237 = VERSION == '2.0.10.0' or HAS_KAR250
 HAS_S11 = VERSION == '2.0.9.0' or HAS_KAR237
-HAS_S10 = VERSION in ('2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S08 = VERSION in ('2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S07_CLEANUP = VERSION in ('2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S07_HOTFIX = VERSION in ('2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S07 = VERSION in ('2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S06_HOTFIX = VERSION in ('2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S06 = VERSION in ('2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S05 = VERSION in ('2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S04 = VERSION in ('2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S03 = VERSION in ('2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
-HAS_S09 = VERSION in ('2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0')
+HAS_S10 = VERSION in ('2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S08 = VERSION in ('2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S07_CLEANUP = VERSION in ('2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S07_HOTFIX = VERSION in ('2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S07 = VERSION in ('2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S06_HOTFIX = VERSION in ('2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S06 = VERSION in ('2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S05 = VERSION in ('2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S04 = VERSION in ('2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S03 = VERSION in ('2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
+HAS_S09 = VERSION in ('2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0')
 S09_ADDED = 'src/app/trash-retention-settings-controller.js'
 S09_PATHS = ["manifest.json","src/app/app-elements.js","src/app/app.css","src/app/app.html","src/app/app.js","src/app/inventory-card-renderer.js","src/app/inventory-formatting.js","src/app/inventory-view.js","src/app/record-card-view.js","src/app/renewal-dialog-controller.js","src/app/trash-card-renderer.js","src/app/trash-retention-settings-controller.js","src/background/background-message-router.js","src/background/background.js","src/background/repositories/inventory-repository.js","src/background/services/bulk-reconciliation-service.js","src/background/services/remote-delete-replacement-service.js","src/background/services/trash-service.js","src/shared/message-contract-registry.js"]
 
@@ -111,7 +114,7 @@ class BaselineRestore(unittest.TestCase):
         for row in TARGET['expected']:
             with self.subTest(path=row['path']):
                 path = ROOT / row['path']
-                self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0'))
+                self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0'))
                 expected = row['sha']
                 if VERSION == '2.0.0.1' and row['path'] in HOTFIX:
                     before, after = HOTFIX[row['path']]
@@ -230,6 +233,10 @@ class BaselineRestore(unittest.TestCase):
                     expected = entry['after']
                 if HAS_KAR269_CORRECTION and row['path'] in KAR269_CORRECTION_CHANGES:
                     entry = KAR269_CORRECTION_CHANGES[row['path']]
+                    self.assertEqual(entry['before'], expected)
+                    expected = entry['after']
+                if HAS_KAR255 and row['path'] in KAR255_CHANGES:
+                    entry = KAR255_CHANGES[row['path']]
                     self.assertEqual(entry['before'], expected)
                     expected = entry['after']
                 self.assertEqual(blob(path), expected)
@@ -360,7 +367,7 @@ class BaselineRestore(unittest.TestCase):
         import product_version
         documents = {p: json.loads((ROOT / p).read_text(encoding='utf-8')) for p in product_version.META}
         self.assertEqual(TARGET['version'], '2.0.0.0')
-        self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0'))
+        self.assertIn(VERSION, ('2.0.0.0', '2.0.0.1', '2.0.1.0', '2.0.2.0', '2.0.3.0', '2.0.4.0', '2.0.5.0', '2.0.5.1', '2.0.6.0', '2.0.6.1', '2.0.6.2', '2.0.7.0', '2.0.8.0', '2.0.9.0', '2.0.10.0', '2.0.11.0', '2.0.11.1', '2.0.11.2', '2.0.11.3', '2.0.11.4', '2.0.11.5', '2.0.11.6', '2.0.12.0', '2.0.13.0', '2.0.14.0', '2.0.15.0', '2.0.16.0', '2.0.17.0', '2.0.18.0', '2.0.19.0'))
         self.assertEqual(product_version.validate_metadata(documents), VERSION)
         if VERSION == '2.0.0.1':
             self.assertEqual(documents['release/release-spec.json']['hotfix'], {"issue":212,"directBasis":"2.0.0.0","sourceCommit":"f659c85d704d641f07cdd5b1cb89de685c5f0a5d","archiveSha256":"cc9ec37d0e9bf3c7688438ad04e9df0983a71d54b0802833906d8580d5902839","runtimeBlob":"f75e6e9dfb1bb2491c8a7d9bd5932c53baf99998","manifestBlob":"a7376f5782888fac78d51c567cd7699e82705a2c"})
@@ -368,7 +375,7 @@ class BaselineRestore(unittest.TestCase):
             self.assertNotIn('hotfix', documents['release/release-spec.json'])
         if HAS_S09:
             self.assertEqual(documents['release/release-spec.json']['s09'], {"issue":214,"step":"S09","directBasis":"2.0.0.1","sourceCommit":"3457cc52fbd90515d47fa4a4c180fde6361b1f27","archiveSha256":"e4ec9da3cb6604e807b640169dd2df849a9a444eb95f268c627e835f8dfe1383"})
-            self.assertEqual(documents['release/release-spec.json']['directBasis'], '2.0.17.0' if HAS_KAR269_CORRECTION else '2.0.16.0' if HAS_KAR269 else '2.0.15.0' if HAS_KAR227 else '2.0.14.0' if HAS_KAR252 else '2.0.13.0' if HAS_KAR265 else '2.0.11.6' if HAS_KAR233 else '2.0.10.0' if HAS_KAR250 else '2.0.9.0' if HAS_KAR237 else '2.0.8.0' if HAS_S11 else '2.0.7.0' if HAS_S10 else '2.0.6.2' if HAS_S08 else '2.0.6.1' if HAS_S07_CLEANUP else '2.0.6.0' if HAS_S07_HOTFIX else '2.0.5.1' if HAS_S07 else '2.0.5.0' if HAS_S06_HOTFIX else '2.0.4.0' if HAS_S06 else '2.0.3.0' if HAS_S05 else '2.0.2.0' if HAS_S04 else '2.0.1.0' if HAS_S03 else '2.0.0.1')
+            self.assertEqual(documents['release/release-spec.json']['directBasis'], '2.0.18.0' if HAS_KAR255 else '2.0.17.0' if HAS_KAR269_CORRECTION else '2.0.16.0' if HAS_KAR269 else '2.0.15.0' if HAS_KAR227 else '2.0.14.0' if HAS_KAR252 else '2.0.13.0' if HAS_KAR265 else '2.0.11.6' if HAS_KAR233 else '2.0.10.0' if HAS_KAR250 else '2.0.9.0' if HAS_KAR237 else '2.0.8.0' if HAS_S11 else '2.0.7.0' if HAS_S10 else '2.0.6.2' if HAS_S08 else '2.0.6.1' if HAS_S07_CLEANUP else '2.0.6.0' if HAS_S07_HOTFIX else '2.0.5.1' if HAS_S07 else '2.0.5.0' if HAS_S06_HOTFIX else '2.0.4.0' if HAS_S06 else '2.0.3.0' if HAS_S05 else '2.0.2.0' if HAS_S04 else '2.0.1.0' if HAS_S03 else '2.0.0.1')
             if HAS_S03:
                 self.assertEqual(documents['release/release-spec.json']['s03'], {k:S03[k] for k in ('issue','step','directBasis','sourceCommit','archiveSha256')})
             else:
@@ -453,6 +460,15 @@ class BaselineRestore(unittest.TestCase):
             self.assertEqual(KAR233_COUNT['publicFunctionDelta'], 0)
         else:
             self.assertNotIn('kar233Count', documents['release/release-spec.json'])
+        if HAS_KAR255:
+            self.assertEqual(KAR255['version'], '2.0.19.0')
+            self.assertEqual(KAR255['directBasis'], '2.0.18.0')
+            self.assertEqual(KAR255['issue'], 255)
+            self.assertEqual(KAR255['publicFunctionDelta'], 4)
+            self.assertEqual(KAR255['domBindingDelta'], 3)
+            self.assertEqual(sorted(KAR255_CHANGES), ['manifest.json','src/app/actions-diagnostics-controller.js','src/app/app-layout-controller.js','src/app/app.html','src/app/app.js','src/app/diagnostics-controls-controller.js','src/background/background.js','src/background/services/diagnostic-export-service.js','src/background/services/diagnostics-service.js'])
+        else:
+            self.assertNotIn('kar255', documents['release/release-spec.json'])
         if HAS_KAR269_CORRECTION:
             self.assertEqual(KAR269_CORRECTION['version'], '2.0.18.0')
             self.assertEqual(KAR269_CORRECTION['directBasis'], '2.0.17.0')

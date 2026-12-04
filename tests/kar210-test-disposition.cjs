@@ -1398,7 +1398,7 @@ function validateDispositions(root) {
     assert.deepEqual(json('docs/maintenance/KAR222_SUCCESSOR_SCOPE.json'),S06_SCOPE,'S06 exact source and disposition ledger changed');
     assert.ok(commands.includes('node tests/kar222-focused-gate.cjs'),'S06 partial witness gate required');
     assert.ok(ownerRefs.get('scripts/build.sh').has('tests/kar222-focused-gate.cjs'));
-    for(const entry of S06_SCOPE.partialTests)assert.equal(gitBlob(read(entry.path)),['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0','2.0.16.0','2.0.17.0','2.0.18.0'].includes(version)&&entry.path==='tests/kar222-publication-identity-witness.cjs'?'148d63c9c12d248a06e1ed02044e36c969e738fd':entry.blob,'S06 exact partial witness source changed');
+    for(const entry of S06_SCOPE.partialTests)assert.equal(gitBlob(read(entry.path)),['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0','2.0.16.0','2.0.17.0','2.0.18.0','2.0.19.0'].includes(version)&&entry.path==='tests/kar222-publication-identity-witness.cjs'?'148d63c9c12d248a06e1ed02044e36c969e738fd':entry.blob,'S06 exact partial witness source changed');
     for(const test of s06Active){
       assert.ok(commands.includes('node '+test),'S06 reactivated test must run in mandatory npm test: '+test);
       assert.ok(ownerRefs.get('scripts/build.sh').has(test),'S06 reactivated test must run in build: '+test);
@@ -1425,7 +1425,7 @@ function validateDispositions(root) {
     const record=source.tests.find(r=>r.path===e.test);
     assert.equal(record?.workBlob,e.blob,'Original test provenance mismatch');
     assert.match(e.blob,/^[a-f0-9]{40}$/);
-    assert.equal(gitBlob(read(e.test)),version==='2.0.18.0'&&e.test==='tests/kar185-startup-inventory-regression.cjs'?'1bc83d99b7f9a4fc7d777d84ba8dd6099566677e':e.blob,'Historical test source changed');
+    assert.equal(gitBlob(read(e.test)),['2.0.18.0','2.0.19.0'].includes(version)&&e.test==='tests/kar185-startup-inventory-regression.cjs'?'1bc83d99b7f9a4fc7d777d84ba8dd6099566677e':e.blob,'Historical test source changed');
     assert.deepEqual(e.featureAbsence,expected.featureAbsence,'Unreviewed feature absence evidence');
     if(s08Active.has(e.test)||s10Active.has(e.test)){
       assert.ok(packaged.includes(e.module),'S08 reactivated capability must be packaged');
