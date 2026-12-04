@@ -44,6 +44,14 @@
         if (message?.sourceFresh !== true) throw new Error('Bitte lade „Meine Anzeigen“ neu und starte die Erfassung anschließend erneut.');
         const expectedTotal = Number(message.expectedTotal);
         if (!Number.isInteger(expectedTotal) || expectedTotal < 0) throw new Error("Erwartete Anzahl laufender Anzeigen ist ungültig.");
+        const inventoryCapture = message.inventoryCapture === true;
+        const snapshotCount = Number(message.snapshotCount);
+        if (inventoryCapture && (!Number.isInteger(snapshotCount) || snapshotCount < 0 ||
+            (snapshotCount === 0 && (expectedTotal > 0 || message.hasNextPage === true)))) {
+          throw new Error('Ungültiger Inventur-Snapshot; ein fehlender Bestand ist kein Löschbeweis.');
+        }
+        const captureCountUncertain = inventoryCapture && (snapshotCount > expectedTotal ||
+          (message.hasNextPage !== true && snapshotCount !== expectedTotal));
         const existing = await getBulkRunState();
         assertResetGeneration(resetGeneration, 'bulk-inventory-after-existing-check');
         if (existing?.retryAdId) throw new Error("Es läuft gerade ein Einzel-Retry. Bitte warten.");
@@ -61,6 +69,7 @@
         const sourceRegistryEntry = await tabRegistry.get(sourceTabId).catch(() => null);
         const sourceAutoCreated = sourceRegistryEntry?.kind === 'bulk-source-auto';
         const detectedProfileName = normalizeProfileName(message.profileName || '');
+        if (inventoryCapture && !detectedProfileName) throw new Error('Das Inventurprofil ist nicht eindeutig gebunden.');
         const profile = detectedProfileName ? await ensureProfile(detectedProfileName) : null;
         assertResetGeneration(resetGeneration, 'bulk-inventory-after-profile-check');
         const runId = crypto.randomUUID();
@@ -72,6 +81,9 @@
         const state = {
           operationId: operationId || crypto.randomUUID(), parentOperationId: null, bulkRunId: runId, runId, sourceTabId, sourceUrl: String(message.sourceUrl || sender.tab?.url || ""),
           status: "running", stage: "initialized", expectedTotal, currentPage: Number(message.currentPage || 1),
+          inventoryCapture, captureCountUncertain,
+          sourceSnapshotCount: Number.isInteger(snapshotCount) ? snapshotCount : null,
+          sourceReadinessEvidence: message.sourceReadinessEvidence || null,
           pageFingerprint: String(message.pageFingerprint || ""), processedIds: [], successCount: 0, failedCount: 0,
           remoteRosterPages: {}, remoteRosterIds: [], remoteRosterInvalid: null,
           reconciliationRosterPages: {}, reconciliationRosterIds: [], reconciliationRosterInvalid: null, reconciliationStatus: 'pending',
@@ -91,8 +103,13 @@
         await logDiagnostic('info', 'BULK_SOURCE_SNAPSHOT_CREATED', {
           operationId: state.operationId, bulkRunId: state.bulkRunId, runId: state.runId,
           expectedTotal, snapshotCount: Number(message.snapshotCount || 0), hasNextPage: message.hasNextPage === true,
+          captureCountUncertain, readinessEvidence: message.sourceReadinessEvidence || null,
           currentPage: state.currentPage, pageFingerprint: state.pageFingerprint, profileName: state.profileName || null, sourceTabId,
           sourceReadinessObservedAt: state.sourceReadinessObservedAt, sourceReadinessWaitMs: state.sourceReadinessWaitMs, inventoryScope: state.inventoryScope, existingInventoryCount: state.existingInventoryIds.length, verificationMode: state.verificationMode
+        }, { module: 'background', operation: 'bulk-inventory', context: sessionCorrelationContext(state) }).catch(() => {});
+        if (captureCountUncertain) await logDiagnostic('warning', 'BULK_CAPTURE_COUNT_UNCERTAIN', {
+          headerCount: expectedTotal, observedCount: snapshotCount, reason: 'initial-count-mismatch', stage: 'initialized', currentPage: state.currentPage,
+          reconciliation: 'deferred'
         }, { module: 'background', operation: 'bulk-inventory', context: sessionCorrelationContext(state) }).catch(() => {});
         await logDiagnostic("info", "BULK_INVENTORY_STARTED", { operationId: state.operationId, bulkRunId: state.bulkRunId, runId: state.runId, expectedTotal, sourceTabId, inventoryScope: state.inventoryScope, existingInventoryCount: state.existingInventoryIds.length, verificationMode: state.verificationMode }, { module: 'background', operation: 'bulk-inventory', context: sessionCorrelationContext(state) }).catch(() => {});
         return state;
@@ -358,6 +375,8 @@
               operationId, bulkRunId: state?.bulkRunId || state?.runId || null, runId: state?.runId || null,
               sourceTabId, profileName: state?.profileName || null, currentPage: state?.currentPage || 1,
               expectedOnline: Number.isInteger(state?.expectedTotal) ? state.expectedTotal : null,
+              observedCount: Number.isInteger(state?.sourceSnapshotCount) ? state.sourceSnapshotCount : null,
+              readinessEvidence: state?.sourceReadinessEvidence || null, captureCountUncertain: state?.captureCountUncertain === true,
               readinessWaitMs: Number(state?.sourceReadinessWaitMs || 0), attempt
             }, { module: 'background', operation: 'bulk-inventory-start', context: sessionCorrelationContext(state || {}, { operationId, sourceTabId }) }).catch(() => {});
             return state;
@@ -417,6 +436,16 @@
         state.currentAdId = ''; state.currentTitle = ''; state.currentThumbnailUrl = ''; state.currentEndDateDisplay = ''; state.currentEndDateIso = ''; state.currentPublicUrl = ''; state.currentReadOnlyMeta = null; state.workerTabId = null; state.metadataTabId = null; state.metadataOpenedAt = null;
         const firstRoster = bulkRosterEvidence(state.remoteRosterPages || {});
         const firstRosterComplete = InventoryReconciliation.completeRoster(firstRoster, expected, state.remoteRosterInvalid);
+        // Initial partial admission and observed counter drift never grant local
+        // trash authority. Retain the already verified multi-page KAR-138 path
+        // when its original terminal/identity evidence is intact.
+        const terminalCounterUncertain = state.inventoryCapture === true && expected !== 0 &&
+          (!Number.isInteger(message.terminalOnlineCount) || message.terminalOnlineCount !== expected);
+        if (state.inventoryCapture === true && (terminalCounterUncertain ||
+            firstRoster.ids.length < expected || (expected === 0 && firstRoster.ids.length > 0) ||
+            (firstRoster.pageCount === 1 && firstRoster.ids.length !== expected))) {
+          state.captureCountUncertain = true;
+        }
         const terminalPage = Number(message.lastPage || 0);
         const lastPageIds = state.remoteRosterPages?.[terminalPage];
         const terminalIds = Array.isArray(message.terminalAdIds) ? message.terminalAdIds.map(String) : null;
@@ -441,7 +470,7 @@
         // A lagging header count (e.g. 60 vs 61 IDs) is not deletion authority or
         // a reason to keep 22 demonstrably absent local records forever.
         // If the header is ahead of the seen IDs, retain all records for review.
-        if (firstAdmission.canStartIndependentScan &&
+        if (state.captureCountUncertain !== true && firstAdmission.canStartIndependentScan &&
             firstRoster.ids.length >= expected && state.failedCount === 0) {
           state.stage = 'reconciliation-preparing'; // MV3 recovery must not retry a write in an unknown state
           state.reconciliationStatus = 'committing';
@@ -484,7 +513,7 @@
 
         // For legacy or ambiguous first passes retain the existing read-only
         // independent verification path, never a speculative local trash write.
-        if (!firstAdmission.canStartIndependentScan && processed === expected && state.failedCount === 0 && firstRosterComplete) {
+        if (state.captureCountUncertain !== true && !firstAdmission.canStartIndependentScan && processed === expected && state.failedCount === 0 && firstRosterComplete) {
           state.status = 'running';
           state.stage = 'reconciliation-preparing';
           state.reconciliationStatus = 'pending';
@@ -507,7 +536,12 @@
 
         state.completedAt = new Date().toISOString();
         state.reconciliationStatus = 'skipped';
-        if (processed === expected) {
+        if (state.captureCountUncertain === true) {
+          state.status = 'needs-review';
+          state.stage = 'count-mismatch';
+          state.issues = [...new Set([...(state.issues || []),
+            'Online-Zähler und erfasster Bestand sind nicht eindeutig. Vorhandene lokale Anzeigen bleiben erhalten; bitte die Inventarisierung nach Aktualisierung des Zählers erneut starten.'])];
+        } else if (processed === expected) {
           state.status = state.failedCount ? 'complete-with-errors' : 'needs-review';
           state.stage = state.failedCount ? 'finished' : 'reconciliation-skipped';
           if (!firstRosterComplete) state.issues = [...new Set([...(state.issues || []), 'Die erste Bestandsprüfung war nicht vollständig bzw. eindeutig. Es wurde nichts automatisch in den Papierkorb verschoben.'])];
@@ -516,7 +550,8 @@
           state.stage = 'count-mismatch';
           state.issues = [...new Set([...(state.issues || []), `Erwartet ${expected} laufende Anzeigen, aber ${processed} eindeutige Anzeigen wurden abgearbeitet.`])];
         }
-        state.reconciliationSummary = { expected, firstCount: firstRoster.ids.length, secondCount: 0, movedToTrash: 0 };
+        state.reconciliationSummary = { expected, firstCount: firstRoster.ids.length, secondCount: 0, movedToTrash: 0,
+          ...(state.captureCountUncertain === true ? { reason: 'inventory-count-inconclusive', terminalHeaderCount: Number.isInteger(message.terminalOnlineCount) ? message.terminalOnlineCount : null } : {}) };
         await writeBulkRunState(state);
         await releaseBulkSourceOwnership(state, 'bulk-finished').catch(() => {});
         await logDiagnostic('warning', 'BULK_RECONCILIATION_SKIPPED', state.reconciliationSummary, { module: 'background', operation: 'bulk-reconciliation', context: sessionCorrelationContext(state) }).catch(() => {});

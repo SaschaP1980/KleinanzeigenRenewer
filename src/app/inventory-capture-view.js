@@ -32,13 +32,16 @@
     if (status === 'needs-review') {
       const reconciliationIssue = stage.startsWith('reconciliation-');
       const countMismatch = stage === 'count-mismatch' && failedCount === 0;
+      if (state?.captureCountUncertain === true) return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts, processed, total, percent: 100,
+        title: failedCount || stage !== 'count-mismatch' ? 'Erfassung teilweise abgeschlossen – Bestand prüfen' : 'Erfassung abgeschlossen – Bestandsabgleich ausgesetzt',
+        text: 'Der Online-Zähler ist nicht eindeutig. Es wurden keine lokalen Anzeigen in den Papierkorb verschoben. Bitte nach Aktualisierung des Zählers erneut erfassen.' };
       if (countMismatch) return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts, processed, total, percent: 100, title: 'Erfassung abgeschlossen – Anzahl prüfen', text: `Kleinanzeigen meldet ${total} laufende Anzeigen.` };
       if (reconciliationIssue) return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts: '', processed, total, percent: total > 0 ? percent : 100, title: 'Bestand prüfen', text: 'Die beiden Prüfungen liefern unterschiedliche Ergebnisse.' };
       return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts, processed, total, percent: total > 0 ? percent : 100, title: 'Erfassung teilweise abgeschlossen', text: 'Einige Anzeigen benötigen weitere Prüfung.' };
     }
     const stopPending = state?.stopAfterCurrentRequested === true;
     const title = stopPending ? 'Stopp vorgemerkt' : state?.retryAdId ? 'Erneuter Versuch' : ((state?.currentAdId || state?.currentTitle) ? 'Wird gerade erfasst' : 'Anzeigen werden erfasst …');
-    const text = stopPending ? 'Die aktuelle Anzeige wird noch abgeschlossen.' : total > 0 ? `${processed} von ${total} Anzeigen sind abgeschlossen.` : 'Die Erfassung wird vorbereitet.';
+    const text = stopPending ? 'Die aktuelle Anzeige wird noch abgeschlossen.' : state?.captureCountUncertain === true ? `${processed} eindeutige Anzeigen abgearbeitet; Online-Zähler unsicher.` : total > 0 ? `${processed} von ${total} Anzeigen sind abgeschlossen.` : 'Die Erfassung wird vorbereitet.';
     return { terminal: false, kind: '', badgeLabel: 'Info', facts: '', processed, total, percent, title, text };
   }
 

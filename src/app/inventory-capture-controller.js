@@ -569,7 +569,7 @@ function beginInventoryCaptureProgress(title, text) {
           inventoryCaptureBulkAwaitingStart = false;
           void logAppEvent('USER_BULK_INVENTORY_STARTED', { operationId: state?.operationId || '', bulkRunId: state?.bulkRunId || state?.runId || '', tabId: sourceTabId, runId: state?.runId || '', expectedTotal: state?.expectedTotal ?? null, inventoryScope: state?.inventoryScope || inventoryCaptureScope, verificationMode: state?.verificationMode || inventoryCaptureVerificationMode });
           renderBulkState(state);
-          setStatus('ready', 'Erfassung gestartet', normalizeInventoryScope(state?.inventoryScope) === INVENTORY_SCOPE_NEW_ONLY ? `${state.expectedTotal} laufende Anzeigen werden geprüft; bereits gespeicherte Anzeigen werden übersprungen.` : `${state.expectedTotal} laufende Anzeigen werden nacheinander aktualisiert.`);
+          setStatus('ready', 'Erfassung gestartet', state?.captureCountUncertain === true ? `${state.sourceSnapshotCount} eindeutige Anzeigenkarten erkannt; der Online-Zähler ist unklar. Der automatische Bestandsabgleich wird ausgesetzt.` : normalizeInventoryScope(state?.inventoryScope) === INVENTORY_SCOPE_NEW_ONLY ? `${state.expectedTotal} laufende Anzeigen werden geprüft; bereits gespeicherte Anzeigen werden übersprungen.` : `${state.expectedTotal} laufende Anzeigen werden nacheinander aktualisiert.`);
           return { ok: true, state };
         } catch (error) {
           inventoryCaptureBulkAwaitingStart = false;

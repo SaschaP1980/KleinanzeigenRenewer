@@ -139,18 +139,22 @@
       while (state?.status === 'running' && isMyAdsUrl()) {
         const page = currentPageNumber();
         const pageProfile = detectedProfileName(document);
-        const pageOnline = parseOnlineCount(document.body?.innerText || '')?.online;
+        let pageOnline = parseOnlineCount(document.body?.innerText || '')?.online;
         if (!pageProfile || normalizeKey(pageProfile) !== normalizeKey(state.profileName)) {
           throw new Error('Kleinanzeigen-Konto hat sich während der Erfassung geändert.');
         }
-        if (!Number.isInteger(pageOnline) || pageOnline !== Number(state.expectedTotal)) {
+        if (state.inventoryCapture !== true && (!Number.isInteger(pageOnline) || pageOnline !== Number(state.expectedTotal))) {
           throw new Error('Der Online-Zähler hat sich während der Erfassung geändert; Bestandsabgleich wird nicht ausgeführt.');
         }
         if (state.stopAfterCurrentRequested === true && !state.currentAdId && !state.workerTabId) {
           await finishControlledStop(state);
           return;
         }
-        if (Number(state.expectedTotal || 0) === 0) {
+        const zeroEvidence = state.inventoryCapture === true && Number(state.expectedTotal || 0) === 0 ? { inventoryCapture: true } : null;
+        const zeroListings = zeroEvidence ? scanListings(document, zeroEvidence) : null;
+        if (Number(state.expectedTotal || 0) === 0 && (state.inventoryCapture !== true ||
+            (pageOnline === 0 && state.captureCountUncertain !== true && zeroListings.length === 0 &&
+             !zeroEvidence.duplicateExplicitIds && !zeroEvidence.unresolvedCardIds && isDisabledControl(nextPageButton())))) {
           state = await runtimeMessage({ type: 'BULK_FINISH_RUN', lastPage: page });
           if (state?.status === 'running' && String(state?.stage || '').startsWith('reconciliation-')) {
             renderOverlay(state, 'Bestand erneut prüfen');
@@ -159,7 +163,20 @@
           renderOverlay(state, 'Erfassung abgeschlossen');
           return;
         }
-        const listings = await waitForListings();
+        let listings = await waitForListings();
+        if (state.inventoryCapture === true && listings.length) {
+          const evidence = { inventoryCapture: true };
+          listings = scanListings(document, evidence);
+          if (evidence.duplicateExplicitIds || evidence.unresolvedCardIds ||
+              listings.some(item => !/^\d+$/.test(String(item.adId || ''))) ||
+              new Set(listings.map(item => String(item.adId))).size !== listings.length) {
+            throw new Error('Die Anzeigen-IDs auf der Bestandsseite sind nicht eindeutig; kein automatischer Bestandsabgleich.');
+          }
+          if (currentPageNumber() !== page || normalizeKey(detectedProfileName(document)) !== normalizeKey(pageProfile)) {
+            throw new Error('Kleinanzeigen-Konto oder Bestandsseite hat sich während der Erfassung geändert.');
+          }
+          pageOnline = parseOnlineCount(document.body?.innerText || '')?.online;
+        }
         if (!listings.length) {
           await runtimeMessage({ type: 'BULK_RUN_UPDATE', patch: { stage: 'page-empty', currentPage: page } });
           throw new Error(`Auf Seite ${page} wurden keine Bearbeiten-Aktionen erkannt.`);
@@ -203,14 +220,16 @@
           // Require a second stable reading of this same final page before permitting
           // any local inventory trash reconciliation.
           await sleep(Math.max(500, Number(MyAdsReadiness?.SAFETY_RECHECK_MS || 1000)));
-          const terminalAdIds = scanListings().map(item => String(item.adId));
+          const terminalEvidence = state.inventoryCapture === true ? { inventoryCapture: true } : null;
+          const terminalAdIds = (terminalEvidence ? scanListings(document, terminalEvidence) : scanListings()).map(item => String(item.adId));
           const pageIds = listings.map(item => String(item.adId));
           const checkedProfile = detectedProfileName(document);
           const checkedOnline = parseOnlineCount(document.body?.innerText || '')?.online;
           if (currentPageNumber() !== page ||
               !isDisabledControl(nextPageButton()) ||
               normalizeKey(checkedProfile) !== normalizeKey(pageProfile) ||
-              checkedOnline !== pageOnline ||
+              (state.inventoryCapture !== true && checkedOnline !== pageOnline) ||
+              terminalEvidence?.duplicateExplicitIds || terminalEvidence?.unresolvedCardIds ||
               JSON.stringify(terminalAdIds) !== JSON.stringify(pageIds)) {
             throw new Error('Die letzte Anzeigenseite ist nicht stabil; keine lokale Inventarbereinigung.');
           }
@@ -248,14 +267,15 @@
   }
 
   async function startBulkInventoryFromFreshSource(expectedProfileName = '', operationId = '', verificationMode = 'safe', inventoryScope = 'new-only') {
-    const ready = await waitForMyAdsReady({ expectedProfileName });
-    const listings = scanListings();
+    const ready = await waitForMyAdsReady({ expectedProfileName, inventoryCapture: true });
+    const listings = ready.listings || scanListings();
     const snapshot = validateFreshBulkSnapshot({
       expectedTotal: ready.expectedOnline,
       listings,
       hasNextPage: ready.hasNext === true,
       detectedProfile: ready.profileName,
-      expectedProfile: expectedProfileName
+      expectedProfile: expectedProfileName,
+      inventoryCapture: true
     });
     const state = await runtimeMessage({
       type: 'BULK_INIT_RUN',
@@ -267,6 +287,8 @@
       pageFingerprint: listings.map(item => item.adId).join(','),
       snapshotCount: snapshot.listingCount,
       hasNextPage: snapshot.hasNextPage,
+      inventoryCapture: true,
+      sourceReadinessEvidence: ready.readinessEvidence || null,
       profileName: ready.profileName,
       sourceReadinessObservedAt: ready.observedAt || null,
       sourceReadinessWaitMs: Number(ready.readinessWaitMs || 0),

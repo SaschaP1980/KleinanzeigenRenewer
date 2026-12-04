@@ -196,6 +196,7 @@
   function scanListings(root = document, evidence = null) {
     const found = new Map();
     if (evidence) evidence.duplicateExplicitIds = false;
+    if (evidence?.inventoryCapture === true) evidence.unresolvedCardIds = false;
 
     // Current Kleinanzeigen own-ad cards expose a stable card marker plus the ad id.
     // Prefer this explicit boundary so nested action <li> elements can never be mistaken
@@ -231,7 +232,14 @@
         const ids = [...idsWithin(listingRoot)];
         if (ids.length === 1) adId = ids[0];
       }
-      if (!/^\d+$/.test(adId || '') || found.has(adId)) continue;
+      if (!/^\d+$/.test(adId || '')) {
+        if (evidence?.inventoryCapture === true) evidence.unresolvedCardIds = true;
+        continue;
+      }
+      if (found.has(adId)) {
+        if (evidence?.inventoryCapture === true && found.get(adId)?.root !== listingRoot) evidence.duplicateExplicitIds = true;
+        continue;
+      }
       const endDate = endDateFromRoot(listingRoot);
       found.set(adId, {
         adId,
@@ -254,6 +262,12 @@
         if (ids.length !== 1) continue;
         const adId = ids[0];
         found.set(adId, { adId, editUrl: editUrlForAdId(adId), publicUrl: publicUrlFromRoot(listingRoot, adId), thumbnailUrl: thumbnailUrlFromRoot(listingRoot), title: titleFromRoot(listingRoot, adId), ...endDateFromRoot(listingRoot), root: listingRoot });
+      }
+    }
+    if (evidence?.inventoryCapture === true) {
+      for (const card of root.querySelectorAll?.('[data-testid="ad-card"]') || []) {
+        const id = String(card.getAttribute('data-adid') || '').trim();
+        if (!/^\d+$/.test(id) || !found.has(id)) evidence.unresolvedCardIds = true;
       }
     }
     return [...found.values()];

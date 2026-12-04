@@ -69,13 +69,23 @@ async function recordBulkRosterPage(message, sender, { reconciliation = false } 
     const profile = normalizeProfileName(message?.profileName || '').toLocaleLowerCase('de-DE');
     const owner = normalizeProfileName(state.profileName || '').toLocaleLowerCase('de-DE');
     const count = message?.onlineCount === null || message?.onlineCount === undefined ? NaN : Number(message.onlineCount);
-    if (!profile || !owner || profile !== owner || !Number.isInteger(count) ||
-        count < 0 || count !== Number(state.expectedTotal)) {
+    const countChanged = !Number.isInteger(count) || count < 0 || count !== Number(state.expectedTotal);
+    if (!profile || !owner || profile !== owner || (state.inventoryCapture !== true && countChanged)) {
       const issue = 'Kleinanzeigen-Konto oder Online-Zähler hat sich während der Erfassung geändert.';
       state.remoteRosterInvalid = issue;
       state.issues = [...new Set([...(state.issues || []), issue])];
       await writeBulkRunState(state);
       throw new Error(issue);
+    }
+    if (countChanged) {
+      state.captureCountUncertain = true;
+      // Persist the reconciliation fence before diagnostic I/O.
+      await writeBulkRunState(state);
+      await logDiagnostic('warning', 'BULK_CAPTURE_COUNT_UNCERTAIN', {
+        headerCount: Number.isInteger(count) && count >= 0 ? count : null, initialHeaderCount: Number(state.expectedTotal),
+        observedCount: new Set(Array.isArray(message.ids) ? message.ids.map(String) : []).size,
+        reason: 'counter-changed', stage: 'scanning-page', currentPage: page, reconciliation: 'deferred'
+      }, { module: 'background', operation: 'bulk-inventory', context: sessionCorrelationContext(state) }).catch(() => {});
     }
   }
   const ids = normalizedBulkRosterIds(message?.ids);

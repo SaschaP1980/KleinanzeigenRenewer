@@ -69,7 +69,7 @@ assert.match(runner, /new Observer\(scheduleCheck\)/);
 assert.match(runner, /observer\.observe\(document\.documentElement, \{ childList: true, subtree: true, characterData: true, attributes: true/);
 assert.match(runner, /MY_ADS_ZERO_STABILITY_MS/);
 assert.match(runner, /setInterval\(scheduleCheck, MY_ADS_SAFETY_RECHECK_MS\)/);
-assert.match(runner, /async function startBulkInventoryFromFreshSource[\s\S]*?await waitForMyAdsReady\(\{ expectedProfileName \}\)/);
+assert.match(runner, /async function startBulkInventoryFromFreshSource[\s\S]*?await waitForMyAdsReady\(\{ expectedProfileName, inventoryCapture: true \}\)/);
 ok('content readiness is mutation-driven with only bounded safety rechecks and zero stabilization');
 
 assert.doesNotMatch(bg, /async function waitForFreshReconciliationSourceStatus\s*\(/);

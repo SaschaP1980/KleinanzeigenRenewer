@@ -19,7 +19,7 @@ assert.match(background, /MY_ADS_PROJECTS_URL = 'https:\/\/www\.kleinanzeigen\.d
 assert.match(background, /(chrome\.tabs\.create|createManagedWorkerTab)\([\s\S]*url: MY_ADS_PROJECTS_URL/);
 assert.match(runner, /isMyAdsProjectsUrl/);
 assert.match(runner, /isProjectsTab: isMyAdsProjectsUrl\(\)/);
-assert.doesNotMatch(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8').split('async function finishRenewalReplacement(message, internalHandover = null) {')[1]:background.match(/async function finishRenewalReplacement[\s\S]*?\n}\n\nasync function discardRenewalDraft/)?.[0] || '', /p-anzeige-bearbeiten|s-anzeige/);
+assert.doesNotMatch(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8').split('async function finishRenewalReplacement(message, internalHandover = null) {')[1]:background.match(/async function finishRenewalReplacement[\s\S]*?\n}\n\nasync function discardRenewalDraft/)?.[0] || '', /p-anzeige-bearbeiten|s-anzeige/);
 pass('phase 4 performs deletion only from the PROJECTS own-ads view');
 
 assert.match(runner, /closest\?\.\('\[data-testid="ad-card"\]\[data-adid\]'\)/);
@@ -38,7 +38,7 @@ assert.match(runner, /async function scanOwnAdsAcrossPages/);
 assert.match(runner, /MAX_PHASE4_PAGES = 100/);
 assert.match(runner, /nextPageButton\(\)/);
 assert.match(runner, /waitForPageChange/);
-if(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(require('../manifest.json').version)){const readiness=fs.readFileSync(require('node:path').resolve(__dirname,'../src/shared/my-ads-readiness.js'),'utf8');assert.match(readiness,/ids\.some\(id => priorSet\.has\(id\)\)/);assert.match(readiness,/roster-ids-inconsistent/);assert.match(runner,/rosterScan: \{ expectedPage: page, priorIds: \[\.\.\.ids\], \.\.\.\(wanted \? \{ targetAdId: wanted \} : \{\}\), \.\.\.\(targetOnly \? \{ targetOnly: true \} : \{\}\), \.\.\.\(allowExactStatusFallback \? \{ allowExactStatusFallback: true \} : \{\}\) \}/);assert.match(runner,/if \(inconclusiveSearchPage\) throw new Error/);assert.match(runner,/readinessEvidence === 'exact-target-card-present'/);assert.match(runner,/listing\.root\.getAttribute\?\.\('data-adid'\) !== wanted/);assert.match(runner,/ids\.size !== onlineCount/);}else assert.match(runner, /Seitennavigation in „Meine Anzeigen“ wiederholt sich/);
+if(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0'].includes(require('../manifest.json').version)){const readiness=fs.readFileSync(require('node:path').resolve(__dirname,'../src/shared/my-ads-readiness.js'),'utf8');assert.match(readiness,/ids\.some\(id => priorSet\.has\(id\)\)/);assert.match(readiness,/roster-ids-inconsistent/);assert.match(runner,/rosterScan: \{ expectedPage: page, priorIds: \[\.\.\.ids\], \.\.\.\(wanted \? \{ targetAdId: wanted \} : \{\}\), \.\.\.\(targetOnly \? \{ targetOnly: true \} : \{\}\), \.\.\.\(allowExactStatusFallback \? \{ allowExactStatusFallback: true \} : \{\}\) \}/);assert.match(runner,/if \(inconclusiveSearchPage\) throw new Error/);assert.match(runner,/readinessEvidence === 'exact-target-card-present'/);assert.match(runner,/listing\.root\.getAttribute\?\.\('data-adid'\) !== wanted/);assert.match(runner,/ids\.size !== onlineCount/);}else assert.match(runner, /Seitennavigation in „Meine Anzeigen“ wiederholt sich/);
 pass('source search traverses pagination with loop and page-count guards');
 
 assert.match(runner, /VERIFY_OWN_AD_ABSENT_BY_ID/);
@@ -48,7 +48,7 @@ assert.match(background, /VERIFY_OWN_AD_ABSENT_BY_ID/);
 assert.match(background, /(reloadAutomationTab|updateAutomationTab)/);
 pass('fresh full pagination scan is required after the deletion action');
 
-const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(require('../manifest.json').version);
+const kar250=['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0'].includes(require('../manifest.json').version);
 const kar250Phase4Owner=kar250?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):'';
 function kar250Section(source,start,end){const a=source.indexOf(start),b=source.indexOf(end,a+start.length);assert.ok(a>=0&&b>a,'exact successor owner boundary '+start);return source.slice(a,b);}
 const phase4 = kar250?kar250Section(kar250Phase4Owner,"async function finishRenewalReplacement(message, internalHandover = null) {","\n      return Object.freeze({"):(background.match(/async function finishRenewalReplacement[\s\S]*?\n}\n\nasync function discardRenewalDraft/)?.[0] || '');
@@ -62,9 +62,9 @@ assert.match(phase4, /if \(!verification\?\.verified\)/);
 pass('atomic local promotion remains blocked until authoritative absence verification');
 
 
-assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Die Quellanzeige besitzt keinen bestätigten Profilbezug/);
-assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Das aktuell angemeldete Kleinanzeigen-Konto konnte für Phase 4 nicht eindeutig erkannt werden/);
-assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Das Kleinanzeigen-Konto konnte während der Löschverifikation nicht eindeutig erkannt werden/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Die Quellanzeige besitzt keinen bestätigten Profilbezug/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Das aktuell angemeldete Kleinanzeigen-Konto konnte für Phase 4 nicht eindeutig erkannt werden/);
+assert.match(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0'].includes(require('../manifest.json').version)?fs.readFileSync(require('node:path').resolve(__dirname,'../src/background/services/remote-delete-replacement-service.js'),'utf8'):background, /Das Kleinanzeigen-Konto konnte während der Löschverifikation nicht eindeutig erkannt werden/);
 pass('destructive scan and fresh verification require an unambiguous matching profile');
 
 assert.doesNotMatch(runner, /requestSubmit\(|\.submit\(/);
