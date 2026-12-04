@@ -1964,73 +1964,153 @@
       "file": "src/app/app-activity-center.js",
       "event": "USER_MESSAGE_HISTORY_ITEM_DELETED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "User explicitly deletes diagnostic history; retain intent/result for diagnosis of missing history.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit removal of a UI activity-history item.",
+      "condition": "Retain removed ID and remaining count after local in-memory removal; persist is asynchronous; not diagnostic ZIP history deletion.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          264
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/app.js",
       "event": "USER_PROFILE_BACKUP_IMPORT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Profile backup failure is a failed user operation; retain.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Outer import UI catch exposes unsuccessful completion.",
+      "condition": "Preserve technical message; failure may occur after a partial operation and does not prove rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          3120
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/archive-insertion-ui-controller.js",
       "event": "USER_ARCHIVE_IMPORT_VALIDATED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive validation, insertion consent and stale-state protection evidence.",
+      "condition": "Parsed archive version, file, source Ad-ID and image count; validation is not publication.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          135
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/archive-insertion-ui-controller.js",
       "event": "USER_ARCHIVE_IMPORT_VALIDATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive validation, insertion consent and stale-state protection evidence.",
+      "condition": "Rejected archive with bounded diagnostic sanitization at store; no successful parse implied.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          145
+        ],
+        "severity": "warning",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/archive-insertion-ui-controller.js",
       "event": "ARCHIVE_INSERTION_UI_SNAPSHOT_IGNORED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive validation, insertion consent and stale-state protection evidence.",
+      "condition": "Older revision for same insertion ID ignored, retain incoming/current revisions, source/status/stage; abnormal ordering evidence.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          259
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/archive-insertion-ui-controller.js",
       "event": "USER_ARCHIVE_INSERT_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive validation, insertion consent and stale-state protection evidence.",
+      "condition": "User confirmed specific archive insertion ID, source/images and verification mode.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          325
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/archive-insertion-ui-controller.js",
       "event": "USER_ARCHIVE_INSERT_START_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive validation, insertion consent and stale-state protection evidence.",
+      "condition": "Start or progress refresh exception; no inferred rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          326
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/control-accordion-controller.js",
       "event": "UI_ACTIONS_ACCORDION_STALE_STATE_RECOVERED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Recovery from stale UI state is nonroutine evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Stale animation recovery is abnormal UI state evidence.",
+      "condition": "Literal orphaned class/style path retains before/after geometry and cause. Dynamic finalizeMotion route remains separately pending.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          170
+        ],
+        "severity": "warning",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
@@ -2099,541 +2179,1144 @@
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_SINGLE_INVENTORY_CANDIDATES_READY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Current generation candidate set, IDs, thumbnail availability/source, membership counts and selected tab/Ad-ID; arrays have producer cost, retain until equivalent selection evidence exists.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          379
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_SINGLE_INVENTORY_CANDIDATES_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Current-generation candidate discovery failed, selection cleared; retain message.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          396
+        ],
+        "severity": "warning",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_SINGLE_INVENTORY_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Chosen candidate/tab IDs before capture.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          508
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_SINGLE_INVENTORY_PROFILE_BOUND",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Returned capture profile and selected-profile match state; not independent remote proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          517
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_SINGLE_INVENTORY_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Returned saved inventory and Ad-ID/tab; UI refresh follows.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          530
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_SINGLE_INVENTORY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Capture/refresh exception with source tab; not proof of no prior save.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          538
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_BULK_INVENTORY_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "User confirmation and prior My Ads tab before preparation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          550
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_BULK_INVENTORY_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Returned run/operation/worker IDs, expected count, scope and verification mode.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          570
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_BULK_INVENTORY_FAILED_TO_START",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Preparation/start exception and source tab.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          576
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Returned stop request acknowledgement with run and current item; not terminal stop.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          604
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-capture-controller.js",
       "event": "USER_INVENTORY_CAPTURE_REOPENED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory capture UI selection, ownership, lifecycle and recovery evidence.",
+      "condition": "Explicit reentry after valid target, bulk run or single Ad-ID, not new operation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          619
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_INVENTORY_EXPORT_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory export request and outcome must remain separately reconstructable.",
+      "condition": "Export intent for inventory/Ad-ID and expected image count; compact and detail variants.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          121,
+          146
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_INVENTORY_EXPORT_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory export request and outcome must remain separately reconstructable.",
+      "condition": "Local archive creation acknowledgement, image count, byte length, version and view; not disk delivery proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          124,
+          149
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_INVENTORY_EXPORT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory export request and outcome must remain separately reconstructable.",
+      "condition": "Local export exception and identity in both views.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          127,
+          152
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_REPLACEMENT_FINISH_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Replacement completion is an explicit safety-sensitive action.",
+      "condition": "Requested replacement with renewal/source/new IDs; not authorization or deletion proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          550
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_REPLACEMENT_FINISH_CANCELLED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Replacement completion is an explicit safety-sensitive action.",
+      "condition": "User declined confirmation; distinguish from unattempted or failed action.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          552
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_REPLACEMENT_FINISH_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Replacement completion is an explicit safety-sensitive action.",
+      "condition": "Background acknowledgement with returned inventory ID; independent deletion proof remains in background diagnostics.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          562
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_REPLACEMENT_FINISH_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Replacement completion is an explicit safety-sensitive action.",
+      "condition": "Exception in finish/refresh chain; not proof that source was untouched.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          567
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_CHECK_RENEWAL_ONLINE_STATUS_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested renewal candidate online check has a distinct lifecycle and result.",
+      "condition": "Conditional branch records selected operation and inventory/Ad-ID.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          581
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REFRESH_RENEWAL_CANDIDATE_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested renewal candidate refresh has a distinct lifecycle and result.",
+      "condition": "Conditional branch records selected operation and inventory/Ad-ID.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          581
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_CHECK_RENEWAL_ONLINE_STATUS_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested renewal candidate online check has a distinct lifecycle and result.",
+      "condition": "Returned online/pending or saved image-count result; not independent remote proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          590
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REFRESH_RENEWAL_CANDIDATE_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested renewal candidate refresh has a distinct lifecycle and result.",
+      "condition": "Returned online/pending or saved image-count result; not independent remote proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          594
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_CHECK_RENEWAL_ONLINE_STATUS_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested renewal candidate online check has a distinct lifecycle and result.",
+      "condition": "Operation-specific exception after the conditional branch; may include subsequent UI refresh.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          599
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REFRESH_RENEWAL_CANDIDATE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested renewal candidate refresh has a distinct lifecycle and result.",
+      "condition": "Operation-specific exception after the conditional branch; may include subsequent UI refresh.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          599
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local retirement of a replacement-ready record; no remote deletion implied.",
+      "condition": "Request identity before confirmation and any retention check.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          614
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_CANCELLED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local retirement of a replacement-ready record; no remote deletion implied.",
+      "condition": "Declined confirmation is a distinct outcome.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          617
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local retirement of a replacement-ready record; no remote deletion implied.",
+      "condition": "Local background acknowledgement after requested mutation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          626
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local retirement of a replacement-ready record; no remote deletion implied.",
+      "condition": "Exception including downstream refresh; not proof of rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          630
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_VERIFICATION_RETRY_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Verification retry requires evidence of its request, returned state and errors.",
+      "condition": "Explicit retry with renewal/candidate ID and prior status.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          662
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_VERIFICATION_RETRY_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Verification retry requires evidence of its request, returned state and errors.",
+      "condition": "Returned status and stage, which may still be waiting or incomplete; not proof of successful replacement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          665
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_VERIFICATION_RETRY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Verification retry requires evidence of its request, returned state and errors.",
+      "condition": "Retry exception with renewal ID.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          675
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_DRAFT_DISCARD_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit local discard of a renewal draft; preserve original listing safety context.",
+      "condition": "Request identity before confirmation and any retention check.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          693
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_DRAFT_DISCARD_CANCELLED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit local discard of a renewal draft; preserve original listing safety context.",
+      "condition": "Declined confirmation is a distinct outcome.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          695
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_DRAFT_DISCARD_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit local discard of a renewal draft; preserve original listing safety context.",
+      "condition": "Local background acknowledgement after requested mutation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          701
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_RENEWAL_DRAFT_DISCARD_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit local discard of a renewal draft; preserve original listing safety context.",
+      "condition": "Exception including downstream refresh; not proof of rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          705
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_NEW_LISTING_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit renewal request and confirmation chronology is safety evidence.",
+      "condition": "Request after local gate checks; not confirmation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          742
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_FULL_RENEWAL_CONFIRMATION_SHOWN",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit renewal request and confirmation chronology is safety evidence.",
+      "condition": "Confirmation presentation, with source identity and title; preserve until equivalent consent chain proven.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          744
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_FULL_RENEWAL_CONFIRMATION_CANCELLED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit renewal request and confirmation chronology is safety evidence.",
+      "condition": "Declined renewal, no start from this branch.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          747
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_FULL_RENEWAL_CONFIRMATION_ACCEPTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit renewal request and confirmation chronology is safety evidence.",
+      "condition": "User accepted; a subsequent lock can still stop start.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          750
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_NEW_LISTING_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit renewal request and confirmation chronology is safety evidence.",
+      "condition": "Returned operation/fill/renewal/parent IDs, mode and autoReplacementAllowed; not final publication.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          761
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_NEW_LISTING_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit renewal request and confirmation chronology is safety evidence.",
+      "condition": "Start/refresh exception; no inferred remote rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          772
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_CHECK_INVENTORY_ONLINE_STATUS_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested inventory online check has a distinct lifecycle and result.",
+      "condition": "Conditional branch records selected operation and inventory/Ad-ID.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          802
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REFRESH_INVENTORY_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested inventory refresh has a distinct lifecycle and result.",
+      "condition": "Conditional branch records selected operation and inventory/Ad-ID.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          802
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_CHECK_INVENTORY_ONLINE_STATUS_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested inventory online check has a distinct lifecycle and result.",
+      "condition": "Returned online/pending or saved image-count result; not independent remote proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          812
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REFRESH_INVENTORY_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested inventory refresh has a distinct lifecycle and result.",
+      "condition": "Returned online/pending or saved image-count result; not independent remote proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          816
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_CHECK_INVENTORY_ONLINE_STATUS_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested inventory online check has a distinct lifecycle and result.",
+      "condition": "Operation-specific exception after the conditional branch; may include subsequent UI refresh.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          821
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_REFRESH_INVENTORY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User-requested inventory refresh has a distinct lifecycle and result.",
+      "condition": "Operation-specific exception after the conditional branch; may include subsequent UI refresh.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          821
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_DELETE_INVENTORY_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local move to Trash, not deletion on Kleinanzeigen.",
+      "condition": "Request identity before confirmation and any retention check.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          838
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_DELETE_INVENTORY_CANCELLED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local move to Trash, not deletion on Kleinanzeigen.",
+      "condition": "Declined confirmation is a distinct outcome.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          841
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_DELETE_INVENTORY_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local move to Trash, not deletion on Kleinanzeigen.",
+      "condition": "Local background acknowledgement after requested mutation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          848
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/inventory-card-renderer.js",
       "event": "USER_DELETE_INVENTORY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local move to Trash, not deletion on Kleinanzeigen.",
+      "condition": "Exception including downstream refresh; not proof of rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          852
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/mass-renewal-ui-controller.js",
       "event": "UI_MASS_RENEWAL_TERMINAL_REHYDRATION_IGNORED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Mass-renewal preparation and rehydration/stop boundaries.",
+      "condition": "Recovery-only terminal snapshot not owned by current tracked batch; retain incoming/tracked identities and selection/order counts.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          877
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/mass-renewal-ui-controller.js",
       "event": "USER_MASS_RENEWAL_ORDER_OPENED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Mass-renewal preparation and rehydration/stop boundaries.",
+      "condition": "Explicit ordering step retains chosen inventory IDs and count; not start.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          978
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/mass-renewal-ui-controller.js",
       "event": "USER_MASS_RENEWAL_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Mass-renewal preparation and rehydration/stop boundaries.",
+      "condition": "Returned batch ID, ordered IDs and mode; not item success.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          993
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/mass-renewal-ui-controller.js",
       "event": "USER_MASS_RENEWAL_STOP_AFTER_CURRENT_REQUESTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Mass-renewal preparation and rehydration/stop boundaries.",
+      "condition": "Acknowledged stop request with batch ID/current index; not final stop.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          1000
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/profile-backup-controller.js",
       "event": "USER_PROFILE_BACKUP_EXPORTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Profile backup and restore are local data-integrity operations.",
+      "condition": "Download initiation after local archive creation; operation/profile, active/trash/image counts and deduplicated bytes.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          144
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/profile-backup-controller.js",
       "event": "PROFILE_BACKUP_IMPORT_VALIDATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Profile backup and restore are local data-integrity operations.",
+      "condition": "Parse failure before local replacement; operation, filename and technical message.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          179
+        ],
+        "severity": "warning",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/profile-backup-controller.js",
       "event": "PROFILE_BACKUP_IMPORT_ROLLBACK_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Profile backup and restore are local data-integrity operations.",
+      "condition": "Rollback could not be confirmed after replacement/finalization failure; preserve operation/profile and exception.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          210
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/profile-backup-controller.js",
       "event": "PROFILE_BACKUP_IMPORT_REFRESH_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Profile backup and restore are local data-integrity operations.",
+      "condition": "Local import finalized but display refresh failed; may coexist with imported success.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          217
+        ],
+        "severity": "warning",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/profile-backup-controller.js",
       "event": "USER_PROFILE_BACKUP_IMPORTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Profile backup and restore are local data-integrity operations.",
+      "condition": "Finalization acknowledgement with profile, replacement flag and counts; not independent remote proof.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          219
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/renewal-settings-controller.js",
@@ -2711,181 +3394,388 @@
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_RETENTION_RESET_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash retention changes affect recoverability and require separate evidence.",
+      "condition": "Explicit retention reset after verified configuration; compact/detail.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          88,
+          251
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_RETENTION_RESET_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash retention changes affect recoverability and require separate evidence.",
+      "condition": "Returned expiry and identity; local record only.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          94,
+          257
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_RETENTION_RESET_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash retention changes affect recoverability and require separate evidence.",
+      "condition": "Reset/refresh failure, not proof of no local write.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          99,
+          262
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_EXPORT_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash export is a recovery artifact operation.",
+      "condition": "Explicit backup intent with record identity and image count.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          106,
+          230
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_EXPORT_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash export is a recovery artifact operation.",
+      "condition": "Local archive result with image count, bytes and version; not verified disk delivery.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          109,
+          233
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_EXPORT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash export is a recovery artifact operation.",
+      "condition": "Export exception; compact/detail.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          112,
+          236
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_TEMPLATE_FILL_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit request to reuse stored listing as template.",
+      "condition": "After local lock/account checks, opens confirmation dialog; not publication.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          217
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_PERMANENT_DELETE_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Permanent Trash removal affects local recovery data.",
+      "condition": "Destructive local deletion request with record identity.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          273
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_PERMANENT_DELETE_CANCELLED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Permanent Trash removal affects local recovery data.",
+      "condition": "Declined destructive confirmation.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          275
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_PERMANENT_DELETE_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Permanent Trash removal affects local recovery data.",
+      "condition": "Local deletion acknowledgement, not any remote deletion.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          286
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-card-renderer.js",
       "event": "USER_TRASH_PERMANENT_DELETE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Permanent Trash removal affects local recovery data.",
+      "condition": "Local deletion/refresh exception; no inferred rollback.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          290
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_TARGET_REMOVED_LIVE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Tracked target tab removed while awaiting publish; fill/inventory/tab and dialog-open state.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          201
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_TARGET_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Target verification or focus failed; preserve reason and fill/record/tab binding.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          313,
+          335
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_TARGET_OPEN_REQUESTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Explicit focus request before outcome, not proof target exists.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          329
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_TARGET_LOSS_RESTARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Explicit restart acknowledgement preserves superseded/new fill IDs and target tab; no automatic publication.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          443
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_TARGET_LOSS_RESTART_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Restart failure with superseded fill and source inventory identity.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          451
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_FILL_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Returned fill/operation/tab and source Ad-ID for manual template; not publication.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          466
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_FILL_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Template start/refresh exception with source identity.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          466
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_INVENTORY_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Explicit capture request after local inventory gate, fill/target/new Ad-ID.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          470
+        ],
+        "severity": "info",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/app/trash-template-ui-controller.js",
       "event": "USER_TRASH_TEMPLATE_INVENTORY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trash-template target loss, reentry and user-authorized operation evidence.",
+      "condition": "Capture/finish chain exception with fill/target/Ad-ID; not proof of no local write.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "ui-operation-retention-v1",
+        "lines": [
+          470
+        ],
+        "severity": "error",
+        "consumer": "diagnostics.jsonl current-session chronology; warnings/errors also errors.json and summary; downstream operation-specific proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual app port, receiver, diagnostic store and JSONL export; not executed UI producer handler."
+      }
     },
     {
       "file": "src/background/controllers/account-session-controller.js",
