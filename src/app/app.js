@@ -269,6 +269,8 @@ let fullInventoryTabId = null;
 let currentRecords = [];
 let currentTrashRecords = [];
 let currentView = 'inventory';
+let mainViewScrollPositions = { inventory: 0, trash: 0 };
+let pendingMainViewScroll = null;
 
 const trashCaptureReveal = InventoryRenderController.createTrashCaptureReveal({
   inventoryList, unassignedProfileId: UNASSIGNED_PROFILE_ID,
@@ -1371,7 +1373,11 @@ function renderProfileSwitcher(state = currentProfileState) {
   currentProfileState = state && typeof state === 'object' ? state : currentProfileState;
   const previousProfileId = selectedProfileId;
   selectedProfileId = profileAccountUiController.renderProfileSwitcher(currentProfileState, accountGateState);
-  if (previousProfileId !== selectedProfileId) trashCaptureReveal.cancel();
+  if (previousProfileId !== selectedProfileId) {
+    trashCaptureReveal.cancel();
+    mainViewScrollPositions = { inventory: 0, trash: 0 };
+    pendingMainViewScroll = null;
+  }
   syncAccountGatePresentation({ source: 'profile-state-render', reason: 'selected-profile-state' });
 }
 
@@ -1399,6 +1405,7 @@ async function selectInventoryProfile(profileId) {
   const id = String(profileId || '');
   if (!id || id === String(selectedProfileId || '')) return;
   trashCaptureReveal.cancel();
+  pendingMainViewScroll = null;
   inventoryLoadState.begin('__pending_profile_switch__');
   setProfileManagerStatus('Inventaransicht wird gewechselt …');
   try {
@@ -1934,9 +1941,25 @@ function setStickyHeaderPinned(ctx, shouldPin) { return requireAppLayoutControll
 function syncListStickyHeaders() { return requireAppLayoutController().syncStickyHeaders(); }
 function scheduleListStickyHeaderSync() { return requireAppLayoutController().scheduleStickyHeaderSync(); }
 
+// Restore once after the destination list is ready and rendered. The browser
+// clamps the requested document offset to the new scrollable extent.
+function restoreMainViewScroll(view) {
+  if (pendingMainViewScroll !== view || currentView !== view) return;
+  pendingMainViewScroll = null;
+  window.scrollTo({ left: window.scrollX, top: mainViewScrollPositions[view], behavior: 'instant' });
+}
+
 function switchMainView(view, { preserveTrashCaptureReveal = false } = {}) {
   if (!preserveTrashCaptureReveal) trashCaptureReveal.cancel();
-  currentView = view === 'trash' ? 'trash' : 'inventory';
+  const nextView = view === 'trash' ? 'trash' : 'inventory';
+  if (nextView !== currentView) {
+    const state = inventoryLoadState.snapshot(currentView);
+    if (state.phase === 'ready' && state.profileId === String(selectedProfileId || '__no_profile_selected__')) {
+      mainViewScrollPositions[currentView] = window.scrollY;
+    }
+    pendingMainViewScroll = preserveTrashCaptureReveal ? null : nextView;
+  }
+  currentView = nextView;
   const trashActive = currentView === 'trash';
   inventorySection.classList.toggle('hidden', trashActive);
   trashSection.classList.toggle('hidden', !trashActive);
@@ -2297,6 +2320,7 @@ function renderInventories(records = currentRecords) {
   controller.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, selectedProfileId, globalListViewMode, inventoryViewState: { ...inventoryViewState, revealTarget } });
   const result = controller.renderInventories(currentRecords);
   syncUnverifiedListHeaderCounts();
+  restoreMainViewScroll('inventory');
   try { trashCaptureReveal.advance(); } catch { trashCaptureReveal.cancel(); }
   return result;
 }
@@ -2315,6 +2339,7 @@ function renderTrash(records = currentTrashRecords) {
   controller.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, selectedProfileId, globalListViewMode, inventoryViewState, trashViewState });
   const result = controller.renderTrash(currentTrashRecords);
   syncUnverifiedListHeaderCounts();
+  restoreMainViewScroll('trash');
   return result;
 }
 
