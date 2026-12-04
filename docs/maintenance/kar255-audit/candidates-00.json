@@ -1,0 +1,1257 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "manifest.json",
+      "blob": "7149e1524afa52e312ff2de893baabce646d96b1",
+      "lines": 70,
+      "candidates": []
+    },
+    {
+      "path": "src/app/account-gate.js",
+      "blob": "445e2199531c949ab76c9c3d94293826984eedfc",
+      "lines": 191,
+      "candidates": []
+    },
+    {
+      "path": "src/app/actions-diagnostics-controller.js",
+      "blob": "bdd71d60c358acbaf34aa187bade7b9ae1633fb5",
+      "lines": 379,
+      "candidates": [
+        {
+          "line": 26,
+          "column": 16,
+          "callee": "extendedDiagnostics",
+          "names": [],
+          "prefix": "extendedDiagnostics() {"
+        },
+        {
+          "line": 27,
+          "column": 30,
+          "callee": "diagnosticVerbosity?.",
+          "names": [],
+          "prefix": "diagnosticVerbosity?.() !== 'standard'; }"
+        },
+        {
+          "line": 115,
+          "column": 16,
+          "callee": "emitDesyncIfNeeded",
+          "names": [],
+          "prefix": "emitDesyncIfNeeded(snapshot) {"
+        },
+        {
+          "line": 124,
+          "column": 14,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTION_STATE_DESYNC_DETECTED"
+          ],
+          "prefix": "logEvent('UI_ACTION_STATE_DESYNC_DETECTED', { source: snapshot.source, mismatches, state: snapshot }, 'warning');"
+        },
+        {
+          "line": 130,
+          "column": 9,
+          "callee": "emitDesyncIfNeeded",
+          "names": [],
+          "prefix": "emitDesyncIfNeeded(snapshot);"
+        },
+        {
+          "line": 132,
+          "column": 24,
+          "callee": "extendedDiagnostics",
+          "names": [
+            "UI_ACTIONS_STATE_SNAPSHOT"
+          ],
+          "prefix": "extendedDiagnostics() || anomalous) && signature !== lastSnapshotSignature)) {"
+        },
+        {
+          "line": 134,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_STATE_SNAPSHOT"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_STATE_SNAPSHOT', snapshot);"
+        },
+        {
+          "line": 177,
+          "column": 16,
+          "callee": "extendedDiagnostics",
+          "names": [
+            "UI_ACTION_ATTEMPT"
+          ],
+          "prefix": "extendedDiagnostics() && healthy && !possibleOverlay) return;"
+        },
+        {
+          "line": 180,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTION_ATTEMPT"
+          ],
+          "prefix": "logEvent('UI_ACTION_ATTEMPT', {"
+        },
+        {
+          "line": 233,
+          "column": 16,
+          "callee": "extendedDiagnostics",
+          "names": [],
+          "prefix": "extendedDiagnostics() && healthy && !possibleOverlay) {"
+        },
+        {
+          "line": 242,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_POINTER_CAPTURE"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_POINTER_CAPTURE', {"
+        },
+        {
+          "line": 275,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_BACKGROUND_EPOCH_CHANGED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_BACKGROUND_EPOCH_CHANGED', { source, previousEpoch: previous, epoch });"
+        },
+        {
+          "line": 281,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_BACKGROUND_EPOCH_CHECK_FAILED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_BACKGROUND_EPOCH_CHECK_FAILED', { source, message: String(error?.message || error || '') }, 'warning');"
+        },
+        {
+          "line": 292,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_RESYNC_STARTED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_RESYNC_STARTED', { source, backgroundEpoch: backgroundEpoch || null, before });"
+        },
+        {
+          "line": 300,
+          "column": 73,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_BACKGROUND_EPOCH_CHANGED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_BACKGROUND_EPOCH_CHANGED', { source, previousEpoch, epoch });"
+        },
+        {
+          "line": 304,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_RESYNC_COMPLETED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_RESYNC_COMPLETED', {"
+        },
+        {
+          "line": 313,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_RESYNC_FAILED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_RESYNC_FAILED', { source, durationMs: Math.round(performance.now() - started), message: String(error?.message || error || '') }, 'warning');"
+        },
+        {
+          "line": 330,
+          "column": 16,
+          "callee": "installInteractionDiagnostics",
+          "names": [],
+          "prefix": "installInteractionDiagnostics(root, scope) {"
+        },
+        {
+          "line": 336,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTION_INTERACTION"
+          ],
+          "prefix": "logEvent('UI_ACTION_INTERACTION', {"
+        },
+        {
+          "line": 349,
+          "column": 9,
+          "callee": "installInteractionDiagnostics",
+          "names": [],
+          "prefix": "installInteractionDiagnostics(inventorySection, 'inventory');"
+        },
+        {
+          "line": 350,
+          "column": 9,
+          "callee": "installInteractionDiagnostics",
+          "names": [],
+          "prefix": "installInteractionDiagnostics(trashSection, 'trash');"
+        }
+      ]
+    },
+    {
+      "path": "src/app/app-activity-center.js",
+      "blob": "4150186c38925e0546c7761861a6411e21d4f20b",
+      "lines": 399,
+      "candidates": [
+        {
+          "line": 264,
+          "column": 14,
+          "callee": "logEvent",
+          "names": [
+            "USER_MESSAGE_HISTORY_ITEM_DELETED"
+          ],
+          "prefix": "logEvent('USER_MESSAGE_HISTORY_ITEM_DELETED', { id: String(item?.id || ''), remaining: history.length });"
+        }
+      ]
+    },
+    {
+      "path": "src/app/app-elements.js",
+      "blob": "2ae50b108a625e347597418d61ef9f873cd71151",
+      "lines": 312,
+      "candidates": []
+    },
+    {
+      "path": "src/app/app-layout-controller.js",
+      "blob": "d92a3cdcbce91c71b546266d65f20551e8e04d97",
+      "lines": 213,
+      "candidates": [
+        {
+          "line": 165,
+          "column": 16,
+          "callee": "recordSidebarDiagnostics",
+          "names": [],
+          "prefix": "recordSidebarDiagnostics(source = 'scroll') {"
+        },
+        {
+          "line": 186,
+          "column": 36,
+          "callee": "logEvent",
+          "names": [
+            "UI_SIDEBAR_SCROLL_SAMPLE"
+          ],
+          "prefix": "logEvent('UI_SIDEBAR_SCROLL_SAMPLE', snapshot);"
+        },
+        {
+          "line": 188,
+          "column": 38,
+          "callee": "logEvent",
+          "names": [
+            "UI_SIDEBAR_SCROLL_SAMPLE",
+            "UI_SIDEBAR_GEOMETRY_CHANGED",
+            "UI_SIDEBAR_STICKY_STATE_CHANGED"
+          ],
+          "prefix": "logEvent('UI_SIDEBAR_SCROLL_SAMPLE', { ...snapshot, baseline: true });"
+        },
+        {
+          "line": 190,
+          "column": 35,
+          "callee": "logEvent",
+          "names": [
+            "UI_SIDEBAR_GEOMETRY_CHANGED",
+            "UI_SIDEBAR_STICKY_STATE_CHANGED",
+            "UI_SIDEBAR_BOTTOM_REACHED"
+          ],
+          "prefix": "logEvent('UI_SIDEBAR_GEOMETRY_CHANGED', { before: previous, after: snapshot });"
+        },
+        {
+          "line": 191,
+          "column": 91,
+          "callee": "logEvent",
+          "names": [
+            "UI_SIDEBAR_STICKY_STATE_CHANGED",
+            "UI_SIDEBAR_BOTTOM_REACHED"
+          ],
+          "prefix": "logEvent('UI_SIDEBAR_STICKY_STATE_CHANGED', { before: lastStickyActive, after: snapshot.stickyActive, snapshot });"
+        },
+        {
+          "line": 193,
+          "column": 54,
+          "callee": "logEvent",
+          "names": [
+            "UI_SIDEBAR_BOTTOM_REACHED"
+          ],
+          "prefix": "logEvent('UI_SIDEBAR_BOTTOM_REACHED', { before: previous, after: snapshot });"
+        },
+        {
+          "line": 199,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "UI_SIDEBAR_BOTTOM_OSCILLATION_DETECTED"
+          ],
+          "prefix": "logEvent('UI_SIDEBAR_BOTTOM_OSCILLATION_DETECTED', { activeTab: snapshot.activeTab, viewMode: snapshot.viewMode, changes: recentTopChanges.slice(-8), snapshot }, 'info');"
+        }
+      ]
+    },
+    {
+      "path": "src/app/app.html",
+      "blob": "27df9ff9466046f3893ca035d73382d16fc15d82",
+      "lines": 701,
+      "candidates": []
+    },
+    {
+      "path": "src/app/app.js",
+      "blob": "a9e7636e03113b1298da4fa8bbd10610dcf2b46b",
+      "lines": 3638,
+      "candidates": [
+        {
+          "line": 249,
+          "column": 3,
+          "callee": "logEvent",
+          "names": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "prefix": "logEvent(event, details = {}, severity = 'info', operation = 'tab-page-inspection') {"
+        },
+        {
+          "line": 250,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "return runtimeMessage({ type: 'LOG_DIAGNOSTIC_EVENT', severity, event, module: 'app', operation, details }).catch(() => null);"
+        },
+        {
+          "line": 434,
+          "column": 101,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion); }"
+        },
+        {
+          "line": 479,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "prefix": "logAppEvent(event, details = {}, severity = 'info') {"
+        },
+        {
+          "line": 480,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "return runtimeMessage({ type: 'LOG_DIAGNOSTIC_EVENT', severity, event, module: 'app', operation: 'user-action', details }).catch(() => null);"
+        },
+        {
+          "line": 844,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_MESSAGE_HISTORY_OPENED"
+          ],
+          "prefix": "logAppEvent('USER_MESSAGE_HISTORY_OPENED', { count: currentUiActivityHistory().length });"
+        },
+        {
+          "line": 861,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_MESSAGE_HISTORY_CLEARED"
+          ],
+          "prefix": "logAppEvent('USER_MESSAGE_HISTORY_CLEARED', { removed });"
+        },
+        {
+          "line": 922,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_DISCARDED_TABS_REACTIVATE_STARTED",
+            "REACTIVATE_DISCARDED_TABS"
+          ],
+          "prefix": "logAppEvent('USER_DISCARDED_TABS_REACTIVATE_STARTED', { tabIds: tabs.map(tab => Number(tab.id)) });"
+        },
+        {
+          "line": 931,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_DISCARDED_TABS_REACTIVATE_FINISHED"
+          ],
+          "prefix": "logAppEvent('USER_DISCARDED_TABS_REACTIVATE_FINISHED', { tabIds: tabs.map(tab => Number(tab.id)), succeeded, failed }, failed ? 'warning' : 'info');"
+        },
+        {
+          "line": 1104,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "PROFILE_BINDING_TRANSITION"
+          ],
+          "prefix": "logAppEvent('PROFILE_BINDING_TRANSITION', {"
+        },
+        {
+          "line": 1154,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "ACCOUNT_GATE_TRANSITION"
+          ],
+          "prefix": "logAppEvent('ACCOUNT_GATE_TRANSITION', {"
+        },
+        {
+          "line": 1197,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "ACCOUNT_GATE_ACTION_BLOCKED"
+          ],
+          "prefix": "logAppEvent('ACCOUNT_GATE_ACTION_BLOCKED', {"
+        },
+        {
+          "line": 1344,
+          "column": 63,
+          "callee": "diagnosticVerbosity?.",
+          "names": [],
+          "prefix": "diagnosticVerbosity?.() || 'unknown',"
+        },
+        {
+          "line": 1421,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_VIEW_SELECTED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_VIEW_SELECTED', { profileId: id === UNASSIGNED_PROFILE_ID ? null : id, unassigned: id === UNASSIGNED_PROFILE_ID });"
+        },
+        {
+          "line": 1455,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_DELETED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_DELETED', { profileId });"
+        },
+        {
+          "line": 1794,
+          "column": 13,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_CHECK_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_CHECK_FAILED', { tabId: id, reason: 'unexpected-url', url: String(tab?.url || '').slice(0, 300) }, 'info');"
+        },
+        {
+          "line": 1801,
+          "column": 11,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_MISSING",
+            "USER_TRASH_TEMPLATE_TARGET_CHECK_FAILED"
+          ],
+          "prefix": "logAppEvent(missing ? 'USER_TRASH_TEMPLATE_TARGET_MISSING' : 'USER_TRASH_TEMPLATE_TARGET_CHECK_FAILED', { tabId: id, reason: missing ? 'missing' : 'check-failed', message }, 'info'"
+        },
+        {
+          "line": 1812,
+          "column": 13,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_FOCUS_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_FOCUS_FAILED', { tabId: id, reason: 'unexpected-url', url: String(tab?.url || '').slice(0, 300) }, 'info');"
+        },
+        {
+          "line": 1817,
+          "column": 11,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_FOCUSED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_FOCUSED', { tabId: id, windowId: tab?.windowId ?? null });"
+        },
+        {
+          "line": 1822,
+          "column": 11,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_MISSING",
+            "USER_TRASH_TEMPLATE_TARGET_FOCUS_FAILED"
+          ],
+          "prefix": "logAppEvent(missing ? 'USER_TRASH_TEMPLATE_TARGET_MISSING' : 'USER_TRASH_TEMPLATE_TARGET_FOCUS_FAILED', { tabId: id, reason: missing ? 'missing' : 'focus-failed', message }, 'info'"
+        },
+        {
+          "line": 1938,
+          "column": 61,
+          "callee": "logAppEvent",
+          "names": [],
+          "prefix": "logAppEvent(event, details, severity)"
+        },
+        {
+          "line": 2061,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "UI_GLOBAL_LIST_VIEW_MIGRATED"
+          ],
+          "prefix": "logAppEvent('UI_GLOBAL_LIST_VIEW_MIGRATED', {"
+        },
+        {
+          "line": 2081,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_GLOBAL_LIST_VIEW_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_GLOBAL_LIST_VIEW_CHANGED', { mode, currentView });"
+        },
+        {
+          "line": 2124,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_MIGRATION_DECLINED",
+            "USER_PROFILE_MIGRATION_CONFIRMED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_MIGRATION_DECLINED', { profileId, count });"
+        },
+        {
+          "line": 2127,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_MIGRATION_CONFIRMED",
+            "ASSIGN_UNPROFILED_INVENTORIES"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_MIGRATION_CONFIRMED', { profileId, count });"
+        },
+        {
+          "line": 2166,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_OPEN_EDIT_AD_CLICK",
+            "OPEN_EDIT_AD",
+            "USER_OPEN_EDIT_AD_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_OPEN_EDIT_AD_CLICK', { inventoryId: record.inventoryId, adId });"
+        },
+        {
+          "line": 2169,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_OPEN_EDIT_AD_SUCCEEDED",
+            "USER_OPEN_EDIT_AD_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_OPEN_EDIT_AD_SUCCEEDED', { inventoryId: record.inventoryId, adId, tabId: opened?.tabId || null });"
+        },
+        {
+          "line": 2172,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_OPEN_EDIT_AD_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_OPEN_EDIT_AD_FAILED', { inventoryId: record.inventoryId, adId, message: error.message }, 'error');"
+        },
+        {
+          "line": 2183,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_OPEN_READONLY_AD_CLICK",
+            "OPEN_READONLY_AD",
+            "USER_OPEN_READONLY_AD_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_OPEN_READONLY_AD_CLICK', { inventoryId, adId, publicUrlAvailable: Boolean(publicUrl) });"
+        },
+        {
+          "line": 2186,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_OPEN_READONLY_AD_SUCCEEDED",
+            "USER_OPEN_READONLY_AD_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_OPEN_READONLY_AD_SUCCEEDED', { inventoryId, adId, tabId: opened?.tabId || null, urlSource: opened?.urlSource || null });"
+        },
+        {
+          "line": 2189,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_OPEN_READONLY_AD_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_OPEN_READONLY_AD_FAILED', { inventoryId, adId, message: error.message }, 'error');"
+        },
+        {
+          "line": 2388,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "UI_INVENTORY_CAPTURE_BULK_REENTRY_BOUND"
+          ],
+          "prefix": "logAppEvent('UI_INVENTORY_CAPTURE_BULK_REENTRY_BOUND', {"
+        },
+        {
+          "line": 2447,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROGRESS_MINIMIZED",
+            "USER_STATUS_MESSAGE_DISMISSED"
+          ],
+          "prefix": "logAppEvent(cardAction.mode === 'minimize' ? 'USER_PROGRESS_MINIMIZED' : 'USER_STATUS_MESSAGE_DISMISSED', { messageType: 'bulk-run', messageId, runId: state.runId || null, bulkRunI"
+        },
+        {
+          "line": 2512,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RETRY_INVENTORY_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_RETRY_INVENTORY_CLICK', { adId: String(failure.adId), title: failure.title || '' });"
+        },
+        {
+          "line": 2517,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RETRY_INVENTORY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_RETRY_INVENTORY_SUCCEEDED', { adId: String(failure.adId) });"
+        },
+        {
+          "line": 2521,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RETRY_INVENTORY_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_RETRY_INVENTORY_FAILED', { adId: String(failure.adId), message: error.message }, 'error');"
+        },
+        {
+          "line": 2654,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "INVENTORY_LIST_LOAD_TIMING"
+          ],
+          "prefix": "logAppEvent('INVENTORY_LIST_LOAD_TIMING', {"
+        },
+        {
+          "line": 2708,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "INVENTORY_LIVE_REFRESH_APPLIED",
+            "INVENTORY_LIVE_REFRESH_FAILED"
+          ],
+          "prefix": "logAppEvent('INVENTORY_LIVE_REFRESH_APPLIED', { reason, visibleCount: currentRecords.length, progressOnly: progressOnly && !kinds.length, kinds });"
+        },
+        {
+          "line": 2710,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "INVENTORY_LIVE_REFRESH_FAILED"
+          ],
+          "prefix": "logAppEvent('INVENTORY_LIVE_REFRESH_FAILED', { reason, message: error.message }, 'warning');"
+        },
+        {
+          "line": 2720,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "MESSAGE_CONTRACT_REJECTED"
+          ],
+          "prefix": "logAppEvent('MESSAGE_CONTRACT_REJECTED', {"
+        },
+        {
+          "line": 2783,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "TAB_DISCARDED_BACKOFF_STARTED"
+          ],
+          "prefix": "logAppEvent('TAB_DISCARDED_BACKOFF_STARTED', { tabId: id, path: (() => { try { return new URL(tab.url).pathname; } catch { return ''; } })() });"
+        },
+        {
+          "line": 2790,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "TAB_DISCARDED_BACKOFF_ENDED"
+          ],
+          "prefix": "logAppEvent('TAB_DISCARDED_BACKOFF_ENDED', { tabId: id, durationMs: Date.now() - startedAt });"
+        },
+        {
+          "line": 3085,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_MANAGER_OPENED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_MANAGER_OPENED', { selectedProfileId: selectedProfileId === UNASSIGNED_PROFILE_ID ? null : selectedProfileId, unassigned: selectedProfileId === UNASSIGNED"
+        },
+        {
+          "line": 3118,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_BACKUP_IMPORT_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_BACKUP_IMPORT_FAILED', { message: technicalMessage }, 'error');"
+        },
+        {
+          "line": 3350,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_SEARCH_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_SEARCH_CHANGED', { queryLength: inventoryViewState.query.length });"
+        },
+        {
+          "line": 3359,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_SORT_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_SORT_CHANGED', { sortKey: inventoryViewState.sortKey, direction: inventoryViewState.direction });"
+        },
+        {
+          "line": 3364,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_SORT_DIRECTION_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_SORT_DIRECTION_CHANGED', { direction: 'asc', sortKey: inventoryViewState.sortKey });"
+        },
+        {
+          "line": 3369,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_SORT_DIRECTION_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_SORT_DIRECTION_CHANGED', { direction: 'desc', sortKey: inventoryViewState.sortKey });"
+        },
+        {
+          "line": 3374,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_SORT_DIRECTION_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_SORT_DIRECTION_CHANGED', { direction: 'asc', sortKey: 'expiresAt' });"
+        },
+        {
+          "line": 3379,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_SORT_DIRECTION_CHANGED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_SORT_DIRECTION_CHANGED', { direction: 'desc', sortKey: 'expiresAt' });"
+        },
+        {
+          "line": 3385,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_CLICK', { tabId: activeTabId });"
+        },
+        {
+          "line": 3397,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_BULK_INVENTORY_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_BULK_INVENTORY_CLICK', { tabId: fullInventoryTabId });"
+        },
+        {
+          "line": 3404,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_VIEW_INVENTORY"
+          ],
+          "prefix": "logAppEvent('USER_VIEW_INVENTORY', {});"
+        },
+        {
+          "line": 3409,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_VIEW_TRASH"
+          ],
+          "prefix": "logAppEvent('USER_VIEW_TRASH', { count: currentTrashRecords.length });"
+        },
+        {
+          "line": 3424,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_STATUS_MESSAGE_DISMISSED"
+          ],
+          "prefix": "logAppEvent('USER_STATUS_MESSAGE_DISMISSED', {"
+        },
+        {
+          "line": 3440,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_APP_NOTICE_DISMISSED",
+            "DISMISS_APP_NOTICE"
+          ],
+          "prefix": "logAppEvent('USER_APP_NOTICE_DISMISSED', { noticeId });"
+        },
+        {
+          "line": 3446,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CLEAR_INVENTORY_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_CLEAR_INVENTORY_CLICK', { count: currentRecords.length });"
+        },
+        {
+          "line": 3448,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CLEAR_INVENTORY_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_CLEAR_INVENTORY_CANCELLED', { count: currentRecords.length });"
+        },
+        {
+          "line": 3455,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CLEAR_INVENTORY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_CLEAR_INVENTORY_SUCCEEDED', {});"
+        },
+        {
+          "line": 3459,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CLEAR_INVENTORY_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_CLEAR_INVENTORY_FAILED', { message: error.message }, 'error');"
+        },
+        {
+          "line": 3491,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REFRESH_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_REFRESH_CLICK', {});"
+        },
+        {
+          "line": 3496,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REFRESH_SUCCEEDED",
+            "USER_REFRESH_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_REFRESH_SUCCEEDED', { activeTabId, fullInventoryTabId });"
+        },
+        {
+          "line": 3499,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REFRESH_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_REFRESH_FAILED', { reason: inspection?.reason || 'not-connected' }, 'warning');"
+        },
+        {
+          "line": 3504,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REFRESH_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_REFRESH_FAILED', { message: error.message }, 'error');"
+        },
+        {
+          "line": 3529,
+          "column": 10,
+          "callee": "diagnosticResetBlockReason",
+          "names": [],
+          "prefix": "diagnosticResetBlockReason() { return requireDiagnosticsControlsController().resetBlockReason(); }"
+        },
+        {
+          "line": 3569,
+          "column": 10,
+          "callee": "recordSidebarBottomDiagnostics",
+          "names": [],
+          "prefix": "recordSidebarBottomDiagnostics(source = 'scroll') { return requireAppLayoutController().recordSidebarDiagnostics(source); }"
+        },
+        {
+          "line": 3569,
+          "column": 98,
+          "callee": "recordSidebarDiagnostics",
+          "names": [],
+          "prefix": "recordSidebarDiagnostics(source); }"
+        },
+        {
+          "line": 3581,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "if (Object.prototype.hasOwnProperty.call(changes, 'diagnosticsV2') || Object.prototype.hasOwnProperty.call(changes, 'diagnosticVerbosityV1')) requireDiagnosticsControlsController()"
+        },
+        {
+          "line": 3595,
+          "column": 3,
+          "callee": "recordSidebarBottomDiagnostics",
+          "names": [],
+          "prefix": "recordSidebarBottomDiagnostics('scroll');"
+        },
+        {
+          "line": 3599,
+          "column": 3,
+          "callee": "recordSidebarBottomDiagnostics",
+          "names": [],
+          "prefix": "recordSidebarBottomDiagnostics('resize');"
+        },
+        {
+          "line": 3614,
+          "column": 1,
+          "callee": "recordSidebarBottomDiagnostics",
+          "names": [],
+          "prefix": "recordSidebarBottomDiagnostics('startup');"
+        }
+      ]
+    },
+    {
+      "path": "src/app/archive-insertion-ui-controller.js",
+      "blob": "3c40e94a7763ccc0b6aa74da4ca116df5692163f",
+      "lines": 338,
+      "candidates": [
+        {
+          "line": 135,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_ARCHIVE_IMPORT_VALIDATED"
+          ],
+          "prefix": "logAppEvent('USER_ARCHIVE_IMPORT_VALIDATED', { filename: String(file.name || ''), sourceAdId: parsed.record?.adId || null, imageCount: parsed.images.length, archiveVersion: parsed."
+        },
+        {
+          "line": 145,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_ARCHIVE_IMPORT_VALIDATION_FAILED",
+            "KR_INVALID_AD_ARCHIVE"
+          ],
+          "prefix": "logAppEvent('USER_ARCHIVE_IMPORT_VALIDATION_FAILED', { filename: String(file?.name || ''), message: technicalMessage }, 'warning');"
+        },
+        {
+          "line": 259,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "ARCHIVE_INSERTION_UI_SNAPSHOT_IGNORED"
+          ],
+          "prefix": "logAppEvent('ARCHIVE_INSERTION_UI_SNAPSHOT_IGNORED', {"
+        },
+        {
+          "line": 313,
+          "column": 522,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_ARCHIVE_INSERT_OPENED"
+          ],
+          "prefix": "logAppEvent('USER_ARCHIVE_INSERT_OPENED',{renewalMode:normalizeRenewalMode(currentRenewalConfiguration.renewalMode)}); });"
+        },
+        {
+          "line": 325,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_ARCHIVE_INSERT_CONFIRMED"
+          ],
+          "prefix": "logAppEvent('USER_ARCHIVE_INSERT_CONFIRMED',{archiveInsertionId,sourceAdId:archiveParsed.record?.adId||null,imageCount:archiveParsed.images.length,renewalMode:normalizeRenewalMode("
+        },
+        {
+          "line": 326,
+          "column": 650,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_ARCHIVE_INSERT_START_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_ARCHIVE_INSERT_START_FAILED',{archiveInsertionId,message:String(error?.message||error||'')},'error');setStatus('error','Nicht neu inseriert',friendlyErrorMessage("
+        }
+      ]
+    },
+    {
+      "path": "src/app/archive-trash-insertion-ui-controller.js",
+      "blob": "773b14d8f4340f1332c9a11b630fa79c1ae1236c",
+      "lines": 27,
+      "candidates": []
+    },
+    {
+      "path": "src/app/control-accordion-controller.js",
+      "blob": "0989d8f856402cae3824efd08f09a5f6d8296107",
+      "lines": 243,
+      "candidates": [
+        {
+          "line": 69,
+          "column": 16,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion) {"
+        },
+        {
+          "line": 113,
+          "column": 40,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion) : null;"
+        },
+        {
+          "line": 122,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [],
+          "prefix": "logEvent(recoveryEvent, {"
+        },
+        {
+          "line": 128,
+          "column": 20,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion)"
+        },
+        {
+          "line": 166,
+          "column": 26,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion);"
+        },
+        {
+          "line": 170,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_ACCORDION_STALE_STATE_RECOVERED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_ACCORDION_STALE_STATE_RECOVERED', {"
+        },
+        {
+          "line": 175,
+          "column": 20,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion)"
+        },
+        {
+          "line": 225,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "UI_ACTIONS_ACCORDION_TOGGLE_REQUESTED"
+          ],
+          "prefix": "logEvent('UI_ACTIONS_ACCORDION_TOGGLE_REQUESTED', {"
+        },
+        {
+          "line": 228,
+          "column": 22,
+          "callee": "diagnosticSnapshot",
+          "names": [],
+          "prefix": "diagnosticSnapshot(accordion)"
+        }
+      ]
+    },
+    {
+      "path": "src/app/diagnostic-zip.js",
+      "blob": "5e037faf402a1eff9a4c6381e088dbd4306784b2",
+      "lines": 93,
+      "candidates": []
+    },
+    {
+      "path": "src/app/diagnostics-controls-controller.js",
+      "blob": "40e3ce9aba6a65442c0e97e306592e952ba8bb72",
+      "lines": 372,
+      "candidates": [
+        {
+          "line": 31,
+          "column": 16,
+          "callee": "diagnosticVerbosity",
+          "names": [],
+          "prefix": "diagnosticVerbosity() { return verbosityMode; }"
+        },
+        {
+          "line": 84,
+          "column": 16,
+          "callee": "reportDiagnosticEvent",
+          "names": [],
+          "prefix": "reportDiagnosticEvent(...args) {"
+        },
+        {
+          "line": 85,
+          "column": 31,
+          "callee": "logEvent",
+          "names": [],
+          "prefix": "logEvent(...args)).catch(() => {}); } catch {}"
+        },
+        {
+          "line": 88,
+          "column": 16,
+          "callee": "diagnosticFailure",
+          "names": [
+            "KR_DIAGNOSTIC_RESET_OUTCOME_UNVERIFIED",
+            "KR_DIAGNOSTIC_REQUEST_TIMEOUT"
+          ],
+          "prefix": "diagnosticFailure(error) {"
+        },
+        {
+          "line": 153,
+          "column": 115,
+          "callee": "diagnosticFailure",
+          "names": [],
+          "prefix": "diagnosticFailure(error)}. Erneut prüfen.`;"
+        },
+        {
+          "line": 169,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "if (!occupancy || !Object.prototype.hasOwnProperty.call(changes || {}, 'diagnosticsV2')) return;"
+        },
+        {
+          "line": 170,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "const next = changes.diagnosticsV2?.newValue;"
+        },
+        {
+          "line": 254,
+          "column": 9,
+          "callee": "reportDiagnosticEvent",
+          "names": [
+            "USER_DIAGNOSTIC_ZIP_CLICK",
+            "GET_DIAGNOSTIC_EXPORT",
+            "KR_DIAGNOSTIC_INVALID_EXPORT"
+          ],
+          "prefix": "reportDiagnosticEvent('USER_DIAGNOSTIC_ZIP_CLICK', {});"
+        },
+        {
+          "line": 278,
+          "column": 11,
+          "callee": "reportDiagnosticEvent",
+          "names": [
+            "USER_DIAGNOSTIC_ZIP_SUCCEEDED",
+            "USER_DIAGNOSTIC_ZIP_FAILED"
+          ],
+          "prefix": "reportDiagnosticEvent('USER_DIAGNOSTIC_ZIP_SUCCEEDED', { fileCount: entries.length, bytes: blob.size });"
+        },
+        {
+          "line": 280,
+          "column": 78,
+          "callee": "diagnosticFailure",
+          "names": [
+            "USER_DIAGNOSTIC_ZIP_FAILED"
+          ],
+          "prefix": "diagnosticFailure(error)}. Erneut versuchen; die Diagnose wurde nicht zurückgesetzt.`);"
+        },
+        {
+          "line": 281,
+          "column": 11,
+          "callee": "reportDiagnosticEvent",
+          "names": [
+            "USER_DIAGNOSTIC_ZIP_FAILED"
+          ],
+          "prefix": "reportDiagnosticEvent('USER_DIAGNOSTIC_ZIP_FAILED', { code: String(error?.code || 'UNKNOWN').slice(0, 80) }, 'error');"
+        },
+        {
+          "line": 291,
+          "column": 22,
+          "callee": "resetDiagnostics",
+          "names": [],
+          "prefix": "resetDiagnostics() {"
+        },
+        {
+          "line": 302,
+          "column": 11,
+          "callee": "reportDiagnosticEvent",
+          "names": [
+            "USER_DIAGNOSTIC_RESET_SUCCEEDED"
+          ],
+          "prefix": "reportDiagnosticEvent('USER_DIAGNOSTIC_RESET_SUCCEEDED', {});"
+        },
+        {
+          "line": 309,
+          "column": 48,
+          "callee": "diagnosticFailure",
+          "names": [
+            "USER_DIAGNOSTIC_RESET_FAILED"
+          ],
+          "prefix": "diagnosticFailure(error)}. Später erneut versuchen.`"
+        },
+        {
+          "line": 310,
+          "column": 50,
+          "callee": "diagnosticFailure",
+          "names": [
+            "USER_DIAGNOSTIC_RESET_FAILED"
+          ],
+          "prefix": "diagnosticFailure(error)}. Bitte erst die Belegung oder ein Diagnose-ZIP prüfen, bevor du erneut zurücksetzt.`);"
+        },
+        {
+          "line": 311,
+          "column": 11,
+          "callee": "reportDiagnosticEvent",
+          "names": [
+            "USER_DIAGNOSTIC_RESET_FAILED"
+          ],
+          "prefix": "reportDiagnosticEvent('USER_DIAGNOSTIC_RESET_FAILED', { code: String(error?.code || 'UNKNOWN').slice(0, 80) }, 'error');"
+        },
+        {
+          "line": 342,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "USER_ACTIVE_WORKFLOWS_RESET_SUCCEEDED"
+          ],
+          "prefix": "logEvent('USER_ACTIVE_WORKFLOWS_RESET_SUCCEEDED', { affected: Number(result?.affected || 0) });"
+        },
+        {
+          "line": 346,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "USER_ACTIVE_WORKFLOWS_RESET_FAILED"
+          ],
+          "prefix": "logEvent('USER_ACTIVE_WORKFLOWS_RESET_FAILED', { message: error?.message || String(error) }, 'error');"
+        },
+        {
+          "line": 357,
+          "column": 68,
+          "callee": "resetDiagnostics",
+          "names": [],
+          "prefix": "resetDiagnostics(); });"
+        }
+      ]
+    },
+    {
+      "path": "src/app/inventory-candidate-model.js",
+      "blob": "ec74eb6c159b5000b92308f7573f19a7b33c9512",
+      "lines": 78,
+      "candidates": []
+    }
+  ]
+}
