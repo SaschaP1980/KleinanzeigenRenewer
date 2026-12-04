@@ -112,16 +112,6 @@
           <summary><span class="control-accordion-title">Diagnose</span></summary>
           <div class="control-accordion-panel">
           <div class="control-accordion-body diagnostics-body">
-          <div class="diagnostic-verbosity">
-            <label for="diagnosticVerbositySelect">Diagnoseumfang</label>
-            <select id="diagnosticVerbositySelect" aria-describedby="diagnosticVerbosityStatus" disabled>
-              <option value="unknown" disabled selected>Wird geprüft …</option>
-              <option value="standard">Standard</option>
-              <option value="extended">Erweitert</option>
-            </select>
-            <p id="diagnosticVerbosityStatus" role="status" aria-live="polite"></p>
-            <button type="button" class="secondary" id="diagnosticVerbosityRetry" hidden>Diagnosemodus erneut prüfen</button>
-          </div>
           <div id="diagnosticOccupancy" class="diagnostic-occupancy" role="progressbar" aria-label="Diagnosespeicher belegt" aria-valuemin="0" aria-valuetext="Diagnosespeicher nicht verfügbar">
             <div id="diagnosticOccupancyFill" class="diagnostic-occupancy-fill" aria-hidden="true"></div>
             <span id="diagnosticOccupancyText" class="diagnostic-occupancy-text">— / — Einträge</span>
@@ -129,6 +119,15 @@
           <div class="diagnostic-occupancy-recovery">
             <p id="diagnosticOccupancyStatus" role="status" aria-live="polite"></p>
             <button id="diagnosticOccupancyRetry" type="button" class="secondary" hidden>Belegung erneut prüfen</button>
+          </div>
+          <div class="diagnostic-verbosity">
+            <div class="configuration-label">Diagnoseumfang</div>
+            <div class="renewal-mode-toggle" role="group" aria-label="Diagnoseumfang auswählen" aria-describedby="diagnosticVerbosityStatus">
+              <button id="diagnosticVerbosityStandardButton" type="button" class="renewal-mode-option" data-diagnostic-verbosity="standard" aria-pressed="false" disabled><span>Standard</span><small class="renewal-mode-recommended">Empfohlen</small></button>
+              <button id="diagnosticVerbosityExtendedButton" type="button" class="renewal-mode-option" data-diagnostic-verbosity="extended" aria-pressed="false" disabled><span>Erweitert</span></button>
+            </div>
+            <p id="diagnosticVerbosityStatus" class="configuration-description" role="status" aria-live="polite">Diagnoseumfang wird geprüft …</p>
+            <button type="button" class="secondary" id="diagnosticVerbosityRetry" hidden>Diagnosemodus erneut prüfen</button>
           </div>
           <div class="diagnostic-actions">
             <button id="diagnosticZipButton" type="button" class="secondary diagnostic-primary">Diagnosedaten herunterladen</button>

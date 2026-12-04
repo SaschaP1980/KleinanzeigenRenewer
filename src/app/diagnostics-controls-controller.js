@@ -22,7 +22,9 @@
       const occupancyStatus = elements.occupancyStatus || doc?.getElementById?.('diagnosticOccupancyStatus');
       const accordion = elements.accordion || doc?.getElementById?.('diagnosticsAccordion');
       const verbosityKey = 'diagnosticVerbosityV1';
-      const verbositySelect = elements.verbositySelect || doc?.getElementById?.('diagnosticVerbositySelect');
+      const verbosityStandard = elements.verbosityStandard || doc?.getElementById?.('diagnosticVerbosityStandardButton');
+      const verbosityExtended = elements.verbosityExtended || doc?.getElementById?.('diagnosticVerbosityExtendedButton');
+      const hasVerbosityControls = Boolean(verbosityStandard && verbosityExtended);
       const verbosityStatus = elements.verbosityStatus || doc?.getElementById?.('diagnosticVerbosityStatus');
       const verbosityRetry = elements.verbosityRetry || doc?.getElementById?.('diagnosticVerbosityRetry');
       let verbosityMode = 'unknown';
@@ -52,20 +54,28 @@
         } catch { /* uncertain payloads retain diagnostic detail */ }
         return true;
       }
+      function syncVerbosityBusy() {
+        if (verbosityStandard) verbosityStandard.disabled = verbosityBusy;
+        if (verbosityExtended) verbosityExtended.disabled = verbosityBusy;
+        if (verbosityRetry) verbosityRetry.disabled = verbosityBusy;
+      }
       function displayVerbosity(value, message = '') {
         verbosityMode = value === undefined ? 'standard' : ['standard', 'extended'].includes(value) ? value : 'unknown';
-        if (verbositySelect) {
-          verbositySelect.value = verbosityMode;
-          verbositySelect.disabled = verbosityBusy;
-        }
-        if (verbosityStatus) verbosityStatus.textContent = message || (verbosityMode === 'unknown' ? 'Diagnosemodus nicht bestätigt. Details werden vorsorglich beibehalten.' : 'Gilt für neue Ereignisse; vorhandene Einträge bleiben unverändert.');
+        verbosityStandard?.setAttribute('aria-pressed', String(verbosityMode === 'standard'));
+        verbosityExtended?.setAttribute('aria-pressed', String(verbosityMode === 'extended'));
+        syncVerbosityBusy();
+        if (verbosityStatus) verbosityStatus.textContent = message || (verbosityMode === 'unknown'
+          ? 'Diagnosemodus nicht bestätigt. Details werden vorsorglich beibehalten.'
+          : verbosityMode === 'standard'
+            ? 'Standard: Kompakte Diagnosedaten mit allen relevanten Ereignissen, Warnungen und Fehlern.'
+            : 'Erweitert: Zusätzliche technische Detailinformationen zur Tiefendiagnose. Erhöhtes Protokollvolumen.');
         if (verbosityRetry) verbosityRetry.hidden = verbosityMode !== 'unknown';
       }
       async function refreshVerbosity() {
-        if (!verbositySelect || verbosityBusy) return;
+        if (!hasVerbosityControls || verbosityBusy) return;
         const revision = ++verbosityRevision;
         verbosityBusy = true;
-        verbositySelect.disabled = true;
+        syncVerbosityBusy();
         try {
           const result = await boundedTask(() => options.storageLocal.get(verbosityKey), occupancyTimeoutMs);
           if (!result || typeof result !== 'object' || Array.isArray(result)) throw new Error('Invalid preference');
@@ -74,16 +84,15 @@
           if (revision === verbosityRevision) displayVerbosity('unknown');
         } finally {
           verbosityBusy = false;
-          verbositySelect.disabled = false;
+          syncVerbosityBusy();
         }
       }
-      async function saveVerbosity() {
-        if (!verbositySelect || verbosityBusy) return;
-        const value = verbositySelect.value;
+      async function saveVerbosity(value) {
+        if (!hasVerbosityControls || verbosityBusy || value === verbosityMode) return;
         if (!['standard', 'extended'].includes(value)) return;
         const revision = ++verbosityRevision;
         verbosityBusy = true;
-        verbositySelect.disabled = true;
+        syncVerbosityBusy();
         try {
           await boundedTask(() => options.storageLocal.set({ [verbosityKey]: value }), occupancyTimeoutMs);
           const result = await boundedTask(() => options.storageLocal.get(verbosityKey), occupancyTimeoutMs);
@@ -93,7 +102,7 @@
           displayVerbosity('unknown', 'Diagnosemodus konnte nicht bestätigt werden. Bitte erneut prüfen.');
         } finally {
           verbosityBusy = false;
-          verbositySelect.disabled = false;
+          syncVerbosityBusy();
         }
       }
       let occupancyMaximum = null;
@@ -379,10 +388,11 @@
       elements.zipButton?.addEventListener('click', () => { void exportZip(); });
       elements.resetButton?.addEventListener('click', () => { void resetDiagnostics(); });
       elements.emergencyButton?.addEventListener('click', () => { void emergencyReset(); });
-      verbositySelect?.addEventListener('change', saveVerbosity);
+      verbosityStandard?.addEventListener('click', () => saveVerbosity('standard'));
+      verbosityExtended?.addEventListener('click', () => saveVerbosity('extended'));
       verbosityRetry?.addEventListener('click', refreshVerbosity);
       // Load at construction only when the actual control is present.
-      if (verbositySelect) void refreshVerbosity();
+      if (hasVerbosityControls) void refreshVerbosity();
       syncEmergencyUi();
       syncResetUi();
       return Object.freeze({ resetBlockReason, syncResetUi, resetDiagnostics, refreshOccupancy, onDiagnosticStorageChanged, refreshVerbosity, diagnosticVerbosity, shouldEmitAppEvent });
