@@ -409,7 +409,7 @@ function renderInventories(records = currentRecords) {
   syncListViewModeControls();
   inventoryHeaderCount.textContent = String(currentRecords.length);
   trashHeaderCount.textContent = String(currentTrashRecords.length);
-  const { visibleRecords, outsideSearch } = deriveInventoryPresentation(currentRecords, inventoryViewState, InventoryView?.deriveInventoryView);
+  const { visibleRecords, outsideSearch } = deriveInventoryPresentation(currentRecords, inventoryViewState, InventoryView?.deriveInventoryView ? InventoryView.deriveInventoryView : null);
   const hasFilter = Boolean(String(inventoryViewState.query || '').trim());
   inventoryCount.textContent = hasFilter
     ? `${visibleRecords.length} von ${currentRecords.length} ${currentRecords.length === 1 ? 'Eintrag' : 'Einträgen'}${outsideSearch ? ' · 1 neu erfasster Eintrag außerhalb der Suche' : ''}`
