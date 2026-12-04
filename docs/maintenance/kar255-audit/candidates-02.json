@@ -1,0 +1,1427 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "src/app/record-card-view.js",
+      "blob": "2e9c7bce7209eefd9ed7efb568f5e331a8817ada",
+      "lines": 185,
+      "candidates": []
+    },
+    {
+      "path": "src/app/renewal-dialog-controller.js",
+      "blob": "82ca6cc712df1322a9b24598685fdfd65da9f954",
+      "lines": 215,
+      "candidates": []
+    },
+    {
+      "path": "src/app/renewal-settings-controller.js",
+      "blob": "eb22d0a76ccf34a18344ffc8a1dfe94df5883fc3",
+      "lines": 118,
+      "candidates": [
+        {
+          "line": 86,
+          "column": 14,
+          "callee": "logEvent",
+          "names": [
+            "USER_RENEWAL_MODE_CHANGED"
+          ],
+          "prefix": "logEvent('USER_RENEWAL_MODE_CHANGED', { renewalMode: current.renewalMode, fastModeAcknowledged: current.fastModeAcknowledged });"
+        },
+        {
+          "line": 97,
+          "column": 14,
+          "callee": "logEvent",
+          "names": [
+            "USER_RENEWAL_PHASE_ATTEMPTS_CHANGED"
+          ],
+          "prefix": "logEvent('USER_RENEWAL_PHASE_ATTEMPTS_CHANGED', { maxPhaseAttempts: current.maxPhaseAttempts });"
+        }
+      ]
+    },
+    {
+      "path": "src/app/shared-ui-helpers.js",
+      "blob": "3bafdef7262fa5ef98bf837ac3b41aac915d2143",
+      "lines": 154,
+      "candidates": []
+    },
+    {
+      "path": "src/app/tab-page-inspection-controller.js",
+      "blob": "cceecb75c47c9bd61cfb9a8376a1184fcef1bdb4",
+      "lines": 116,
+      "candidates": [
+        {
+          "line": 32,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "TAB_EXPECTED_CLOSED_DURING_REQUEST",
+            "KR_TAB_GONE"
+          ],
+          "prefix": "logEvent('TAB_EXPECTED_CLOSED_DURING_REQUEST', { tabId, message: String(error?.message || error || '').slice(0,300) }, 'info', operation);"
+        },
+        {
+          "line": 36,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "TAB_GONE_DURING_REQUEST",
+            "KR_TAB_GONE"
+          ],
+          "prefix": "logEvent('TAB_GONE_DURING_REQUEST', { tabId, message: String(error?.message || error || '').slice(0,300) }, 'info', operation);"
+        },
+        {
+          "line": 41,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "TAB_GONE_DURING_REQUEST",
+            "KR_TAB_GONE"
+          ],
+          "prefix": "logEvent('TAB_GONE_DURING_REQUEST', { tabId, message: String(error?.message || error || '').slice(0,300) }, 'info', operation);"
+        },
+        {
+          "line": 45,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "TAB_DISCARDED_DURING_REQUEST",
+            "KR_TAB_DISCARDED"
+          ],
+          "prefix": "logEvent('TAB_DISCARDED_DURING_REQUEST', { tabId, discarded: true }, 'info', operation);"
+        },
+        {
+          "line": 67,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "TAB_MESSAGE_FAILED"
+          ],
+          "prefix": "logEvent('TAB_MESSAGE_FAILED', { tabId, transient: false, terminal: true, message: String(error.message || error).slice(0, 300) }, 'error', operation);"
+        },
+        {
+          "line": 80,
+          "column": 16,
+          "callee": "logEvent",
+          "names": [
+            "TAB_CONNECTION_FAILED"
+          ],
+          "prefix": "logEvent('TAB_CONNECTION_FAILED', { tabId, terminal: true, durationMs: Date.now() - started, initialMessage: String(initialError?.message || initialError || '').slice(0, 300), mess"
+        },
+        {
+          "line": 91,
+          "column": 18,
+          "callee": "logEvent",
+          "names": [
+            "TAB_CONNECTION_RECOVERED"
+          ],
+          "prefix": "logEvent('TAB_CONNECTION_RECOVERED', { tabId, bootstrapped: Boolean(bridge?.bootstrapped), attempt, durationMs: Date.now() - started }, 'info', operation);"
+        },
+        {
+          "line": 101,
+          "column": 14,
+          "callee": "logEvent",
+          "names": [
+            "TAB_MESSAGE_FAILED"
+          ],
+          "prefix": "logEvent('TAB_MESSAGE_FAILED', { tabId, transient: transientTabMessageError(lastError), terminal: true, attemptsAfterBootstrap: attempts, durationMs: Date.now() - started, message:"
+        }
+      ]
+    },
+    {
+      "path": "src/app/trash-card-renderer.js",
+      "blob": "327c76862ccff0723a936ba564114b261dd73135",
+      "lines": 354,
+      "candidates": [
+        {
+          "line": 88,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_RETENTION_RESET_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_RETENTION_RESET_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '', view: 'compact' });"
+        },
+        {
+          "line": 94,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_RETENTION_RESET_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_RETENTION_RESET_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', expiresAt: result?.expiresAt || null, view: 'compact' });"
+        },
+        {
+          "line": 99,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_RETENTION_RESET_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_RETENTION_RESET_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message, view: 'compact' }, 'error');"
+        },
+        {
+          "line": 106,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_EXPORT_CLICK",
+            "USER_TRASH_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_EXPORT_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: record.images?.length || 0, view: 'compact' });"
+        },
+        {
+          "line": 109,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_EXPORT_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: result.manifest?.images?.length || 0, bytes: result.blob?.size ||"
+        },
+        {
+          "line": 112,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_EXPORT_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_EXPORT_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: String(error?.message || error), view: 'compact' }, 'error');"
+        },
+        {
+          "line": 217,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_FILL_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_FILL_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 230,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_EXPORT_CLICK",
+            "USER_TRASH_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_EXPORT_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: record.images?.length || 0 });"
+        },
+        {
+          "line": 233,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_EXPORT_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: result.manifest?.images?.length || 0, bytes: result.blob?.size ||"
+        },
+        {
+          "line": 236,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_EXPORT_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_EXPORT_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: String(error?.message || error) }, 'error');"
+        },
+        {
+          "line": 251,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_RETENTION_RESET_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_RETENTION_RESET_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 257,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_RETENTION_RESET_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_RETENTION_RESET_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', expiresAt: result?.expiresAt || null });"
+        },
+        {
+          "line": 262,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_RETENTION_RESET_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_RETENTION_RESET_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');"
+        },
+        {
+          "line": 273,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_PERMANENT_DELETE_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_PERMANENT_DELETE_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 275,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_PERMANENT_DELETE_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_PERMANENT_DELETE_CANCELLED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 286,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_PERMANENT_DELETE_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_PERMANENT_DELETE_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 290,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_PERMANENT_DELETE_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_PERMANENT_DELETE_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');"
+        },
+        {
+          "line": 310,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_DETAILS_OPENED",
+            "USER_TRASH_DETAILS_CLOSED"
+          ],
+          "prefix": "logAppEvent(details.open ? 'USER_TRASH_DETAILS_OPENED' : 'USER_TRASH_DETAILS_CLOSED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        }
+      ]
+    },
+    {
+      "path": "src/app/trash-retention-settings-controller.js",
+      "blob": "5cdb53c1fc402ff761c2f86bf2ed16336b1a7b81",
+      "lines": 189,
+      "candidates": []
+    },
+    {
+      "path": "src/app/trash-template-ui-controller.js",
+      "blob": "74762e2da0069716883d084afb959518f6a808ad",
+      "lines": 478,
+      "candidates": [
+        {
+          "line": 201,
+          "column": 8,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_REMOVED_LIVE"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_REMOVED_LIVE', {"
+        },
+        {
+          "line": 313,
+          "column": 13,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_UNAVAILABLE"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_UNAVAILABLE', { fillId: session.fillId || null, inventoryId: session.trashInventoryId || session.inventoryId || null, tabId: tabId || null,"
+        },
+        {
+          "line": 329,
+          "column": 9,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_OPEN_REQUESTED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_OPEN_REQUESTED', { fillId: trackedTrashTemplateFillId, inventoryId: trackedTrashTemplateRecord?.inventoryId || null, tabId }, 'info').catch("
+        },
+        {
+          "line": 335,
+          "column": 9,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_UNAVAILABLE"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_UNAVAILABLE', { fillId: trackedTrashTemplateFillId, inventoryId: trackedTrashTemplateRecord?.inventoryId || null, tabId, reason: String(outc"
+        },
+        {
+          "line": 443,
+          "column": 11,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_LOSS_RESTARTED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_LOSS_RESTARTED', { supersededFillId: supersedeFillId, fillId: trackedTrashTemplateFillId, inventoryId: trackedTrashTemplateRecord.inventoryI"
+        },
+        {
+          "line": 451,
+          "column": 11,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_TARGET_LOSS_RESTART_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_TARGET_LOSS_RESTART_FAILED', { fillId: supersedeFillId, inventoryId: trackedTrashTemplateRecord?.inventoryId || null, message: String(error?.messag"
+        },
+        {
+          "line": 466,
+          "column": 944,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_FILL_STARTED",
+            "USER_TRASH_TEMPLATE_FILL_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_FILL_STARTED',{operationId:started?.operationId||'',inventoryId:record.inventoryId,adId:record.adId||'',fillId:trackedTrashTemplateFillId,tabId:tra"
+        },
+        {
+          "line": 466,
+          "column": 1234,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_FILL_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_FILL_FAILED',{inventoryId:record?.inventoryId||'',adId:record?.adId||'',message:String(error?.message||error||'')},'error');trashTemplateDialogMode"
+        },
+        {
+          "line": 470,
+          "column": 277,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_INVENTORY_CLICK",
+            "COMPLETE_TRASH_TEMPLATE_FLOW"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_INVENTORY_CLICK',{fillId:trackedTrashTemplateFillId,tabId,adId});void onStartKnownSingleInventoryCapture({fillId:trackedTrashTemplateFillId,tabId,a"
+        },
+        {
+          "line": 470,
+          "column": 837,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_TRASH_TEMPLATE_INVENTORY_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_TRASH_TEMPLATE_INVENTORY_FAILED',{fillId:trackedTrashTemplateFillId,tabId,adId,message:String(error?.message||error||'')},'error');if(trashTemplateDialog&&!trashT"
+        }
+      ]
+    },
+    {
+      "path": "src/background/background-message-router.js",
+      "blob": "4c1c59c4d47129d149b2d932ff0d37d4ca290c22",
+      "lines": 118,
+      "candidates": [
+        {
+          "line": 10,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "\"LOG_DIAGNOSTIC_EVENT\": Object.freeze({ handler: \"LOG_DIAGNOSTIC_EVENT\", preSafety: false }),"
+        },
+        {
+          "line": 12,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "\"STORE_GALLERY_DIAGNOSTIC\": Object.freeze({ handler: \"STORE_GALLERY_DIAGNOSTIC\", preSafety: false }),"
+        }
+      ]
+    },
+    {
+      "path": "src/background/background.js",
+      "blob": "01bdc56e09fa97902195376bafa3ba0206c17365",
+      "lines": 3207,
+      "candidates": [
+        {
+          "line": 55,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "const DIAGNOSTICS_KEY = \"diagnosticsV2\";"
+        },
+        {
+          "line": 57,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "const GALLERY_DIAGNOSTICS_KEY = \"galleryDiagnosticsV1\";"
+        },
+        {
+          "line": 285,
+          "column": 16,
+          "callee": "logRenewalPhaseAttemptStarted",
+          "names": [],
+          "prefix": "logRenewalPhaseAttemptStarted(session, phase, eventName, operation, extra = {}) {"
+        },
+        {
+          "line": 288,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic('info', eventName, {"
+        },
+        {
+          "line": 302,
+          "column": 16,
+          "callee": "logRenewalPhaseAttemptFailed",
+          "names": [],
+          "prefix": "logRenewalPhaseAttemptFailed(session, phase, eventName, operation, error, extra = {}) {"
+        },
+        {
+          "line": 305,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic('warning', eventName, {"
+        },
+        {
+          "line": 368,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_MODE_CHANGED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_MODE_CHANGED', {"
+        },
+        {
+          "line": 379,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE_ATTEMPTS_CHANGED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PHASE_ATTEMPTS_CHANGED', {"
+        },
+        {
+          "line": 441,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "TAB_REGISTRY_OWNERSHIP_RELEASED"
+          ],
+          "prefix": "logDiagnostic('info', 'TAB_REGISTRY_OWNERSHIP_RELEASED', {"
+        },
+        {
+          "line": 598,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "APP_WINDOW_FOCUSED"
+          ],
+          "prefix": "logDiagnostic('info', 'APP_WINDOW_FOCUSED', { windowId: existing.id }, { module: 'background', operation: 'app-window' }).catch(() => {});"
+        },
+        {
+          "line": 613,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "APP_WINDOW_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'APP_WINDOW_OPENED', { windowId: created.id, width: APP_WINDOW_INITIAL_WIDTH, height: APP_WINDOW_INITIAL_HEIGHT }, { module: 'background', operation: 'app-win"
+        },
+        {
+          "line": 690,
+          "column": 10,
+          "callee": "readDiagnostics",
+          "names": [],
+          "prefix": "readDiagnostics() { return requireDiagnosticsService().read(); }"
+        },
+        {
+          "line": 692,
+          "column": 10,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic(level, event, details = {}, meta = {}) { return requireDiagnosticsService().log(level, event, details, meta); }"
+        },
+        {
+          "line": 692,
+          "column": 100,
+          "callee": "log",
+          "names": [],
+          "prefix": "log(level, event, details, meta); }"
+        },
+        {
+          "line": 693,
+          "column": 10,
+          "callee": "storeGalleryDiagnostic",
+          "names": [],
+          "prefix": "storeGalleryDiagnostic(message, sender) { return requireDiagnosticsService().storeGallery(message, sender); }"
+        },
+        {
+          "line": 694,
+          "column": 10,
+          "callee": "readRecentGalleryDiagnostics",
+          "names": [],
+          "prefix": "readRecentGalleryDiagnostics() { return requireDiagnosticsService().readRecentGallery(); }"
+        },
+        {
+          "line": 695,
+          "column": 10,
+          "callee": "resetDiagnostics",
+          "names": [],
+          "prefix": "resetDiagnostics() { return requireDiagnosticsService().reset(); }"
+        },
+        {
+          "line": 697,
+          "column": 16,
+          "callee": "logClientDiagnostic",
+          "names": [],
+          "prefix": "logClientDiagnostic(message, sender) {"
+        },
+        {
+          "line": 701,
+          "column": 10,
+          "callee": "logDiagnostic",
+          "names": [
+            "CLIENT_EVENT"
+          ],
+          "prefix": "logDiagnostic(severity, message?.event || 'CLIENT_EVENT', message?.details || {}, {"
+        },
+        {
+          "line": 712,
+          "column": 16,
+          "callee": "diagnosticResetBlocker",
+          "names": [],
+          "prefix": "diagnosticResetBlocker() {"
+        },
+        {
+          "line": 768,
+          "column": 34,
+          "callee": "logDiagnostic",
+          "names": [
+            "DIAGNOSTIC_SESSION_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'DIAGNOSTIC_SESSION_STARTED', { sessionId: currentDiagnosticSessionId() }, { module: 'background', operation: 'diagnostic-session' }).catch(() => {});"
+        },
+        {
+          "line": 916,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_SAVE_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_SAVE_STARTED', { inventoryId, adId: String(extracted.adId), imageCount: extracted.images.length }, { module: 'background', operation: 'inventory-sa"
+        },
+        {
+          "line": 922,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_IMAGE_DOWNLOAD_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_IMAGE_DOWNLOAD_STARTED', { inventoryId, image: index + 1, total: extracted.images.length, imageId: extracted.images[index]?.imageId || null }, { mo"
+        },
+        {
+          "line": 926,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_IMAGE_DOWNLOAD_SUCCEEDED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_IMAGE_DOWNLOAD_SUCCEEDED', { inventoryId, image: index + 1, total: extracted.images.length, mimeType: downloaded.mimeType, size: downloaded.size, w"
+        },
+        {
+          "line": 928,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_IMAGE_DOWNLOAD_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'INVENTORY_IMAGE_DOWNLOAD_FAILED', { inventoryId, image: index + 1, total: extracted.images.length, message: String(error.message || error).slice(0, 500), st"
+        },
+        {
+          "line": 949,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_SAVED"
+          ],
+          "prefix": "logDiagnostic(\"info\", \"INVENTORY_SAVED\", {"
+        },
+        {
+          "line": 969,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "TRASH_EXPIRED_PURGED"
+          ],
+          "prefix": "logDiagnostic('info', 'TRASH_EXPIRED_PURGED', { count: result.expired.length, inventoryIds: result.expired.map(record => String(record.inventoryId || '')).slice(0, 100) }, { module"
+        },
+        {
+          "line": 985,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "TRASH_RETENTION_CONFIGURATION_CHANGED"
+          ],
+          "prefix": "logDiagnostic('info', 'TRASH_RETENTION_CONFIGURATION_CHANGED', { retentionDays: result.retentionDays, deletedCount: result.deletedCount }, { module: 'background', operation: 'trash"
+        },
+        {
+          "line": 1037,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RUNTIME_SESSION_RECOVERED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_RUNTIME_SESSION_RECOVERED', {"
+        },
+        {
+          "line": 1057,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "TRASH_RETENTION_RESET"
+          ],
+          "prefix": "logDiagnostic('info', 'TRASH_RETENTION_RESET', { inventoryId: id, adId: updated.adId || null, expiresAt: updated.trash?.expiresAt || null }, { module: 'background', operation: 'tra"
+        },
+        {
+          "line": 1065,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "TRASH_ENTRY_PERMANENTLY_DELETED"
+          ],
+          "prefix": "logDiagnostic('info', 'TRASH_ENTRY_PERMANENTLY_DELETED', { inventoryId: id, adId: record.adId || null, trashedAt: record.trash?.trashedAt || null }, { module: 'background', operati"
+        },
+        {
+          "line": 1079,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_MOVED_TO_TRASH"
+          ],
+          "prefix": "logDiagnostic(\"info\", \"INVENTORY_MOVED_TO_TRASH\", { inventoryId: id, adId: trashed.adId || null, expiresAt: trashed.trash?.expiresAt || null }).catch(() => {});"
+        },
+        {
+          "line": 1150,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_DRAFT_DISCARDED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_DRAFT_DISCARDED', {"
+        },
+        {
+          "line": 1180,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_CLEARED_TO_TRASH"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_CLEARED_TO_TRASH', { count: records.length, profileId: profileId === UNASSIGNED_PROFILE_ID ? null : (profileId || null), unassigned: profileId ==="
+        },
+        {
+          "line": 1235,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKER_HARD_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_WORKER_HARD_TIMEOUT', {"
+        },
+        {
+          "line": 1277,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKER_HARD_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_WORKER_HARD_TIMEOUT', {"
+        },
+        {
+          "line": 1427,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "TRASH_TEMPLATE_PUBLISHED_DETECTED"
+          ],
+          "prefix": "logDiagnostic('info', 'TRASH_TEMPLATE_PUBLISHED_DETECTED', {"
+        },
+        {
+          "line": 1517,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE"
+          ],
+          "prefix": "logDiagnostic('info', 'CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE', {"
+        },
+        {
+          "line": 1539,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "EDIT_AD_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'EDIT_AD_OPENED', { adId, tabId: tab.id, windowId: tab.windowId ?? windowId }, { module: 'background', operation: 'open-edit-ad', context: { adId, tabId: tab."
+        },
+        {
+          "line": 1578,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "READONLY_AD_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'READONLY_AD_OPENED', {"
+        },
+        {
+          "line": 1594,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "READONLY_AD_NAVIGATION_PENDING"
+          ],
+          "prefix": "logDiagnostic('info', 'READONLY_AD_NAVIGATION_PENDING', {"
+        },
+        {
+          "line": 1603,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "READONLY_AD_NAVIGATION_RESOLVED"
+          ],
+          "prefix": "logDiagnostic(finalPublicUrl ? 'info' : 'warning', 'READONLY_AD_NAVIGATION_RESOLVED', {"
+        },
+        {
+          "line": 1707,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_TARGET_LOAD_TIMING"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PUBLIC_TARGET_LOAD_TIMING', {"
+        },
+        {
+          "line": 1726,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_TARGET_OFF_TARGET"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_TARGET_OFF_TARGET', {"
+        },
+        {
+          "line": 1747,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_TARGET_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_TARGET_TIMEOUT', {"
+        },
+        {
+          "line": 1789,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_VERIFICATION_TAB_CREATED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_VERIFICATION_TAB_CREATED', {"
+        },
+        {
+          "line": 1801,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_VERIFICATION_NAVIGATION_REQUESTED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_VERIFICATION_NAVIGATION_REQUESTED', {"
+        },
+        {
+          "line": 1813,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_VERIFICATION_NAVIGATION_REJECTED"
+          ],
+          "prefix": "logDiagnostic(isNonRetryableRenewalSafetyError(error) ? 'error' : 'warning', 'RENEWAL_VERIFICATION_NAVIGATION_REJECTED', {"
+        },
+        {
+          "line": 1838,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_VERIFICATION_TAB_CLOSED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_VERIFICATION_TAB_CLOSED', {"
+        },
+        {
+          "line": 1856,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_READONLY_READY"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PUBLIC_READONLY_READY', {"
+        },
+        {
+          "line": 1865,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_READONLY_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_READONLY_TIMEOUT', {"
+        },
+        {
+          "line": 1905,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_VERIFICATION_UNRESOLVED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_VERIFICATION_UNRESOLVED', {"
+        },
+        {
+          "line": 1932,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_VERIFICATION_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PUBLIC_VERIFICATION_CONFIRMED', {"
+        },
+        {
+          "line": 1949,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_VERIFICATION_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_VERIFICATION_FAILED', {"
+        },
+        {
+          "line": 2001,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_MY_ADS_FRESH_FOUND",
+            "RENEWAL_MY_ADS_FRESH_NOT_FOUND"
+          ],
+          "prefix": "logDiagnostic(result?.found ? 'info' : 'warning', result?.found ? 'RENEWAL_MY_ADS_FRESH_FOUND' : 'RENEWAL_MY_ADS_FRESH_NOT_FOUND', {"
+        },
+        {
+          "line": 2052,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_MY_ADS_FRESH_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_MY_ADS_FRESH_FAILED', {"
+        },
+        {
+          "line": 2082,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_EVIDENCE_UNRESOLVED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_EVIDENCE_UNRESOLVED', {"
+        },
+        {
+          "line": 2130,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_ONLINE_STATUS_CHECK_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_ONLINE_STATUS_CHECK_STARTED', {"
+        },
+        {
+          "line": 2164,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_ONLINE_STATUS_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_ONLINE_STATUS_CONFIRMED', {"
+        },
+        {
+          "line": 2187,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_ONLINE_STATUS_STILL_PENDING"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_ONLINE_STATUS_STILL_PENDING', {"
+        },
+        {
+          "line": 2277,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_REFRESH_STARTED', { inventoryId, adId, readOnlyMetadataRequested: Boolean(publicUrl) }, { module: 'background', operation: 'inventory-refresh', con"
+        },
+        {
+          "line": 2289,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_WORKERS_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_REFRESH_WORKERS_OPENED', { adId, workerTabId, metadataTabId, parallel: true }, { module: 'background', operation: 'inventory-refresh', context: { a"
+        },
+        {
+          "line": 2320,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_OWN_AD_END_DATE_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_REFRESH_OWN_AD_END_DATE_CONFIRMED', {"
+        },
+        {
+          "line": 2327,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_OWN_AD_END_DATE_UNAVAILABLE"
+          ],
+          "prefix": "logDiagnostic('warning', 'INVENTORY_REFRESH_OWN_AD_END_DATE_UNAVAILABLE', {"
+        },
+        {
+          "line": 2333,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_READONLY_UNAVAILABLE",
+            "INVENTORY_REFRESH_READONLY_SUCCEEDED"
+          ],
+          "prefix": "logDiagnostic('warning', 'INVENTORY_REFRESH_READONLY_UNAVAILABLE', { adId, durationMs: readOnlyResult.durationMs, message: readOnlyResult.error }, { module: 'background', operation"
+        },
+        {
+          "line": 2335,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_READONLY_SUCCEEDED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_REFRESH_READONLY_SUCCEEDED', { adId, durationMs: readOnlyResult.durationMs, hasEndDate: Boolean(readOnlyResult.metadata?.endDateDisplay), hasListin"
+        },
+        {
+          "line": 2383,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_REFRESH_REVERIFIED"
+          ],
+          "prefix": "logDiagnostic(comparison.status === 'match' ? 'info' : 'warning', 'RENEWAL_REFRESH_REVERIFIED', {"
+        },
+        {
+          "line": 2391,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_SUCCEEDED"
+          ],
+          "prefix": "logDiagnostic('info', 'INVENTORY_REFRESH_SUCCEEDED', { inventoryId: saved.inventoryId, adId, imageCount: saved.imageSummary?.discovered || 0, readOnlyMetadata: readOnlyResult.ok },"
+        },
+        {
+          "line": 2395,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "INVENTORY_REFRESH_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'INVENTORY_REFRESH_FAILED', { inventoryId, adId, message: String(error.message || error).slice(0, 600), stack: String(error.stack || '').slice(0, 2400) }, {"
+        },
+        {
+          "line": 2721,
+          "column": 30,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic('info', event, details, { module: 'published-inventory-resolver', operation: 'trash-template-inventory-capture', context: { adId: details?.adId || null, targetTabId:"
+        },
+        {
+          "line": 2817,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE1_ATTEMPT_RESTARTED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PHASE1_ATTEMPT_RESTARTED', {"
+        },
+        {
+          "line": 2838,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE1_RETRY_START_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'RENEWAL_PHASE1_RETRY_START_FAILED', {"
+        },
+        {
+          "line": 2951,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "KLEINANZEIGEN_ERROR_PAGE_TERMINALIZATION_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'KLEINANZEIGEN_ERROR_PAGE_TERMINALIZATION_FAILED', {"
+        },
+        {
+          "line": 2979,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_NEW_ID_DETECTION_PENDING",
+            "RENEWAL_NEW_ID_DETECTION_PENDING"
+          ],
+          "prefix": "logDiagnostic('info', fill.archiveInsertionId ? 'ARCHIVE_INSERT_NEW_ID_DETECTION_PENDING' : 'RENEWAL_NEW_ID_DETECTION_PENDING', {"
+        },
+        {
+          "line": 2988,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_NEW_ID_DETECTION_PENDING",
+            "RENEWAL_NEW_ID_DETECTION_PENDING"
+          ],
+          "prefix": "logDiagnostic('warning', fill.archiveInsertionId ? 'ARCHIVE_INSERT_NEW_ID_DETECTION_PENDING' : 'RENEWAL_NEW_ID_DETECTION_PENDING', {"
+        },
+        {
+          "line": 3046,
+          "column": 48,
+          "callee": "logClientDiagnostic",
+          "names": [
+            "SET_ACCOUNT_GATE_DIAGNOSTIC_STATE",
+            "STORE_GALLERY_DIAGNOSTIC",
+            "GET_DIAGNOSTIC_OCCUPANCY"
+          ],
+          "prefix": "logClientDiagnostic(message, sender),"
+        },
+        {
+          "line": 3046,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "\"LOG_DIAGNOSTIC_EVENT\": (message, sender) => logClientDiagnostic(message, sender),"
+        },
+        {
+          "line": 3048,
+          "column": 52,
+          "callee": "storeGalleryDiagnostic",
+          "names": [
+            "GET_DIAGNOSTIC_OCCUPANCY",
+            "GET_DIAGNOSTIC_EXPORT",
+            "RESET_DIAGNOSTICS"
+          ],
+          "prefix": "storeGalleryDiagnostic(message, sender),"
+        },
+        {
+          "line": 3048,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "\"STORE_GALLERY_DIAGNOSTIC\": (message, sender) => storeGalleryDiagnostic(message, sender),"
+        },
+        {
+          "line": 3051,
+          "column": 45,
+          "callee": "resetDiagnostics",
+          "names": [
+            "RESET_ACTIVE_WORKFLOWS",
+            "ENSURE_CONTENT_CONNECTION",
+            "GET_MANAGED_WORKER_TAB_IDS"
+          ],
+          "prefix": "resetDiagnostics(),"
+        },
+        {
+          "line": 3126,
+          "column": 43,
+          "callee": "readDiagnostics",
+          "names": [],
+          "prefix": "readDiagnostics(),"
+        },
+        {
+          "line": 3145,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic(contractRejected ? 'warning' : (expectedPostRecoveryBulkClose ? 'info' : (lifecycleGone ? 'info' : 'error')), requestEvent, {"
+        },
+        {
+          "line": 3170,
+          "column": 10,
+          "callee": "logDiagnostic",
+          "names": [
+            "TRASH_TEMPLATE_PUBLISH_DETECTION_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'TRASH_TEMPLATE_PUBLISH_DETECTION_FAILED', {"
+        },
+        {
+          "line": 3179,
+          "column": 10,
+          "callee": "logDiagnostic",
+          "names": [
+            "APP_WINDOW_OPEN_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'APP_WINDOW_OPEN_FAILED', { message: String(error?.message || error).slice(0, 600) }, { module: 'background', operation: 'app-window' }).catch(() => {});"
+        },
+        {
+          "line": 3200,
+          "column": 54,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_FAST_HANDOVER_RECOVERY"
+          ],
+          "prefix": "logDiagnostic(retirement.failed ? 'warning' : 'info', 'RENEWAL_FAST_HANDOVER_RECOVERY', retirement, { module: 'background', operation: 'renewal-resume' }).catch(() => {});"
+        }
+      ]
+    },
+    {
+      "path": "src/background/controllers/account-session-controller.js",
+      "blob": "53b6b7c5ca40bbbee57b85194d16276cf66b28a1",
+      "lines": 119,
+      "candidates": [
+        {
+          "line": 103,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "ACCOUNT_BOUND_ACTION_ALLOWED"
+          ],
+          "prefix": "logDiagnostic('info', 'ACCOUNT_BOUND_ACTION_ALLOWED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/controllers/archive-insertion-controller.js",
+      "blob": "7ad8ca1995f8a8ed9ebc1a4c3e4aca8e53000b0b",
+      "lines": 183,
+      "candidates": [
+        {
+          "line": 129,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_STARTED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/controllers/bulk-inventory-controller.js",
+      "blob": "e1f00ed6ad1bd03584cc6160d9039e2849b87535",
+      "lines": 740,
+      "candidates": [
+        {
+          "line": 103,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_SOURCE_SNAPSHOT_CREATED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_SOURCE_SNAPSHOT_CREATED', {"
+        },
+        {
+          "line": 110,
+          "column": 42,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_CAPTURE_COUNT_UNCERTAIN"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_CAPTURE_COUNT_UNCERTAIN', {"
+        },
+        {
+          "line": 114,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_STARTED"
+          ],
+          "prefix": "logDiagnostic(\"info\", \"BULK_INVENTORY_STARTED\", { operationId: state.operationId, bulkRunId: state.bulkRunId, runId: state.runId, expectedTotal, sourceTabId, inventoryScope: state."
+        },
+        {
+          "line": 138,
+          "column": 52,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_STAGE"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_STAGE', {"
+        },
+        {
+          "line": 157,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED', {"
+        },
+        {
+          "line": 194,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_STOPPED_AFTER_CURRENT"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_INVENTORY_STOPPED_AFTER_CURRENT', {"
+        },
+        {
+          "line": 224,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_EXISTING_SKIPPED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_EXISTING_SKIPPED', {"
+        },
+        {
+          "line": 266,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_ITEM_FINISHED"
+          ],
+          "prefix": "logDiagnostic(message.ok ? 'info' : 'warning', 'BULK_ITEM_FINISHED', {"
+        },
+        {
+          "line": 348,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_SOURCE_OPERATION_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_SOURCE_OPERATION_OPENED', {"
+        },
+        {
+          "line": 374,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_AUTO_SOURCE_READY"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_AUTO_SOURCE_READY', {"
+        },
+        {
+          "line": 386,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_SOURCE_OPERATION_ATTEMPT_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_SOURCE_OPERATION_ATTEMPT_FAILED', {"
+        },
+        {
+          "line": 479,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_FIRST_ROSTER_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_FIRST_ROSTER_CONFIRMED', {"
+        },
+        {
+          "line": 496,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_MOVED_TO_TRASH"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_MOVED_TO_TRASH', state.reconciliationSummary,"
+        },
+        {
+          "line": 500,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_FINISHED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_INVENTORY_FINISHED', {"
+        },
+        {
+          "line": 529,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_STARTED', {"
+        },
+        {
+          "line": 557,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_SKIPPED",
+            "BULK_INVENTORY_FINISHED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_RECONCILIATION_SKIPPED', state.reconciliationSummary, { module: 'background', operation: 'bulk-reconciliation', context: sessionCorrelationContext(st"
+        },
+        {
+          "line": 558,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_FINISHED"
+          ],
+          "prefix": "logDiagnostic(state.status === 'complete' ? 'info' : 'warning', 'BULK_INVENTORY_FINISHED', {"
+        },
+        {
+          "line": 620,
+          "column": 21,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_EDIT_WORKER_NOT_EDITABLE"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_EDIT_WORKER_NOT_EDITABLE', {"
+        },
+        {
+          "line": 673,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_RETRY_SUCCEEDED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_INVENTORY_RETRY_SUCCEEDED', { operationId: latest.operationId || null, bulkRunId: latest.bulkRunId || latest.runId || null, runId: latest.runId, adId, r"
+        },
+        {
+          "line": 702,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_RETRY_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_INVENTORY_RETRY_FAILED', { operationId: latest.operationId || null, bulkRunId: latest.bulkRunId || latest.runId || null, runId: latest.runId, adId, e"
+        }
+      ]
+    },
+    {
+      "path": "src/background/controllers/mass-renewal-controller.js",
+      "blob": "460152b4585909d6dd4edd35e443b252957e5865",
+      "lines": 313,
+      "candidates": [
+        {
+          "line": 189,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "MASS_RENEWAL_BATCH_MUTATION_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'MASS_RENEWAL_BATCH_MUTATION_FAILED', {"
+        },
+        {
+          "line": 262,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "MASS_RENEWAL_BATCH_STOPPED"
+          ],
+          "prefix": "logDiagnostic(result.counts.attention ? 'warning' : 'info', 'MASS_RENEWAL_BATCH_STOPPED', {"
+        },
+        {
+          "line": 283,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic(result.counts.attention ? 'warning' : 'info', event, {"
+        }
+      ]
+    }
+  ]
+}
