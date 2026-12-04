@@ -1,5 +1,5 @@
 'use strict';
-const fixtureScope = function fixtureScope(opts,projection,derive){
+const fixtureScope = function fixtureScope(opts,projection,derive,InventoryRenderController){
   let selectedProfileId='p1',currentView='trash',currentRecords=opts.records||[],currentTrashRecords=[],globalListViewMode='detailed',inventoryViewState={query:opts.query||'',sortKey:'title',direction:'asc'};
   const UNASSIGNED_PROFILE_ID='unassigned', calls=[], timers=[], inventoryCaptureDialog={open:!!opts.dialogOpen};
   const state={profileId:'p1',phase:opts.phase||'ready'};
@@ -14,23 +14,26 @@ const fixtureScope = function fixtureScope(opts,projection,derive){
   let finish;
   const startKnownSingleInventoryCapture=()=>new Promise(r=>{finish=r});
   const setTimeout=f=>timers.push(f);
-  return {start:args=>startKnownSingleInventoryCaptureWithReveal(args),finish:r=>finish(r),render:()=>renderInventories(),switchView:switchMainView,close:()=>{inventoryCaptureDialog.open=false;advanceTrashCaptureReveal()},setPhase:x=>state.phase=x,setRecords:x=>currentRecords=x,setProfile:x=>{selectedProfileId=x;cancelTrashCaptureReveal()},cancel:cancelTrashCaptureReveal,query:()=>inventoryViewState.query,view:()=>currentView,shown:()=>shown,calls,timers,cards:()=>cards};
+  /* FACTORY_SETUP */
+  return {start:args=>trashCaptureReveal.capture(args),finish:r=>finish(r),render:()=>renderInventories(),switchView:switchMainView,close:()=>{inventoryCaptureDialog.open=false;trashCaptureReveal.advance()},setPhase:x=>state.phase=x,setRecords:x=>currentRecords=x,setProfile:x=>{selectedProfileId=x;trashCaptureReveal.cancel()},cancel:trashCaptureReveal.cancel,query:()=>inventoryViewState.query,view:()=>currentView,shown:()=>shown,calls,timers,cards:()=>cards};
 };
 
-const paths=['src/app/app.js','src/app/inventory-card-renderer.js','src/app/inventory-view.js','src/app/app.css'];
+const paths=['src/app/app.js','src/app/inventory-card-renderer.js','src/app/inventory-view.js','src/app/app.css','src/app/inventory-render-controller.js'];
 function extract(s,a,b){const start=s.indexOf(a),end=s.indexOf(b,start+1);if(start<0||end<0)throw Error('Missing source anchor: '+a);return s.slice(start,end);}
 async function run(load,log=console.log){
- const [app,renderer,view,css]=paths.map(load);
+ const [app,renderer,view,css,controller]=paths.map(load);
  const vm={exports:{}};new Function('module',view)(vm);
  const derive=vm.exports.deriveInventoryView;
  const projection=new Function(extract(renderer,'function deriveInventoryPresentation','  const API')+'\nreturn deriveInventoryPresentation;')();
  const scope=fixtureScope.toString();
- const make=new Function('opts','projection','derive',extract(app,'let trashCaptureReveal = null;','const inventoryLoadState =')+'\n'+extract(app,'function switchMainView(','function runtimeMessage(')+'\n'+extract(app,'function renderInventories(','function trashReasonLabel(')+'\n'+scope.slice(scope.indexOf('{')+1,scope.lastIndexOf('}')));
+ const controlModule={exports:{}};
+ const api=typeof require==='function' ? require('../src/app/inventory-render-controller.js') : (new Function('module',controller)(controlModule),controlModule.exports);
+ const make=new Function('opts','projection','derive','InventoryRenderController',extract(app,'function switchMainView(','function runtimeMessage(')+'\n'+extract(app,'function renderInventories(','function trashReasonLabel(')+'\n'+scope.slice(scope.indexOf('{')+1,scope.lastIndexOf('}')).replace('/* FACTORY_SETUP */',extract(app,'const trashCaptureReveal = InventoryRenderController.createTrashCaptureReveal','const inventoryLoadState =')));
  const record={inventoryId:'new',adId:'200',profileId:'p1',title:'Zulu'};
  const old={inventoryId:'old',adId:'100',profileId:'p1',title:'Alpha'};
  const success={ok:true,saved:record,record};
  const eq=(actual,expected)=>{if(JSON.stringify(actual)!==JSON.stringify(expected))throw Error('Expected '+JSON.stringify(expected)+' got '+JSON.stringify(actual));};
- const fixture=opts=>make({records:[old,record],...opts},projection,derive);
+ const fixture=opts=>make({records:[old,record],...opts},projection,derive,api);
  const capture=async(f,result=success,args={adId:'200'})=>{let p=f.start(args);f.finish(result);eq(await p,result);};
  let passed=0;
  const t=async(name,fn)=>{await fn();passed++;log('PASS '+name);};
@@ -45,7 +48,7 @@ async function run(load,log=console.log){
  await t('explicit navigation cancels pending capture even when returning to trash',async()=>{const f=fixture();const p=f.start({adId:'200'});f.switchView('inventory');f.switchView('trash');f.finish(success);await p;eq(f.view(),'trash');eq(f.calls.length,0)});
  await t('profile change cancels pending capture',async()=>{const f=fixture();const p=f.start({adId:'200'});f.setProfile('p2');f.finish(success);await p;eq(f.view(),'trash')});
  await t('failed refresh does not reveal',async()=>{const f=fixture({phase:'error'});await capture(f);eq(f.view(),'trash');eq(f.calls.length,0)});
- await t('wire only trash capture and respect reduced motion',async()=>{eq(app.includes('onStartKnownSingleInventoryCapture: startKnownSingleInventoryCaptureWithReveal,'),true);eq(css.includes('@media (prefers-reduced-motion: no-preference)'),true);eq(app.includes("behavior: 'instant'"),true)});
+ await t('wire only trash capture and respect reduced motion',async()=>{eq(app.includes('onStartKnownSingleInventoryCapture: trashCaptureReveal.capture,'),true);eq(css.includes('@media (prefers-reduced-motion: no-preference)'),true);eq(controller.includes("behavior: 'instant'"),true)});
  return passed;
 }
 if(typeof module==='object')module.exports={run,paths};
