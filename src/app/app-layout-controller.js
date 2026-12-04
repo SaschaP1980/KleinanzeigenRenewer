@@ -9,6 +9,10 @@
       const logEvent = typeof options.logEvent === 'function' ? options.logEvent : async () => {};
       const getCurrentView = typeof options.getCurrentView === 'function' ? options.getCurrentView : () => 'inventory';
       const getViewMode = typeof options.getViewMode === 'function' ? options.getViewMode : () => 'detailed';
+      function detailedSidebarDiagnostics() {
+        try { return options.diagnosticVerbosity?.() !== 'standard'; }
+        catch { return true; }
+      }
       let stickyHeaderSyncFrame = 0;
       let lastWheelDeltaY = 0;
       let lastSampleAt = 0;
@@ -182,15 +186,18 @@
         const topChanged = previous && Math.abs(Number(previous.controlPanel?.top) - Number(snapshot.controlPanel?.top)) >= 0.5;
         const geometryChanged = previous && (topChanged || Math.abs(Number(previous.controlPanel?.height) - Number(snapshot.controlPanel?.height)) >= 0.5 || Math.abs(Number(previous.scrollHeight) - Number(snapshot.scrollHeight)) >= 1 || Math.abs(Number(previous.appHeaderBottom) - Number(snapshot.appHeaderBottom)) >= 0.5 || Math.abs(Number(previous.scrollbarWidth) - Number(snapshot.scrollbarWidth)) >= 1);
         const reachedBottom = snapshot.distanceToBottom <= 2;
+        // Only the ordinary telemetry is gated. The oscillation detector below
+        // still receives every sampled geometry transition in both modes.
+        const detailed = detailedSidebarDiagnostics();
         if (nearBottom && (now - lastSampleAt >= 180 || (reachedBottom && !wasBottomReached) || geometryChanged)) {
-          lastSampleAt = now; void logEvent('UI_SIDEBAR_SCROLL_SAMPLE', snapshot);
+          lastSampleAt = now; if (detailed) void logEvent('UI_SIDEBAR_SCROLL_SAMPLE', snapshot);
         } else if (!nearBottom && now - lastBaselineAt >= 1500) {
-          lastBaselineAt = now; void logEvent('UI_SIDEBAR_SCROLL_SAMPLE', { ...snapshot, baseline: true });
+          lastBaselineAt = now; if (detailed) void logEvent('UI_SIDEBAR_SCROLL_SAMPLE', { ...snapshot, baseline: true });
         }
-        if (geometryChanged) void logEvent('UI_SIDEBAR_GEOMETRY_CHANGED', { before: previous, after: snapshot });
-        if (lastStickyActive !== null && lastStickyActive !== snapshot.stickyActive) void logEvent('UI_SIDEBAR_STICKY_STATE_CHANGED', { before: lastStickyActive, after: snapshot.stickyActive, snapshot });
+        if (detailed && geometryChanged) void logEvent('UI_SIDEBAR_GEOMETRY_CHANGED', { before: previous, after: snapshot });
+        if (detailed && lastStickyActive !== null && lastStickyActive !== snapshot.stickyActive) void logEvent('UI_SIDEBAR_STICKY_STATE_CHANGED', { before: lastStickyActive, after: snapshot.stickyActive, snapshot });
         lastStickyActive = snapshot.stickyActive;
-        if (reachedBottom && !wasBottomReached) void logEvent('UI_SIDEBAR_BOTTOM_REACHED', { before: previous, after: snapshot });
+        if (detailed && reachedBottom && !wasBottomReached) void logEvent('UI_SIDEBAR_BOTTOM_REACHED', { before: previous, after: snapshot });
         wasBottomReached = reachedBottom;
         if (nearBottom && topChanged) {
           recentTopChanges.push({ at: now, top: snapshot.controlPanel.top, distanceToBottom: snapshot.distanceToBottom });

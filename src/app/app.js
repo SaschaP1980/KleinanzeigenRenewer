@@ -1935,6 +1935,7 @@ function requireAppLayoutController() {
       },
       getCurrentView: () => currentView,
       getViewMode: () => globalListViewMode,
+      diagnosticVerbosity: () => diagnosticsControlsController?.diagnosticVerbosity?.() || 'unknown',
       logEvent: (event, details = {}, severity = 'info') => logAppEvent(event, details, severity)
     });
   }

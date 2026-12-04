@@ -197,8 +197,92 @@
         });
       }
 
+      function routineInventoryImage(entry) {
+        const d = entry.details;
+        if (entry.diagnosticVerbosity !== 'standard' || entry.level !== 'info'
+          || entry.module !== 'background' || entry.operation !== 'inventory-image'
+          || typeof entry.context?.adId !== 'string' || !entry.context.adId
+          || !d || typeof d.inventoryId !== 'string' || !d.inventoryId
+          || !Number.isInteger(d.image) || !Number.isInteger(d.total)
+          || d.image < 1 || d.image > d.total || d.total > 100) return false;
+        const keys = Object.keys(d).sort().join(',');
+        if (entry.event === 'INVENTORY_IMAGE_DOWNLOAD_STARTED') {
+          return keys === 'image,imageId,inventoryId,total' && (d.imageId === null || typeof d.imageId === 'string');
+        }
+        const dimension = n => n === null || Number.isSafeInteger(n) && n > 0;
+        return entry.event === 'INVENTORY_IMAGE_DOWNLOAD_SUCCEEDED'
+          && keys === 'height,image,inventoryId,mimeType,size,total,width'
+          && typeof d.mimeType === 'string' && /^image\/[a-z0-9.+-]+$/i.test(d.mimeType)
+          && Number.isSafeInteger(d.size) && d.size > 0 && dimension(d.width) && dimension(d.height);
+      }
+
+      // Inventory IDs may be reused on refresh. Only aggregate observations
+      // within a retained, matching save-start boundary; a missing/terminal
+      // boundary or conflicting per-image facts remains detailed.
+      function appendInventoryImage(retained, entry) {
+        const d = entry.details;
+        let boundary = -1;
+        for (let i = retained.length - 1; i >= 0; i--) {
+          const row = retained[i];
+          if (row.details?.inventoryId !== d.inventoryId) continue;
+          if (row.event === 'INVENTORY_SAVED' || row.event === 'INVENTORY_IMAGE_DOWNLOAD_FAILED') return false;
+          if (row.event !== 'INVENTORY_SAVE_STARTED') continue;
+          if (row.sessionId !== entry.sessionId || row.level !== 'info' || row.severity !== 'info'
+            || row.module !== 'background' || row.operation !== 'inventory-save'
+            || row.details.adId !== entry.context.adId || row.context?.adId !== entry.context.adId
+            || row.details.imageCount !== d.total) return false;
+          boundary = i;
+          break;
+        }
+        if (boundary < 0) return false;
+        const scope = imageScope(entry.context);
+        let index = -1;
+        for (let i = retained.length - 1; i > boundary; i--) {
+          const row = retained[i];
+          if (row.event === 'INVENTORY_IMAGE_DOWNLOAD_SUMMARY' && row.sessionId === entry.sessionId
+            && row.diagnosticVerbosity === 'standard' && row.verbosityEpoch === entry.verbosityEpoch
+            && row.level === 'info' && row.severity === 'info' && row.details?.inventoryId === d.inventoryId
+            && row.details.expected === d.total && imageScope(row.context) === scope
+            && Array.isArray(row.details.startedImages) && row.details.startedImages.length <= d.total
+            && Array.isArray(row.details.downloads) && row.details.downloads.length <= d.total
+            && Number.isSafeInteger(row.occurrences) && row.occurrences > 0
+            && row.occurrences < Number.MAX_SAFE_INTEGER) { index = i; break; }
+        }
+        const prior = index < 0 ? null : retained[index];
+        const startedImages = [...(prior?.details.startedImages || [])];
+        const downloads = [...(prior?.details.downloads || [])];
+        const isStart = entry.event === 'INVENTORY_IMAGE_DOWNLOAD_STARTED';
+        const observations = isStart ? startedImages : downloads;
+        const observation = isStart
+          ? { image: d.image, imageId: d.imageId }
+          : { image: d.image, mimeType: d.mimeType, size: d.size, width: d.width, height: d.height };
+        const previousObservation = observations.find(item => item.image === d.image);
+        if (previousObservation && JSON.stringify(previousObservation) !== JSON.stringify(observation)) return false;
+        if (!previousObservation) observations.push(observation);
+        const totalBytes = downloads.reduce((sum, item) => sum + item.size, 0);
+        if (!Number.isSafeInteger(totalBytes)) return false;
+        if (index >= 0) retained.splice(index, 1);
+        const firstTimestamp = prior?.firstTimestamp || entry.timestamp;
+        const previous = retained.at(-1);
+        retained.push({
+          ...entry, event: 'INVENTORY_IMAGE_DOWNLOAD_SUMMARY',
+          details: {
+            evidence: 'download-only', inventoryId: d.inventoryId, expected: d.total,
+            started: startedImages.length, succeeded: downloads.length, totalBytes,
+            startedImages, downloads, lastImage: d.image,
+            lastPhase: isStart ? 'started' : 'succeeded',
+            durationMs: Math.max(0, Date.parse(entry.timestamp) - Date.parse(firstTimestamp))
+          },
+          previousEvent: previous ? { timestamp: previous.timestamp || previous.time || null, event: previous.event || null, module: previous.module || null, operation: previous.operation || null } : null,
+          occurrences: (prior?.occurrences || 0) + 1,
+          firstTimestamp, lastTimestamp: entry.timestamp
+        });
+        return true;
+      }
+
       function appendEntry(retained, entry) {
         if (routineImageProgress(entry)) { appendImageProgress(retained, entry); return; }
+        if (routineInventoryImage(entry) && appendInventoryImage(retained, entry)) return;
         const eventName = String(entry?.event || 'UNKNOWN_EVENT');
         const aggregation = String(entry?.level || 'info') === 'info'
           ? aggregationRule(eventName, entry?.details || {}, { context: entry?.context || {} })
@@ -210,6 +294,7 @@
             const candidate = retained[index];
             if (String(candidate?.sessionId || '') !== sessionId) continue;
             if (String(candidate?.event || '') !== eventName) continue;
+            if (candidate.level !== 'info' || candidate.severity !== 'info') continue;
             if (candidate.diagnosticVerbosity !== entry.diagnosticVerbosity || candidate.verbosityEpoch !== entry.verbosityEpoch) continue;
             if (aggregationKeyForStoredEvent(candidate) !== aggregation.key) continue;
             const candidateTime = Date.parse(candidate?.lastTimestamp || candidate?.timestamp || candidate?.time || '');
