@@ -168,9 +168,9 @@
         const phases = ['uploading', 'checking', 'stable'];
         const scope = imageScope(entry.context);
         const index = retained.findLastIndex(row =>
-          row.event === 'TEMPLATE_IMAGE_PROGRESS_SUMMARY'
+          row?.event === 'TEMPLATE_IMAGE_PROGRESS_SUMMARY'
           && row.sessionId === entry.sessionId && row.verbosityEpoch === entry.verbosityEpoch
-          && row.diagnosticVerbosity === 'standard' && row.level === 'info'
+          && row.diagnosticVerbosity === 'standard' && row.level === 'info' && row.severity === 'info'
           && row.details?.expected === total && imageScope(row.context) === scope
           && phases.every(p => Array.isArray(row.details?.observedImages?.[p])
             && row.details.observedImages[p].length <= total
@@ -216,6 +216,21 @@
           && Number.isSafeInteger(d.size) && d.size > 0 && dimension(d.width) && dimension(d.height);
       }
 
+      function validInventoryObservations(rows, total, download) {
+        if (!Array.isArray(rows) || rows.length > total) return false;
+        const seen = new Set();
+        const dimension = n => n === null || Number.isSafeInteger(n) && n > 0;
+        return rows.every(row => {
+          if (!row || typeof row !== 'object' || !Number.isInteger(row.image) || row.image < 1 || row.image > total || seen.has(row.image)) return false;
+          seen.add(row.image);
+          const keys = Object.keys(row).sort().join(',');
+          return download
+            ? keys === 'height,image,mimeType,size,width' && typeof row.mimeType === 'string' && /^image\/[a-z0-9.+-]+$/i.test(row.mimeType)
+              && Number.isSafeInteger(row.size) && row.size > 0 && dimension(row.width) && dimension(row.height)
+            : keys === 'image,imageId' && (row.imageId === null || typeof row.imageId === 'string');
+        });
+      }
+
       // Inventory IDs may be reused on refresh. Only aggregate observations
       // within a retained, matching save-start boundary; a missing/terminal
       // boundary or conflicting per-image facts remains detailed.
@@ -224,7 +239,7 @@
         let boundary = -1;
         for (let i = retained.length - 1; i >= 0; i--) {
           const row = retained[i];
-          if (row.details?.inventoryId !== d.inventoryId) continue;
+          if (row?.details?.inventoryId !== d.inventoryId) continue;
           if (row.event === 'INVENTORY_SAVED' || row.event === 'INVENTORY_IMAGE_DOWNLOAD_FAILED') return false;
           if (row.event !== 'INVENTORY_SAVE_STARTED') continue;
           if (row.sessionId !== entry.sessionId || row.level !== 'info' || row.severity !== 'info'
@@ -239,12 +254,12 @@
         let index = -1;
         for (let i = retained.length - 1; i > boundary; i--) {
           const row = retained[i];
-          if (row.event === 'INVENTORY_IMAGE_DOWNLOAD_SUMMARY' && row.sessionId === entry.sessionId
+          if (row?.event === 'INVENTORY_IMAGE_DOWNLOAD_SUMMARY' && row.sessionId === entry.sessionId
             && row.diagnosticVerbosity === 'standard' && row.verbosityEpoch === entry.verbosityEpoch
             && row.level === 'info' && row.severity === 'info' && row.details?.inventoryId === d.inventoryId
             && row.details.expected === d.total && imageScope(row.context) === scope
-            && Array.isArray(row.details.startedImages) && row.details.startedImages.length <= d.total
-            && Array.isArray(row.details.downloads) && row.details.downloads.length <= d.total
+            && validInventoryObservations(row.details.startedImages, d.total, false)
+            && validInventoryObservations(row.details.downloads, d.total, true)
             && Number.isSafeInteger(row.occurrences) && row.occurrences > 0
             && row.occurrences < Number.MAX_SAFE_INTEGER) { index = i; break; }
         }
@@ -303,7 +318,7 @@
         let index = -1;
         for (let i = retained.length - 1; i >= 0; i--) {
           const row = retained[i];
-          if (String(row.context?.tabId ?? row.details?.tabId ?? '') !== String(d.tabId)) continue;
+          if (String(row?.context?.tabId ?? row?.details?.tabId ?? '') !== String(d.tabId)) continue;
           // Do not cross any later evidence concerning the same tab.
           if (row.event !== 'CONTENT_CONNECTION_READY_SUMMARY'
             || row.sessionId !== entry.sessionId || row.verbosityEpoch !== entry.verbosityEpoch
@@ -312,6 +327,8 @@
             || row.details.windowId !== d.windowId
             || !Array.isArray(row.details.timingSamples) || row.details.timingSamples.length < 1
             || row.details.timingSamples.length >= 32 || row.occurrences !== row.details.timingSamples.length
+            || !row.details.timingSamples.every(sample => sample && typeof sample.timestamp === 'string'
+              && Number.isFinite(Date.parse(sample.timestamp)) && Number.isSafeInteger(sample.durationMs) && sample.durationMs >= 0)
             || !Number.isFinite(Date.parse(row.firstTimestamp))
             || Date.parse(entry.timestamp) - Date.parse(row.firstTimestamp) > 30000
             || Date.parse(entry.timestamp) < Date.parse(row.lastTimestamp)) break;
