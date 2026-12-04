@@ -33,7 +33,7 @@
       const reconciliationIssue = stage.startsWith('reconciliation-');
       const countMismatch = stage === 'count-mismatch' && failedCount === 0;
       if (state?.captureCountUncertain === true) return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts, processed, total, percent: 100,
-        title: failedCount ? 'Erfassung teilweise abgeschlossen – Bestand prüfen' : 'Erfassung abgeschlossen – Bestandsabgleich ausgesetzt',
+        title: failedCount || stage !== 'count-mismatch' ? 'Erfassung teilweise abgeschlossen – Bestand prüfen' : 'Erfassung abgeschlossen – Bestandsabgleich ausgesetzt',
         text: 'Der Online-Zähler ist nicht eindeutig. Es wurden keine lokalen Anzeigen in den Papierkorb verschoben. Bitte nach Aktualisierung des Zählers erneut erfassen.' };
       if (countMismatch) return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts, processed, total, percent: 100, title: 'Erfassung abgeschlossen – Anzahl prüfen', text: `Kleinanzeigen meldet ${total} laufende Anzeigen.` };
       if (reconciliationIssue) return { terminal: true, kind: 'waiting', badgeLabel: 'Prüfen', facts: '', processed, total, percent: total > 0 ? percent : 100, title: 'Bestand prüfen', text: 'Die beiden Prüfungen liefern unterschiedliche Ergebnisse.' };

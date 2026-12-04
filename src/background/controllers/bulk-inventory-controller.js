@@ -442,7 +442,8 @@
         const terminalCounterUncertain = state.inventoryCapture === true && expected !== 0 &&
           (!Number.isInteger(message.terminalOnlineCount) || message.terminalOnlineCount !== expected);
         if (state.inventoryCapture === true && (terminalCounterUncertain ||
-            firstRoster.ids.length < expected || (firstRoster.pageCount === 1 && firstRoster.ids.length !== expected))) {
+            firstRoster.ids.length < expected || (expected === 0 && firstRoster.ids.length > 0) ||
+            (firstRoster.pageCount === 1 && firstRoster.ids.length !== expected))) {
           state.captureCountUncertain = true;
         }
         const terminalPage = Number(message.lastPage || 0);
