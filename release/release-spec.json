@@ -1,11 +1,11 @@
 {
-  "version": "2.0.15.0",
+  "version": "2.0.16.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-233 persistent remaining-lifetime filter",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.14.0",
+  "directBasis": "2.0.15.0",
   "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact KAR-265 Work 2.0.14.0; PR #266 and exact-main CI 47228434109 GREEN, closed Done. KAR-252 native acceptance pending.",
+  "directBasisObservation": "Owner accepted exact KAR-252 Work 2.0.15.0 with documented native mismatch limitation; PR #267 and exact-main CI 47299900929 GREEN, closed Done. KAR-227 native acceptance pending.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -74,7 +74,7 @@
     "KAR-252: verify 12/7 and 6/7 mismatches, delayed and converging count, exact reserved card and no unproven local trash. Compare normal 7/7 and multi-page capture; native acceptance pending.",
     "KAR-227: capture a newly reinserted trash listing, verify the exact Inventory card reveal after dialog dismissal, matching and nonmatching title search, detailed and compact modes, cancellation and profile navigation. Confirm original trash template and existing exact tab cleanup. Native acceptance pending."
   ],
-  "packageVersion": "2.0.15.0",
+  "packageVersion": "2.0.16.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -447,7 +447,7 @@
       }
     }
   },
-  "validationStatus": "KAR252_GATES_PENDING",
+  "validationStatus": "KAR227_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
