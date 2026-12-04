@@ -6379,226 +6379,577 @@
       "file": "src/content/content.js",
       "event": "IMAGE_GALLERY_EXTRACTION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Empty public-ad image capture with strategy/candidate/source counts and gallery snapshot request; preserve failed extraction evidence.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 285,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/content.js",
       "event": "MESSAGE_CONTRACT_REJECTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Rejected incoming message route; request type, target, code, registry state and supported targets are IPC safety evidence.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 538,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/content.js",
       "event": "READONLY_METADATA_EXTRACTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Exact status-only or full read-only metadata result for identified ad; presence of end/listing date distinguishes evidence completeness; retain pending equivalent bounded proof.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 633,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/content.js",
       "event": "READONLY_METADATA_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Non-silent failed read-only extraction warning; existing silentFailure opt-out unchanged, no additional suppression.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 636,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/content.js",
       "event": "CONTENT_EXTRACTION_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Successful current-ad extraction, ad identity, view mode, image count and template completeness; not publish proof.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 644,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/content.js",
       "event": "CONTENT_EXTRACTION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Current-ad extraction error with bounded message/stack; preserve.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 647,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/inventory-run-loop.js",
       "event": "BULK_WORKER_REQUEST_TIMEOUT",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker timeout is nonroutine lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Timed-out specific worker request with ad/tab identity and remaining deadline; retries and eventual outcome remain separately visible.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 48,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/inventory-runner.js",
       "event": "MESSAGE_CONTRACT_REJECTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Rejected message contract is safety/protocol evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Rejected incoming message route; request type, target, code, registry state and supported targets are IPC safety evidence.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 105,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-category-flow.js",
       "event": "CATEGORY_MODAL_OPTIONS_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Category options poll failure with kind, level, polls, retries, elapsed time and unsafe-choice/timeout reason.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 129,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-category-flow.js",
       "event": "CATEGORY_MODAL_COMMIT_VERIFIED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Verified chosen category ID after modal commit; depth and identity needed for template correctness.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 377,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-category-flow.js",
       "event": "CATEGORY_OPEN_NAVIGATION_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Observed category navigation after semantic click, paths and local attempts; not merely a requested click.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 434,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-category-flow.js",
       "event": "CATEGORY_OPEN_CLICK_UNCONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Unconfirmed semantic click with path, chooser, box evidence, attempt/time; info for retryable failure, warning on final local attempt.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 443,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-category-flow.js",
       "event": "CATEGORY_OPEN_LOCAL_RETRY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit local retry with attempt/next/max and delay; preserve retry chronology and timing.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 458,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "MANUAL_STANDALONE_PUBLISH_CLICKED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Trusted user click in manual standalone mode after guards; not automated publish or confirmed remote result.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 61,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "TRASH_TEMPLATE_ONLY_COMPLETE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Template prepared but awaiting user publication; autoPublishAllowed=false explicitly protects manual-only scope.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 148,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "AUTO_PUBLISH_POST_SUBMIT_SKIPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Existing submitted/new-ID-confirmed stage blocks replay; preserve prior stage/path.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 182,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "AUTO_PUBLISH_GATE_BLOCKED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Nonunique visible publish button candidates, manual-review fallback and reason; protect no-blind-publish boundary.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 203,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "AUTO_PUBLISH_GATE_PASSED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Exactly one candidate after persisted ready acknowledgement and local state guards; permission to click, not confirmation of success.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 232,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "AUTO_PUBLISH_CLICKED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Publish click was triggered; independently detected submit/new-ID/verification proof remains necessary.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 234,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "PUBLISH_BUTTON_SCROLL_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Optional scroll failed and fallback attempted; warning and bounded message/stack remain literal.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 268,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "POST_FILL_CONTINUE_NOT_UNIQUE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Nonunique continuation candidates; manual continuation required, preserve ambiguity.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 291,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "POST_FILL_CONTINUE_CLICK_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Persisted continuation stage and click intent; preserve before-click boundary.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 305,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "POST_FILL_CONTINUE_CLICKED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Continuation click returned; distinct from navigation or actual publication.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 307,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "POST_FILL_CONTINUE_NAVIGATION_DETECTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Observed navigation after continuation, from/to paths; no publication inference.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 317,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     },
     {
       "file": "src/content/template-publish-flow.js",
       "event": "POST_FILL_CONTINUE_UNCONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Continuation outcome uncertain; awaiting manual continuation, no blind replay.",
+      "condition": "Preserve listed severity/site variants and payload; no extra suppression, aggregation or remote-action semantics change.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "content-operation-retention-v1",
+        "sites": [
+          {
+            "line": 328,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl chronological evidence; warnings/errors also errors.json and summary; workflow proof remains independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
+      }
     }
   ],
   "siteDecisions": [
