@@ -1,0 +1,1029 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "src/content/image-extractor.js",
+      "blob": "babe3c0d6068a21027439ad3a9ade2d7bd62f5a3",
+      "lines": 467,
+      "candidates": [
+        {
+          "line": 35,
+          "column": 12,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(raw, base) {"
+        },
+        {
+          "line": 50,
+          "column": 12,
+          "callee": "diagnosticSourceEntries",
+          "names": [],
+          "prefix": "diagnosticSourceEntries(element) {"
+        },
+        {
+          "line": 69,
+          "column": 12,
+          "callee": "rawDomDiagnostics",
+          "names": [],
+          "prefix": "rawDomDiagnostics(root, base, limit = 200) {"
+        },
+        {
+          "line": 76,
+          "column": 27,
+          "callee": "diagnosticSourceEntries",
+          "names": [],
+          "prefix": "diagnosticSourceEntries(element)) {"
+        },
+        {
+          "line": 92,
+          "column": 18,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(entry.raw, base),"
+        },
+        {
+          "line": 204,
+          "column": 12,
+          "callee": "diagnosticCandidate",
+          "names": [],
+          "prefix": "diagnosticCandidate(candidate) {"
+        },
+        {
+          "line": 206,
+          "column": 12,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(candidate.url),"
+        },
+        {
+          "line": 217,
+          "column": 12,
+          "callee": "diagnosticImage",
+          "names": [],
+          "prefix": "diagnosticImage(image) {"
+        },
+        {
+          "line": 226,
+          "column": 21,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(image.thumbnailUrl || image.url),"
+        },
+        {
+          "line": 227,
+          "column": 40,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(image.downloadUrl) : null,"
+        },
+        {
+          "line": 288,
+          "column": 20,
+          "callee": "rawDomDiagnostics",
+          "names": [],
+          "prefix": "rawDomDiagnostics(document, base);"
+        },
+        {
+          "line": 299,
+          "column": 30,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(ogRaw, base), acceptedByExtractor: Boolean(og) },"
+        },
+        {
+          "line": 302,
+          "column": 52,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(item.object.url, base) : null,"
+        },
+        {
+          "line": 303,
+          "column": 72,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(value, base), acceptedByExtractor: Boolean(urlInfo(value, base)) })),"
+        },
+        {
+          "line": 428,
+          "column": 77,
+          "callee": "diagnosticSourceEntries",
+          "names": [],
+          "prefix": "diagnosticSourceEntries(element).some(entry => String(entry.raw || '').trim())).length;"
+        },
+        {
+          "line": 429,
+          "column": 65,
+          "callee": "diagnosticSourceEntries",
+          "names": [],
+          "prefix": "diagnosticSourceEntries(element).some(entry => /^(blob:|data:)/i.test(String(entry.raw || '').trim()))).length;"
+        },
+        {
+          "line": 451,
+          "column": 157,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(image.xxLargeUrl), thumbnailUrl: diagnosticUrl(image.thumbnailUrl), titlePresent: Boolean(image.title) })),"
+        },
+        {
+          "line": 451,
+          "column": 204,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(image.thumbnailUrl), titlePresent: Boolean(image.title) })),"
+        },
+        {
+          "line": 454,
+          "column": 141,
+          "callee": "diagnosticUrl",
+          "names": [],
+          "prefix": "diagnosticUrl(image.url), sourceFormatHint: image.sourceFormatHint })),"
+        }
+      ]
+    },
+    {
+      "path": "src/content/inventory-delete-operations.js",
+      "blob": "17b0cc58df8d547e0753af4adc3e74e374ed83cd",
+      "lines": 517,
+      "candidates": [
+        {
+          "line": 86,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_SUCCESS_MODAL",
+            "RENEWAL_SOURCE_DELETE_SUCCESS_TOAST"
+          ],
+          "prefix": "diagnostic(feedback.type === 'modal' ? 'RENEWAL_SOURCE_DELETE_SUCCESS_MODAL' : 'RENEWAL_SOURCE_DELETE_SUCCESS_TOAST', {"
+        },
+        {
+          "line": 100,
+          "column": 5,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_NO_FEEDBACK"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_NO_FEEDBACK', {"
+        },
+        {
+          "line": 173,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED', {"
+        },
+        {
+          "line": 181,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED",
+            "KR_PLATFORM_ACCESS_RESTRICTED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED', { adId: context.adId, reason: 'platform-restricted', afterOpener }, 'warning', correlation);"
+        },
+        {
+          "line": 218,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED', {"
+        },
+        {
+          "line": 260,
+          "column": 11,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_DIALOG_SHAPE"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_SHAPE', { adId, ...shape, elapsedSinceOpenerMs: started === null ? null : Date.now() - started }, 'info', correlation);"
+        },
+        {
+          "line": 274,
+          "column": 13,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT', {"
+        },
+        {
+          "line": 290,
+          "column": 11,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CONFIRMATION_RESOLVED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMATION_RESOLVED', {"
+        },
+        {
+          "line": 306,
+          "column": 11,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CONFIRMED",
+            "RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_CONFIRMED', { adId, method: resolved.method }, 'info', correlation);"
+        },
+        {
+          "line": 307,
+          "column": 11,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION', measured, 'info', correlation);"
+        },
+        {
+          "line": 364,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_MY_ADS_ROSTER_PAGE_READY"
+          ],
+          "prefix": "diagnostic('RENEWAL_MY_ADS_ROSTER_PAGE_READY', { page, listingCount: listings.length, onlineCount, scannedCount: ids.size, hasNext: snapshot.hasNext, readinessWaitMs: snapshot.read"
+        },
+        {
+          "line": 388,
+          "column": 5,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED"
+          ],
+          "prefix": "diagnostic('RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED', { complete: true, onlineCount: result.onlineCount, observedIds: result.ids.length, pagesScanned: result.pagesScanned, evidenc"
+        },
+        {
+          "line": 403,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE', { adId: wanted, pagesScanned: scan.pagesScanned }, 'info', correlation);"
+        },
+        {
+          "line": 415,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_TARGET_RESOLVED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_TARGET_RESOLVED', {"
+        },
+        {
+          "line": 431,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CLICKED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_CLICKED', { adId: wanted, page: scan.page, pagesScanned: scan.pagesScanned, deleteCandidateEvidence: candidateEvidence[0] || null }, 'info', corre"
+        },
+        {
+          "line": 442,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_LOCAL_OUTCOME"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_LOCAL_OUTCOME', {"
+        },
+        {
+          "line": 473,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_MY_ADS_FALLBACK_NOT_FOUND"
+          ],
+          "prefix": "diagnostic('RENEWAL_MY_ADS_FALLBACK_NOT_FOUND', { adId: wanted, pagesScanned: scan.pagesScanned, expectedAbsent: Boolean(expectedAbsent) }, notFoundSeverity, correlation);"
+        },
+        {
+          "line": 489,
+          "column": 5,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_MY_ADS_FALLBACK_FOUND"
+          ],
+          "prefix": "diagnostic('RENEWAL_MY_ADS_FALLBACK_FOUND', result, 'info', correlation);"
+        },
+        {
+          "line": 500,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_VERIFICATION_FAILED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_VERIFICATION_FAILED', { adId: wanted, foundPage: found.page, pagesScanned: found.pagesScanned }, 'warning', correlation);"
+        },
+        {
+          "line": 504,
+          "column": 5,
+          "callee": "diagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_VERIFIED"
+          ],
+          "prefix": "diagnostic('RENEWAL_SOURCE_DELETE_VERIFIED', { adId: wanted, evidence, pagesScanned: found.pagesScanned }, 'info', correlation);"
+        }
+      ]
+    },
+    {
+      "path": "src/content/inventory-readiness.js",
+      "blob": "4046579e7b26d901b12ba1c81a2c09722b44b0bd",
+      "lines": 262,
+      "candidates": []
+    },
+    {
+      "path": "src/content/inventory-roster-parser.js",
+      "blob": "da31ad0005e8b3d93910002b9b6b6d783074b298",
+      "lines": 308,
+      "candidates": []
+    },
+    {
+      "path": "src/content/inventory-run-loop.js",
+      "blob": "0b65b8aff88eb96eb4586ea87231ade9bed5935c",
+      "lines": 325,
+      "candidates": [
+        {
+          "line": 48,
+          "column": 11,
+          "callee": "diagnostic",
+          "names": [
+            "BULK_WORKER_REQUEST_TIMEOUT"
+          ],
+          "prefix": "diagnostic('BULK_WORKER_REQUEST_TIMEOUT', { adId: listing.adId, workerTabId, remainingMs: Math.max(0, deadline - Date.now()) }, 'warning', { adId: listing.adId, workerTabId });"
+        }
+      ]
+    },
+    {
+      "path": "src/content/inventory-runner.js",
+      "blob": "206dccf6564812c04e5c63b6b2c60b56ec6d8797",
+      "lines": 215,
+      "candidates": [
+        {
+          "line": 27,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "prefix": "diagnostic(event, details = {}, severity = 'info', context = {}) {"
+        },
+        {
+          "line": 29,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "chrome.runtime.sendMessage({ type: 'LOG_DIAGNOSTIC_EVENT', severity, event, module: 'inventory-runner', operation: 'phase4-own-ads', context, details }, () => void chrome.runtime.l"
+        },
+        {
+          "line": 105,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "MESSAGE_CONTRACT_REJECTED"
+          ],
+          "prefix": "diagnostic('MESSAGE_CONTRACT_REJECTED', { requestType: message?.type || null, target: 'my-ads-content', errorCode: error.code, registered: messageContract.registered, targets: mess"
+        }
+      ]
+    },
+    {
+      "path": "src/content/inventory-status-overlay.js",
+      "blob": "62f31dfc05ce56d59e18b9bceb94c7e7647b8c88",
+      "lines": 197,
+      "candidates": [
+        {
+          "line": 61,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "void runtimeMessage({ type: 'LOG_DIAGNOSTIC_EVENT', severity: 'info', event: 'USER_RETRY_FROM_MY_ADS_CLICK', module: 'inventory-runner', operation: 'user-action', details: { adId: "
+        }
+      ]
+    },
+    {
+      "path": "src/content/paid-insertion-guard.js",
+      "blob": "a0954cdc31d29ebc421af5cd5609a41c5e6a9e11",
+      "lines": 35,
+      "candidates": []
+    },
+    {
+      "path": "src/content/platform-guard-content.js",
+      "blob": "fcbe1f7bb83526ae6fb3a21f14ea07cd2bd2d06c",
+      "lines": 24,
+      "candidates": []
+    },
+    {
+      "path": "src/content/template-category-flow.js",
+      "blob": "6e8310cf46d2ac112283b164357db24227ff4f60",
+      "lines": 864,
+      "candidates": [
+        {
+          "line": 124,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_OPTIONS_READY"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_OPTIONS_READY', {"
+        },
+        {
+          "line": 129,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_OPTIONS_FAILED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_OPTIONS_FAILED', {"
+        },
+        {
+          "line": 266,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_ID_PATH_PROBE"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_ID_PATH_PROBE', {"
+        },
+        {
+          "line": 274,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ID"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_PATH_EXTENDED_BY_ID', {"
+        },
+        {
+          "line": 294,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ID"
+          ],
+          "prefix": "diagnostic(fillId, byAttribute"
+        },
+        {
+          "line": 304,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_BRANCH_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_BRANCH_CONFIRMED', { label: name, level: i });"
+        },
+        {
+          "line": 320,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_BRANCH_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_BRANCH_CONFIRMED', { label: name, level: i });"
+        },
+        {
+          "line": 337,
+          "column": 16,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ID"
+          ],
+          "prefix": "diagnostic(fillId, byAttribute"
+        },
+        {
+          "line": 347,
+          "column": 16,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_BRANCH_CONFIRMED",
+            "CATEGORY_MODAL_LEAF_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_BRANCH_CONFIRMED', { label: name, level: i });"
+        },
+        {
+          "line": 349,
+          "column": 16,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_LEAF_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_LEAF_CONFIRMED', { label: name, level: i });"
+        },
+        {
+          "line": 377,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_COMMIT_VERIFIED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_COMMIT_VERIFIED', { categoryId: wanted, depth: path.length });"
+        },
+        {
+          "line": 389,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_INTERACTION_SETTLED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_INTERACTION_SETTLED', { field: String(field || ''), waitMs: INTERACTION_SETTLE_MS });"
+        },
+        {
+          "line": 407,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_OPEN_CLICK_STARTED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_OPEN_CLICK_STARTED', {"
+        },
+        {
+          "line": 415,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_OPEN_CLICK_DISPATCHED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_OPEN_CLICK_DISPATCHED', {"
+        },
+        {
+          "line": 431,
+          "column": 16,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_MODAL_OPEN_CONFIRMED",
+            "CATEGORY_OPEN_NAVIGATION_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_MODAL_OPEN_CONFIRMED', { fromPath: new URL(beforeUrl).pathname, attempt });"
+        },
+        {
+          "line": 434,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_OPEN_NAVIGATION_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_OPEN_NAVIGATION_CONFIRMED', {"
+        },
+        {
+          "line": 443,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_OPEN_CLICK_UNCONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_OPEN_CLICK_UNCONFIRMED', {"
+        },
+        {
+          "line": 458,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "CATEGORY_OPEN_LOCAL_RETRY"
+          ],
+          "prefix": "diagnostic(fillId, 'CATEGORY_OPEN_LOCAL_RETRY', { attempt, nextAttempt: attempt + 1, maxAttempts: localMaxAttempts, waitMs: CATEGORY_OPEN_LOCAL_RETRY_DELAY_MS });"
+        }
+      ]
+    },
+    {
+      "path": "src/content/template-filler.js",
+      "blob": "ab373801313643a3b67b8adbe7325698a53d7041",
+      "lines": 602,
+      "candidates": [
+        {
+          "line": 112,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "prefix": "diagnostic(fillId, event, details = {}, severity = 'info') {"
+        },
+        {
+          "line": 114,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "type: 'LOG_DIAGNOSTIC_EVENT', severity, event, module: 'template-filler', operation: 'template-fill',"
+        },
+        {
+          "line": 304,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "POST_FILL_PAGE_READY"
+          ],
+          "prefix": "diagnostic(fillId, 'POST_FILL_PAGE_READY', { path: location.pathname, stage: session.stage || null });"
+        },
+        {
+          "line": 351,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_TITLE_READBACK_MISMATCH"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_TITLE_READBACK_MISMATCH', {"
+        },
+        {
+          "line": 368,
+          "column": 16,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_TITLE_READBACK_CONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_TITLE_READBACK_CONFIRMED', { phase, attempt, repaired: attempt > 1 });"
+        },
+        {
+          "line": 372,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_TITLE_READBACK_MISMATCH"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_TITLE_READBACK_MISMATCH', {"
+        },
+        {
+          "line": 387,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_FILL_EXECUTION_STARTED",
+            "UPDATE_TEMPLATE_FILL_SESSION"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_FILL_EXECUTION_STARTED', { sourceAdId: template.sourceAdId || null, inventoryId: template.inventoryId || null });"
+        },
+        {
+          "line": 417,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_DYNAMIC_ATTRIBUTES_FINISHED",
+            "TEMPLATE_SHIPPING_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_DYNAMIC_ATTRIBUTES_FINISHED', { configured: (template.dynamicAttributes || []).length, issueCount: attributeIssues.length }, attributeIssues.length ? '"
+        },
+        {
+          "line": 420,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_SHIPPING_FINISHED",
+            "TEMPLATE_BUY_NOW_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_SHIPPING_FINISHED', { issueCount: shippingIssues.length }, shippingIssues.length ? 'warning' : 'info');"
+        },
+        {
+          "line": 423,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_BUY_NOW_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_BUY_NOW_FINISHED', { issueCount: buyNowIssues.length }, buyNowIssues.length ? 'warning' : 'info');"
+        },
+        {
+          "line": 428,
+          "column": 163,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_DESCRIPTION_SET",
+            "TEMPLATE_DESCRIPTION_FAILED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_DESCRIPTION_SET', { length: String(template.description || '').length }); } catch (error) { issues.push(`Beschreibung: ${error.message}`); void diagnos"
+        },
+        {
+          "line": 428,
+          "column": 336,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_DESCRIPTION_FAILED",
+            "TEMPLATE_PRICE_SET",
+            "TEMPLATE_PRICE_FAILED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_DESCRIPTION_FAILED', { message: error.message }, 'warning'); }"
+        },
+        {
+          "line": 429,
+          "column": 155,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_PRICE_SET",
+            "TEMPLATE_PRICE_FAILED",
+            "TEMPLATE_PRICE_TYPE_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_PRICE_SET', { hasValue: Boolean(template.price?.value) }); } catch (error) { issues.push(`Preis: ${error.message}`); void diagnostic(fillId, 'TEMPLATE_"
+        },
+        {
+          "line": 429,
+          "column": 306,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_PRICE_FAILED",
+            "TEMPLATE_PRICE_TYPE_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_PRICE_FAILED', { message: error.message }, 'warning'); }"
+        },
+        {
+          "line": 432,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_PRICE_TYPE_FINISHED",
+            "TEMPLATE_LOCATION_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_PRICE_TYPE_FINISHED', { issueCount: priceTypeIssues.length }, priceTypeIssues.length ? 'warning' : 'info');"
+        },
+        {
+          "line": 435,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_LOCATION_FINISHED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_LOCATION_FINISHED', { issueCount: locationIssues.length }, locationIssues.length ? 'warning' : 'info');"
+        },
+        {
+          "line": 446,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_IMAGE_UPLOAD_SKIPPED_CATEGORY_UNCONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_IMAGE_UPLOAD_SKIPPED_CATEGORY_UNCONFIRMED', {"
+        },
+        {
+          "line": 457,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_TITLE_STABILIZATION_FAILED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_TITLE_STABILIZATION_FAILED', {"
+        },
+        {
+          "line": 478,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_FILL_VERIFIED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_FILL_VERIFIED', { complete, issueCount: uniqueIssues.length, imagesComplete, imageStates: imageOutcome.states?.map(state => ({ index: state.index, stat"
+        },
+        {
+          "line": 536,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "KLEINANZEIGEN_ERROR_PAGE_DETECTED"
+          ],
+          "prefix": "diagnostic(session.fillId, 'KLEINANZEIGEN_ERROR_PAGE_DETECTED', {"
+        },
+        {
+          "line": 564,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_FILL_EXCEPTION"
+          ],
+          "prefix": "diagnostic(session.fillId, 'TEMPLATE_FILL_EXCEPTION', { message: String(error.message || error).slice(0, 500), stack: String(error.stack || '').slice(0, 2400), pageKind: kind }, 'e"
+        }
+      ]
+    },
+    {
+      "path": "src/content/template-form-fields.js",
+      "blob": "97b704f7c33cd9cd74832032f595230e4cc29bce",
+      "lines": 680,
+      "candidates": [
+        {
+          "line": 492,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_ATTRIBUTE_LOCAL_RETRY"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_ATTRIBUTE_LOCAL_RETRY', {"
+        },
+        {
+          "line": 564,
+          "column": 16,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_ATTRIBUTE_SET"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_ATTRIBUTE_SET', { key: attribute.key, displayOnlyRecovered: true, attempt: 1 });"
+        },
+        {
+          "line": 568,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_ATTRIBUTE_SET"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_ATTRIBUTE_SET', {"
+        },
+        {
+          "line": 580,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_ATTRIBUTE_FAILED"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_ATTRIBUTE_FAILED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/content/template-image-upload.js",
+      "blob": "4351840a41040d4387d3d7d279dc8863b63b0fce",
+      "lines": 551,
+      "candidates": [
+        {
+          "line": 160,
+          "column": 12,
+          "callee": "previewUrlForDiagnostic",
+          "names": [],
+          "prefix": "previewUrlForDiagnostic(image) {"
+        },
+        {
+          "line": 290,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TEMPLATE_IMAGE_PROGRESS"
+          ],
+          "prefix": "diagnostic(fillId, 'TEMPLATE_IMAGE_PROGRESS', { image: current, total, phase, detail }, phase === 'failed' ? 'warning' : 'info');"
+        },
+        {
+          "line": 303,
+          "column": 62,
+          "callee": "previewUrlForDiagnostic",
+          "names": [],
+          "prefix": "previewUrlForDiagnostic(preview) };"
+        },
+        {
+          "line": 310,
+          "column": 62,
+          "callee": "previewUrlForDiagnostic",
+          "names": [],
+          "prefix": "previewUrlForDiagnostic(preview) };"
+        },
+        {
+          "line": 326,
+          "column": 65,
+          "callee": "previewUrlForDiagnostic",
+          "names": [],
+          "prefix": "previewUrlForDiagnostic(preview) };"
+        },
+        {
+          "line": 330,
+          "column": 56,
+          "callee": "previewUrlForDiagnostic",
+          "names": [],
+          "prefix": "previewUrlForDiagnostic(preview) };"
+        }
+      ]
+    },
+    {
+      "path": "src/content/template-publish-flow.js",
+      "blob": "4b0a100e546113624339c28f762f6d979e896825",
+      "lines": 347,
+      "candidates": [
+        {
+          "line": 61,
+          "column": 14,
+          "callee": "diagnostic",
+          "names": [
+            "MANUAL_STANDALONE_PUBLISH_CLICKED"
+          ],
+          "prefix": "diagnostic(fillId, 'MANUAL_STANDALONE_PUBLISH_CLICKED', { path: location.pathname });"
+        },
+        {
+          "line": 148,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "TRASH_TEMPLATE_ONLY_COMPLETE"
+          ],
+          "prefix": "diagnostic(fillId, 'TRASH_TEMPLATE_ONLY_COMPLETE', { path: location.pathname, autoPublishAllowed: false });"
+        },
+        {
+          "line": 162,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [],
+          "prefix": "diagnostic(fillId, event, { path: location.pathname, amount: detection?.amount || null, source, reason: 'paid-insertion-required' }, 'warning');"
+        },
+        {
+          "line": 182,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "AUTO_PUBLISH_POST_SUBMIT_SKIPPED"
+          ],
+          "prefix": "diagnostic(fillId, 'AUTO_PUBLISH_POST_SUBMIT_SKIPPED', { stage: session.stage, path: location.pathname });"
+        },
+        {
+          "line": 203,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "AUTO_PUBLISH_GATE_BLOCKED"
+          ],
+          "prefix": "diagnostic(fillId, 'AUTO_PUBLISH_GATE_BLOCKED', { candidateCount: candidates.length, reason }, 'warning');"
+        },
+        {
+          "line": 232,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "AUTO_PUBLISH_GATE_PASSED",
+            "AUTO_PUBLISH_CLICKED"
+          ],
+          "prefix": "diagnostic(fillId, 'AUTO_PUBLISH_GATE_PASSED', { candidateCount: 1, path: location.pathname });"
+        },
+        {
+          "line": 234,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "AUTO_PUBLISH_CLICKED"
+          ],
+          "prefix": "diagnostic(fillId, 'AUTO_PUBLISH_CLICKED', { path: location.pathname });"
+        },
+        {
+          "line": 264,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "PUBLISH_BUTTON_SCROLL_COMPLETED"
+          ],
+          "prefix": "diagnostic(fillId, 'PUBLISH_BUTTON_SCROLL_COMPLETED', { buttonFound: found });"
+        },
+        {
+          "line": 268,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "PUBLISH_BUTTON_SCROLL_FAILED"
+          ],
+          "prefix": "diagnostic(fillId, 'PUBLISH_BUTTON_SCROLL_FAILED', { message: String(error.message || error).slice(0, 300), stack: String(error.stack || '').slice(0, 1800) }, 'warning');"
+        },
+        {
+          "line": 291,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "POST_FILL_CONTINUE_NOT_UNIQUE"
+          ],
+          "prefix": "diagnostic(fillId, 'POST_FILL_CONTINUE_NOT_UNIQUE', { candidateCount: continueButtons.length, reason }, 'warning');"
+        },
+        {
+          "line": 305,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "POST_FILL_CONTINUE_CLICK_STARTED",
+            "POST_FILL_CONTINUE_CLICKED"
+          ],
+          "prefix": "diagnostic(fillId, 'POST_FILL_CONTINUE_CLICK_STARTED', { path: location.pathname });"
+        },
+        {
+          "line": 307,
+          "column": 10,
+          "callee": "diagnostic",
+          "names": [
+            "POST_FILL_CONTINUE_CLICKED"
+          ],
+          "prefix": "diagnostic(fillId, 'POST_FILL_CONTINUE_CLICKED', { path: location.pathname });"
+        },
+        {
+          "line": 317,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "POST_FILL_CONTINUE_NAVIGATION_DETECTED"
+          ],
+          "prefix": "diagnostic(fillId, 'POST_FILL_CONTINUE_NAVIGATION_DETECTED', { fromPath: new URL(beforeUrl).pathname, toPath: location.pathname });"
+        },
+        {
+          "line": 328,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "POST_FILL_CONTINUE_UNCONFIRMED"
+          ],
+          "prefix": "diagnostic(fillId, 'POST_FILL_CONTINUE_UNCONFIRMED', { message: String(error.message || error).slice(0, 400) }, 'warning');"
+        }
+      ]
+    }
+  ]
+}
