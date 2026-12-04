@@ -87,21 +87,53 @@ function collect(source, file, acorn = loadAcorn()) {
   });
   return sites.sort((a,b)=>a.line-b.line||a.column-b.column||a.kind.localeCompare(b.kind));
 }
+const EVENT_CLASSES=new Set(['standard','extended','aggregate','conditional','derived']);
+const SITE_CLASSES=new Set([...EVENT_CLASSES,'route','sink','alternate']);
+function validDecision(d, classes, exact=false) {
+  return !!d && classes.has(d.classification) && typeof d.reason==='string' && !!d.reason.trim()
+    && (exact ? d.reviewStatus==='reviewed' : d.reviewStatus===undefined || d.reviewStatus==='reviewed');
+}
 function resolve(site, policy, sourceBlob) {
   const source = policy.sourceBlobs?.[site.file];
-  if (source !== sourceBlob) return { status:'pending', reason:'source changed or not reviewed' };
-  const exact = (policy.siteDecisions||[]).find(d=>d.id===site.id);
-  if (exact) return { status:'reviewed', ...exact };
-  if (site.kind==='emission' && !site.severity.dynamic.length && site.severity.values.length && site.severity.values.every(s=>['warning','error'].includes(s))) {
-    // Classification by the project invariant, not resolution of the name.
-    if (site.event.dynamic.length) return { status:'pending', classification:'standard', reason:'warning/error retained; dynamic event route still unresolved' };
-    return { status:'reviewed', classification:'standard', reason:'all warning/error evidence retained; never aggregate or suppress by severity' };
+  if (!source || source !== sourceBlob) return { status:'pending', reason:'source changed or not reviewed' };
+  const exact = (policy.siteDecisions||[]).filter(d=>d.id===site.id);
+  const hardSeverity=site.severity.values.some(s=>['warning','error'].includes(s));
+  if (exact.length) {
+    if (exact.length!==1 || !validDecision(exact[0],SITE_CLASSES,true)
+      || (hardSeverity && !['standard','route','alternate'].includes(exact[0].classification)))
+      return {status:'pending',reason:'invalid, duplicate or unsafe exact-site decision'};
+    return {...exact[0],status:'reviewed'};
   }
-  if (!['emission','derived'].includes(site.kind) || site.event.dynamic.length || !site.event.values.length || site.severity.dynamic.length) return { status:'pending', reason:'routing, alternate sink or dynamic variant requires explicit review' };
-  const decisions=site.event.values.map(event=>(policy.eventDecisions||[]).find(d=>d.file===site.file&&d.event===event));
-  if(decisions.some(d=>!d))return {status:'pending',reason:'one or more event variants lack an explicit decision'};
-  if(decisions.some(d=>d.reviewStatus==='provisional'))return {status:'pending',classification:'standard',reason:'provisional retention; exact variant/consumer review outstanding',variants:decisions};
-  return {status:'reviewed',variants:decisions};
+  if (!['emission','derived'].includes(site.kind) || site.event.dynamic.length || !site.event.values.length || site.severity.dynamic.length)
+    return { status:'pending', ...(hardSeverity?{classification:'standard'}:{}), reason:'routing, alternate sink or dynamic variant requires explicit review' };
+  const matches=site.event.values.map(event=>(policy.eventDecisions||[]).filter(d=>d.file===site.file&&d.event===event));
+  if(matches.some(ds=>ds.length>1 || ds.some(d=>!validDecision(d,EVENT_CLASSES))))
+    return {status:'pending',reason:'invalid, duplicate or provisional event decision'};
+  if (site.kind==='emission' && site.severity.values.length && site.severity.values.every(s=>['warning','error'].includes(s))) {
+    // All warning/error rows are literal; named source variants remain in the inventory.
+    return {status:'reviewed',classification:'standard',reason:'all warning/error evidence retained; never aggregate or suppress by severity'};
+  }
+  if(matches.some(ds=>ds.length!==1))return {status:'pending',reason:'one or more event variants lack an explicit decision'};
+  return {status:'reviewed',variants:matches.map(ds=>ds[0])};
+}
+function policyErrors(policy, sites) {
+  const errors=[], eventKeys=new Set(),siteKeys=new Set();
+  const actualIds=new Set(sites.map(s=>s.id));
+  const actualEvents=new Set(sites.flatMap(s=>s.event.values.map(e=>s.file+'\x00'+e)));
+  for(const d of policy.eventDecisions||[]){
+    const key=d.file+'\x00'+d.event;
+    if(eventKeys.has(key))errors.push('duplicate event decision: '+d.file+' '+d.event);
+    eventKeys.add(key);
+    if(!validDecision(d,EVENT_CLASSES))errors.push('invalid or provisional event decision: '+d.file+' '+d.event);
+    if(!actualEvents.has(key))errors.push('stale event decision: '+d.file+' '+d.event);
+  }
+  for(const d of policy.siteDecisions||[]){
+    if(siteKeys.has(d.id))errors.push('duplicate site decision: '+d.id);
+    siteKeys.add(d.id);
+    if(!validDecision(d,SITE_CLASSES,true))errors.push('invalid site decision: '+d.id);
+    if(!actualIds.has(d.id))errors.push('stale site decision: '+d.id);
+  }
+  return errors;
 }
 function runtimeFiles(root) {
   const files=['manifest.json'];
@@ -117,7 +149,7 @@ function report(root=ROOT, policy=JSON.parse(fs.readFileSync(path.join(root,POLI
   }
   const drift=[...new Set([...Object.keys(policy.sourceBlobs||{}),...files])].filter(file=>policy.sourceBlobs?.[file]!==current[file] && !(file==='manifest.json' && typeof policy.prospectiveManifestBlob==='string' && policy.prospectiveManifestBlob===current[file]));
   const missing=sites.filter(s=>s.decision.status!=='reviewed');
-  return {files:files.length,sites:sites.length,reviewed:sites.length-missing.length,pending:missing.length,drift,pendingHtml,entries:sites};
+  return {files:files.length,sites:sites.length,reviewed:sites.length-missing.length,pending:missing.length,drift,pendingHtml,policyErrors:policyErrors(policy,sites),entries:sites};
 }
-module.exports={blob,collect,resolve,report};
-if(require.main===module){const output=report();if(process.argv.includes('--report'))console.log(JSON.stringify(output,null,2));else console.log(JSON.stringify({...output,entries:undefined}));if(output.drift.length||output.pendingHtml.length||(process.argv.includes('--strict')&&output.pending))process.exitCode=1;}
+module.exports={blob,collect,resolve,report,policyErrors};
+if(require.main===module){const output=report();if(process.argv.includes('--report'))console.log(JSON.stringify(output,null,2));else console.log(JSON.stringify({...output,entries:undefined}));if(output.drift.length||output.pendingHtml.length||output.policyErrors.length||(process.argv.includes('--strict')&&output.pending))process.exitCode=1;}

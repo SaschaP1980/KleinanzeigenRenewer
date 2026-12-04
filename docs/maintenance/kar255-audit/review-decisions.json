@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceHead": "43f7398f55e5cfb0756247cfb5c158373350012f",
-  "reviewStatus": "partial-semantic-review",
+  "sourceHead": "9737ffa5e5fba64db0dcede0df038fa599133773",
+  "reviewStatus": "source-site-review-complete-pending-strict-verification",
   "sourceBlobs": {
     "manifest.json": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f",
     "src/app/account-gate.js": "445e2199531c949ab76c9c3d94293826984eedfc",
@@ -5960,7 +5960,7 @@
         "wave": "backend-operation-retention-v1",
         "sites": [
           {
-            "line": 37,
+            "line": 38,
             "severities": [
               "info"
             ]
@@ -6950,6 +6950,462 @@
         "retentionCost": "literal in all modes; no producer/IPC saving claimed",
         "witnessScope": "Acorn inventory of source calls; synthetic payloads through actual content diagnostic transport, background receiver, store and JSONL export; not full live producer workflow."
       }
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTION_INTERACTION",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Card-level pointer and click observation includes disabled state and action context; preserves blocked and ambiguous interaction reconstruction.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 336,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROFILE_MANAGER_OPENED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Profile manager entry records selected profile identity and unassigned state; opening is not a mutation.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 3087,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/app/archive-insertion-ui-controller.js",
+      "event": "USER_ARCHIVE_INSERT_OPENED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Archive insertion dialog entry records selected mode; opening is not publication.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 313,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/app/control-accordion-controller.js",
+      "event": "UI_ACTIONS_ACCORDION_TOGGLE_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Requested open state and motion snapshot establish the start of accordion recovery chronology.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 225,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/app/mass-renewal-ui-controller.js",
+      "event": "USER_MASS_RENEWAL_OPENED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Existing batch identity, status and mode distinguish reopening from a new batch.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 969,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/inventory-status-overlay.js",
+      "event": "USER_RETRY_FROM_MY_ADS_CLICK",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Explicit retry request preserves exact ad identity and user intent before retry dispatch.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 61,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_OPTIONS_READY",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Options polling success retains attempts, retries and elapsed time for category reconstruction.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 124,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_ID_PATH_PROBE",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Category identity, candidate counts and resolved source document the actual path probe.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 266,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_PATH_EXTENDED_BY_ID",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Numeric path extension is candidate evidence until the final category commitment.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 274,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 294,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 337,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Attribute-based candidate path extension retains depth and strategy, not final commitment.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 294,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 337,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Type-based candidate path extension retains depth and strategy, not final commitment.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 294,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 337,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_BRANCH_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Actual category branch confirmation preserves breadcrumb, level and drilldown chronology.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 304,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 320,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 347,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_LEAF_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Exact observed leaf confirmation preserves category selection evidence.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 349,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "TEMPLATE_INTERACTION_SETTLED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Field and wait duration preserve actual interaction-settling timing.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 389,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_OPEN_CLICK_STARTED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Click intent, path, chooser and attempt identity precede dispatch.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 407,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_OPEN_CLICK_DISPATCHED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Dispatch observation is distinct from confirmed category modal navigation.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 415,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_OPEN_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Observed modal opening distinguishes actual result from click dispatch.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 431,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_DESCRIPTION_SET",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Description length after setting and settling; not final verification.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 428,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_PRICE_SET",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Price presence after setting and settling; not final verification.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 429,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "PUBLISH_BUTTON_SCROLL_COMPLETED",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Button-found outcome of scroll attempt preserves readiness evidence, not publication.",
+      "condition": "Retain original observations; no new runtime reduction.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "sites": [
+          {
+            "line": 264,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "witnessScope": "Exact source AST review; not a native producer execution."
+      }
     }
   ],
   "siteDecisions": [
@@ -7033,6 +7489,1703 @@
           }
         ],
         "witnessScope": "Actual source call branch executed with synthetic local inputs; no full workflow execution."
+      }
+    },
+    {
+      "id": "src/app/actions-diagnostics-controller.js:96cf7eda97529683799734c83f6f2015bcd375e8077d6fa04e399a880b1fb5ec:1",
+      "classification": "standard",
+      "reason": "Card-level pointer and click observation includes disabled state and action context; preserves blocked and ambiguous interaction reconstruction.",
+      "forwardedEvents": [
+        "UI_ACTION_INTERACTION"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/actions-diagnostics-controller.js",
+        "line": 336,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "UI_ACTION_INTERACTION"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/app.js:fcd24b1315d460f9a40d17e0517584d8c800760d7114d0e65fea1f599649a99b:1",
+      "classification": "route",
+      "reason": "Central UI transport applies the positive read-only Standard predicate; all other payloads, severities and unknown events pass to LOG_DIAGNOSTIC_EVENT. No independent event.",
+      "forwardedEvents": [],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/app.js",
+        "line": 481,
+        "kind": "message",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "severity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/app.js:42263a5a11c76f4361e5a8328f869da2a7fedf0b3c276c229648ed8416bb72db:1",
+      "classification": "route",
+      "reason": "App layout binding forwards actual sidebar observations to the UI emitter with original event, details and severity; oscillation evidence is retained.",
+      "forwardedEvents": [
+        "UI_SIDEBAR_SCROLL_SAMPLE",
+        "UI_SIDEBAR_GEOMETRY_CHANGED",
+        "UI_SIDEBAR_STICKY_STATE_CHANGED",
+        "UI_SIDEBAR_BOTTOM_REACHED",
+        "UI_SIDEBAR_BOTTOM_OSCILLATION_DETECTED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/app.js",
+        "line": 1940,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "severity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/app.js:1402036e6f9122aece58940b1c32e1e4111f322cb793e6ea438db69b50a7091f:1",
+      "classification": "standard",
+      "reason": "Profile manager entry records selected profile identity and unassigned state; opening is not a mutation.",
+      "forwardedEvents": [
+        "USER_PROFILE_MANAGER_OPENED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/app.js",
+        "line": 3087,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "USER_PROFILE_MANAGER_OPENED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/archive-insertion-ui-controller.js:af143d34ecee7def22694647e189ffd36b872fb1f29ed030a46ea0e9e966edc8:1",
+      "classification": "standard",
+      "reason": "Archive insertion dialog entry records selected mode; opening is not publication.",
+      "forwardedEvents": [
+        "USER_ARCHIVE_INSERT_OPENED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/archive-insertion-ui-controller.js",
+        "line": 313,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "USER_ARCHIVE_INSERT_OPENED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/control-accordion-controller.js:944ce3c7532fe7bb58cd1f9c24d78a9b82ce46a523450bd66d6854c1fbe6b0f4:1",
+      "classification": "standard",
+      "reason": "Finite stale-state/watchdog recovery branch; warning retains requested state, elapsed time and before/after evidence.",
+      "forwardedEvents": [
+        "UI_ACTIONS_ACCORDION_STALE_STATE_RECOVERED",
+        "UI_ACTIONS_ACCORDION_WATCHDOG_RECOVERED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/control-accordion-controller.js",
+        "line": 122,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "recoveryEvent"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "warning"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/control-accordion-controller.js:6e25e8d2b8126e8a00f6663f0bd0a234999a746e889794c14213aabc478e941d:1",
+      "classification": "standard",
+      "reason": "Requested open state and motion snapshot establish the start of accordion recovery chronology.",
+      "forwardedEvents": [
+        "UI_ACTIONS_ACCORDION_TOGGLE_REQUESTED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/control-accordion-controller.js",
+        "line": 225,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "UI_ACTIONS_ACCORDION_TOGGLE_REQUESTED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/diagnostics-controls-controller.js:c4d358e9ea23dc69a268fc488aa7800a7fda299c8d0fa20d4094bb33c01edc85:1",
+      "classification": "route",
+      "reason": "Transparent variadic diagnostic controls forwarding; caller-selected event, details and severity remain intact; failure handling does not authorize suppression.",
+      "forwardedEvents": [],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/diagnostics-controls-controller.js",
+        "line": 117,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "...args"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/app/mass-renewal-ui-controller.js:1403e81119a0286d32da6c085d31fa320ebd52ca0a6a507e82c9951807eac06f:1",
+      "classification": "standard",
+      "reason": "Existing batch identity, status and mode distinguish reopening from a new batch.",
+      "forwardedEvents": [
+        "USER_MASS_RENEWAL_OPENED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/app/mass-renewal-ui-controller.js",
+        "line": 969,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "USER_MASS_RENEWAL_OPENED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background-message-router.js:4414b122e22b3faaa67925a982a0a397bef201c5682cf16487381e1438511609:1",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for LOG_DIAGNOSTIC_EVENT; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "LOG_DIAGNOSTIC_EVENT"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background-message-router.js",
+        "line": 10,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background-message-router.js:4414b122e22b3faaa67925a982a0a397bef201c5682cf16487381e1438511609:2",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for LOG_DIAGNOSTIC_EVENT; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "LOG_DIAGNOSTIC_EVENT"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background-message-router.js",
+        "line": 10,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background-message-router.js:8e0ab79c63fc7a162ddd129dea6311020e1c8a871270720d60add47c08be4c26:1",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for STORE_GALLERY_DIAGNOSTIC; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "STORE_GALLERY_DIAGNOSTIC"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background-message-router.js",
+        "line": 12,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "STORE_GALLERY_DIAGNOSTIC"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background-message-router.js:8e0ab79c63fc7a162ddd129dea6311020e1c8a871270720d60add47c08be4c26:2",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for STORE_GALLERY_DIAGNOSTIC; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "STORE_GALLERY_DIAGNOSTIC"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background-message-router.js",
+        "line": 12,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "STORE_GALLERY_DIAGNOSTIC"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:aad1928e33a18f53d95907a6dd525780293c68335ff3a1dc1081b59737365c7b:1",
+      "classification": "route",
+      "reason": "Phase attempt start helper logs caller event with attempt, phase and persisted state; known call sites carry literal names.",
+      "forwardedEvents": [
+        "RENEWAL_PHASE1_ATTEMPT_RESTARTED",
+        "RENEWAL_PHASE4_ATTEMPT_STARTED",
+        "RENEWAL_PHASE2_ATTEMPT_STARTED",
+        "RENEWAL_PHASE3_ATTEMPT_STARTED",
+        "RENEWAL_PHASE3_ATTEMPT_STARTED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 288,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "eventName"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:94b892aa2074413d1bd2a85c4a93d070ef42312d7a121664aec4c27ab924eb4f:1",
+      "classification": "route",
+      "reason": "Phase attempt failure helper records caller warning, error evidence and retry availability.",
+      "forwardedEvents": [
+        "RENEWAL_PHASE4_ATTEMPT_FAILED",
+        "RENEWAL_PHASE2_ATTEMPT_FAILED",
+        "RENEWAL_PHASE3_ATTEMPT_FAILED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 305,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "eventName"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "warning"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:58cd7beb440de72818af89647a452b76da14524b028cc445ea5a365ad7b14f2f:1",
+      "classification": "route",
+      "reason": "Central background log forwards all levels, events, details and metadata to DiagnosticsService.log; runtime policy handles only positively known reductions.",
+      "forwardedEvents": [],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 692,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "level"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:cbb0db7116a0edd5f24ff661e926f2dfc68ea02351a3136b42f347e866b2393b:1",
+      "classification": "route",
+      "reason": "Client receiver normalizes accepted severity, defaults missing event to CLIENT_EVENT and retains sender and correlation; unknown events remain literal.",
+      "forwardedEvents": [
+        "CLIENT_EVENT"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 701,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CLIENT_EVENT"
+          ],
+          "dynamic": [
+            "message?.event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "severity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:c66589eb7e23eec65a7a239eee2cb8757cfadd46cab0773c4f2ef1fb22a7793c:1",
+      "classification": "route",
+      "reason": "Published inventory resolver diagnostic callback preserves result identity and ad/tab correlation.",
+      "forwardedEvents": [
+        "KNOWN_PUBLISHED_INVENTORY_CONTEXT_READY"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 2721,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:4414b122e22b3faaa67925a982a0a397bef201c5682cf16487381e1438511609:1",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for LOG_DIAGNOSTIC_EVENT; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "LOG_DIAGNOSTIC_EVENT"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 3046,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:8e0ab79c63fc7a162ddd129dea6311020e1c8a871270720d60add47c08be4c26:1",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for STORE_GALLERY_DIAGNOSTIC; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "STORE_GALLERY_DIAGNOSTIC"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 3048,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "STORE_GALLERY_DIAGNOSTIC"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/background.js:024d665881839231b32f364ddd6c81f104513ea76a478e8532aa37506984754f:1",
+      "classification": "standard",
+      "reason": "Finite request outcome selection distinguishes rejected contracts, expected closures, unexpected missing tabs and errors; retains request identity, severity and abnormal stack.",
+      "forwardedEvents": [
+        "MESSAGE_CONTRACT_REJECTED",
+        "BACKGROUND_REQUEST_EXPECTED_TAB_CLOSED",
+        "BACKGROUND_REQUEST_EXPECTED_BULK_CLOSE",
+        "BACKGROUND_REQUEST_TAB_GONE",
+        "BACKGROUND_REQUEST_FAILED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/background.js",
+        "line": 3145,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "requestEvent"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "error",
+            "info",
+            "warning"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:8a065ac6fed5f5e695a0f05c4e510942860792501e2f536e54b1b005e458cdcc:1",
+      "classification": "sink",
+      "reason": "Reads retained diagnostics for cached append/read processing; no independent observation.",
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 400,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:d692e125aa8db6fed001b01a2e99124b8cec011a14eeafd0696a1f66f3074040:1",
+      "classification": "sink",
+      "reason": "Writes bounded diagnostic history after retention pruning and approved reductions; no independent observation.",
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 431,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:541444ce5a4b198ba3abebe7d15a18c640ed07a9551426e49ffc9603104aa1c9:1",
+      "classification": "sink",
+      "reason": "Reads previous gallery evidence before inserting the new capture.",
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 472,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:f7b8f0163ef975bb4db04037f3c6fa6777f22349dfb02297664493b7452136df:1",
+      "classification": "sink",
+      "reason": "Persists bounded sanitized gallery captures, separate from the captured error event.",
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 488,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:541444ce5a4b198ba3abebe7d15a18c640ed07a9551426e49ffc9603104aa1c9:2",
+      "classification": "sink",
+      "reason": "Reads gallery evidence for age-bounded, sanitized export.",
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 500,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/diagnostics-service.js:89fbd7658055cc3fe9889fc49fc0594190578dd430743d9e36889890e7f80b17:1",
+      "classification": "sink",
+      "reason": "Reset persists cleared diagnostic and gallery history and durable reset boundary.",
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/diagnostics-service.js",
+        "line": 526,
+        "kind": "sink",
+        "observedEvent": {
+          "values": [],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/remote-delete-replacement-service.js:f7cbc4680628413721085b4537b434ac7fb457f629f2ba03814b1270afb915cd:1",
+      "classification": "route",
+      "reason": "Local shadow measurement reporter forwards the selected shadow event with comparison-only marker; no authoritative delete proof.",
+      "forwardedEvents": [
+        "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED",
+        "RENEWAL_SOURCE_DELETE_HTTP_SHADOW"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/remote-delete-replacement-service.js",
+        "line": 682,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/remote-delete-replacement-service.js:e10b540bf5e36fb75d41a0d9acf8a1990ee64cebcc948449a39f14fdbaebbc74:1",
+      "classification": "route",
+      "reason": "Primary HTTP proof decision reporter maps rejected outcome/reason to the common decision event; not an event named rejected.",
+      "forwardedEvents": [
+        "RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/remote-delete-replacement-service.js",
+        "line": 792,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "rejected"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/remote-delete-replacement-service.js:754ef1d5f078d412094023b1a1a349405f656c43646ad7e010f29326b166cf9d:1",
+      "classification": "route",
+      "reason": "Primary HTTP proof decision reporter maps fallback outcome/reason to the common decision event; retains fallback evidence.",
+      "forwardedEvents": [
+        "RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/remote-delete-replacement-service.js",
+        "line": 795,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "fallback"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/remote-delete-replacement-service.js:046bbea325a59ab832f9f48d12462f5d897970b77054d93f8c286be76180feb3:1",
+      "classification": "route",
+      "reason": "Primary HTTP proof decision reporter maps accepted outcome/reason to common decision event; diagnostic decision is not authority.",
+      "forwardedEvents": [
+        "RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/remote-delete-replacement-service.js",
+        "line": 812,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "accepted"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/remote-delete-replacement-service.js:4d32ad89f4c5740883fe8c09a2b41429bbea4367026701271b155440642c4ed5:1",
+      "classification": "route",
+      "reason": "Shadow comparison wrapper invoked on exceptional authoritative path; emits only when shadow exists, preserves authoritative error and rethrows.",
+      "forwardedEvents": [
+        "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/remote-delete-replacement-service.js",
+        "line": 1319,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/background/services/remote-delete-replacement-service.js:cf68bda0acf392b2f15c64a6b396f4c8b03e3bf0713fac30d203a3a8001f2d6a:1",
+      "classification": "route",
+      "reason": "Shadow comparison wrapper invoked after authoritative proof; retains comparison-only outcomes, never promotes shadow to authority.",
+      "forwardedEvents": [
+        "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/background/services/remote-delete-replacement-service.js",
+        "line": 1322,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/content.js:f6cdaf2ae25c6a499bd9c8921384a3bc92182fcfd3d5b1594b829dbbabe91cfa:1",
+      "classification": "route",
+      "reason": "Content diagnostic wrapper preserves selected event, severity, details and correlation through runtime message.",
+      "forwardedEvents": [],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/content.js",
+        "line": 18,
+        "kind": "message",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "severity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/content.js:d21a289c61b17fa4d05257b564412bb920046c6a960c64f6ff8966eb479d973e:1",
+      "classification": "alternate",
+      "reason": "Unresolved image extraction sends separate gallery snapshot; background stores bounded sanitized evidence and emits IMAGE_GALLERY_DIAGNOSTIC_CAPTURED error.",
+      "forwardedEvents": [
+        "IMAGE_GALLERY_DIAGNOSTIC_CAPTURED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/content.js",
+        "line": 57,
+        "kind": "alternate",
+        "observedEvent": {
+          "values": [
+            "STORE_GALLERY_DIAGNOSTIC"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/inventory-delete-operations.js:ead631c08d4a7bdc26c8eb2f457ba60834b735a6e3e0e344dbb027cddeb96818:1",
+      "classification": "standard",
+      "reason": "Ordinary absence lookup defaults warning; verification caller explicitly selects info with expectedAbsent. Both preserve exact identity and scan counts; no extra proof.",
+      "forwardedEvents": [
+        "RENEWAL_MY_ADS_FALLBACK_NOT_FOUND"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/inventory-delete-operations.js",
+        "line": 473,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "RENEWAL_MY_ADS_FALLBACK_NOT_FOUND"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "notFoundSeverity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/inventory-runner.js:4b58d23ed0c529f1e088f973b78a4d7b6fcd910555be88fac8e664809b318900:1",
+      "classification": "route",
+      "reason": "Inventory runner diagnostic transport forwards event, severity, context and phase operation; also bound into inventory operations.",
+      "forwardedEvents": [],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/inventory-runner.js",
+        "line": 29,
+        "kind": "message",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "severity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/inventory-status-overlay.js:9581a507698eb6139d443b7b9b3dcce52eed423b8120cd204d84a7174e77c003:1",
+      "classification": "standard",
+      "reason": "Explicit retry request preserves exact ad identity and user intent before retry dispatch.",
+      "forwardedEvents": [
+        "USER_RETRY_FROM_MY_ADS_CLICK"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/inventory-status-overlay.js",
+        "line": 61,
+        "kind": "message",
+        "observedEvent": {
+          "values": [
+            "USER_RETRY_FROM_MY_ADS_CLICK"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:13615e38e8ff36cf3cd081b8769c829e669f3f429ec0048a6daa8d385de7bc79:1",
+      "classification": "standard",
+      "reason": "Options polling success retains attempts, retries and elapsed time for category reconstruction.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_OPTIONS_READY"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 124,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_OPTIONS_READY"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:d12b24ae7cb3a35e4b0948451399a47ed93c0d81355b17ae6780586526d25dce:1",
+      "classification": "standard",
+      "reason": "Category identity, candidate counts and resolved source document the actual path probe.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_ID_PATH_PROBE"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 266,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_ID_PATH_PROBE"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:2825289b6ff06e8df705ce46812b506478362c8e458356db86a41fdf7843ae3e:1",
+      "classification": "standard",
+      "reason": "Numeric path extension is candidate evidence until the final category commitment.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_ID"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 274,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ID"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:5e2c3a3c9621881e6c3d0732fd7667352df5552b4b097e8dde30e45e26c92491:1",
+      "classification": "standard",
+      "reason": "Attribute-based candidate path extension retains depth and strategy, not final commitment. Numeric path extension is candidate evidence until the final category commitment. Type-based candidate path extension retains depth and strategy, not final commitment.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_ID",
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 294,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ID",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:c890163349900efa390aba1084566bc5e2cdc1e2458fe6a064a3ad6a7dea83ac:1",
+      "classification": "standard",
+      "reason": "Actual category branch confirmation preserves breadcrumb, level and drilldown chronology.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_BRANCH_CONFIRMED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 304,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_BRANCH_CONFIRMED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:c890163349900efa390aba1084566bc5e2cdc1e2458fe6a064a3ad6a7dea83ac:2",
+      "classification": "standard",
+      "reason": "Actual category branch confirmation preserves breadcrumb, level and drilldown chronology.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_BRANCH_CONFIRMED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 320,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_BRANCH_CONFIRMED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:9e0514cdef26989d46187ecbe772631f8441886fa78b05f5e5cb3ff91e1d878d:1",
+      "classification": "standard",
+      "reason": "Attribute-based candidate path extension retains depth and strategy, not final commitment. Numeric path extension is candidate evidence until the final category commitment. Type-based candidate path extension retains depth and strategy, not final commitment.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_ID",
+        "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 337,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ART",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_ID",
+            "CATEGORY_MODAL_PATH_EXTENDED_BY_TYPE"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:c890163349900efa390aba1084566bc5e2cdc1e2458fe6a064a3ad6a7dea83ac:3",
+      "classification": "standard",
+      "reason": "Actual category branch confirmation preserves breadcrumb, level and drilldown chronology.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_BRANCH_CONFIRMED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 347,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_BRANCH_CONFIRMED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:867de041c90357f776961ca7c78ebef9589edb8b03620a778d4a0106bc27bed1:1",
+      "classification": "standard",
+      "reason": "Exact observed leaf confirmation preserves category selection evidence.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_LEAF_CONFIRMED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 349,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_LEAF_CONFIRMED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:0f6d80b82c9e44ff07a3ab2b84cca5f76284c5d5ca463a56e36c2e2ebe540343:1",
+      "classification": "standard",
+      "reason": "Field and wait duration preserve actual interaction-settling timing.",
+      "forwardedEvents": [
+        "TEMPLATE_INTERACTION_SETTLED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 389,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "TEMPLATE_INTERACTION_SETTLED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:366d1c0b25686d3069a5afd2fef48ed333d2c8065fc45f792bcd9ee0cfe0a4cf:1",
+      "classification": "standard",
+      "reason": "Click intent, path, chooser and attempt identity precede dispatch.",
+      "forwardedEvents": [
+        "CATEGORY_OPEN_CLICK_STARTED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 407,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_OPEN_CLICK_STARTED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:6b0223db73403e47cf15c3aa7d83dca85ebecf9953084042b2ea8121a7e33c22:1",
+      "classification": "standard",
+      "reason": "Dispatch observation is distinct from confirmed category modal navigation.",
+      "forwardedEvents": [
+        "CATEGORY_OPEN_CLICK_DISPATCHED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 415,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_OPEN_CLICK_DISPATCHED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-category-flow.js:19d1086f68e29ea407ab1a19bdacefe518c31b3c8c1f5149b30fcf1723eb0684:1",
+      "classification": "standard",
+      "reason": "Observed modal opening distinguishes actual result from click dispatch.",
+      "forwardedEvents": [
+        "CATEGORY_MODAL_OPEN_CONFIRMED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-category-flow.js",
+        "line": 431,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "CATEGORY_MODAL_OPEN_CONFIRMED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-filler.js:3c37766ef3b96c82b949e314d6b82a5904d5bb5eaf45e63aaba6697812a6c14e:1",
+      "classification": "route",
+      "reason": "Template diagnostic wrapper forwards selected event and severity plus fill identity and active correlation; existing message safety gate remains authoritative.",
+      "forwardedEvents": [],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-filler.js",
+        "line": 113,
+        "kind": "message",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": [
+            "severity"
+          ]
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-filler.js:670e576300ebecd5d5aa7257e9968ee7268cfd16f26231119a83e26352cfa4a1:1",
+      "classification": "standard",
+      "reason": "Description length after setting and settling; not final verification.",
+      "forwardedEvents": [
+        "TEMPLATE_DESCRIPTION_SET"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-filler.js",
+        "line": 428,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "TEMPLATE_DESCRIPTION_SET"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-filler.js:1a7f40753f86697dec52d4e6144dc70ce460570cef9028851066dfae830ef9c9:1",
+      "classification": "standard",
+      "reason": "Price presence after setting and settling; not final verification.",
+      "forwardedEvents": [
+        "TEMPLATE_PRICE_SET"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-filler.js",
+        "line": 429,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "TEMPLATE_PRICE_SET"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-publish-flow.js:9acc7ae9e126025a150ae73b41263e746a4024e194405b745b4118d4121b28c4:1",
+      "classification": "standard",
+      "reason": "Finite paid insertion guard distinguishes checkout from pre-publish; warning evidence retained and no automatic payment.",
+      "forwardedEvents": [
+        "PAID_INSERTION_CHECKOUT_DETECTED",
+        "PAID_INSERTION_REQUIRED_DETECTED_PRE_PUBLISH"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-publish-flow.js",
+        "line": 162,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [],
+          "dynamic": [
+            "event"
+          ]
+        },
+        "observedSeverity": {
+          "values": [
+            "warning"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/content/template-publish-flow.js:736a4e3e35cfff742ea4f0cd048319a6fd0c26c0a91c6482419d27e7f3dfefe8:1",
+      "classification": "standard",
+      "reason": "Button-found outcome of scroll attempt preserves readiness evidence, not publication.",
+      "forwardedEvents": [
+        "PUBLISH_BUTTON_SCROLL_COMPLETED"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/content/template-publish-flow.js",
+        "line": 264,
+        "kind": "emission",
+        "observedEvent": {
+          "values": [
+            "PUBLISH_BUTTON_SCROLL_COMPLETED"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [
+            "info"
+          ],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/shared/message-contract-registry.js:4414b122e22b3faaa67925a982a0a397bef201c5682cf16487381e1438511609:1",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for LOG_DIAGNOSTIC_EVENT; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "LOG_DIAGNOSTIC_EVENT"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/shared/message-contract-registry.js",
+        "line": 63,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
+      }
+    },
+    {
+      "id": "src/shared/message-contract-registry.js:8e0ab79c63fc7a162ddd129dea6311020e1c8a871270720d60add47c08be4c26:1",
+      "classification": "route",
+      "reason": "Registry/router contract occurrence for STORE_GALLERY_DIAGNOSTIC; routes to the sealed background handler and is not an independent event.",
+      "forwardedEvents": [
+        "STORE_GALLERY_DIAGNOSTIC"
+      ],
+      "reviewStatus": "reviewed",
+      "condition": "Exact source-sealed site; preserve original routing, payload and severity; changed source requires review.",
+      "witness": "tests/kar255-audit-contract.cjs",
+      "reviewEvidence": {
+        "wave": "source-discovery-retention-v1",
+        "file": "src/shared/message-contract-registry.js",
+        "line": 96,
+        "kind": "route",
+        "observedEvent": {
+          "values": [
+            "STORE_GALLERY_DIAGNOSTIC"
+          ],
+          "dynamic": []
+        },
+        "observedSeverity": {
+          "values": [],
+          "dynamic": []
+        },
+        "witnessScope": "Acorn source-site classification; not a native producer execution."
       }
     }
   ],
