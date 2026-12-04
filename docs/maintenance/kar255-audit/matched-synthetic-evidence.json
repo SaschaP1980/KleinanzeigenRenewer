@@ -1,0 +1,633 @@
+{
+  "baseline": "9f79c5136aa18f5267ff4dd555362f4ff8ce3f23",
+  "work": "b5230572862be5db7eed0cf10923b763c133748e",
+  "blobs": {
+    "baselineStore": "1094a660ab964047fe6f043e6d32c9caae757f6d",
+    "baselineExport": "9895c405bbc2e466cd07b9e07986be47056df24b",
+    "store": "e6240cb3db0985b9f1985313fe0196d21b561ddc",
+    "export": "3234d94bed9dff2025d3ffc87ec485d79d1b3c06"
+  },
+  "original": [
+    {
+      "name": "matched Fast-3 Standard default",
+      "pass": true,
+      "rows": 13,
+      "represented": 118,
+      "jsonlBytes": 8304,
+      "elapsedMs": 5,
+      "summaryRows": 3,
+      "detailedRows": 0
+    },
+    {
+      "name": "matched Fast-3 Extended preference",
+      "pass": true,
+      "rows": 118,
+      "represented": 118,
+      "jsonlBytes": 68810,
+      "elapsedMs": 6
+    },
+    {
+      "name": "partial, duplicate, warning, fallback and malformed details",
+      "pass": true,
+      "rows": 6,
+      "represented": 8
+    },
+    {
+      "name": "mode change and reset preserve preference without retroactive detail",
+      "pass": true,
+      "beforeRows": 3,
+      "afterRows": 2
+    },
+    {
+      "name": "restart retains incomplete segments without merging sessions",
+      "pass": true,
+      "rows": 2
+    },
+    {
+      "name": "invalid or unavailable preference preserves detail",
+      "pass": true
+    },
+    {
+      "name": "large batch and bounded retention",
+      "pass": true,
+      "rows": 121,
+      "represented": 1891,
+      "jsonlBytes": 81100,
+      "cap": 3
+    }
+  ],
+  "old": [
+    {
+      "version": "2.0.11.5",
+      "mode": "legacy",
+      "sizes": [
+        5,
+        11,
+        20
+      ],
+      "outcomes": [
+        "success",
+        "recovered",
+        "success"
+      ],
+      "emitted": 161,
+      "stored": 161,
+      "represented": 161,
+      "jsonlBytes": 106865,
+      "warningRows": 2,
+      "errorRows": 0,
+      "proofRows": 29,
+      "logMs": 28,
+      "exportMs": 14,
+      "storageWrites": 11,
+      "storageWriteJsonBytes": 657042,
+      "eventCounts": {
+        "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+        "TEMPLATE_FILL_STARTED": 3,
+        "CONTENT_CONNECTION_READY": 24,
+        "TEMPLATE_IMAGE_PROGRESS": 108,
+        "TEMPLATE_FILL_VERIFIED": 3,
+        "AUTO_PUBLISH_GATE_PASSED": 3,
+        "AUTO_PUBLISH_CLICKED": 3,
+        "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+        "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+        "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+        "RENEWAL_REPLACEMENT_COMPLETED": 3,
+        "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+      }
+    },
+    {
+      "version": "2.0.11.5",
+      "mode": "legacy",
+      "sizes": [
+        5,
+        11,
+        20
+      ],
+      "outcomes": [
+        "fill-failed",
+        "delete-unverified",
+        "recovered"
+      ],
+      "emitted": 148,
+      "stored": 148,
+      "represented": 148,
+      "jsonlBytes": 98246,
+      "warningRows": 7,
+      "errorRows": 2,
+      "proofRows": 26,
+      "logMs": 23,
+      "exportMs": 13,
+      "storageWrites": 12,
+      "storageWriteJsonBytes": 700298,
+      "eventCounts": {
+        "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+        "TEMPLATE_FILL_STARTED": 3,
+        "CONTENT_CONNECTION_READY": 24,
+        "TEMPLATE_IMAGE_PROGRESS": 99,
+        "TEMPLATE_FILL_VERIFIED": 3,
+        "TEMPLATE_FILL_EXCEPTION": 1,
+        "AUTO_PUBLISH_GATE_PASSED": 2,
+        "AUTO_PUBLISH_CLICKED": 2,
+        "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+        "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+        "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+        "RENEWAL_REPLACEMENT_FAILED": 1,
+        "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+        "RENEWAL_REPLACEMENT_COMPLETED": 1
+      }
+    }
+  ],
+  "current": {
+    "pass": true,
+    "results": [
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "standard",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "success",
+          "recovered",
+          "success"
+        ],
+        "emitted": 161,
+        "stored": 35,
+        "represented": 161,
+        "jsonlBytes": 30254,
+        "warningRows": 2,
+        "errorRows": 0,
+        "proofRows": 29,
+        "logMs": 20,
+        "exportMs": 6,
+        "storageWrites": 11,
+        "storageWriteJsonBytes": 207169,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY_SUMMARY": 3,
+          "TEMPLATE_IMAGE_PROGRESS_SUMMARY": 3,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "AUTO_PUBLISH_GATE_PASSED": 3,
+          "AUTO_PUBLISH_CLICKED": 3,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+          "RENEWAL_REPLACEMENT_COMPLETED": 3,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "extended",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "success",
+          "recovered",
+          "success"
+        ],
+        "emitted": 161,
+        "stored": 161,
+        "represented": 161,
+        "jsonlBytes": 115237,
+        "warningRows": 2,
+        "errorRows": 0,
+        "proofRows": 29,
+        "logMs": 29,
+        "exportMs": 16,
+        "storageWrites": 11,
+        "storageWriteJsonBytes": 708158,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 108,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "AUTO_PUBLISH_GATE_PASSED": 3,
+          "AUTO_PUBLISH_CLICKED": 3,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+          "RENEWAL_REPLACEMENT_COMPLETED": 3,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "unknown",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "success",
+          "recovered",
+          "success"
+        ],
+        "emitted": 161,
+        "stored": 161,
+        "represented": 161,
+        "jsonlBytes": 115076,
+        "warningRows": 2,
+        "errorRows": 0,
+        "proofRows": 29,
+        "logMs": 29,
+        "exportMs": 17,
+        "storageWrites": 11,
+        "storageWriteJsonBytes": 707175,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 108,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "AUTO_PUBLISH_GATE_PASSED": 3,
+          "AUTO_PUBLISH_CLICKED": 3,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+          "RENEWAL_REPLACEMENT_COMPLETED": 3,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "standard",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "fill-failed",
+          "delete-unverified",
+          "recovered"
+        ],
+        "emitted": 148,
+        "stored": 32,
+        "represented": 148,
+        "jsonlBytes": 27633,
+        "warningRows": 7,
+        "errorRows": 2,
+        "proofRows": 26,
+        "logMs": 15,
+        "exportMs": 4,
+        "storageWrites": 12,
+        "storageWriteJsonBytes": 204711,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY_SUMMARY": 3,
+          "TEMPLATE_IMAGE_PROGRESS_SUMMARY": 3,
+          "TEMPLATE_IMAGE_PROGRESS": 1,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "TEMPLATE_FILL_EXCEPTION": 1,
+          "AUTO_PUBLISH_GATE_PASSED": 2,
+          "AUTO_PUBLISH_CLICKED": 2,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+          "RENEWAL_REPLACEMENT_FAILED": 1,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+          "RENEWAL_REPLACEMENT_COMPLETED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "extended",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "fill-failed",
+          "delete-unverified",
+          "recovered"
+        ],
+        "emitted": 148,
+        "stored": 148,
+        "represented": 148,
+        "jsonlBytes": 105942,
+        "warningRows": 7,
+        "errorRows": 2,
+        "proofRows": 26,
+        "logMs": 24,
+        "exportMs": 13,
+        "storageWrites": 12,
+        "storageWriteJsonBytes": 754950,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 99,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "TEMPLATE_FILL_EXCEPTION": 1,
+          "AUTO_PUBLISH_GATE_PASSED": 2,
+          "AUTO_PUBLISH_CLICKED": 2,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+          "RENEWAL_REPLACEMENT_FAILED": 1,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+          "RENEWAL_REPLACEMENT_COMPLETED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "unknown",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "fill-failed",
+          "delete-unverified",
+          "recovered"
+        ],
+        "emitted": 148,
+        "stored": 148,
+        "represented": 148,
+        "jsonlBytes": 105794,
+        "warningRows": 7,
+        "errorRows": 2,
+        "proofRows": 26,
+        "logMs": 26,
+        "exportMs": 12,
+        "storageWrites": 12,
+        "storageWriteJsonBytes": 753899,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 99,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "TEMPLATE_FILL_EXCEPTION": 1,
+          "AUTO_PUBLISH_GATE_PASSED": 2,
+          "AUTO_PUBLISH_CLICKED": 2,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+          "RENEWAL_REPLACEMENT_FAILED": 1,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+          "RENEWAL_REPLACEMENT_COMPLETED": 1
+        }
+      }
+    ]
+  },
+  "repeat": {
+    "pass": true,
+    "results": [
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "standard",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "success",
+          "recovered",
+          "success"
+        ],
+        "emitted": 161,
+        "stored": 35,
+        "represented": 161,
+        "jsonlBytes": 30254,
+        "warningRows": 2,
+        "errorRows": 0,
+        "proofRows": 29,
+        "logMs": 21,
+        "exportMs": 5,
+        "storageWrites": 11,
+        "storageWriteJsonBytes": 207169,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY_SUMMARY": 3,
+          "TEMPLATE_IMAGE_PROGRESS_SUMMARY": 3,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "AUTO_PUBLISH_GATE_PASSED": 3,
+          "AUTO_PUBLISH_CLICKED": 3,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+          "RENEWAL_REPLACEMENT_COMPLETED": 3,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "extended",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "success",
+          "recovered",
+          "success"
+        ],
+        "emitted": 161,
+        "stored": 161,
+        "represented": 161,
+        "jsonlBytes": 115237,
+        "warningRows": 2,
+        "errorRows": 0,
+        "proofRows": 29,
+        "logMs": 23,
+        "exportMs": 13,
+        "storageWrites": 11,
+        "storageWriteJsonBytes": 708158,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 108,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "AUTO_PUBLISH_GATE_PASSED": 3,
+          "AUTO_PUBLISH_CLICKED": 3,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+          "RENEWAL_REPLACEMENT_COMPLETED": 3,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "unknown",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "success",
+          "recovered",
+          "success"
+        ],
+        "emitted": 161,
+        "stored": 161,
+        "represented": 161,
+        "jsonlBytes": 115076,
+        "warningRows": 2,
+        "errorRows": 0,
+        "proofRows": 29,
+        "logMs": 23,
+        "exportMs": 13,
+        "storageWrites": 11,
+        "storageWriteJsonBytes": 707175,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 108,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "AUTO_PUBLISH_GATE_PASSED": 3,
+          "AUTO_PUBLISH_CLICKED": 3,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 3,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 3,
+          "RENEWAL_REPLACEMENT_COMPLETED": 3,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "standard",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "fill-failed",
+          "delete-unverified",
+          "recovered"
+        ],
+        "emitted": 148,
+        "stored": 32,
+        "represented": 148,
+        "jsonlBytes": 27633,
+        "warningRows": 7,
+        "errorRows": 2,
+        "proofRows": 26,
+        "logMs": 14,
+        "exportMs": 3,
+        "storageWrites": 12,
+        "storageWriteJsonBytes": 204711,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY_SUMMARY": 3,
+          "TEMPLATE_IMAGE_PROGRESS_SUMMARY": 3,
+          "TEMPLATE_IMAGE_PROGRESS": 1,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "TEMPLATE_FILL_EXCEPTION": 1,
+          "AUTO_PUBLISH_GATE_PASSED": 2,
+          "AUTO_PUBLISH_CLICKED": 2,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+          "RENEWAL_REPLACEMENT_FAILED": 1,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+          "RENEWAL_REPLACEMENT_COMPLETED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "extended",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "fill-failed",
+          "delete-unverified",
+          "recovered"
+        ],
+        "emitted": 148,
+        "stored": 148,
+        "represented": 148,
+        "jsonlBytes": 105942,
+        "warningRows": 7,
+        "errorRows": 2,
+        "proofRows": 26,
+        "logMs": 23,
+        "exportMs": 12,
+        "storageWrites": 12,
+        "storageWriteJsonBytes": 754950,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 99,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "TEMPLATE_FILL_EXCEPTION": 1,
+          "AUTO_PUBLISH_GATE_PASSED": 2,
+          "AUTO_PUBLISH_CLICKED": 2,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+          "RENEWAL_REPLACEMENT_FAILED": 1,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+          "RENEWAL_REPLACEMENT_COMPLETED": 1
+        }
+      },
+      {
+        "version": "2.0.19.1-candidate",
+        "mode": "unknown",
+        "sizes": [
+          5,
+          11,
+          20
+        ],
+        "outcomes": [
+          "fill-failed",
+          "delete-unverified",
+          "recovered"
+        ],
+        "emitted": 148,
+        "stored": 148,
+        "represented": 148,
+        "jsonlBytes": 105794,
+        "warningRows": 7,
+        "errorRows": 2,
+        "proofRows": 26,
+        "logMs": 22,
+        "exportMs": 12,
+        "storageWrites": 12,
+        "storageWriteJsonBytes": 753899,
+        "eventCounts": {
+          "ACCOUNT_BOUND_ACTION_ALLOWED": 3,
+          "TEMPLATE_FILL_STARTED": 3,
+          "CONTENT_CONNECTION_READY": 24,
+          "TEMPLATE_IMAGE_PROGRESS": 99,
+          "TEMPLATE_FILL_VERIFIED": 3,
+          "TEMPLATE_FILL_EXCEPTION": 1,
+          "AUTO_PUBLISH_GATE_PASSED": 2,
+          "AUTO_PUBLISH_CLICKED": 2,
+          "RENEWAL_FAST_MODE_PRESENCE_VERIFIED": 2,
+          "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT": 4,
+          "RENEWAL_PHASE4_ATTEMPT_FAILED": 2,
+          "RENEWAL_REPLACEMENT_FAILED": 1,
+          "RENEWAL_SOURCE_DELETE_VERIFIED": 1,
+          "RENEWAL_REPLACEMENT_COMPLETED": 1
+        }
+      }
+    ]
+  }
+}

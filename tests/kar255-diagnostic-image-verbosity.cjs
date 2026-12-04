@@ -163,9 +163,101 @@ async function run(Service) {
   return results;
 }
 module.exports = run;
+
+// Matched synthetic Fast-3 operation traces, using actual storage and export implementations.
+async function matchedExport(Store,Export,{mode='standard',version='2.0.19.1-candidate',sizes=[5,11,20],outcomes=['success','recovered','success']}={}){
+  const check=(v,m)=>{if(!v)throw Error(m)};
+  const byteLength=s=>encodeURIComponent(s).replace(/%[0-9A-F]{2}/g,'x').length;
+  check(sizes.length===outcomes.length,'matched scenario shape');
+  const data={diagnosticVerbosityV1:mode},writes={calls:0,jsonBytes:0};
+  const storage={get:async k=>({[k]:data[k]===undefined?undefined:JSON.parse(JSON.stringify(data[k]))}),set:async p=>{writes.calls++;writes.jsonBytes+=byteLength(JSON.stringify(p));Object.assign(data,JSON.parse(JSON.stringify(p)))}};
+  const svc=Store.create({storageLocal:storage,randomUUID:()=> 'matched-batch-fixture',maxDiagnostics:2500,batchMaxPending:120,batchFlushMs:100000});
+  if(svc.verbosity)await svc.verbosity();
+  const expected=[],routine=new Set(['TEMPLATE_IMAGE_PROGRESS','CONTENT_CONNECTION_READY']);
+  async function emit(severity,event,details,meta){expected.push({severity,event,details,context:meta.context});await svc.log(severity,event,details,meta);}
+  const start=Date.now();
+  for(const [i,total] of sizes.entries()){
+    const n=i+1,kind=outcomes[i],c={operationId:'op-'+n,parentOperationId:'batch-op',fillId:'fill-'+n,renewalId:'renew-'+n,sourceAdId:String(1000+n),newAdId:String(2000+n),profileId:'fixture-profile'};
+    const identity={renewalId:c.renewalId,sourceAdId:c.sourceAdId,newAdId:c.newAdId};
+    const fill={module:'template-filler',operation:'template-fill',context:c};
+    const bg=(operation,more={})=>({module:'background',operation,context:{...c,...more}});
+    await emit('info','ACCOUNT_BOUND_ACTION_ALLOWED',{purpose:'renewal-start',profileId:c.profileId},bg('account-binding'));
+    await emit('info','TEMPLATE_FILL_STARTED',{...identity,fillId:c.fillId,renewalMode:'fast'},bg('template-fill'));
+    for(let k=0;k<8;k++)await emit('info','CONTENT_CONNECTION_READY',{tabId:100+n,path:'/m-meine-anzeigen.html',status:'complete',discarded:false,windowId:1,bootstrapped:false,durationMs:k+1,modules:{images:true,form:true,inventoryRun:true,templateFill:true}},bg('content-bootstrap',{tabId:100+n}));
+    const imageLimit=kind==='fill-failed'?2:total;
+    for(let image=1;image<=imageLimit;image++)for(const phase of ['uploading','checking','stable']){
+      if(kind==='fill-failed'&&image===2&&phase==='stable'){await emit('warning','TEMPLATE_IMAGE_PROGRESS',{image,total,phase:'failed',detail:'Vorschau nicht stabil'},fill);continue;}
+      await emit('info','TEMPLATE_IMAGE_PROGRESS',{image,total,phase,detail:phase==='stable'?'CDN-Vorschau':''},fill);
+    }
+    await emit(kind==='fill-failed'?'warning':'info','TEMPLATE_FILL_VERIFIED',{complete:kind!=='fill-failed',imagesComplete:kind!=='fill-failed',issueCount:kind==='fill-failed'?1:0,imageStates:Array.from({length:imageLimit},(_,j)=>({index:j+1,status:kind==='fill-failed'&&j===1?'failed':'stable'}))},fill);
+    if(kind==='fill-failed'){await emit('error','TEMPLATE_FILL_EXCEPTION',{message:'fixture image failure',pageKind:'insertion'},fill);continue;}
+    await emit('info','AUTO_PUBLISH_GATE_PASSED',{candidateCount:1,path:'/p-anzeige-aufgeben.html'},fill);
+    await emit('info','AUTO_PUBLISH_CLICKED',{path:'/p-anzeige-aufgeben.html'},fill);
+    await emit('info','RENEWAL_FAST_MODE_PRESENCE_VERIFIED',{...identity,page:1,pagesScanned:1,reinventoried:false,semanticComparisonPerformed:false,autoReplacementAllowed:true,attempt:1,maxAttempts:2,attemptId:'phase3-'+n},bg('renewal-fast-verify'));
+    const attempt=(a,verified)=>emit(verified?'info':'warning','RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT',{...identity,attempt:a,maxAttempts:2,attemptId:'phase4-'+n+'-'+a,verifiedAbsent:verified,evidence:verified?'not-in-my-ads-full-pagination-scan':'source-still-present',foundPage:verified?null:1,pagesScanned:1,purpose:'post-delete'},bg('renewal-phase-4'));
+    if(['recovered','delete-unverified'].includes(kind)){
+      await attempt(1,false);
+      await emit('warning','RENEWAL_PHASE4_ATTEMPT_FAILED',{...identity,attempt:1,maxAttempts:2,attemptId:'phase4-'+n+'-1',message:'fixture unverified source deletion'},bg('renewal-phase-4'));
+    }
+    if(kind==='delete-unverified'){
+      await attempt(2,false);
+      await emit('error','RENEWAL_REPLACEMENT_FAILED',{...identity,stage:'replacement-ready',message:'fixture independent proof unavailable',attempt:2,maxAttempts:2},bg('renewal-phase-4'));continue;
+    }
+    await attempt(kind==='recovered'?2:1,true);
+    await emit('info','RENEWAL_SOURCE_DELETE_VERIFIED',{...identity,evidence:'not-in-my-ads-full-pagination-scan',pagesScanned:1,actionTriggered:true,alreadyAbsentCandidate:false,transportInterrupted:false},bg('renewal-phase-4'));
+    await emit('info','RENEWAL_REPLACEMENT_COMPLETED',{...identity,renewalMode:'fast',sourceInventoryId:'old-'+n,newInventoryId:'new-'+n,trashInventoryId:'old-'+n,phase4Attempt:kind==='recovered'?2:1},bg('renewal-phase-4'));
+  }
+  await svc.flush();const stored=await svc.read(),logMs=Date.now()-start,exportStart=Date.now();
+  const exporter=Export.create({chromeApi:{storage:{local:storage,session:{get:async()=>({})}},runtime:{id:'fixture',getManifest:()=>({name:'fixture',version,manifest_version:3,permissions:[],host_permissions:[]})}},messageContractRegistry:{snapshot:()=>({})},maxDiagnostics:2500,diagnosticRetentionMs:14*86400000,readDiagnostics:svc.read,getBulkRunState:async()=>null,listInventories:async()=>[],readFillSessions:async()=>({}),readRenewalSessions:async()=>({}),getProfileState:async()=>({profiles:[]}),readRecentGalleryDiagnostics:async()=>[],readMassRenewalBatch:async()=>null,sanitizeDiagnosticValue:svc.sanitize,currentDiagnosticSessionId:svc.sessionId,normalizeRenewalPhaseAttempts:v=>v,renewalPublicSnapshot:v=>v,massRenewalPublicSnapshot:v=>v,redactUrl:svc.redactUrl,representedDiagnosticEventCount:svc.representedEventCount,readDiagnosticVerbosity:svc.verbosity});
+  const result=await exporter.buildDiagnosticExport(),files=Object.fromEntries(result.files.map(f=>[f.name,f.text])),events=files['diagnostics.jsonl'].trim().split('\n').map(JSON.parse),errors=JSON.parse(files['errors.json']);
+  const exportMs=Date.now()-exportStart,represented=svc.representedEventCount(events);
+  check(events.length===stored.length&&represented===expected.length,'represented/stored export totals');
+  const important=x=>!routine.has(x.event)||x.severity!=='info';
+  const project=x=>({severity:x.severity,event:x.event,details:x.details,context:x.context});
+  const actualProof=events.filter(x=>important(x)&&!x.event.endsWith('_SUMMARY')).map(project),expectedProof=expected.filter(important).map(project);
+  check(JSON.stringify(actualProof)===JSON.stringify(expectedProof),'operation proof lost, changed or reordered');
+  check(JSON.stringify(errors.map(project))===JSON.stringify(expected.filter(x=>['warning','error'].includes(x.severity)).map(project)),'error projection changed');
+  const summaries=events.filter(x=>x.event==='TEMPLATE_IMAGE_PROGRESS_SUMMARY'),connectionSummaries=events.filter(x=>x.event==='CONTENT_CONNECTION_READY_SUMMARY');
+  for(const [i,total] of sizes.entries()){
+    const scope=events.filter(x=>x.context?.renewalId==='renew-'+(i+1)),kind=outcomes[i];
+    const names=scope.map(x=>x.event),completion=names.indexOf('RENEWAL_REPLACEMENT_COMPLETED'),proof=names.indexOf('RENEWAL_SOURCE_DELETE_VERIFIED'),presence=names.indexOf('RENEWAL_FAST_MODE_PRESENCE_VERIFIED');
+    if(kind==='success'||kind==='recovered')check(presence>=0&&proof>presence&&completion>proof,'replacement proof order');
+    else check(completion<0&&proof<0,'failed scenario fabricated success');
+    if(kind==='fill-failed')check(!names.includes('AUTO_PUBLISH_CLICKED')&&names.includes('TEMPLATE_FILL_EXCEPTION'),'failed fill published');
+    if(kind==='delete-unverified')check(names.includes('RENEWAL_REPLACEMENT_FAILED'),'uncertain delete not reconstructable');
+    if(kind==='recovered')check(scope.some(x=>x.event==='RENEWAL_PHASE4_ATTEMPT_FAILED'&&x.severity==='warning'),'retry uncertainty lost');
+    if(mode==='standard'&&svc.verbosity){
+      const summary=summaries.find(x=>x.context.renewalId==='renew-'+(i+1));
+      check(summary?.details.expected===total&&summary.details.stable===(kind==='fill-failed'?1:total),'image counts');
+      const connection=connectionSummaries.find(x=>x.context.renewalId==='renew-'+(i+1));
+      check(connection?.details.timingSamples.map(x=>x.durationMs).join(',')==='1,2,3,4,5,6,7,8','connection timing samples lost');
+    }
+  }
+  const counts={};for(const e of events)counts[e.event]=(counts[e.event]||0)+1;
+  return {version,mode,sizes,outcomes,emitted:expected.length,stored:events.length,represented,jsonlBytes:byteLength(files['diagnostics.jsonl']),warningRows:errors.filter(e=>e.severity==='warning').length,errorRows:errors.filter(e=>e.severity==='error').length,proofRows:actualProof.length,logMs,exportMs,storageWrites:writes.calls,storageWriteJsonBytes:writes.jsonBytes,eventCounts:counts};
+}
+
+async function runMatchedExports(Store,Export){
+ const check=(v,m)=>{if(!v)throw Error(m)},results=[];
+ for(const outcomes of [['success','recovered','success'],['fill-failed','delete-unverified','recovered']]){
+  const standard=await matchedExport(Store,Export,{outcomes}),extended=await matchedExport(Store,Export,{mode:'extended',outcomes}),unknown=await matchedExport(Store,Export,{mode:'unknown',outcomes});
+  check(standard.represented===extended.represented&&extended.represented===unknown.represented,'represented differs by mode');
+  check(standard.stored<extended.stored&&extended.stored===unknown.stored&&standard.jsonlBytes<extended.jsonlBytes,'mode reduction absent');
+  check(standard.proofRows===extended.proofRows&&standard.warningRows===extended.warningRows&&standard.errorRows===extended.errorRows,'proof totals differ');
+  results.push(standard,extended,unknown);
+ }
+ return {pass:true,results};
+}
+module.exports.matchedExport=matchedExport;
+module.exports.runMatchedExports=runMatchedExports;
 if (require.main === module) {
-  run(require('../src/background/services/diagnostics-service.js')).then(results => {
+  const Store=require('../src/background/services/diagnostics-service.js');
+  const Export=require('../src/background/services/diagnostic-export-service.js');
+  (async()=>{
+    const results=await run(Store);
     for (const result of results) console.log((result.pass ? 'PASS' : 'FAIL') + ' KAR-255 ' + JSON.stringify(result));
-    if (results.some(result => !result.pass)) process.exitCode = 1;
-  }).catch(error => { console.error(error); process.exitCode = 1; });
+    if(results.some(result=>!result.pass)) throw Error('image verbosity regression');
+    const matched=await runMatchedExports(Store,Export);
+    console.log('PASS KAR-255 matched synthetic Fast-3 reconstruction and volume '+JSON.stringify(matched));
+  })().catch(error=>{console.error(error);process.exitCode=1;});
 }
