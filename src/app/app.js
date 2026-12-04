@@ -1341,6 +1341,7 @@ function requireActionsDiagnosticsController() {
     readBackgroundEpoch: async () => String((await runtimeMessage({ type: 'GET_BACKGROUND_EPOCH' }))?.epoch || ''),
     fetchResyncState: fetchActionsResyncState,
     applyResyncState: applyActionsResyncState,
+    diagnosticVerbosity: () => diagnosticsControlsController?.diagnosticVerbosity?.() || 'unknown',
     attemptContext: actionsDiagnosticAttemptContext,
     interactionContext: actionsDiagnosticInteractionContext
   });

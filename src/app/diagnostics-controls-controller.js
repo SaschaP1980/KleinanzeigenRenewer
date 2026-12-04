@@ -33,7 +33,7 @@
         verbosityMode = value === undefined ? 'standard' : ['standard', 'extended'].includes(value) ? value : 'unknown';
         if (verbositySelect) {
           verbositySelect.value = verbosityMode;
-          verbositySelect.disabled = verbosityBusy || verbosityMode === 'unknown';
+          verbositySelect.disabled = verbosityBusy;
         }
         if (verbosityStatus) verbosityStatus.textContent = message || (verbosityMode === 'unknown' ? 'Diagnosemodus nicht bestätigt. Details werden vorsorglich beibehalten.' : 'Gilt für neue Ereignisse; vorhandene Einträge bleiben unverändert.');
         if (verbosityRetry) verbosityRetry.hidden = verbosityMode !== 'unknown';
@@ -51,7 +51,7 @@
           if (revision === verbosityRevision) displayVerbosity('unknown');
         } finally {
           verbosityBusy = false;
-          verbositySelect.disabled = verbosityMode === 'unknown';
+          verbositySelect.disabled = false;
         }
       }
       async function saveVerbosity() {
@@ -70,7 +70,7 @@
           displayVerbosity('unknown', 'Diagnosemodus konnte nicht bestätigt werden. Bitte erneut prüfen.');
         } finally {
           verbosityBusy = false;
-          verbositySelect.disabled = verbosityMode === 'unknown';
+          verbositySelect.disabled = false;
         }
       }
       let occupancyMaximum = null;

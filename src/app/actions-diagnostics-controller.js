@@ -22,6 +22,11 @@
       const attemptContext = typeof options.attemptContext === 'function' ? options.attemptContext : () => ({});
       const interactionContext = typeof options.interactionContext === 'function' ? options.interactionContext : () => ({});
 
+      // Unknown/missing preference is deliberately detail-preserving.
+      function extendedDiagnostics() {
+        try { return options.diagnosticVerbosity?.() !== 'standard'; }
+        catch { return true; }
+      }
       let snapshotTimer = null;
       let pendingSnapshotSource = '';
       let lastSnapshotSignature = '';
@@ -123,7 +128,8 @@
         const snapshot = stateSnapshot(source);
         const signature = stateSignature(snapshot);
         emitDesyncIfNeeded(snapshot);
-        if (force || signature !== lastSnapshotSignature) {
+        const anomalous = snapshot.actions.some(item => item.disabled !== item.expectedDisabled || (!item.expectedDisabled && (!item.visible || item.pointerEvents === 'none')));
+        if (force || ((extendedDiagnostics() || anomalous) && signature !== lastSnapshotSignature)) {
           lastSnapshotSignature = signature;
           void logEvent('UI_ACTIONS_STATE_SNAPSHOT', snapshot);
         }
@@ -164,21 +170,25 @@
             || sidebarButtonAtPoint(Number(event.clientX || 0), Number(event.clientY || 0));
           if (!button || !primaryActions.contains(button)) return;
           const hitTarget = doc.elementFromPoint(Number(event.clientX || 0), Number(event.clientY || 0));
-          const rect = button.getBoundingClientRect();
           const style = win.getComputedStyle(button);
+          const context = attemptContext(button);
+          const possibleOverlay = Boolean(hitTarget && hitTarget !== button && !button.contains(hitTarget) && !hitTarget.closest?.(`[data-action-probe-for="${button.id}"]`));
+          const healthy = hitTarget && (hitTarget === button || button.contains(hitTarget)) && !button.disabled && context.expectedDisabled === false && context.gateAllowed === true && style.pointerEvents === 'auto' && style.visibility === 'visible' && style.display !== 'none';
+          if (!extendedDiagnostics() && healthy && !possibleOverlay) return;
+          const rect = button.getBoundingClientRect();
           const hitStyle = hitTarget ? win.getComputedStyle(hitTarget) : null;
           void logEvent('UI_ACTION_ATTEMPT', {
             phase,
             buttonId: button.id || null,
             disabled: button.disabled === true,
-            ...attemptContext(button),
+            ...context,
             boundingRect: { left: Math.round(rect.left * 100) / 100, top: Math.round(rect.top * 100) / 100, width: Math.round(rect.width * 100) / 100, height: Math.round(rect.height * 100) / 100 },
             pointerEvents: style.pointerEvents || null,
             visibility: style.visibility || null,
             display: style.display || null,
             hitTarget: elementDescriptor(hitTarget),
             hitTargetPointerEvents: hitStyle?.pointerEvents || null,
-            possibleOverlay: Boolean(hitTarget && hitTarget !== button && !button.contains(hitTarget) && !hitTarget.closest?.(`[data-action-probe-for="${button.id}"]`)),
+            possibleOverlay,
             msSinceLastSuccessfulSync: lastSyncAt ? Math.max(0, Date.now() - lastSyncAt) : null,
             lastSyncSource: lastSyncSource || null,
             backgroundEpoch: backgroundEpoch || null
@@ -213,11 +223,20 @@
             || Boolean(expectedButton);
           if (!insideActionsGeometry) return;
           const hitTarget = doc.elementFromPoint(clientX, clientY);
+          const expectedShell = expectedButton?.closest?.('.control-action-attempt-shell') || null;
+          const possibleOverlay = Boolean(expectedButton && hitTarget && hitTarget !== expectedButton && !expectedButton.contains(hitTarget) && !expectedShell?.contains(hitTarget));
+          const context = expectedButton ? attemptContext(expectedButton) : {};
+          const healthy = targetInside && expectedButton && hitTarget
+            && (hitTarget === expectedButton || expectedButton.contains(hitTarget))
+            && !expectedButton.disabled && context.expectedDisabled === false && context.gateAllowed === true
+            && win.getComputedStyle(expectedButton).pointerEvents === 'auto';
+          if (!extendedDiagnostics() && healthy && !possibleOverlay) {
+            if (phase === 'pointerdown') sanitizeAccordionAnimations('actions-pointerdown');
+            return;
+          }
           const hitStack = typeof doc.elementsFromPoint === 'function'
             ? doc.elementsFromPoint(clientX, clientY).slice(0, 8).map(elementDescriptor)
             : [];
-          const expectedShell = expectedButton?.closest?.('.control-action-attempt-shell') || null;
-          const possibleOverlay = Boolean(expectedButton && hitTarget && hitTarget !== expectedButton && !expectedButton.contains(hitTarget) && !expectedShell?.contains(hitTarget));
           const panelStyle = panel ? win.getComputedStyle(panel) : null;
           const summaryStyle = summary ? win.getComputedStyle(summary) : null;
           void logEvent('UI_ACTIONS_POINTER_CAPTURE', {
