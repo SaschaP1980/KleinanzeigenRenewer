@@ -1,11 +1,11 @@
 {
-  "version": "2.0.16.0",
+  "version": "2.0.18.0",
   "project": "kleinanzeigen Manager / Kleinanzeigen Renewal",
   "epic": "KAR-233 persistent remaining-lifetime filter",
   "goldBaseline": "1.21.15",
-  "directBasis": "2.0.15.0",
-  "directBasisNativeGreen": true,
-  "directBasisObservation": "Owner accepted exact KAR-252 Work 2.0.15.0 with documented native mismatch limitation; PR #267 and exact-main CI 47299900929 GREEN, closed Done. KAR-227 native acceptance pending.",
+  "directBasis": "2.0.17.0",
+  "directBasisNativeGreen": false,
+  "directBasisObservation": "Exact KAR-269 Work 2.0.17.0: PR #270 exact-head CI 47320856244 GREEN; native RED 4/5 (refresh-induced Trash offset collapse), not integrated. 2.0.18.0 correction native acceptance pending.",
   "scope": [
     "Restore v1.23.48 historical runtime, retaining KAR-174 UI path layout and current development tooling.",
     "Version identity 2.0.0.0, npm 2.0.0; preserve extension key, historical releases and Git ancestry.",
@@ -29,7 +29,9 @@
     "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8.",
     "KAR-233: Step 1 local persistent strict remaining-lifetime filter below 60 calendar days, combined with title search; shared validated calendar-day calculation; existing eligibility, global selections, order and exact batch identity unchanged. No new IPC, permissions or remote actions.",
     "KAR-252: authenticated positive inventory capture despite stale header; persist uncertainty, defer local trash when completeness is unproven, retain normal and historical terminal-roster reconciliation. No new IPC, remote mutation or permission.",
-    "KAR-227: exact persisted new trash-template inventory identity; one-shot inventory view reveal after normal render, bounded highlight, preserve profile/search/order and deliberate navigation. No new remote action, IPC or permission."
+    "KAR-227: exact persisted new trash-template inventory identity; one-shot inventory view reveal after normal render, bounded highlight, preserve profile/search/order and deliberate navigation. No new remote action, IPC or permission.",
+    "KAR-269: retain independent session-local Inventory and Trash document scroll positions across manual view changes; restore once after ready render, clear on profile change, preserve intentional KAR-227 reveal. No persistence, IPC or remote action.",
+    "KAR-269 correction: preserve verified same-profile scroll across actual scoped loading/error/overlap, coalesce affected event scopes, update insertion controls in place, retain full fallback for unknown/mixed events and KAR-227 reveal."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -52,7 +54,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-227: Reveal the exact newly captured trash-template listing in Inventory with one-shot scroll and a brief reduced-motion-aware highlight. Native acceptance and publication pending.",
+  "releaseSummary": "KAR-269 correction: refresh-safe scroll restoration and event-scoped list invalidation with in-place control synchronization; rejected 2.0.17.0 retained. Native acceptance pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -72,9 +74,11 @@
     "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence.",
     "KAR-265: verify successful first-attempt category selection, delayed root/child evidence, exact committed numeric ID, and no image upload on terminal category failure; observe bounded diagnostics and normal-path latency.",
     "KAR-252: verify 12/7 and 6/7 mismatches, delayed and converging count, exact reserved card and no unproven local trash. Compare normal 7/7 and multi-page capture; native acceptance pending.",
-    "KAR-227: capture a newly reinserted trash listing, verify the exact Inventory card reveal after dialog dismissal, matching and nonmatching title search, detailed and compact modes, cancellation and profile navigation. Confirm original trash template and existing exact tab cleanup. Native acceptance pending."
+    "KAR-227: capture a newly reinserted trash listing, verify the exact Inventory card reveal after dialog dismissal, matching and nonmatching title search, detailed and compact modes, cancellation and profile navigation. Confirm original trash template and existing exact tab cleanup. Native acceptance pending.",
+    "KAR-269: manual Trash/Inventory roundtrips from middle/end, independent offsets in both list modes, shorter lists and profile changes; verify KAR-227 one-shot reveal remains intact. Native acceptance pending.",
+    "KAR-269 correction: repeat rejected lock/capture/reveal/Trash roundtrip, genuine list refresh, profile change, and compact/detailed lock controls. Verify retained offsets and no unaffected list rebuild; native acceptance pending."
   ],
-  "packageVersion": "2.0.16.0",
+  "packageVersion": "2.0.18.0",
   "directBasisNativePending": false,
   "architectureFiles": [
     {
@@ -292,7 +296,7 @@
       "averageSeconds": 33.111
     }
   },
-  "directBasisNativeRed": false,
+  "directBasisNativeRed": true,
   "performanceGoldlines": [
     {
       "label": "bestehende Referenzmessung",
@@ -447,7 +451,7 @@
       }
     }
   },
-  "validationStatus": "KAR227_GATES_PENDING",
+  "validationStatus": "KAR269_GATES_PENDING",
   "s09": {
     "issue": 214,
     "step": "S09",
@@ -1007,6 +1011,81 @@
     "addedRuntime": [],
     "removedRuntime": [],
     "publicFunctionDelta": 1,
+    "domBindingDelta": 0
+  },
+  "kar269": {
+    "schemaVersion": 1,
+    "version": "2.0.17.0",
+    "issue": 269,
+    "directBasis": "2.0.16.0",
+    "sourceCommit": "d4500cd6fcb244cae1a67950dbedab6f2ce41f97",
+    "archiveSha256": "2c4a257cb831b7dba87a11566dc114ee087dbd74bdae64026beee3d66aa8f95a",
+    "implementationCommit": "a3d5df21dcaf58747557b18d08dbc5e79c3116b9",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "02cbaad99d620cb4c60fef19ad0519ffcdedea53",
+        "after": "29de244c5bfc76dcdf8be4cc53e9520b4129675e"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "04d71f5c3ea59b4b699caed841f31f8b97bf201a",
+        "after": "1f35cef9718de7bacecb37a25dd76cc9fa931449"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
+    "domBindingDelta": 0
+  },
+  "kar269Correction": {
+    "schemaVersion": 1,
+    "version": "2.0.18.0",
+    "issue": 269,
+    "directBasis": "2.0.17.0",
+    "sourceCommit": "9d94f5aa6a5cb36f25961b92de0dd3ec7cd8b174",
+    "archiveSha256": "b1b48a01d8c4fd5c434898b42947c0148ce8b8df5e6b8a751519c6538d2e8c9c",
+    "implementationCommit": "cf6b0c525a358facc7ab85e000d18e861c8b82e6",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "29de244c5bfc76dcdf8be4cc53e9520b4129675e",
+        "after": "7149e1524afa52e312ff2de893baabce646d96b1"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "1f35cef9718de7bacecb37a25dd76cc9fa931449",
+        "after": "26916b638534c3dc3a85f6e06fcf84dfd4284229"
+      },
+      {
+        "path": "src/app/inventory-loading-state.js",
+        "before": "93244c5bf3e395d3bb3efb12c314e2dc6b273048",
+        "after": "c3b486f4506806ab0003bc230c6e8c99672bc481"
+      },
+      {
+        "path": "src/app/inventory-render-controller.js",
+        "before": "fbf7e87778f49daa2bf2816de9c9420166d451bd",
+        "after": "b1b8854532303799a205e5f4d106b65451fee66d"
+      },
+      {
+        "path": "src/app/inventory-card-renderer.js",
+        "before": "a62d9ddd9e2e5deab1169ce03927f41715d00a29",
+        "after": "b87c64d8ddacd20ee506cce05dfff53ddce78e82"
+      },
+      {
+        "path": "src/app/trash-card-renderer.js",
+        "before": "40edf09ad56a9928334c5d31f5e2df2ff432b492",
+        "after": "327c76862ccff0723a936ba564114b261dd73135"
+      },
+      {
+        "path": "src/app/inventory-capture-controller.js",
+        "before": "58a806e2ca3463838e8a1523d648c469891e518a",
+        "after": "19a087608ce6f0d7a473704f7c0dc4bdb07af6fb"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
     "domBindingDelta": 0
   }
 }

@@ -20,6 +20,7 @@
       const selectedConcreteProfile = options.selectedConcreteProfile || (() => null);
       const insertionLockActive = options.insertionLockActive || (() => false);
       const insertionLockUiText = options.insertionLockUiText || (() => '');
+      const trackInsertionControl = options.trackInsertionControl || (() => {});
       const requireAccountBoundAction = options.requireAccountBoundAction || (() => false);
       const confirmAction = options.confirmAction || (async () => false);
       const runtimeMessage = options.runtimeMessage || (async () => null);
@@ -61,6 +62,7 @@ function renderCompactTrashRow(record) {
   const templateButton = makeCompactIconButton({ icon: 'new-listing', label: 'Neu inserieren', title: 'Als Vorlage neu inserieren' });
   templateButton.disabled = !ready || blocked || !gate.allowed || !profileMatches;
   rememberCompactButtonDisabled(templateButton);
+  trackInsertionControl(templateButton, { ready, profileId: String(record?.profileId || ''), unlockedTitle: templateButton.title, mismatchTitle: 'Nicht verfügbar: Die Vorlage gehört nicht zum ausgewählten Inventarprofil.' });
   const resetButton = makeCompactIconButton({
     icon: 'update',
     label: 'Frist neu starten',
@@ -78,7 +80,7 @@ function renderCompactTrashRow(record) {
   const peers = [templateButton, resetButton, exportButton, deleteButton];
 
   templateButton.addEventListener('click', () => {
-    if (!requireAccountBoundAction()) return;
+    if (insertionLockActive() || !requireAccountBoundAction()) return;
     openTrashTemplateDialog(record);
   });
   resetButton.addEventListener('click', async () => {
@@ -91,7 +93,7 @@ function renderCompactTrashRow(record) {
       const result = await runtimeMessage({ type: 'RESET_TRASH_RETENTION', inventoryId: record.inventoryId });
       void logAppEvent('USER_TRASH_RETENTION_RESET_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', expiresAt: result?.expiresAt || null, view: 'compact' });
       setStatus('ready', 'Aufbewahrung neu gestartet', 'Der Papierkorb-Eintrag bleibt ab jetzt entsprechend der konfigurierten Dauer erhalten.');
-      await refreshInventories();
+      await refreshInventories({ kinds: ['trash'] });
     } catch (error) {
       setCompactButtonsBusy(peers, false);
       void logAppEvent('USER_TRASH_RETENTION_RESET_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message, view: 'compact' }, 'error');
@@ -121,7 +123,7 @@ function renderCompactTrashRow(record) {
       await runtimeMessage({ type: 'DELETE_TRASH_ENTRY', inventoryId: record.inventoryId });
       purgePreviewUrlsForRecord(record);
       setStatus('ready', 'Eintrag endgültig gelöscht', 'Die lokal gespeicherten Daten und Bilder wurden dauerhaft entfernt. Bei Kleinanzeigen wurde nichts verändert.');
-      await refreshInventories();
+      await refreshInventories({ kinds: ['trash'] });
     } catch (error) {
       setCompactButtonsBusy(peers, false);
       setFriendlyErrorStatus(error, 'Eintrag konnte nicht endgültig gelöscht werden');
@@ -207,8 +209,11 @@ function renderTrash(records = currentTrashRecords) {
           : (ready
             ? 'Öffnet den geführten Vorlagen-Dialog. Veröffentlicht wird nicht automatisch.'
             : 'Diese gespeicherte Vorlage enthält nicht alle Daten für eine neue Anzeige.');
+    trackInsertionControl(templateButton, { ready, profileId: String(record?.profileId || ''),
+      unlockedTitle: ready ? 'Öffnet den geführten Vorlagen-Dialog. Veröffentlicht wird nicht automatisch.' : 'Diese gespeicherte Vorlage enthält nicht alle Daten für eine neue Anzeige.',
+      mismatchTitle: 'Nicht verfügbar: Die Vorlage gehört nicht zum ausgewählten Inventarprofil.' });
     templateButton.addEventListener('click', () => {
-      if (!requireAccountBoundAction()) return;
+      if (insertionLockActive() || !requireAccountBoundAction()) return;
       void logAppEvent('USER_TRASH_TEMPLATE_FILL_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });
       openTrashTemplateDialog(record);
     });
@@ -251,7 +256,7 @@ function renderTrash(records = currentTrashRecords) {
         const result = await runtimeMessage({ type: 'RESET_TRASH_RETENTION', inventoryId: record.inventoryId });
         void logAppEvent('USER_TRASH_RETENTION_RESET_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', expiresAt: result?.expiresAt || null });
         setStatus('ready', 'Aufbewahrung neu gestartet', 'Der Papierkorb-Eintrag bleibt ab jetzt entsprechend der konfigurierten Dauer erhalten.');
-        await refreshInventories();
+        await refreshInventories({ kinds: ['trash'] });
       } catch (error) {
         resetButton.disabled = false;
         void logAppEvent('USER_TRASH_RETENTION_RESET_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');
@@ -270,6 +275,7 @@ function renderTrash(records = currentTrashRecords) {
         void logAppEvent('USER_TRASH_PERMANENT_DELETE_CANCELLED', { inventoryId: record.inventoryId, adId: record.adId || '' });
         return;
       }
+      templateButton.dataset.insertionBusy = 'true';
       templateButton.disabled = true;
       exportButton.disabled = true;
       resetButton.disabled = true;
@@ -279,10 +285,11 @@ function renderTrash(records = currentTrashRecords) {
         purgePreviewUrlsForRecord(record);
         void logAppEvent('USER_TRASH_PERMANENT_DELETE_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '' });
         setStatus('ready', 'Eintrag endgültig gelöscht', 'Die gespeicherten Daten und Bilder wurden dauerhaft entfernt.');
-        await refreshInventories();
+        await refreshInventories({ kinds: ['trash'] });
       } catch (error) {
         void logAppEvent('USER_TRASH_PERMANENT_DELETE_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');
-        templateButton.disabled = !ready || insertionLockActive();
+        delete templateButton.dataset.insertionBusy;
+        templateButton.disabled = !ready || insertionLockActive() || !accountGateModel().allowed || !selectedConcreteProfile() || String(record?.profileId || '') !== String(selectedProfileId || '');
         exportButton.disabled = false;
         resetButton.disabled = false;
         deleteButton.disabled = false;

@@ -4,6 +4,7 @@ const fixtureScope = function fixtureScope(opts,projection,derive,InventoryRende
   const UNASSIGNED_PROFILE_ID='unassigned', calls=[], timers=[], inventoryCaptureDialog={open:!!opts.dialogOpen};
   const state={profileId:'p1',phase:opts.phase||'ready'};
   const inventoryLoadState={snapshot:()=>state};
+  const window={scrollY:0,scrollX:0,scrollTo(){}};
   let cards=[];
   const inventoryList={querySelectorAll:s=>s==='.trash-capture-highlight'?cards.filter(c=>c.classes.has('trash-capture-highlight')):cards};
   const node=()=>({classList:{toggle(){}},setAttribute(){}});
@@ -26,9 +27,11 @@ async function run(load,log=console.log){
  const derive=vm.exports.deriveInventoryView;
  const projection=new Function(extract(renderer,'function deriveInventoryPresentation','  const API')+'\nreturn deriveInventoryPresentation;')();
  const scope=fixtureScope.toString();
+ const scrollState=app.includes('let mainViewScrollPositions =')?extract(app,'let mainViewScrollPositions =','const trashCaptureReveal ='):'';
+ const scrollRestore=app.includes('function restoreMainViewScroll(')?extract(app,'function restoreMainViewScroll(','function switchMainView('):'';
  const controlModule={exports:{}};
  const api=typeof require==='function' ? require('../src/app/inventory-render-controller.js') : (new Function('module',controller)(controlModule),controlModule.exports);
- const make=new Function('opts','projection','derive','InventoryRenderController',extract(app,'function switchMainView(','function runtimeMessage(')+'\n'+extract(app,'function renderInventories(','function trashReasonLabel(')+'\n'+scope.slice(scope.indexOf('{')+1,scope.lastIndexOf('}')).replace('/* FACTORY_SETUP */',extract(app,'const trashCaptureReveal = InventoryRenderController.createTrashCaptureReveal','const inventoryLoadState =')));
+ const make=new Function('opts','projection','derive','InventoryRenderController',scrollRestore+'\n'+extract(app,'function switchMainView(','function runtimeMessage(')+'\n'+extract(app,'function renderInventories(','function trashReasonLabel(')+'\n'+scope.slice(scope.indexOf('{')+1,scope.lastIndexOf('}')).replace('/* FACTORY_SETUP */',scrollState+extract(app,'const trashCaptureReveal = InventoryRenderController.createTrashCaptureReveal','const inventoryLoadState =')));
  const record={inventoryId:'new',adId:'200',profileId:'p1',title:'Zulu'};
  const old={inventoryId:'old',adId:'100',profileId:'p1',title:'Alpha'};
  const success={ok:true,saved:record,record};

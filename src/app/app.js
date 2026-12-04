@@ -269,6 +269,8 @@ let fullInventoryTabId = null;
 let currentRecords = [];
 let currentTrashRecords = [];
 let currentView = 'inventory';
+let mainViewScrollPositions = { inventory: 0, trash: 0 };
+let pendingMainViewScroll = null;
 
 const trashCaptureReveal = InventoryRenderController.createTrashCaptureReveal({
   inventoryList, unassignedProfileId: UNASSIGNED_PROFILE_ID,
@@ -286,6 +288,7 @@ const inventoryLoadState = InventoryLoadingState.create({
 });
 let currentAppNotice = null;
 let currentInsertionLock = { locked: false };
+let inventoryRenderController = null;
 const previewUrlCache = new Map();
 let inspectInFlight = null;
 let pagePollTimer = null;
@@ -315,6 +318,9 @@ let currentTrashRetentionDays = null;
 let globalListViewMode = 'detailed';
 let inventorySearchTimer = null;
 let inventoryLiveRefreshTimer = null;
+const pendingLiveRefreshKinds = new Set();
+let pendingLiveProgress = false;
+let inFlightLiveProgress = false;
 let globalRefreshFeedbackTimer = null;
 const discardedTabBackoff = new Map();
 const managedWorkerTabIds = new Set();
@@ -1037,7 +1043,7 @@ function requireTrashRetentionSettingsController() {
     async onReconcile() {
       // The background projects card deadlines from persisted retention. Only
       // reveal the verified banner after any already-visible cards are refreshed.
-      if (currentRecords.length || currentTrashRecords.length) await refreshInventories();
+      if (currentRecords.length || currentTrashRecords.length) await refreshInventories({ kinds: ['trash'] });
     },
     onError(title, error) { setStatus('error', title, friendlyErrorMessage(error)); }
   });
@@ -1371,7 +1377,11 @@ function renderProfileSwitcher(state = currentProfileState) {
   currentProfileState = state && typeof state === 'object' ? state : currentProfileState;
   const previousProfileId = selectedProfileId;
   selectedProfileId = profileAccountUiController.renderProfileSwitcher(currentProfileState, accountGateState);
-  if (previousProfileId !== selectedProfileId) trashCaptureReveal.cancel();
+  if (previousProfileId !== selectedProfileId) {
+    trashCaptureReveal.cancel();
+    mainViewScrollPositions = { inventory: 0, trash: 0 };
+    pendingMainViewScroll = null;
+  }
   syncAccountGatePresentation({ source: 'profile-state-render', reason: 'selected-profile-state' });
 }
 
@@ -1399,6 +1409,7 @@ async function selectInventoryProfile(profileId) {
   const id = String(profileId || '');
   if (!id || id === String(selectedProfileId || '')) return;
   trashCaptureReveal.cancel();
+  pendingMainViewScroll = null;
   inventoryLoadState.begin('__pending_profile_switch__');
   setProfileManagerStatus('Inventaransicht wird gewechselt …');
   try {
@@ -1903,6 +1914,7 @@ function syncArchiveInsertionUiFromLock() {
     if (massRenewalOrderPanel && !massRenewalOrderPanel.classList.contains('hidden')) massController.updateOrderState();
     else massController.updateSelectionState();
   }
+  inventoryRenderController?.updateContext({ selectedProfileId, syncInsertionControls: true });
   syncInventoryActionStates('insertion-lock-sync');
   if (typeof scheduleActionsStateSnapshot === 'function') scheduleActionsStateSnapshot('insertion-lock-sync');
 }
@@ -1934,9 +1946,25 @@ function setStickyHeaderPinned(ctx, shouldPin) { return requireAppLayoutControll
 function syncListStickyHeaders() { return requireAppLayoutController().syncStickyHeaders(); }
 function scheduleListStickyHeaderSync() { return requireAppLayoutController().scheduleStickyHeaderSync(); }
 
+// Restore once after the destination list is ready and rendered. The browser
+// clamps the requested document offset to the new scrollable extent.
+function restoreMainViewScroll(view) {
+  if (pendingMainViewScroll !== view || currentView !== view) return;
+  pendingMainViewScroll = null;
+  window.scrollTo({ left: window.scrollX, top: mainViewScrollPositions[view], behavior: 'instant' });
+}
+
 function switchMainView(view, { preserveTrashCaptureReveal = false } = {}) {
   if (!preserveTrashCaptureReveal) trashCaptureReveal.cancel();
-  currentView = view === 'trash' ? 'trash' : 'inventory';
+  const nextView = view === 'trash' ? 'trash' : 'inventory';
+  if (nextView !== currentView) {
+    const state = inventoryLoadState.snapshot(currentView);
+    if (state.phase === 'ready' && state.profileId === String(selectedProfileId || '__no_profile_selected__')) {
+      mainViewScrollPositions[currentView] = window.scrollY;
+    }
+    pendingMainViewScroll = preserveTrashCaptureReveal ? null : nextView;
+  }
+  currentView = nextView;
   const trashActive = currentView === 'trash';
   inventorySection.classList.toggle('hidden', trashActive);
   trashSection.classList.toggle('hidden', !trashActive);
@@ -2167,21 +2195,6 @@ async function openInventoryReadOnly(record) {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-let inventoryRenderController = null;
 function requireInventoryRenderController() {
   if (!inventoryRenderController) {
     inventoryRenderController = InventoryRenderController.create({
@@ -2297,6 +2310,7 @@ function renderInventories(records = currentRecords) {
   controller.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, selectedProfileId, globalListViewMode, inventoryViewState: { ...inventoryViewState, revealTarget } });
   const result = controller.renderInventories(currentRecords);
   syncUnverifiedListHeaderCounts();
+  restoreMainViewScroll('inventory');
   try { trashCaptureReveal.advance(); } catch { trashCaptureReveal.cancel(); }
   return result;
 }
@@ -2315,6 +2329,7 @@ function renderTrash(records = currentTrashRecords) {
   controller.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, selectedProfileId, globalListViewMode, inventoryViewState, trashViewState });
   const result = controller.renderTrash(currentTrashRecords);
   syncUnverifiedListHeaderCounts();
+  restoreMainViewScroll('trash');
   return result;
 }
 
@@ -2564,10 +2579,21 @@ function syncRenewalProgressUi(records = currentRecords, notice = currentAppNoti
   }
 }
 
-async function refreshInventories({ profileState = null, source = 'refresh' } = {}) {
-  // Start before the first awaited Chrome message. Only a verified list array
-  // may transition its own view to ready; the other view stays loading/error.
-  let ticket = inventoryLoadState.begin(selectedProfileId);
+async function refreshInventories({ profileState = null, source = 'refresh', kinds = ['inventory', 'trash'], progressOnly = false, savedInventoryId = null } = {}) {
+  if (savedInventoryId !== null) kinds = refreshKindsForEvent('saved', { inventoryId: savedInventoryId });
+  // Absorb queued invalidations; a later narrow event must never erase a broad one.
+  kinds = [...new Set([...kinds, ...pendingLiveRefreshKinds])];
+  progressOnly ||= pendingLiveProgress || inFlightLiveProgress;
+  inFlightLiveProgress = progressOnly;
+  pendingLiveRefreshKinds.clear(); pendingLiveProgress = false;
+  if (inventoryLiveRefreshTimer) clearTimeout(inventoryLiveRefreshTimer);
+  inventoryLiveRefreshTimer = null;
+  const previous = inventoryLoadState.snapshot(currentView);
+  if (kinds.includes(currentView) && previous.phase === 'ready' && previous.profileId === String(selectedProfileId || '__no_profile_selected__')) {
+    mainViewScrollPositions[currentView] = window.scrollY;
+    pendingMainViewScroll = currentView;
+  }
+  let ticket = inventoryLoadState.begin(selectedProfileId, kinds);
   const startedAt = performance.now();
   let profileReadMs = null, inventoryReadMs = null, trashReadMs = null;
   try {
@@ -2583,7 +2609,7 @@ async function refreshInventories({ profileState = null, source = 'refresh' } = 
       ticket = inventoryLoadState.begin(selectedProfileId);
     }
     profileReadMs = Math.round(performance.now() - startedAt);
-    async function readView(kind, message) {
+    async function readView(kind, message, invalidate = true) {
       try {
         const records = await runtimeMessage(message);
         if (!inventoryLoadState.isCurrent(ticket) ||
@@ -2596,28 +2622,28 @@ async function refreshInventories({ profileState = null, source = 'refresh' } = 
           currentTrashRecords = records;
           trashReadMs = Math.round(performance.now() - startedAt);
         }
-        inventoryLoadState.settle(ticket, kind, { records });
+        if (invalidate) inventoryLoadState.settle(ticket, kind, { records });
       } catch (error) {
-        if (inventoryLoadState.isCurrent(ticket) &&
+        if (invalidate && inventoryLoadState.isCurrent(ticket) &&
             expectedProfileId === String(selectedProfileId || '__no_profile_selected__')) {
           inventoryLoadState.settle(ticket, kind, { error });
         }
         throw error;
       }
     }
+    const reloadInventory = ticket.kinds.includes('inventory');
     const [inventoryResult, trashResult, noticeResult, lockResult] = await Promise.allSettled([
-      readView('inventory', scopedProfileMessage('LIST_INVENTORIES')),
-      readView('trash', scopedProfileMessage('LIST_TRASH')),
+      reloadInventory || (progressOnly && inventoryLoadState.snapshot('inventory').phase === 'ready') ? readView('inventory', scopedProfileMessage('LIST_INVENTORIES'), reloadInventory) : null,
+      ticket.kinds.includes('trash') ? readView('trash', scopedProfileMessage('LIST_TRASH')) : null,
       runtimeMessage({ type: 'GET_APP_NOTICE' }),
       runtimeMessage({ type: 'GET_INSERTION_LOCK_STATE' })
     ]);
     if (!inventoryLoadState.isCurrent(ticket) ||
         expectedProfileId !== String(selectedProfileId || '__no_profile_selected__')) return;
+    inFlightLiveProgress = false;
+    if (progressOnly && !reloadInventory && inventoryResult.status === 'rejected') throw inventoryResult.reason;
     const notice = noticeResult.status === 'fulfilled' ? noticeResult.value : null;
-    const insertionLock = lockResult.status === 'fulfilled' ? lockResult.value : { locked: false };
-    currentInsertionLock = insertionLock && typeof insertionLock === 'object' ? insertionLock : { locked: false };
-    if (massRenewalUiController) massRenewalUiController.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, renewalConfiguration: currentRenewalConfiguration, insertionLock: currentInsertionLock });
-    if (archiveTrashInsertionUiController) archiveTrashInsertionUiController.updateContext({ renewalConfiguration: currentRenewalConfiguration, insertionLock: currentInsertionLock, selectedProfileId, trashRecords: currentTrashRecords });
+    if (lockResult.status === 'fulfilled' && typeof lockResult.value?.locked === 'boolean') currentInsertionLock = lockResult.value;
     syncArchiveInsertionUiFromLock();
     syncActionsActivityIndicator();
     renderAppNotice(notice || currentAppNotice);
@@ -2633,9 +2659,11 @@ async function refreshInventories({ profileState = null, source = 'refresh' } = 
     }
     if (inventoryResult.status === 'rejected') throw inventoryResult.reason;
     if (trashResult.status === 'rejected') throw trashResult.reason;
+    if (lockResult.status === 'rejected') throw lockResult.reason;
   } catch (error) {
     if (inventoryLoadState.isCurrent(ticket)) {
-      for (const kind of ['inventory', 'trash']) {
+      inFlightLiveProgress = false;
+      for (const kind of ticket.kinds) {
         if (inventoryLoadState.snapshot(kind).phase === 'loading') {
           inventoryLoadState.settle(ticket, kind, { error });
         }
@@ -2646,36 +2674,37 @@ async function refreshInventories({ profileState = null, source = 'refresh' } = 
 }
 
 async function refreshRenewalProgressOnly() {
-  const ticket = inventoryLoadState.snapshot('inventory');
-  const current = () => inventoryLoadState.isCurrent(ticket) && ticket.profileId === String(selectedProfileId || '__no_profile_selected__');
-  if (ticket.phase !== 'ready' || !current()) return;
-  const resolvedProfileState = await runtimeMessage({ type: 'GET_PROFILE_STATE' }).catch(() => currentProfileState);
-  if (!current()) return;
-  renderProfileSwitcher(resolvedProfileState);
-  if (!current()) return;
-  const [records, notice, insertionLock] = await Promise.all([
-    runtimeMessage(scopedProfileMessage('LIST_INVENTORIES')),
-    runtimeMessage({ type: 'GET_APP_NOTICE' }).catch(() => null),
-    runtimeMessage({ type: 'GET_INSERTION_LOCK_STATE' }).catch(() => ({ locked: false }))
-  ]);
-  if (!current()) return;
-  if (!Array.isArray(records)) throw new TypeError('Inventory progress read must return a verified array');
-  currentRecords = records;
-  currentInsertionLock = insertionLock && typeof insertionLock === 'object' ? insertionLock : { locked: false };
-  syncArchiveInsertionUiFromLock();
-  syncActionsActivityIndicator();
-  renderAppNotice(notice || currentAppNotice);
-  syncRenewalProgressUi(currentRecords, notice || currentAppNotice);
+  return refreshInventories({ kinds: [], progressOnly: true });
 }
 
-function scheduleLiveInventoryRefresh(reason = 'changed', delayMs = 140) {
+function refreshKindsForEvent(reason, details = {}) {
+  if (reason === 'saved' || reason === 'archive-insertion-saved') {
+    const trash = inventoryLoadState.snapshot('trash'), id = String(details.inventoryId || '');
+    return id && trash.phase === 'ready' && trash.profileId === String(selectedProfileId || '__no_profile_selected__') &&
+      !currentTrashRecords.some(record => String(record.inventoryId || '') === id) ? ['inventory'] : ['inventory', 'trash'];
+  }
+  if (['trash-expired-purged', 'trash-retention-configured', 'trash-retention-reset', 'trash-entry-deleted'].includes(reason)) return ['trash'];
+  if (['inventory-online-status-confirmed', 'inventory-online-status-pending', 'renewal-draft-created', 'renewal-draft-discarded', 'renewal-verified', 'archive-insertion-recovery-complete'].includes(reason)) return ['inventory'];
+  if (['trash-template-updated', 'trash-template-published', 'trash-template-superseded', 'trash-template-inventoried', 'renewal-updated', 'archive-insertion-completed', 'bulk-stop-requested', 'bulk-stopped-after-current', 'bulk-reconciliation-started'].includes(reason)) return [];
+  if (['insertion-lock-acquired', 'insertion-lock-released'].includes(reason) &&
+      ['trash-template', 'template-tab-closed', 'template-platform-error', 'archive-insertion', 'archive-insertion-platform-error'].includes(details.kind)) return [];
+  if (reason === 'insertion-lock-acquired' && details.kind === 'renewal') return []; // skeleton has its own draft-created event
+  if (reason === 'insertion-lock-released' && ['renewal', 'renewal-platform-error'].includes(details.kind)) return ['inventory'];
+  // Unknown/mixed mutations, profile changes, reconciliation and emergency recovery stay broad.
+  return ['inventory', 'trash'];
+}
+
+function scheduleLiveInventoryRefresh(reason = 'changed', delayMs = 140, details = {}) {
+  for (const kind of refreshKindsForEvent(reason, details)) pendingLiveRefreshKinds.add(kind);
+  pendingLiveProgress ||= reason === 'renewal-updated';
   if (inventoryLiveRefreshTimer) clearTimeout(inventoryLiveRefreshTimer);
   inventoryLiveRefreshTimer = setTimeout(async () => {
     inventoryLiveRefreshTimer = null;
+    const kinds = [...pendingLiveRefreshKinds], progressOnly = pendingLiveProgress;
     try {
-      if (reason === 'renewal-updated') await refreshRenewalProgressOnly();
-      else await refreshInventories();
-      void logAppEvent('INVENTORY_LIVE_REFRESH_APPLIED', { reason, visibleCount: currentRecords.length, progressOnly: reason === 'renewal-updated' });
+      if (progressOnly && !kinds.length) await refreshRenewalProgressOnly();
+      else await refreshInventories({ kinds, progressOnly });
+      void logAppEvent('INVENTORY_LIVE_REFRESH_APPLIED', { reason, visibleCount: currentRecords.length, progressOnly: progressOnly && !kinds.length, kinds });
     } catch (error) {
       void logAppEvent('INVENTORY_LIVE_REFRESH_FAILED', { reason, message: error.message }, 'warning');
     }
@@ -2722,7 +2751,7 @@ chrome.runtime.onMessage.addListener(message => {
     controller.updateContext({ renewalConfiguration: currentRenewalConfiguration, insertionLock: currentInsertionLock, selectedProfileId });
     controller.handleTrashTemplateDataChanged(message.details);
   }
-  scheduleLiveInventoryRefresh(String(message.reason || 'changed'), message.reason === 'bulk-finished' ? 0 : 140);
+  scheduleLiveInventoryRefresh(String(message.reason || 'changed'), message.reason === 'bulk-finished' ? 0 : 140, message.details || {});
 });
 
 function updateManagedWorkerTabCache(registry) {

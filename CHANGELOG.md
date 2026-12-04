@@ -4,6 +4,18 @@ This is the canonical version-specific history for Kleinanzeigen Manager. Entrie
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.
 
+## v2.0.18.0 — KAR-269 refresh-safe correction (Work candidate)
+
+- Preserve same-profile scroll offsets across scoped refresh/loading/error and overlapping invalidations; retain independent offsets and intentional KAR-227 reveal.
+- Route known mutations to affected lists, coalesce event scopes, update insertion controls in place and preserve conservative fallback. No new IPC, permissions or remote actions.
+- Prior exact v2.0.17.0 remains immutable and native RED (4/5); correction native acceptance and publication pending.
+
+## v2.0.17.0 — KAR-269 manual view scroll restoration (Work candidate)
+
+- Preserve separate session-local document scroll positions when manually switching between Inventory and Trash. Restore once after the destination list is ready and rendered; shorter lists clamp naturally and profile changes invalidate stored offsets.
+- Retain KAR-227's intentional exact-card reveal and existing search, sorting, view modes, sticky layout and account safety. No new IPC, permissions, persistence or remote actions.
+- Focused behavioral witnesses and broader technical/native acceptance remain separate; no official publication implied.
+
 ## v2.0.16.0 — KAR-227 trash-template capture reveal (Work candidate)
 
 - After successful persisted capture of a newly published trash-template listing, switch to Inventory and reveal only its exact new inventory, listing and profile identity. Wait for the existing verified render and dialog dismissal; scroll once and show a bounded 1.6-second reduced-motion-aware highlight.

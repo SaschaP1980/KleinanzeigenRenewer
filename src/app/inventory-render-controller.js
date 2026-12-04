@@ -81,9 +81,39 @@
       const TrashCardRenderer = options.TrashCardRenderer || globalThis.KRDeps?.optional?.('KRTrashCardRenderer') || (typeof require === 'function' ? require('./trash-card-renderer.js') : null);
       if (!RecordCardView?.create || !InventoryCardRenderer?.create || !TrashCardRenderer?.create) throw new Error('record/inventory/trash renderer modules must load before inventory rendering');
       const recordCardView = RecordCardView.create(options);
-      const inventoryRenderer = InventoryCardRenderer.create({ ...options, recordCardView });
-      const trashRenderer = TrashCardRenderer.create({ ...options, recordCardView });
-      function updateContext(context = {}) { inventoryRenderer.updateContext(context); trashRenderer.updateContext(context); }
+      // The card owns its local busy state; the shared renderer owns the live lock/account overlay.
+      // Weak keys plus the actual attached controls avoid retaining old cards after a render.
+      const insertionControls = new WeakMap();
+      let insertionControlSignature = null;
+      function trackInsertionControl(button, descriptor) {
+        insertionControls.set(button, descriptor);
+        button.dataset.insertionControl = 'true';
+      }
+      const inventoryRenderer = InventoryCardRenderer.create({ ...options, recordCardView, trackInsertionControl });
+      const trashRenderer = TrashCardRenderer.create({ ...options, recordCardView, trackInsertionControl });
+      function updateContext(context = {}) {
+        inventoryRenderer.updateContext(context);
+        trashRenderer.updateContext(context);
+        if (!context.syncInsertionControls) return;
+        const gate = options.accountGateModel();
+        const concrete = Boolean(options.selectedConcreteProfile());
+        const profileId = String(context.selectedProfileId || '');
+        const locked = options.insertionLockActive(), lockTitle = options.insertionLockUiText();
+        const signature = JSON.stringify([gate.allowed, gate.tooltip, concrete, profileId, locked, lockTitle]);
+        if (signature === insertionControlSignature) return;
+        insertionControlSignature = signature;
+        for (const list of [options.elements.inventoryList, options.elements.trashList]) {
+          for (const button of list.querySelectorAll('[data-insertion-control]')) {
+            const model = insertionControls.get(button);
+            if (!model) continue;
+            const matches = concrete && model.profileId === profileId;
+            const blocked = !model.ready || !gate.allowed || !matches || locked;
+            if (button.dataset.originalDisabled !== undefined) button.dataset.originalDisabled = String(blocked);
+            button.disabled = blocked || button.dataset.insertionBusy === 'true' || button.classList.contains('is-busy');
+            button.title = !gate.allowed ? gate.tooltip : !matches ? model.mismatchTitle : locked ? lockTitle : model.unlockedTitle;
+          }
+        }
+      }
       return Object.freeze({
         updateContext,
         appendDerivedListingDateBadge: (...args) => inventoryRenderer.appendDerivedListingDateBadge(...args),

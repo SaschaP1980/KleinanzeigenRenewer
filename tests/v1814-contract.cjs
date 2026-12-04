@@ -107,6 +107,15 @@ if (restored || includesSupportedRelease(['1.17.2','1.17.3','1.17.4','1.17.5','1
     assert.match(reveal, /if \(candidate\.phase === 'visible'\) \{\s*candidate\.phase = 'revealed';/);
     scrollSurface = app.replace(exactCall, '');
   }
+  if (require('./current-patch-policy.cjs').isKAR269Version(manifest.version)) {
+    const owner = fs.readFileSync(path.join(root, 'src/app/app.js'), 'utf8');
+    const call = "window.scrollTo({ left: window.scrollX, top: mainViewScrollPositions[view], behavior: 'instant' });";
+    assert.equal(owner.split(call).length, 2, 'one exact manual restore call');
+    const restore = owner.slice(owner.indexOf('function restoreMainViewScroll('), owner.indexOf('function switchMainView('));
+    assert.ok(restore.includes("if (pendingMainViewScroll !== view || currentView !== view) return;"));
+    assert.ok(restore.indexOf('pendingMainViewScroll = null;') < restore.indexOf(call));
+    assert.ok(owner.includes('pendingMainViewScroll = preserveTrashCaptureReveal ? null : nextView;'));
+  }
   assert.doesNotMatch(scrollSurface, /scrollIntoView\(|scrollTo\(0/);
   assert.match(app, /window\.scrollTo\(position\.x, position\.y\)/);
 } else assert.doesNotMatch(app, /scrollIntoView\(|scrollTo\(0|window\.scrollTo/);
