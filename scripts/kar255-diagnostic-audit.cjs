@@ -100,6 +100,7 @@ function resolve(site, policy, sourceBlob) {
   if (!['emission','derived'].includes(site.kind) || site.event.dynamic.length || !site.event.values.length || site.severity.dynamic.length) return { status:'pending', reason:'routing, alternate sink or dynamic variant requires explicit review' };
   const decisions=site.event.values.map(event=>(policy.eventDecisions||[]).find(d=>d.file===site.file&&d.event===event));
   if(decisions.some(d=>!d))return {status:'pending',reason:'one or more event variants lack an explicit decision'};
+  if(decisions.some(d=>d.reviewStatus==='provisional'))return {status:'pending',classification:'standard',reason:'provisional retention; exact variant/consumer review outstanding',variants:decisions};
   return {status:'reviewed',variants:decisions};
 }
 function runtimeFiles(root) {

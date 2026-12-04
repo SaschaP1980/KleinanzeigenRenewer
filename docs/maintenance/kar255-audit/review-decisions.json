@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "sourceHead": "1c01361f5825c3c28bd10d90f4ac88deb2774f55",
-  "reviewStatus": "partial; no project-wide semantic acceptance",
+  "sourceHead": "4bca4e11b8aaa7973e8101927a8d2603a07e9a1a",
+  "reviewStatus": "partial-semantic-review",
   "sourceBlobs": {
     "manifest.json": "7149e1524afa52e312ff2de893baabce646d96b1",
     "src/app/account-gate.js": "445e2199531c949ab76c9c3d94293826984eedfc",
@@ -69,7 +69,7 @@
     "src/background/services/content-connection-manager.js": "5c54343d64903a43701e03a01f938ad4b48c7280",
     "src/background/services/diagnostic-correlation-service.js": "20d34540ce17244359310997b09ba12ad54881ce",
     "src/background/services/diagnostic-export-service.js": "513c3a8d43655227813999f6a41daf7072d5cc0b",
-    "src/background/services/diagnostics-service.js": "ff86817f977a0073cbcc2e87cdc27cee3632520b",
+    "src/background/services/diagnostics-service.js": "deed044f2151565425b4f37421ee12ab87371792",
     "src/background/services/insertion-lock-service.js": "484a844e6174507feac39190e96596f397463d0c",
     "src/background/services/listing-url-evidence-service.js": "f9af29aa563a2eec17a5453e73a5ee8a5e3273bc",
     "src/background/services/managed-tab-worker-service.js": "131956418875e8c21de6b2da9d86317fa298fa9b",
@@ -1958,6 +1958,2238 @@
       "classification": "standard",
       "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
       "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app-activity-center.js",
+      "event": "USER_MESSAGE_HISTORY_ITEM_DELETED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "User explicitly deletes diagnostic history; retain intent/result for diagnosis of missing history.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROFILE_BACKUP_IMPORT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Profile backup failure is a failed user operation; retain.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/archive-insertion-ui-controller.js",
+      "event": "USER_ARCHIVE_IMPORT_VALIDATED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/archive-insertion-ui-controller.js",
+      "event": "USER_ARCHIVE_IMPORT_VALIDATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/archive-insertion-ui-controller.js",
+      "event": "ARCHIVE_INSERTION_UI_SNAPSHOT_IGNORED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/archive-insertion-ui-controller.js",
+      "event": "USER_ARCHIVE_INSERT_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/archive-insertion-ui-controller.js",
+      "event": "USER_ARCHIVE_INSERT_START_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Archive validation, insertion confirmation, stale state rejection, and start outcome establish whether archive insertion was permitted and initiated.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/control-accordion-controller.js",
+      "event": "UI_ACTIONS_ACCORDION_STALE_STATE_RECOVERED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Recovery from stale UI state is nonroutine evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_DIAGNOSTIC_ZIP_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_DIAGNOSTIC_ZIP_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_DIAGNOSTIC_ZIP_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_DIAGNOSTIC_RESET_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_DIAGNOSTIC_RESET_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_ACTIVE_WORKFLOWS_RESET_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/diagnostics-controls-controller.js",
+      "event": "USER_ACTIVE_WORKFLOWS_RESET_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_SINGLE_INVENTORY_CANDIDATES_READY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_SINGLE_INVENTORY_CANDIDATES_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_SINGLE_INVENTORY_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_SINGLE_INVENTORY_PROFILE_BOUND",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_SINGLE_INVENTORY_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_SINGLE_INVENTORY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_BULK_INVENTORY_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_BULK_INVENTORY_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_BULK_INVENTORY_FAILED_TO_START",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-capture-controller.js",
+      "event": "USER_INVENTORY_CAPTURE_REOPENED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory operation candidate selection, profile binding, confirmation, start, stop request, outcome and recovery are reconstruction evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_INVENTORY_EXPORT_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_INVENTORY_EXPORT_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_INVENTORY_EXPORT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_REPLACEMENT_FINISH_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_REPLACEMENT_FINISH_CANCELLED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_REPLACEMENT_FINISH_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_REPLACEMENT_FINISH_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_CHECK_RENEWAL_ONLINE_STATUS_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REFRESH_RENEWAL_CANDIDATE_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_CHECK_RENEWAL_ONLINE_STATUS_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REFRESH_RENEWAL_CANDIDATE_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_CHECK_RENEWAL_ONLINE_STATUS_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REFRESH_RENEWAL_CANDIDATE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_CANCELLED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REMOVE_REPLACEMENT_READY_LOCAL_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_VERIFICATION_RETRY_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_VERIFICATION_RETRY_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_VERIFICATION_RETRY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_DRAFT_DISCARD_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_DRAFT_DISCARD_CANCELLED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_DRAFT_DISCARD_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_RENEWAL_DRAFT_DISCARD_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_NEW_LISTING_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_FULL_RENEWAL_CONFIRMATION_SHOWN",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_FULL_RENEWAL_CONFIRMATION_CANCELLED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_FULL_RENEWAL_CONFIRMATION_ACCEPTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_NEW_LISTING_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_NEW_LISTING_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_CHECK_INVENTORY_ONLINE_STATUS_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REFRESH_INVENTORY_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_CHECK_INVENTORY_ONLINE_STATUS_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REFRESH_INVENTORY_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_CHECK_INVENTORY_ONLINE_STATUS_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_REFRESH_INVENTORY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_DELETE_INVENTORY_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_DELETE_INVENTORY_CANCELLED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_DELETE_INVENTORY_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_DELETE_INVENTORY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Explicit inventory export, destructive/replacement intent, consent, cancellation, verification retry, remote status check, refresh and operation outcome must remain reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/mass-renewal-ui-controller.js",
+      "event": "UI_MASS_RENEWAL_TERMINAL_REHYDRATION_IGNORED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/mass-renewal-ui-controller.js",
+      "event": "USER_MASS_RENEWAL_ORDER_OPENED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/mass-renewal-ui-controller.js",
+      "event": "USER_MASS_RENEWAL_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/mass-renewal-ui-controller.js",
+      "event": "USER_MASS_RENEWAL_STOP_AFTER_CURRENT_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch start/stop, chosen order and stale-terminal rehydration guard affect workflow reconstruction.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/profile-backup-controller.js",
+      "event": "USER_PROFILE_BACKUP_EXPORTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/profile-backup-controller.js",
+      "event": "PROFILE_BACKUP_IMPORT_VALIDATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/profile-backup-controller.js",
+      "event": "PROFILE_BACKUP_IMPORT_ROLLBACK_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/profile-backup-controller.js",
+      "event": "PROFILE_BACKUP_IMPORT_REFRESH_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/profile-backup-controller.js",
+      "event": "USER_PROFILE_BACKUP_IMPORTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Profile backup import/export, validation, rollback and refresh outcome establish local data integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/renewal-settings-controller.js",
+      "event": "USER_RENEWAL_MODE_CHANGED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "User changes renewal behavior; retain the configuration decision.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/renewal-settings-controller.js",
+      "event": "USER_RENEWAL_PHASE_ATTEMPTS_CHANGED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "User changes renewal behavior; retain the configuration decision.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/tab-page-inspection-controller.js",
+      "event": "TAB_EXPECTED_CLOSED_DURING_REQUEST",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/tab-page-inspection-controller.js",
+      "event": "TAB_GONE_DURING_REQUEST",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/tab-page-inspection-controller.js",
+      "event": "TAB_DISCARDED_DURING_REQUEST",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/tab-page-inspection-controller.js",
+      "event": "TAB_MESSAGE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/tab-page-inspection-controller.js",
+      "event": "TAB_CONNECTION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/tab-page-inspection-controller.js",
+      "event": "TAB_CONNECTION_RECOVERED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Tab lifecycle, failed request and connection recovery evidence; not merely healthy observation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_RETENTION_RESET_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_RETENTION_RESET_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_RETENTION_RESET_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_EXPORT_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_EXPORT_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_EXPORT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_TEMPLATE_FILL_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_PERMANENT_DELETE_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_PERMANENT_DELETE_CANCELLED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_PERMANENT_DELETE_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_PERMANENT_DELETE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Trash retention, export, template intent and permanent deletion authorization/outcome affect local inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_REMOVED_LIVE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_OPEN_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_LOSS_RESTARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_LOSS_RESTART_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_FILL_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_FILL_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_INVENTORY_CLICK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/app/trash-template-ui-controller.js",
+      "event": "USER_TRASH_TEMPLATE_INVENTORY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target loss, recovery/restart, user open request, template fill and inventory outcome are nonroutine workflow evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/account-session-controller.js",
+      "event": "ACCOUNT_BOUND_ACTION_ALLOWED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Authorization gate result is necessary evidence of permitted account-bound mutation.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/archive-insertion-controller.js",
+      "event": "ARCHIVE_INSERT_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Archive insertion lifecycle boundary.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_SOURCE_SNAPSHOT_CREATED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_CAPTURE_COUNT_UNCERTAIN",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_INVENTORY_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_STAGE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_INVENTORY_STOPPED_AFTER_CURRENT",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_EXISTING_SKIPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_ITEM_FINISHED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_SOURCE_OPERATION_OPENED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_AUTO_SOURCE_READY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_SOURCE_OPERATION_ATTEMPT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_RECONCILIATION_FIRST_ROSTER_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_RECONCILIATION_MOVED_TO_TRASH",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_INVENTORY_FINISHED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_RECONCILIATION_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_RECONCILIATION_SKIPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_EDIT_WORKER_NOT_EDITABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_INVENTORY_RETRY_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/bulk-inventory-controller.js",
+      "event": "BULK_INVENTORY_RETRY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-controller.js",
+      "event": "MASS_RENEWAL_BATCH_MUTATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch mutation failure and terminal stop preserve lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-controller.js",
+      "event": "MASS_RENEWAL_BATCH_STOPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch mutation failure and terminal stop preserve lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_BATCH_STOPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_BATCH_COMPLETED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_ITEM_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_ITEM_ATTENTION_REQUIRED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_PAID_INSERTION_STOPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_ITEM_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_BATCH_STATUS_NORMALIZED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_BATCH_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_BATCH_STOP_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/mass-renewal-workflow-controller.js",
+      "event": "MASS_RENEWAL_RECOVERY_RENEWAL_REBOUND",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/platform-safety-controller.js",
+      "event": "PLATFORM_ACCESS_ACTION_BLOCKED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Platform restriction, action block and explicit user clearance are safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/platform-safety-controller.js",
+      "event": "PLATFORM_ACCESS_RESTRICTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Platform restriction, action block and explicit user clearance are safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/platform-safety-controller.js",
+      "event": "PLATFORM_ACCESS_RESTRICTION_CLEARED_BY_USER",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Platform restriction, action block and explicit user clearance are safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/single-inventory-controller.js",
+      "event": "SINGLE_INVENTORY_CAPTURE_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/single-inventory-controller.js",
+      "event": "SINGLE_INVENTORY_READONLY_METADATA_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/single-inventory-controller.js",
+      "event": "SINGLE_INVENTORY_CAPTURE_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/single-inventory-controller.js",
+      "event": "SINGLE_INVENTORY_CAPTURE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/tab-lifecycle-observer.js",
+      "event": "TAB_REGISTRY_DISCARDED_WORKER_REACTIVATED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Discarded worker reactivation and failure are nonroutine recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/tab-lifecycle-observer.js",
+      "event": "TAB_REGISTRY_DISCARDED_WORKER_REACTIVATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Discarded worker reactivation and failure are nonroutine recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TRASH_TEMPLATE_TARGET_CLEANUP_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TRASH_TEMPLATE_FILL_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "RENEWAL_TAB_CREATE_RETRY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "RENEWAL_TAB_CREATE_FAILED_CLEAN",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "RENEWAL_DRAFT_CREATED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TEMPLATE_FILL_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TRASH_TEMPLATE_TARGET_LOSS_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TRASH_TEMPLATE_TARGET_LOSS_RESTART_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TRASH_TEMPLATE_TARGET_LOST_RESTARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "MANUAL_STANDALONE_TEMPLATE_RELEASED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TEMPLATE_FILL_STALE_PUBLISH_STAGE_IGNORED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TEMPLATE_FILL_TERMINAL_UPDATE_IGNORED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TEMPLATE_FILL_STAGE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "TEMPLATE_FILL_FINISHED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/template-fill-controller.js",
+      "event": "KLEINANZEIGEN_ERROR_PAGE_DETECTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/workflow-emergency-reset-controller.js",
+      "event": "RENEWAL_EMERGENCY_CANDIDATE_RECOVERY_DEFERRED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Emergency recovery deferral and explicit workflow reset establish why operations are no longer active.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/workflow-emergency-reset-controller.js",
+      "event": "ACTIVE_WORKFLOWS_EMERGENCY_RESET",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Emergency recovery deferral and explicit workflow reset establish why operations are no longer active.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/account-probe-service.js",
+      "event": "ACCOUNT_PROBE_NAVIGATION_REQUESTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/account-probe-service.js",
+      "event": "LIVE_ACCOUNT_NOT_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/account-probe-service.js",
+      "event": "LIVE_ACCOUNT_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/account-probe-service.js",
+      "event": "ACCOUNT_PROBE_ATTEMPT_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/account-probe-service.js",
+      "event": "LIVE_ACCOUNT_PROBE_TRANSIENT_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-recovery-service.js",
+      "event": "ARCHIVE_INSERT_RECOVERY_ALREADY_INVENTORIED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Already-inventoried result, profile-gate recovery and deferred resume establish archive recovery decisions.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-recovery-service.js",
+      "event": "ARCHIVE_INSERT_LEGACY_PROFILE_GATE_RECOVERY_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Already-inventoried result, profile-gate recovery and deferred resume establish archive recovery decisions.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-recovery-service.js",
+      "event": "ARCHIVE_INSERT_RESUME_DEFERRED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Already-inventoried result, profile-gate recovery and deferred resume establish archive recovery decisions.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_TARGET_PROFILE_BOUND",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_EDIT_MODE_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_TARGET_PROFILE_MISMATCH",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_PRESENCE_ATTEMPT",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_TARGET_PROFILE_ADOPTED_ON_RECOVERY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_COMPLETED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/archive-insertion-verification-service.js",
+      "event": "ARCHIVE_INSERT_NEW_ID_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_SECOND_SCAN_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_CAPTURE_COUNT_UNCERTAIN",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_SKIPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_ROSTER_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_MOVED_TO_TRASH",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_INVENTORY_FINISHED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_FRESH_SOURCE_OPENED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_FRESH_SOURCE_READY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_SOURCE_ATTEMPT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-reconciliation-service.js",
+      "event": "BULK_RECONCILIATION_SOURCE_PREPARE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_WORKER_TAB_CREATE_RECOVERED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_WORKER_TAB_CREATE_RETRY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_WORKER_TAB_CREATE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_METADATA_TAB_CREATE_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_WORKERS_OPENED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_EDIT_WORKER_GONE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_EDIT_WORKER_NOT_EDITABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_READONLY_METADATA_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "LISTING_END_DATE_SOURCE_MISMATCH",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/bulk-worker-service.js",
+      "event": "BULK_WORKER_SAVED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/insertion-lock-service.js",
+      "event": "INSERTION_START_BLOCKED_BY_GLOBAL_LOCK",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Global insertion lock rejection is concurrency-safety evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/mass-renewal-watchdog-service.js",
+      "event": "MASS_RENEWAL_WATCHDOG_TIMEOUT",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Timeout and watchdog failure explain recovery/stop.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/mass-renewal-watchdog-service.js",
+      "event": "MASS_RENEWAL_WATCHDOG_CHECK_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Timeout and watchdog failure explain recovery/stop.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/paid-checkout-recovery-service.js",
+      "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/paid-checkout-recovery-service.js",
+      "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/paid-checkout-recovery-service.js",
+      "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/paid-checkout-recovery-service.js",
+      "event": "RENEWAL_CHECKOUT_ABORT_RECOVERED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/published-inventory-resolver.js",
+      "event": "KNOWN_PUBLISHED_INVENTORY_CONTEXT_READY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Known published inventory context establishes identity binding for resolution.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_REINVENTORY_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_PHASE2_ATTEMPT_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_EDIT_RECHECK_CAPTURED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_PHASE2_ATTEMPT_COMPLETED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_PHASE2_ATTEMPT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_REINVENTORY_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_PHASE3_ATTEMPT_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_VERIFICATION_FINISHED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_PUBLIC_ENRICHMENT_UNAVAILABLE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-reinventory-flow.js",
+      "event": "RENEWAL_PHASE3_ATTEMPT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-verification-flow.js",
+      "event": "RENEWAL_FAST_MODE_VERIFICATION_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-verification-flow.js",
+      "event": "RENEWAL_PHASE3_ATTEMPT_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-verification-flow.js",
+      "event": "RENEWAL_FAST_MODE_PRESENCE_ATTEMPT",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-verification-flow.js",
+      "event": "RENEWAL_FAST_MODE_PRESENCE_VERIFIED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-verification-flow.js",
+      "event": "RENEWAL_FAST_MODE_PRESENCE_ATTEMPT_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/renewal-verification-flow.js",
+      "event": "RENEWAL_FAST_MODE_VERIFICATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/template-fill-service.js",
+      "event": "TEMPLATE_FILL_MUTATION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Mutation failure must remain literal.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/content.js",
+      "event": "IMAGE_GALLERY_EXTRACTION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/content.js",
+      "event": "MESSAGE_CONTRACT_REJECTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/content.js",
+      "event": "READONLY_METADATA_EXTRACTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/content.js",
+      "event": "READONLY_METADATA_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/content.js",
+      "event": "CONTENT_EXTRACTION_SUCCEEDED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/content.js",
+      "event": "CONTENT_EXTRACTION_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Extraction outcome and message-contract rejection establish page data availability and safety.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-run-loop.js",
+      "event": "BULK_WORKER_REQUEST_TIMEOUT",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Worker timeout is nonroutine lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-runner.js",
+      "event": "MESSAGE_CONTRACT_REJECTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Rejected message contract is safety/protocol evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_OPTIONS_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_MODAL_COMMIT_VERIFIED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_OPEN_NAVIGATION_CONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_OPEN_CLICK_UNCONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-category-flow.js",
+      "event": "CATEGORY_OPEN_LOCAL_RETRY",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Category identity/commit and failed or retried navigation are required to explain category correctness.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "MANUAL_STANDALONE_PUBLISH_CLICKED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "TRASH_TEMPLATE_ONLY_COMPLETE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "AUTO_PUBLISH_POST_SUBMIT_SKIPPED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "AUTO_PUBLISH_GATE_BLOCKED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "AUTO_PUBLISH_GATE_PASSED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "AUTO_PUBLISH_CLICKED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "PUBLISH_BUTTON_SCROLL_FAILED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "POST_FILL_CONTINUE_NOT_UNIQUE",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "POST_FILL_CONTINUE_CLICK_STARTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "POST_FILL_CONTINUE_CLICKED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "POST_FILL_CONTINUE_NAVIGATION_DETECTED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-publish-flow.js",
+      "event": "POST_FILL_CONTINUE_UNCONFIRMED",
+      "classification": "standard",
+      "reviewStatus": "provisional",
+      "reason": "Publish gate, manual release, actual click, unsafe/ambiguous continuation and navigation result are safety or lifecycle evidence.",
+      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
       "witness": null
     }
   ],
