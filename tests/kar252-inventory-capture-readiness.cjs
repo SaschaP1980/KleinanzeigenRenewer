@@ -20,7 +20,7 @@ function compile(load, file, params) {
 function check(v, why) { if (!v) throw Error(why); }
 const seven = Array.from({length:7},(_,i)=>String(100001+i));
 function fixture(load, opts={}) {
-  const {header=7,pages=[seven],events=[],duplicate=false,missing=false}=opts;
+  const {header=7,pages=[seven],events=[],duplicate=false,missing=false,countAfterPage=null,countAtTerminal=null}=opts;
   let online=header,profile='Owner',page=1,time=0,nextTimer=0,state=null;
   const timers=new Map(),diag=[],trash=[],saved=[],messages=[];
   const records=[...seven.slice(0,6),'999999'].map(adId=>({adId,inventoryId:'i'+adId,profileId:'p1',recordKind:'inventory'}));
@@ -36,7 +36,7 @@ function fixture(load, opts={}) {
     body:{get innerText(){return online+' Anzeigen online angemeldet als: '+profile+' Ausloggen';}},
     documentElement:{},
     querySelectorAll(s){if(s==='[data-testid="ad-card"][data-adid]')return cards().filter(c=>c.getAttribute('data-adid'));if(s==='[data-testid="ad-card"]')return cards();return [];},
-    querySelector(s){if(s.includes('aria-current'))return {textContent:String(page)};if(s.includes('Nächste')&&page<pages.length)return {getAttribute:()=>null,click(){page++;visible=pages[page-1];}};return null;}
+    querySelector(s){if(s.includes('aria-current'))return {textContent:String(page)};if(s.includes('Nächste')&&page<pages.length)return {getAttribute:()=>null,click(){page++;visible=pages[page-1];if(countAfterPage!==null)online=countAfterPage;}};return null;}
   };
   // Keep the mock card identities stable within each scan (real DOM contract).
   let cardKey='',cardCache=[];
@@ -52,7 +52,7 @@ function fixture(load, opts={}) {
   compile(load,sources[8],['globalThis'])(g);
   for(const file of sources.slice(1,4))compile(load,file,['globalThis','document','location','URL','Date','setTimeout','clearTimeout','setInterval','clearInterval','queueMicrotask'])(g,document,location,URL,Clock,(f,m)=>timer(f,m),id=>timers.delete(id),(f,m)=>timer(f,m,true),id=>timers.delete(id),f=>Promise.resolve().then(f));
   for(const e of events)timer(()=>{if('online' in e)online=e.online;if('profile' in e)profile=e.profile;if('visible' in e)visible=e.visible;},e.at);
-  const sleep=async ms=>{time+=ms;};
+  const sleep=async ms=>{time+=ms;if(ms>=500&&countAtTerminal!==null)online=countAtTerminal;};
   const roster=g.KRInventoryRosterParser.create({MY_ADS_PATH:'/m-meine-anzeigen.html',PAGE_CHANGE_TIMEOUT_MS:1000,normalize,normalizeKey,sleep});
   const readiness=g.KRInventoryReadiness.create({...roster,MyAdsReadiness:policy,MY_ADS_READY_TIMEOUT_MS:5000,MY_ADS_ZERO_STABILITY_MS:1200,MY_ADS_SAFETY_RECHECK_MS:1000,normalize,normalizeKey});
   const sender={tab:{id:10}};
@@ -97,6 +97,8 @@ async function run(load){
     check(s.processedIds.length===7&&f.saved.includes(seven[6]),'seven exact IDs including reserved listing must be processed');
     check(s.reconciliationStatus==='skipped'&&s.status==='needs-review'&&f.trash.length===0,'unproven roster must not reconcile');
     check(f.diag.some(x=>x.event==='BULK_CAPTURE_COUNT_UNCERTAIN'&&x.details.headerCount===header&&x.details.observedCount===7),'structured count discrepancy missing');
+    check(s.sourceSnapshotCount===7,'initial observed count not persisted');
+    const model=f.view.inventoryCaptureBulkProgressModel(s);check(model.terminal&&model.text.includes('erneut erfassen')&&model.text.includes('Papierkorb'),'review feedback is not actionable');
   });
   await test('7/7 convergence retains normal reconciliation',async()=>{const f=fixture(load);const s=await f.scan();check(s.status==='complete'&&s.reconciliationStatus==='confirmed'&&f.trash.length===1,'normal verified roster no longer reconciles');});
   await test('delayed DOM / partial count is capture-only',async()=>{const f=fixture(load,{header:12,pages:[[]],events:[{at:500,visible:seven}]});const s=await f.scan();check(s.processedIds.length===7&&f.trash.length===0,'delayed cards or partial roster unsafe');});
@@ -104,6 +106,10 @@ async function run(load){
   await test('strict shared readiness unchanged',()=>{const f=fixture(load);for(const n of [6,12]){const e=f.policy.evaluateMyAdsReadiness({isMyAdsPage:true,isProjectsTab:true,currentPage:1,profileName:'Owner',expectedOnline:n,listingCount:7,listingIds:seven,hasNext:false},{expectedProfileName:'Owner'});check(e.state==='waiting','non-inventory consumer became permissive');}});
   await test('count changes in active scan without aborting positive capture',async()=>{const f=fixture(load);const s=await f.ctl.initBulkRun({sourceFresh:true,expectedTotal:7,snapshotCount:7,profileName:'Owner',inventoryCapture:true},f.sender);await f.ctl.recordBulkRosterPage({page:1,ids:seven,profileName:'Owner',onlineCount:6},f.sender);check(s.captureCountUncertain===true,'count drift must persist reconciliation fence');});
   await test('profile mismatch during scan remains terminal',async()=>{const f=fixture(load);await f.ctl.initBulkRun({sourceFresh:true,expectedTotal:7,snapshotCount:7,profileName:'Owner',inventoryCapture:true},f.sender);let e;try{await f.ctl.recordBulkRosterPage({page:1,ids:seven,profileName:'Other',onlineCount:6},f.sender);}catch(x){e=x;}check(e,'profile drift admitted');});
+  await test('header changes during pagination: all seven captured without reconciliation',async()=>{const f=fixture(load,{header:7,pages:[seven.slice(0,4),seven.slice(4)],countAfterPage:6});const s=await f.scan();check(s.processedIds.length===7&&s.reconciliationStatus==='skipped'&&s.captureCountUncertain===true&&f.trash.length===0,'changed header aborted or reconciled');});
+  await test('header changes only at terminal recheck: capture complete, reconciliation skipped',async()=>{const f=fixture(load,{countAtTerminal:6});const s=await f.scan();check(s.processedIds.length===7&&s.captureCountUncertain===true&&s.reconciliationStatus==='skipped'&&s.reconciliationSummary.terminalHeaderCount===6&&f.trash.length===0,'terminal counter drift not fenced');});
+  await test('converging header during readiness permits normal 7/7',async()=>{const f=fixture(load,{header:12,events:[{at:500,online:7}]});const s=await f.scan();check(s.reconciliationStatus==='confirmed'&&f.trash.length===1,'converged normal roster not restored');});
+  await test('explicit zero with no cards remains strict stable candidate',async()=>{const f=fixture(load,{header:0,pages:[[]]});const r=await f.drive(f.readiness.waitForMyAdsReady({expectedProfileName:'Owner',inventoryCapture:true}));check(r.listingCount===0&&f.elapsed()>=1200,'unstable zero admitted');});
   await test('multi-page terminal roster retains historical count-behind path',async()=>{const f=fixture(load,{header:6,pages:[seven.slice(0,4),seven.slice(4)]});const s=await f.scan();check(s.processedIds.length===7&&s.reconciliationStatus==='confirmed'&&f.trash.length===1,'historical verified terminal-roster regression');});
   return results;
 }

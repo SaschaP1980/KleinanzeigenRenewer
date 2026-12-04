@@ -69,6 +69,7 @@
         const sourceRegistryEntry = await tabRegistry.get(sourceTabId).catch(() => null);
         const sourceAutoCreated = sourceRegistryEntry?.kind === 'bulk-source-auto';
         const detectedProfileName = normalizeProfileName(message.profileName || '');
+        if (inventoryCapture && !detectedProfileName) throw new Error('Das Inventurprofil ist nicht eindeutig gebunden.');
         const profile = detectedProfileName ? await ensureProfile(detectedProfileName) : null;
         assertResetGeneration(resetGeneration, 'bulk-inventory-after-profile-check');
         const runId = crypto.randomUUID();
@@ -81,6 +82,8 @@
           operationId: operationId || crypto.randomUUID(), parentOperationId: null, bulkRunId: runId, runId, sourceTabId, sourceUrl: String(message.sourceUrl || sender.tab?.url || ""),
           status: "running", stage: "initialized", expectedTotal, currentPage: Number(message.currentPage || 1),
           inventoryCapture, captureCountUncertain,
+          sourceSnapshotCount: Number.isInteger(snapshotCount) ? snapshotCount : null,
+          sourceReadinessEvidence: message.sourceReadinessEvidence || null,
           pageFingerprint: String(message.pageFingerprint || ""), processedIds: [], successCount: 0, failedCount: 0,
           remoteRosterPages: {}, remoteRosterIds: [], remoteRosterInvalid: null,
           reconciliationRosterPages: {}, reconciliationRosterIds: [], reconciliationRosterInvalid: null, reconciliationStatus: 'pending',
@@ -372,7 +375,8 @@
               operationId, bulkRunId: state?.bulkRunId || state?.runId || null, runId: state?.runId || null,
               sourceTabId, profileName: state?.profileName || null, currentPage: state?.currentPage || 1,
               expectedOnline: Number.isInteger(state?.expectedTotal) ? state.expectedTotal : null,
-              observedCount: Number(state?.remoteRosterIds?.length || 0), captureCountUncertain: state?.captureCountUncertain === true,
+              observedCount: Number.isInteger(state?.sourceSnapshotCount) ? state.sourceSnapshotCount : null,
+              readinessEvidence: state?.sourceReadinessEvidence || null, captureCountUncertain: state?.captureCountUncertain === true,
               readinessWaitMs: Number(state?.sourceReadinessWaitMs || 0), attempt
             }, { module: 'background', operation: 'bulk-inventory-start', context: sessionCorrelationContext(state || {}, { operationId, sourceTabId }) }).catch(() => {});
             return state;

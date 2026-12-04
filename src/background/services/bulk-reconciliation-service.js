@@ -79,6 +79,8 @@ async function recordBulkRosterPage(message, sender, { reconciliation = false } 
     }
     if (countChanged) {
       state.captureCountUncertain = true;
+      // Persist the reconciliation fence before diagnostic I/O.
+      await writeBulkRunState(state);
       await logDiagnostic('warning', 'BULK_CAPTURE_COUNT_UNCERTAIN', {
         headerCount: Number.isInteger(count) && count >= 0 ? count : null, initialHeaderCount: Number(state.expectedTotal),
         observedCount: new Set(Array.isArray(message.ids) ? message.ids.map(String) : []).size,

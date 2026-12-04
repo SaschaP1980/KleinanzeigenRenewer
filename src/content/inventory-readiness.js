@@ -138,7 +138,7 @@
           const positiveMismatch = validIds && listings.length > 0 &&
             ['single-page-incomplete', 'listing-count-ahead', 'zero-not-empty'].includes(lastEvaluation.reasonCode);
           if (positiveMismatch && Date.now() <= deadline) {
-            const key = JSON.stringify([lastSnapshot.expectedOnline, lastSnapshot.pageFingerprint, lastSnapshot.hasNext]);
+            const key = JSON.stringify([lastSnapshot.pageFingerprint, lastSnapshot.hasNext]);
             if (key !== captureMismatchKey) {
               captureMismatchKey = key;
               captureMismatchSince = Date.now();
