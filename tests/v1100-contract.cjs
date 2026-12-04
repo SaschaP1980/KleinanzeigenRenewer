@@ -49,7 +49,11 @@ assert.match(app, /window\.addEventListener\('pagehide', clearPreviewUrls\)/);
 assert.doesNotMatch(app.match(/function renderInventories[\s\S]*?function trashReasonLabel/)?.[0] || '', /clearPreviewUrls\(\)/);
 assert.doesNotMatch(app.match(/function renderTrash[\s\S]*?function renderBulkState/)?.[0] || '', /clearPreviewUrls\(\)/);
 assert.doesNotMatch(app, /renewalStartCover\.removeAttribute\('src'\)/);
-assert.match(app, /reason === 'renewal-updated'\) await refreshRenewalProgressOnly\(\)/);
+if(require('./current-patch-policy.cjs').isKAR269CorrectionVersion(require('../manifest.json').version)) {
+  assert.match(app, /pendingLiveProgress \|\|= reason === 'renewal-updated'/);
+  assert.match(app, /if \(progressOnly && !kinds.length\) await refreshRenewalProgressOnly\(\)/);
+  assert.match(app, /return refreshInventories\(\{ kinds: \[\], progressOnly: true \}\)/);
+} else assert.match(app, /reason === 'renewal-updated'\) await refreshRenewalProgressOnly\(\)/);
 pass('local image previews stay stable and renewal progress no longer rebuilds the whole inventory list');
 
 assert.match(app, /function endDateWithRelativeLabel\(record, now = new Date\(\)\)/);
