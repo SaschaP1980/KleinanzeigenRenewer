@@ -50,7 +50,9 @@ for (const expression of [
 pass('result detail card mirrors the inventory overview facts plus saved timestamp and ad id');
 
 const persistedResultOwner = (restored || includesSupportedRelease(['1.23.10','1.23.11','1.23.12','1.23.13','1.23.14','1.23.15','1.23.16','1.23.17','1.23.18','1.23.19','1.23.20','1.23.22','1.23.23','1.23.24'], manifest.version)) ? captureController : app;
-assert.match(persistedResultOwner, /await refreshInventories\(\);[\s\S]*?const persistedRecord = (?:getCurrentRecords\(\)|currentRecords)\.find/);
+if(require('./current-patch-policy.cjs').isKAR269CorrectionVersion(manifest.version)) {
+  assert.match(persistedResultOwner, /await refreshInventories\(\{ savedInventoryId: String\(saved\.inventoryId \|\| ''\) \}\);[\s\S]*?const persistedRecord = (?:getCurrentRecords\(\)|currentRecords)\.find/);
+} else assert.match(persistedResultOwner, /await refreshInventories\(\);[\s\S]*?const persistedRecord = (?:getCurrentRecords\(\)|currentRecords)\.find/);
 assert.match(persistedResultOwner, /setInventoryCaptureResult\('success'[\s\S]*?, persistedRecord\);/);
 pass('success result is rendered from the persisted/refreshed inventory record');
 
