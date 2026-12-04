@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "src/content/template-verification.js",
+      "blob": "cbbf86baac5d0e202b0c38b50d323f20a5d2b9e7",
+      "lines": 121,
+      "candidates": []
+    },
+    {
+      "path": "src/popup/popup.html",
+      "blob": "45ef57f8c38d3bda12db01862440bcf2e2b790c9",
+      "lines": 24,
+      "candidates": []
+    },
+    {
+      "path": "src/popup/popup.js",
+      "blob": "acd6160cfaf808897b9ba929fd29362c5218d38b",
+      "lines": 29,
+      "candidates": []
+    },
+    {
+      "path": "src/shared/managed-navigation.js",
+      "blob": "76eaa5a2f34068e32d5e10e0262cc82b66993fcf",
+      "lines": 137,
+      "candidates": []
+    },
+    {
+      "path": "src/shared/message-contract-registry.js",
+      "blob": "f57e256f7de15fcfcbcc990f12cf6e46d41a77d4",
+      "lines": 202,
+      "candidates": [
+        {
+          "line": 63,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "\"LOG_DIAGNOSTIC_EVENT\","
+        },
+        {
+          "line": 96,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "\"STORE_GALLERY_DIAGNOSTIC\","
+        }
+      ]
+    },
+    {
+      "path": "src/shared/my-ads-readiness.js",
+      "blob": "b9520a478a274681f98103837e7f914def117c5e",
+      "lines": 164,
+      "candidates": []
+    },
+    {
+      "path": "src/shared/platform-hardening.js",
+      "blob": "1205667cbff11740a210dce3dd8b6b72079635bf",
+      "lines": 42,
+      "candidates": []
+    },
+    {
+      "path": "src/shared/renewal-policy.js",
+      "blob": "0795a3eaa498905c291ce7912842e9f09600fea1",
+      "lines": 80,
+      "candidates": []
+    },
+    {
+      "path": "src/shared/runtime-deps.js",
+      "blob": "3f3305d64f5a969f006434d99d521e23114ce423",
+      "lines": 57,
+      "candidates": []
+    }
+  ]
+}
