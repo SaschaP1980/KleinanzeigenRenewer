@@ -8,8 +8,8 @@ const actual=policy.assertRestoredBaselineVersion(root);
 const active=policy.isKAR233Version(actual)?'2.0.11.6':actual;
 assert.ok(['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6'].includes(active));
 assert.equal(policy.isKAR250Version(active),true);
-for(const v of ['2.0.10.0','2.0.10.1','2.0.11','2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.1','2.0.15.1','2.0.16.1','2.0.17.1','2.0.18.1','2.0.19.1','2.0.20.0','2.1.0.0'])assert.equal(policy.isKAR250Version(v),false);
-for(const v of ['2.0.10.1','2.0.11','2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.1','2.0.15.1','2.0.16.1','2.0.17.1','2.0.18.1','2.0.19.1','2.0.20.0','2.1.0.0'])assert.equal(policy.isReviewedRestoreVersion(v),false);
+for(const v of ['2.0.10.0','2.0.10.1','2.0.11','2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.1','2.0.15.1','2.0.16.1','2.0.17.1','2.0.18.1','2.0.19.2','2.0.20.0','2.1.0.0'])assert.equal(policy.isKAR250Version(v),false);
+for(const v of ['2.0.10.1','2.0.11','2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.1','2.0.15.1','2.0.16.1','2.0.17.1','2.0.18.1','2.0.19.2','2.0.20.0','2.1.0.0'])assert.equal(policy.isReviewedRestoreVersion(v),false);
 for(const row of scope.runtimeChanges){
  const original=target.expected.find(x=>x.path===row.path)?.sha;
  assert.equal(policy.expectedRestoredBlob('2.0.10.0',row.path,original),row.before);
