@@ -3215,37 +3215,37 @@
       "file": "src/background/controllers/single-inventory-controller.js",
       "event": "SINGLE_INVENTORY_CAPTURE_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Capture start after account/source binding establishes operation identity and source mode.",
+      "condition": "Info; retain source tab, Ad-ID, profile binding and operation ID for edit/public capture.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/controllers/single-inventory-controller.js",
       "event": "SINGLE_INVENTORY_READONLY_METADATA_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit metadata incompleteness can coexist with successful inventory capture.",
+      "condition": "Info; retain operation/Ad-ID, source mode and failure explanation for unavailable, rejected or missing public source.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/controllers/single-inventory-controller.js",
       "event": "SINGLE_INVENTORY_CAPTURE_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local save acknowledgement and capture completeness are terminal evidence, not proof of independent remote verification.",
+      "condition": "Info; retain image count, metadata availability, worker IDs and operation/Ad-ID.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/controllers/single-inventory-controller.js",
       "event": "SINGLE_INVENTORY_CAPTURE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Capture boundary, unavailable metadata and terminal result establish inventory completeness.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Failure after the capture boundary must remain distinguishable from success or metadata degradation.",
+      "condition": "Error; retain source/worker/operation identity and error message; pre-boundary validation rejection remains governed by existing caller behavior.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/controllers/tab-lifecycle-observer.js",
@@ -3746,28 +3746,28 @@
       "file": "src/background/services/insertion-lock-service.js",
       "event": "INSERTION_START_BLOCKED_BY_GLOBAL_LOCK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Global insertion lock rejection is concurrency-safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Each denied insertion start is concurrency-safety evidence, not routine activity.",
+      "condition": "Warning; all lock owner kinds, request identity, owner/ad/stage/status and conflict count remain literal; never aggregate repeated denials.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/services/mass-renewal-watchdog-service.js",
       "event": "MASS_RENEWAL_WATCHDOG_TIMEOUT",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Timeout and watchdog failure explain recovery/stop.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Confirmed stale-progress observation explains watchdog terminalization or subsequent recovery.",
+      "condition": "Error; retain batch/item/renewal/fill identity, stale duration, stage, trigger and target tab; legacy-blocked, fresh and mismatched-fill paths do not emit timeout.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/services/mass-renewal-watchdog-service.js",
       "event": "MASS_RENEWAL_WATCHDOG_CHECK_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Timeout and watchdog failure explain recovery/stop.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Watchdog check exception is distinct from a stale-progress timeout and may follow one.",
+      "condition": "Error; retain trigger, message, bounded stack and available batch/item correlation, even when persistence fails after timeout.",
+      "witness": "tests/kar255-retained-diagnostic-integrity.cjs"
     },
     {
       "file": "src/background/services/paid-checkout-recovery-service.js",
