@@ -6,7 +6,7 @@ const policy=require('./current-patch-policy.cjs'),target=j('docs/maintenance/KA
 const active=policy.assertRestoredBaselineVersion(root);
 assert.ok(policy.isS11Version(active));
 assert.equal(policy.isS11Version('2.0.8.0'),false);
-for(const v of ['2.0.9','2.0.9.1','2.0.10.1','2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.1','2.0.15.0','2.1.0.0'])assert.equal(policy.isReviewedRestoreVersion(v),false);
+for(const v of ['2.0.9','2.0.9.1','2.0.10.1','2.0.11.7','2.0.12.1','2.0.13.1','2.0.14.1','2.0.15.1','2.0.16.0','2.1.0.0'])assert.equal(policy.isReviewedRestoreVersion(v),false);
 for(const row of scope.runtimeChanges){
  const original=target.expected.find(x=>x.path===row.path)?.sha;
  assert.equal(policy.expectedRestoredBlob('2.0.8.0',row.path,original)??null,row.before);
