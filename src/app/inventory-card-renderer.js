@@ -1,5 +1,15 @@
 (() => {
   'use strict';
+
+  function deriveInventoryPresentation(records, options, derive) {
+    const visibleRecords = derive ? derive(records, options) : [...records];
+    const target = options.revealTarget;
+    if (!target || !derive) return { visibleRecords, outsideSearch: false };
+    const matches = records.filter(record => String(record?.inventoryId || '') === target.inventoryId &&
+      String(record?.adId || '') === target.adId && String(record?.profileId || '') === target.profileId);
+    if (matches.length !== 1 || visibleRecords.includes(matches[0])) return { visibleRecords, outsideSearch: false };
+    return { visibleRecords: derive([...visibleRecords, matches[0]], { ...options, query: '' }), outsideSearch: true };
+  }
   const API = Object.freeze({
     create(options = {}) {
       const document = options.document || globalThis.document;
@@ -399,12 +409,10 @@ function renderInventories(records = currentRecords) {
   syncListViewModeControls();
   inventoryHeaderCount.textContent = String(currentRecords.length);
   trashHeaderCount.textContent = String(currentTrashRecords.length);
-  const visibleRecords = InventoryView?.deriveInventoryView
-    ? InventoryView.deriveInventoryView(currentRecords, inventoryViewState)
-    : [...currentRecords];
+  const { visibleRecords, outsideSearch } = deriveInventoryPresentation(currentRecords, inventoryViewState, InventoryView?.deriveInventoryView);
   const hasFilter = Boolean(String(inventoryViewState.query || '').trim());
   inventoryCount.textContent = hasFilter
-    ? `${visibleRecords.length} von ${currentRecords.length} ${currentRecords.length === 1 ? 'Eintrag' : 'Einträgen'}`
+    ? `${visibleRecords.length} von ${currentRecords.length} ${currentRecords.length === 1 ? 'Eintrag' : 'Einträgen'}${outsideSearch ? ' · 1 neu erfasster Eintrag außerhalb der Suche' : ''}`
     : `${currentRecords.length} ${currentRecords.length === 1 ? 'Eintrag' : 'Einträge'}`;
   inventoryList.replaceChildren();
   clearInventoryButton.disabled = currentRecords.length === 0;
