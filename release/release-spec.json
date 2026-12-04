@@ -29,7 +29,8 @@
     "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8.",
     "KAR-233: Step 1 local persistent strict remaining-lifetime filter below 60 calendar days, combined with title search; shared validated calendar-day calculation; existing eligibility, global selections, order and exact batch identity unchanged. No new IPC, permissions or remote actions.",
     "KAR-252: authenticated positive inventory capture despite stale header; persist uncertainty, defer local trash when completeness is unproven, retain normal and historical terminal-roster reconciliation. No new IPC, remote mutation or permission.",
-    "KAR-227: exact persisted new trash-template inventory identity; one-shot inventory view reveal after normal render, bounded highlight, preserve profile/search/order and deliberate navigation. No new remote action, IPC or permission."
+    "KAR-227: exact persisted new trash-template inventory identity; one-shot inventory view reveal after normal render, bounded highlight, preserve profile/search/order and deliberate navigation. No new remote action, IPC or permission.",
+    "KAR-269: retain independent session-local Inventory and Trash document scroll positions across manual view changes; restore once after ready render, clear on profile change, preserve intentional KAR-227 reveal. No persistence, IPC or remote action."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -52,7 +53,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-227: Reveal the exact newly captured trash-template listing in Inventory with one-shot scroll and a brief reduced-motion-aware highlight. Native acceptance and publication pending.",
+  "releaseSummary": "KAR-269: restore previous Inventory and Trash scroll positions on manual navigation; retain exact-card reveal and existing profile/safety boundaries. Native acceptance and publication pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -72,7 +73,8 @@
     "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence.",
     "KAR-265: verify successful first-attempt category selection, delayed root/child evidence, exact committed numeric ID, and no image upload on terminal category failure; observe bounded diagnostics and normal-path latency.",
     "KAR-252: verify 12/7 and 6/7 mismatches, delayed and converging count, exact reserved card and no unproven local trash. Compare normal 7/7 and multi-page capture; native acceptance pending.",
-    "KAR-227: capture a newly reinserted trash listing, verify the exact Inventory card reveal after dialog dismissal, matching and nonmatching title search, detailed and compact modes, cancellation and profile navigation. Confirm original trash template and existing exact tab cleanup. Native acceptance pending."
+    "KAR-227: capture a newly reinserted trash listing, verify the exact Inventory card reveal after dialog dismissal, matching and nonmatching title search, detailed and compact modes, cancellation and profile navigation. Confirm original trash template and existing exact tab cleanup. Native acceptance pending.",
+    "KAR-269: manual Trash/Inventory roundtrips from middle/end, independent offsets in both list modes, shorter lists and profile changes; verify KAR-227 one-shot reveal remains intact. Native acceptance pending."
   ],
   "packageVersion": "2.0.16.0",
   "directBasisNativePending": false,
@@ -1007,6 +1009,31 @@
     "addedRuntime": [],
     "removedRuntime": [],
     "publicFunctionDelta": 1,
+    "domBindingDelta": 0
+  },
+  "kar269": {
+    "schemaVersion": 1,
+    "version": "2.0.17.0",
+    "issue": 269,
+    "directBasis": "2.0.16.0",
+    "sourceCommit": "d4500cd6fcb244cae1a67950dbedab6f2ce41f97",
+    "archiveSha256": "2c4a257cb831b7dba87a11566dc114ee087dbd74bdae64026beee3d66aa8f95a",
+    "implementationCommit": "a3d5df21dcaf58747557b18d08dbc5e79c3116b9",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "02cbaad99d620cb4c60fef19ad0519ffcdedea53",
+        "after": "29de244c5bfc76dcdf8be4cc53e9520b4129675e"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "04d71f5c3ea59b4b699caed841f31f8b97bf201a",
+        "after": "1f35cef9718de7bacecb37a25dd76cc9fa931449"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
     "domBindingDelta": 0
   }
 }
