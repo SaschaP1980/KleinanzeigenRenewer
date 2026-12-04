@@ -351,7 +351,7 @@
         if (routineInventoryImage(entry) && appendInventoryImage(retained, entry)) return;
         if (routineConnectionReady(entry)) { appendConnectionReady(retained, entry); return; }
         const eventName = String(entry?.event || 'UNKNOWN_EVENT');
-        const aggregation = String(entry?.level || 'info') === 'info'
+        const aggregation = entry.diagnosticVerbosity === 'standard' && entry.level === 'info' && entry.severity === 'info'
           ? aggregationRule(eventName, entry?.details || {}, { context: entry?.context || {} })
           : null;
         let aggregateIndex = -1;
@@ -364,8 +364,13 @@
             if (candidate.level !== 'info' || candidate.severity !== 'info') continue;
             if (candidate.diagnosticVerbosity !== entry.diagnosticVerbosity || candidate.verbosityEpoch !== entry.verbosityEpoch) continue;
             if (aggregationKeyForStoredEvent(candidate) !== aggregation.key) continue;
+            // Legacy repeat aggregation must not discard a changed observation or
+            // cross a producer/context boundary; Extended and unknown stay literal.
+            if (candidate.module !== entry.module || candidate.operation !== entry.operation
+              || imageScope(candidate.context) !== imageScope(entry.context)
+              || JSON.stringify(candidate.details) !== JSON.stringify(entry.details)) continue;
             const candidateTime = Date.parse(candidate?.lastTimestamp || candidate?.timestamp || candidate?.time || '');
-            if (!Number.isFinite(candidateTime) || nowMs - candidateTime > aggregation.windowMs) break;
+            if (!Number.isFinite(candidateTime) || nowMs < candidateTime || nowMs - candidateTime > aggregation.windowMs) break;
             aggregateIndex = index;
             break;
           }
