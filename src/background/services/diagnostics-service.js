@@ -73,7 +73,7 @@
       function sanitize(value, key = '', depth = 0) {
         if (depth > 6) return '[MAX_DEPTH]';
         const normalizedKey = String(key || '').toLocaleLowerCase('en-US');
-        if (/csrf|cookie|password|authorization|bearer|sessiontoken|trackingtoken|accesstoken|refreshtoken|secret/.test(normalizedKey)) return '[REDACTED]';
+        if (normalizedKey === 'token' || /csrf|cookie|password|authorization|bearer|sessiontoken|trackingtoken|accesstoken|refreshtoken|secret/.test(normalizedKey)) return '[REDACTED]';
         if (value === null || value === undefined || typeof value === 'number' || typeof value === 'boolean') return value;
         if (typeof value === 'string') {
           if (/profilename|displayname/.test(normalizedKey)) return `[REDACTED_PROFILE length=${value.length}]`;
