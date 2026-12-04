@@ -1055,7 +1055,7 @@
       {
         "path": "src/app/app.js",
         "before": "1f35cef9718de7bacecb37a25dd76cc9fa931449",
-        "after": "41c94130977147cc287368e84d14c1577aaee219"
+        "after": "26916b638534c3dc3a85f6e06fcf84dfd4284229"
       },
       {
         "path": "src/app/inventory-loading-state.js",

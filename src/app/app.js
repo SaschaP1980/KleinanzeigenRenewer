@@ -2641,6 +2641,7 @@ async function refreshInventories({ profileState = null, source = 'refresh', kin
     if (!inventoryLoadState.isCurrent(ticket) ||
         expectedProfileId !== String(selectedProfileId || '__no_profile_selected__')) return;
     inFlightLiveProgress = false;
+    if (progressOnly && !reloadInventory && inventoryResult.status === 'rejected') throw inventoryResult.reason;
     const notice = noticeResult.status === 'fulfilled' ? noticeResult.value : null;
     if (lockResult.status === 'fulfilled' && typeof lockResult.value?.locked === 'boolean') currentInsertionLock = lockResult.value;
     syncArchiveInsertionUiFromLock();

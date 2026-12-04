@@ -37,15 +37,16 @@ async function run({settingsFail=false,inspectFail=false}={}){
 })().catch(error=>{console.error(error);process.exitCode=1;});
 
 async function progressRace(kind){
- const start=source.indexOf('async function refreshRenewalProgressOnly()');
+ const start=source.indexOf('async function refreshInventories(');
  const end=source.indexOf('function scheduleLiveInventoryRefresh',start);
  assert.ok(start>=0&&end>start,'actual progress refresh boundaries');
  const loader=require('../src/app/inventory-loading-state.js').create();
  const old=[{inventoryId:'old'}],fresh=[{inventoryId:'fresh'}],incoming=[{inventoryId:'incoming'}];
- const ticket=loader.begin('A');loader.settle(ticket,'inventory',{records:old});
+ const ticket=loader.begin('A');loader.settle(ticket,'inventory',{records:old});loader.settle(ticket,'trash',{records:[]});
  let signal,resolveRows;const called=new Promise(r=>signal=r),pending=new Promise(r=>resolveRows=r);
  const effects=[];
- const context={inventoryLoadState:loader,selectedProfileId:'A',currentProfileState:{selectedProfileId:'A'},currentRecords:old,currentInsertionLock:{},currentAppNotice:null,
+ const context={inventoryLoadState:loader,selectedProfileId:'A',currentProfileState:{selectedProfileId:'A'},currentRecords:old,currentInsertionLock:{},currentAppNotice:null,currentTrashRecords:[],currentView:'inventory',
+ pendingLiveRefreshKinds:new Set(),pendingLiveProgress:false,inFlightLiveProgress:false,inventoryLiveRefreshTimer:null,clearTimeout,performance:{now:()=>0},mainViewScrollPositions:{inventory:0,trash:0},pendingMainViewScroll:null,window:{scrollY:0},
  runtimeMessage:async m=>{if(m.type==='GET_PROFILE_STATE')return {selectedProfileId:'A'};if(m.type==='LIST_INVENTORIES'){signal();return pending;}if(m.type==='GET_APP_NOTICE')return null;if(m.type==='GET_INSERTION_LOCK_STATE')return {locked:false};throw Error(m.type);},
  renderProfileSwitcher:s=>{context.selectedProfileId=s.selectedProfileId;},
  scopedProfileMessage:type=>({type,profileId:context.selectedProfileId}),
@@ -58,7 +59,7 @@ async function progressRace(kind){
   const next=loader.begin(context.selectedProfileId);loader.settle(next,'inventory',{records:fresh});context.currentRecords=fresh;
  }
  resolveRows(kind==='malformed'?null:incoming);
- if(kind==='malformed'){await assert.rejects(task,/verified|invalid|ungültig/i);assert.equal(context.currentRecords,old);assert.equal(effects.length,0);return;}
+ if(kind==='malformed'){await assert.rejects(task,/verified|invalid|ungültig|Unbestätigte .*Antwort: keine Liste/i);assert.equal(context.currentRecords,old);assert.equal(effects.length,0);return;}
  await task;
  if(kind==='valid'){assert.equal(context.currentRecords,incoming);assert.ok(effects.includes('progress'));}
  else {assert.equal(context.currentRecords,fresh,'B08: delayed progress result must not replace verified newer profile/generation');assert.equal(effects.length,0);}
