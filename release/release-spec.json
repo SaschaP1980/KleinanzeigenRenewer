@@ -28,7 +28,8 @@
     "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence. W8: account-bound targeted Renewal searches and no-action outcomes are independent of header values; independent post-delete exact deleted detail proof is required even if a roster-only reply reported absence. Inventory and checkout complete-roster contracts remain separate.",
     "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8.",
     "KAR-233: Step 1 local persistent strict remaining-lifetime filter below 60 calendar days, combined with title search; shared validated calendar-day calculation; existing eligibility, global selections, order and exact batch identity unchanged. No new IPC, permissions or remote actions.",
-    "KAR-252: authenticated positive inventory capture despite stale header; persist uncertainty, defer local trash when completeness is unproven, retain normal and historical terminal-roster reconciliation. No new IPC, remote mutation or permission."
+    "KAR-252: authenticated positive inventory capture despite stale header; persist uncertainty, defer local trash when completeness is unproven, retain normal and historical terminal-roster reconciliation. No new IPC, remote mutation or permission.",
+    "KAR-227: exact persisted new trash-template inventory identity; one-shot inventory view reveal after normal render, bounded highlight, preserve profile/search/order and deliberate navigation. No new remote action, IPC or permission."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -51,7 +52,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-252: decouple positive authenticated inventory capture from stale online header counts; retain reconciliation fences and historical verified terminal roster behavior. Native acceptance and publication pending.",
+  "releaseSummary": "KAR-227: Reveal the exact newly captured trash-template listing in Inventory with one-shot scroll and a brief reduced-motion-aware highlight. Native acceptance and publication pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -70,7 +71,8 @@
     "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization.",
     "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence.",
     "KAR-265: verify successful first-attempt category selection, delayed root/child evidence, exact committed numeric ID, and no image upload on terminal category failure; observe bounded diagnostics and normal-path latency.",
-    "KAR-252: verify 12/7 and 6/7 mismatches, delayed and converging count, exact reserved card and no unproven local trash. Compare normal 7/7 and multi-page capture; native acceptance pending."
+    "KAR-252: verify 12/7 and 6/7 mismatches, delayed and converging count, exact reserved card and no unproven local trash. Compare normal 7/7 and multi-page capture; native acceptance pending.",
+    "KAR-227: capture a newly reinserted trash listing, verify the exact Inventory card reveal after dialog dismissal, matching and nonmatching title search, detailed and compact modes, cancellation and profile navigation. Confirm original trash template and existing exact tab cleanup. Native acceptance pending."
   ],
   "packageVersion": "2.0.15.0",
   "directBasisNativePending": false,
@@ -965,6 +967,46 @@
     "addedRuntime": [],
     "removedRuntime": [],
     "publicFunctionDelta": 0,
+    "domBindingDelta": 0
+  },
+  "kar227": {
+    "schemaVersion": 1,
+    "version": "2.0.16.0",
+    "issue": 227,
+    "directBasis": "2.0.15.0",
+    "sourceCommit": "28386272b5d7cbfa0bc64dcb11a3bb6586fe4f20",
+    "archiveSha256": "02b62512749257335128e0a96ae1f464a70c61f421771777b58fd85d7cd4441f",
+    "implementationCommit": "ecde6df9c7ec6f52735ec0b097116d96716286dc",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "5d253defc7430774cb2cb89b95035c0789da0c7b",
+        "after": "02cbaad99d620cb4c60fef19ad0519ffcdedea53"
+      },
+      {
+        "path": "src/app/app.css",
+        "before": "16fd05aeb5398b9e6b3c2e447f30b2b26cd84589",
+        "after": "af286582daf5884608570d119fc7245b139aa045"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "1c2ac2a393b4defd2ad7de9a9b5b7c70c33692",
+        "after": "04d71f5c3ea59b4b699caed841f31f8b97bf201a"
+      },
+      {
+        "path": "src/app/inventory-card-renderer.js",
+        "before": "6b85517a520672b5e0b1f4fc349d375b9313148c",
+        "after": "ef267313e6d786ed8db346875927182daeb837ce"
+      },
+      {
+        "path": "src/app/inventory-render-controller.js",
+        "before": "e336b2900d8982393ae5f0d8b276dd486bb3ef95",
+        "after": "fbf7e87778f49daa2bf2816de9c9420166d451bd"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 1,
     "domBindingDelta": 0
   }
 }
