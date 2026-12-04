@@ -63,3 +63,9 @@
 - S1 introduces a fail-closed, automatic repository script/workflow inventory closure test in the existing `scripts/coverage-gate.sh`: all retained files must be present, the old analyzer and KAR-50 one-shots absent, no current executable source can refer to retired analyzer, the hard-coded release-finalizer layout dependency must remain intact, and original mandatory CI/workflow connections must be preserved.
 - The full hosted `KAR Work PR` exact-head four-job run, 100% public function coverage, line/branch non-regression, real Windows fixtures, deterministic ZIP parity and packaged Chromium 9/9 are mandatory; **a successful prior D1 run does not satisfy S1**.
 - Historic GitHub Issue/PR search and external-user manual invocations cannot be proved absent solely by in-repo grep, so this is a **bounded code-level retirement**, not a statement that no person ever ran the old diagnostic. Original Git history remains available for recovery. Do not delete additional scripts without stronger positive evidence.
+
+## KAR-255 successor addition
+
+| Script | Role/status | Evidence and decision |
+| --- | --- | --- |
+| `scripts/kar255-diagnostic-audit.cjs` | **KEEP — ci-active** | Mandatory npm test runs the exact source-bound diagnostic audit; focused audit contract exercises fail-closed source drift detection. Strict semantic completeness remains outstanding. No runtime dependency. |

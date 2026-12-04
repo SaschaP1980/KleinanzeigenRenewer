@@ -9,7 +9,9 @@ const inventory = JSON.parse(fs.readFileSync(abs('docs/maintenance/SCRIPT_WORKFL
 assert.equal(inventory.schema, 1);
 assert.equal(inventory.issue, 167);
 // KAR-210 adds one owned, shared version-policy script; retain all S1 entries.
-assert.equal(inventory.scripts.length, 29, 'Retain all 28 reviewed scripts plus KAR-259 release preflight');
+assert.equal(inventory.scripts.length, 30, 'Retain all 29 reviewed scripts plus KAR-255 diagnostic audit');
+assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar255-diagnostic-audit.cjs')?.status, 'ci-active');
+assert.ok(fs.readFileSync(abs('package.json'),'utf8').includes('scripts/kar255-diagnostic-audit.cjs'), 'KAR-255 audit must remain wired to npm test');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar_release_preflight.py')?.status, 'release-active');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/kar213-upgrade-preflight.cjs')?.status, 'support-standalone', 'S03 preflight must remain separately owned and outside the Chrome runtime');
 assert.equal(inventory.scripts.find(s => s.path === 'scripts/product_version.py')?.status, 'ci-active',

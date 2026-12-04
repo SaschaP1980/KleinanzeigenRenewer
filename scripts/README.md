@@ -17,3 +17,5 @@ All script filenames in this directory are **public developer/CI command paths**
 For **every file's consumer and KEEP/RETIRE decision**, see [KAR-167 S1 audit](../docs/maintenance/SCRIPTS_WORKFLOWS_AUDIT.md) and its [machine-checkable manifest](../docs/maintenance/SCRIPT_WORKFLOW_INVENTORY.json).
 
 The older `coverage-analyze.cjs` stdout-only diagnostic was retired under #167 after the authoritative `v12319-coverage-report.cjs` plus `coverage-no-regression.cjs` replaced its role. Historical Git blobs remain available; no release or application runtime code was changed.
+
+**KAR-255 diagnostic audit:** `kar255-diagnostic-audit.cjs` runs in mandatory `npm test` and verifies the exact runtime source seal and reviewed diagnostic catalog. The optional strict semantic review remains an explicit outstanding acceptance gate until all emission sites are classified. No Chrome runtime dependency.

@@ -35,6 +35,11 @@
       "evidence": "KAR-234 restricted issue_comment owner-command native status handler; offline positive/negative tests in mandatory coverage gate, no Chrome runtime."
     },
     {
+      "path": "scripts/kar_release_preflight.py",
+      "status": "release-active",
+      "evidence": "KAR-259 exact main/merged product Work PR/CI and explicit owner release command validation, shared by official release and bounded dispatch."
+    },
+    {
       "path": "scripts/kar-atomic-patch.py",
       "status": "ci-active",
       "evidence": "kar-atomic-patch.yml exact-SHA guarded Work builder; kar-fast-patch.py imports shared implementation"
@@ -63,6 +68,16 @@
       "path": "scripts/kar213-upgrade-preflight.cjs",
       "status": "support-standalone",
       "evidence": "KAR-213 offline operator precondition for settled historical workflow/receipt evidence; tests/kar213-offline-upgrade-preflight.cjs runs in mandatory npm/build, no extension runtime import or packaged payload"
+    },
+    {
+      "path": "scripts/kar243-stage1.cjs",
+      "status": "support-standalone",
+      "evidence": "KAR-243 W5 owner-approved blob read-only connector launcher in docs/BOOTSTRAP_START.md; mandatory W4 and W5 executable regression tests in coverage-gate.sh; excluded from Chrome runtime."
+    },
+    {
+      "path": "scripts/kar255-diagnostic-audit.cjs",
+      "status": "ci-active",
+      "evidence": "KAR-255 source-bound diagnostic AST audit and exact runtime blob seal, invoked by mandatory npm test and exercised by the focused audit contract; excluded from Chrome runtime."
     },
     {
       "path": "scripts/package-oneclick-setup.py",
@@ -138,16 +153,6 @@
       "path": "scripts/verify_committed_chrome_zip.py",
       "status": "ci-active",
       "evidence": "kar-ci.yml, kar-work-pr.yml and release tests enforce byte-identical committed Chrome ZIP"
-    },
-    {
-      "path": "scripts/kar243-stage1.cjs",
-      "status": "support-standalone",
-      "evidence": "KAR-243 W5 owner-approved blob read-only connector launcher in docs/BOOTSTRAP_START.md; mandatory W4 and W5 executable regression tests in coverage-gate.sh; excluded from Chrome runtime."
-    },
-    {
-      "path": "scripts/kar_release_preflight.py",
-      "status": "release-active",
-      "evidence": "KAR-259 exact main/merged product Work PR/CI and explicit owner release command validation, shared by official release and bounded dispatch."
     }
   ],
   "workflows": [
