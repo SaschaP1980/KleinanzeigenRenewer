@@ -1,21 +1,21 @@
 {
   "schemaVersion": 1,
-  "sourceHead": "aae69cf1574b7735f38d5cc85596decd51d6c393",
+  "sourceHead": "9820044b047f216f8a9d156fe3ba431eb43ce54f",
   "reviewStatus": "partial-semantic-review",
   "sourceBlobs": {
-    "manifest.json": "7149e1524afa52e312ff2de893baabce646d96b1",
+    "manifest.json": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f",
     "src/app/account-gate.js": "445e2199531c949ab76c9c3d94293826984eedfc",
     "src/app/actions-diagnostics-controller.js": "bdd71d60c358acbaf34aa187bade7b9ae1633fb5",
     "src/app/app-activity-center.js": "4150186c38925e0546c7761861a6411e21d4f20b",
     "src/app/app-elements.js": "2ae50b108a625e347597418d61ef9f873cd71151",
     "src/app/app-layout-controller.js": "e3c814cc393f9936ae672a2f4155fb388255cb09",
-    "src/app/app.html": "27df9ff9466046f3893ca035d73382d16fc15d82",
+    "src/app/app.html": "e8406be78d77424e200a834c47ff4ba0017cecec",
     "src/app/app.js": "42b23d6d080f83b52d3e0ba94fa7899842a6dee4",
     "src/app/archive-insertion-ui-controller.js": "3c40e94a7763ccc0b6aa74da4ca116df5692163f",
     "src/app/archive-trash-insertion-ui-controller.js": "773b14d8f4340f1332c9a11b630fa79c1ae1236c",
     "src/app/control-accordion-controller.js": "0989d8f856402cae3824efd08f09a5f6d8296107",
     "src/app/diagnostic-zip.js": "5e037faf402a1eff9a4c6381e088dbd4306784b2",
-    "src/app/diagnostics-controls-controller.js": "142c56f4c5fefea41f9a08f6ba00367ea2a43d87",
+    "src/app/diagnostics-controls-controller.js": "0398ae693492510311923095308ff47a8db17fef",
     "src/app/inventory-candidate-model.js": "ec74eb6c159b5000b92308f7573f19a7b33c9512",
     "src/app/inventory-capture-controller.js": "19a087608ce6f0d7a473704f7c0dc4bdb07af6fb",
     "src/app/inventory-capture-view.js": "8a147194bd8d83f96713aef037129983c22438b5",
@@ -4195,5 +4195,5 @@
   ],
   "siteDecisions": [],
   "unresolvedPolicy": "All unclassified variants stay detailed. Strict audit must fail until every actual route and event variant is classified; source seal detects any new or changed JS/HTML/manifest until reviewed. Historical lexical shards are candidate evidence only.",
-  "prospectiveManifestBlob": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f"
+  "prospectiveManifestBlob": "5ad5043d7cfb8b5de8402aab23a01cd984b09dc5"
 }

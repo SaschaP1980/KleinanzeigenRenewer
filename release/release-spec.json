@@ -1153,5 +1153,40 @@
       "lines": 3207
     },
     "appLines": 3639
+  },
+  "kar255UxHotfix": {
+    "schemaVersion": 1,
+    "issue": 255,
+    "version": "2.0.19.1",
+    "directBasis": "2.0.19.0",
+    "sourceCommit": "60ac7a858d2cfb3cea886f950a85b6f3a4f924f4",
+    "implementationCommit": "9820044b047f216f8a9d156fe3ba431eb43ce54f",
+    "archiveSha256": "6314cec9af9caf65ec720c0b6ac2231bad18a0573f25877634579895582ff875",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f",
+        "after": "5ad5043d7cfb8b5de8402aab23a01cd984b09dc5"
+      },
+      {
+        "path": "src/app/app.css",
+        "before": "af286582daf5884608570d119fc7245b139aa045",
+        "after": "2469dbd20dcefa50b937de1625ed4967ca77b000"
+      },
+      {
+        "path": "src/app/app.html",
+        "before": "27df9ff9466046f3893ca035d73382d16fc15d82",
+        "after": "e8406be78d77424e200a834c47ff4ba0017cecec"
+      },
+      {
+        "path": "src/app/diagnostics-controls-controller.js",
+        "before": "142c56f4c5fefea41f9a08f6ba00367ea2a43d87",
+        "after": "0398ae693492510311923095308ff47a8db17fef"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
+    "domBindingDelta": 1
   }
 }

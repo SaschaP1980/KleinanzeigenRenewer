@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.19.1 — KAR-255 diagnostic selector UX hotfix (Work, pending acceptance)
+
+- Place diagnostic occupancy first, then two mode buttons and the unchanged action sequence.
+- Reuse the existing verification-mode design: Standard selected mint with recommendation badge; Extended selected gold; neutral inactive states. Mode-specific descriptions and confirmed persisted selection; unavailable preference remains unconfirmed and repairable. Diagnostic data, classification, public API and runtime boundaries unchanged.
+
+
 ## 2.0.19.0 — KAR-255 diagnostic verbosity (Work, pending acceptance)
 
 - Introduce persistent Standard and Extended diagnostic verbosity, with detail-preserving fallback on unknown preference.
