@@ -40,6 +40,7 @@
       const selectedConcreteProfile = options.selectedConcreteProfile || (() => null);
       const insertionLockActive = options.insertionLockActive || (() => false);
       const insertionLockUiText = options.insertionLockUiText || (() => '');
+      const trackInsertionControl = options.trackInsertionControl || (() => {});
       const requireAccountBoundAction = options.requireAccountBoundAction || (() => false);
       const confirmAction = options.confirmAction || (async () => false);
       const confirmAutomatedRenewalStart = options.confirmAutomatedRenewalStart || (async () => false);
@@ -340,6 +341,7 @@ function renderCompactInventoryRow(record) {
   const createButton = makeCompactIconButton({ icon: 'new-listing', label: 'Neu inserieren', title: pending ? 'Nicht verfügbar: Diese Anzeige ist noch „Bald Online“.' : 'Neu inserieren' });
   createButton.disabled = pending || !ready || insertionBlocked || !gate.allowed || !profileMatches;
   rememberCompactButtonDisabled(createButton);
+  trackInsertionControl(createButton, { ready: !pending && ready, profileId: String(record?.profileId || ''), unlockedTitle: createButton.title, mismatchTitle: 'Nicht verfügbar: Die Anzeige gehört nicht zum ausgewählten Inventarprofil.' });
   const updateButton = makeCompactIconButton({ icon: pending ? 'retry' : 'update', label: pending ? 'Online-Status prüfen' : 'Daten aktualisieren', title: pending ? 'Prüft die öffentliche Detailseite erneut.' : 'Lädt die Daten dieser Anzeige bei Kleinanzeigen neu.' });
   updateButton.disabled = !gate.allowed || !profileMatches;
   rememberCompactButtonDisabled(updateButton);
@@ -349,10 +351,10 @@ function renderCompactInventoryRow(record) {
   const peers = [createButton, updateButton, deleteButton];
 
   createButton.addEventListener('click', async () => {
-    if (!requireAccountBoundAction()) return;
+    if (insertionLockActive() || !requireAccountBoundAction()) return;
     try {
       const confirmed = await confirmAutomatedRenewalStart(record);
-      if (!confirmed) return;
+      if (!confirmed || insertionLockActive()) return;
       setCompactButtonsBusy(peers, true);
       const started = await runtimeMessage({ type: 'START_TEMPLATE_FILL', inventoryId: record.inventoryId, autoReplacementAllowed: true, startConfirmationVersion: 1 });
       requireRenewalDialogController().trackStarted({ renewalId: started?.renewalId || '', sourceAdId: record.adId || '', sourceRecord: record });
@@ -732,8 +734,11 @@ function renderInventories(records = currentRecords) {
           : onlineStatusPending
             ? 'Nicht verfügbar: Diese Anzeige ist noch „Bald Online“. Prüfe zuerst den Online-Status.'
             : (ready ? 'Öffnet eine neue Anzeige und übernimmt diese Vorlage.' : 'Vorlage ist nicht vollständig für die Neuerstellung geeignet.');
+    trackInsertionControl(createButton, { ready: !onlineStatusPending && ready, profileId: String(record?.profileId || ''),
+      unlockedTitle: onlineStatusPending ? 'Nicht verfügbar: Diese Anzeige ist noch „Bald Online“. Prüfe zuerst den Online-Status.' : ready ? 'Öffnet eine neue Anzeige und übernimmt diese Vorlage.' : 'Vorlage ist nicht vollständig für die Neuerstellung geeignet.',
+      mismatchTitle: 'Nicht verfügbar: Die Anzeige gehört nicht zum ausgewählten Inventarprofil.' });
     createButton.addEventListener('click', async () => {
-      if (!requireAccountBoundAction()) return;
+      if (insertionLockActive() || !requireAccountBoundAction()) return;
       void logAppEvent('USER_NEW_LISTING_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });
       try {
         void logAppEvent('USER_FULL_RENEWAL_CONFIRMATION_SHOWN', { inventoryId: record.inventoryId, adId: record.adId || '', title: record.title || '' });
@@ -743,6 +748,8 @@ function renderInventories(records = currentRecords) {
           return;
         }
         void logAppEvent('USER_FULL_RENEWAL_CONFIRMATION_ACCEPTED', { inventoryId: record.inventoryId, adId: record.adId || '' });
+        if (insertionLockActive()) return;
+        createButton.dataset.insertionBusy = 'true';
         createButton.disabled = true;
         createButton.textContent = 'Wird gestartet …';
         const started = await runtimeMessage({
@@ -764,6 +771,7 @@ function renderInventories(records = currentRecords) {
       } catch (error) {
         void logAppEvent('USER_NEW_LISTING_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');
         createButton.textContent = 'Neu inserieren';
+        delete createButton.dataset.insertionBusy;
         const retryGate = accountGateModel();
         createButton.disabled = !ready || insertionLockActive() || !retryGate.allowed || String(record?.profileId || '') !== String(selectedProfileId || '');
         if (renewalDialogStatus().mode === 'progress') {
@@ -792,6 +800,7 @@ function renderInventories(records = currentRecords) {
       const adId = String(record.adId || '');
       const onlineStatusOnly = onlineStatusPending;
       void logAppEvent(onlineStatusOnly ? 'USER_CHECK_INVENTORY_ONLINE_STATUS_CLICK' : 'USER_REFRESH_INVENTORY_CLICK', { inventoryId: record.inventoryId, adId });
+      createButton.dataset.insertionBusy = 'true';
       createButton.disabled = true;
       updateButton.disabled = true;
       deleteButton.disabled = true;
@@ -813,6 +822,7 @@ function renderInventories(records = currentRecords) {
         updateButton.textContent = originalText;
         const retryGate = accountGateModel();
         const retryProfileMatch = String(record?.profileId || '') === String(selectedProfileId || '');
+        delete createButton.dataset.insertionBusy;
         createButton.disabled = onlineStatusPending || !ready || insertionLockActive() || !retryGate.allowed || !retryProfileMatch;
         updateButton.disabled = !retryGate.allowed || !retryProfileMatch;
         deleteButton.disabled = false;

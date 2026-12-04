@@ -14,6 +14,31 @@ const UI_ACTIVITY_HISTORY_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 let dismissedUiMessages = {};
 let dismissedUiMessagesLoaded = false;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 function setPrimaryActionsFocusModality(modality) {
   if (!primaryActions || (modality !== 'pointer' && modality !== 'keyboard')) return;
   primaryActions.dataset.focusModality = modality;
@@ -28,6 +53,158 @@ document.addEventListener('keydown', event => {
   const keyboardActivation = (event.key === 'Enter' || event.key === ' ') && primaryActions?.contains(document.activeElement);
   if (keyboardNavigation || keyboardActivation) setPrimaryActionsFocusModality('keyboard');
 }, true);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const KRDeps = globalThis.KRDeps;
 if (!KRDeps) throw new Error('runtime-deps.js must load before app.js');
@@ -111,6 +288,7 @@ const inventoryLoadState = InventoryLoadingState.create({
 });
 let currentAppNotice = null;
 let currentInsertionLock = { locked: false };
+let inventoryRenderController = null;
 const previewUrlCache = new Map();
 let inspectInFlight = null;
 let pagePollTimer = null;
@@ -142,6 +320,7 @@ let inventorySearchTimer = null;
 let inventoryLiveRefreshTimer = null;
 const pendingLiveRefreshKinds = new Set();
 let pendingLiveProgress = false;
+let inFlightLiveProgress = false;
 let globalRefreshFeedbackTimer = null;
 const discardedTabBackoff = new Map();
 const managedWorkerTabIds = new Set();
@@ -158,6 +337,9 @@ let currentStatusAction = '';
 let reactivateDiscardedInFlight = false;
 let modalScrollLockPosition = null;
 let profileBackupController = null;
+
+
+
 
 function profileTransferStartBlocker() {
   if (insertionLockActive()) return insertionLockUiText();
@@ -861,7 +1043,7 @@ function requireTrashRetentionSettingsController() {
     async onReconcile() {
       // The background projects card deadlines from persisted retention. Only
       // reveal the verified banner after any already-visible cards are refreshed.
-      if (currentRecords.length || currentTrashRecords.length) await refreshInventories();
+      if (currentRecords.length || currentTrashRecords.length) await refreshInventories({ kinds: ['trash'] });
     },
     onError(title, error) { setStatus('error', title, friendlyErrorMessage(error)); }
   });
@@ -874,6 +1056,9 @@ function retryUnavailableTrashRetentionConfiguration() {
   const controller = trashRetentionSettingsController;
   if (controller?.status?.() === 'unavailable') void controller.refresh().catch(() => {});
 }
+
+
+
 
 function profileById(profileId, state = currentProfileState) { return profileAccountUiController.profileById(profileId, state); }
 
@@ -1729,6 +1914,7 @@ function syncArchiveInsertionUiFromLock() {
     if (massRenewalOrderPanel && !massRenewalOrderPanel.classList.contains('hidden')) massController.updateOrderState();
     else massController.updateSelectionState();
   }
+  inventoryRenderController?.updateContext({ selectedProfileId, syncInsertionControls: true });
   syncInventoryActionStates('insertion-lock-sync');
   if (typeof scheduleActionsStateSnapshot === 'function') scheduleActionsStateSnapshot('insertion-lock-sync');
 }
@@ -1909,6 +2095,10 @@ function listingDatePresentation(record) { return inventoryFormatting.listingDat
 
 function listingDateLabel(record) { return inventoryFormatting.listingDateLabel(record); }
 
+
+
+
+
 function endDateWithRelativeLabel(record, now = new Date()) { return inventoryFormatting.endDateWithRelativeLabel(record, now); }
 
 function comparisonStatusLabel(comparison) { return inventoryFormatting.comparisonStatusLabel(comparison); }
@@ -1967,6 +2157,8 @@ function renewalStatusText(record) { return inventoryFormatting.renewalStatusTex
 
 function canDiscardRenewalDraft(record) { return inventoryFormatting.canDiscardRenewalDraft(record); }
 
+
+
 async function openInventoryEdit(record) {
   const adId = String(record?.adId || '');
   if (!/^\d+$/.test(adId)) throw new Error('Diese Inventarposition besitzt keine gültige Anzeigen-ID.');
@@ -1999,7 +2191,10 @@ async function openInventoryReadOnly(record) {
   }
 }
 
-let inventoryRenderController = null;
+
+
+
+
 function requireInventoryRenderController() {
   if (!inventoryRenderController) {
     inventoryRenderController = InventoryRenderController.create({
@@ -2388,7 +2583,8 @@ async function refreshInventories({ profileState = null, source = 'refresh', kin
   if (savedInventoryId !== null) kinds = refreshKindsForEvent('saved', { inventoryId: savedInventoryId });
   // Absorb queued invalidations; a later narrow event must never erase a broad one.
   kinds = [...new Set([...kinds, ...pendingLiveRefreshKinds])];
-  progressOnly ||= pendingLiveProgress;
+  progressOnly ||= pendingLiveProgress || inFlightLiveProgress;
+  inFlightLiveProgress = progressOnly;
   pendingLiveRefreshKinds.clear(); pendingLiveProgress = false;
   if (inventoryLiveRefreshTimer) clearTimeout(inventoryLiveRefreshTimer);
   inventoryLiveRefreshTimer = null;
@@ -2444,6 +2640,7 @@ async function refreshInventories({ profileState = null, source = 'refresh', kin
     ]);
     if (!inventoryLoadState.isCurrent(ticket) ||
         expectedProfileId !== String(selectedProfileId || '__no_profile_selected__')) return;
+    inFlightLiveProgress = false;
     const notice = noticeResult.status === 'fulfilled' ? noticeResult.value : null;
     if (lockResult.status === 'fulfilled' && typeof lockResult.value?.locked === 'boolean') currentInsertionLock = lockResult.value;
     syncArchiveInsertionUiFromLock();
@@ -2464,6 +2661,7 @@ async function refreshInventories({ profileState = null, source = 'refresh', kin
     if (lockResult.status === 'rejected') throw lockResult.reason;
   } catch (error) {
     if (inventoryLoadState.isCurrent(ticket)) {
+      inFlightLiveProgress = false;
       for (const kind of ticket.kinds) {
         if (inventoryLoadState.snapshot(kind).phase === 'loading') {
           inventoryLoadState.settle(ticket, kind, { error });
@@ -2479,17 +2677,19 @@ async function refreshRenewalProgressOnly() {
 }
 
 function refreshKindsForEvent(reason, details = {}) {
-  if (reason === 'saved') {
+  if (reason === 'saved' || reason === 'archive-insertion-saved') {
     const trash = inventoryLoadState.snapshot('trash'), id = String(details.inventoryId || '');
     return id && trash.phase === 'ready' && trash.profileId === String(selectedProfileId || '__no_profile_selected__') &&
       !currentTrashRecords.some(record => String(record.inventoryId || '') === id) ? ['inventory'] : ['inventory', 'trash'];
   }
   if (['trash-expired-purged', 'trash-retention-configured', 'trash-retention-reset', 'trash-entry-deleted'].includes(reason)) return ['trash'];
-  if (['inventory-online-status-confirmed', 'inventory-online-status-pending', 'renewal-draft-created', 'renewal-draft-discarded', 'renewal-verified'].includes(reason)) return ['inventory'];
-  if (['trash-template-updated', 'trash-template-published', 'trash-template-superseded', 'trash-template-inventoried', 'renewal-updated'].includes(reason)) return [];
+  if (['inventory-online-status-confirmed', 'inventory-online-status-pending', 'renewal-draft-created', 'renewal-draft-discarded', 'renewal-verified', 'archive-insertion-recovery-complete'].includes(reason)) return ['inventory'];
+  if (['trash-template-updated', 'trash-template-published', 'trash-template-superseded', 'trash-template-inventoried', 'renewal-updated', 'archive-insertion-completed', 'bulk-stop-requested', 'bulk-stopped-after-current', 'bulk-reconciliation-started'].includes(reason)) return [];
   if (['insertion-lock-acquired', 'insertion-lock-released'].includes(reason) &&
       ['trash-template', 'template-tab-closed', 'template-platform-error', 'archive-insertion', 'archive-insertion-platform-error'].includes(details.kind)) return [];
-  // Renewal lock release can delete a local skeleton; other ambiguous reasons stay broad.
+  if (reason === 'insertion-lock-acquired' && details.kind === 'renewal') return []; // skeleton has its own draft-created event
+  if (reason === 'insertion-lock-released' && ['renewal', 'renewal-platform-error'].includes(details.kind)) return ['inventory'];
+  // Unknown/mixed mutations, profile changes, reconciliation and emergency recovery stay broad.
   return ['inventory', 'trash'];
 }
 

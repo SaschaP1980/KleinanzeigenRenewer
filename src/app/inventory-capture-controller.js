@@ -530,7 +530,7 @@ function beginInventoryCaptureProgress(title, text) {
           void logAppEvent('USER_SINGLE_INVENTORY_SUCCEEDED', { tabId: captureTabId, adId: saved.adId || '', inventoryId: saved.inventoryId });
           setInventoryCaptureProgress({ title: 'Inventar wird aktualisiert …', text: 'Die Inventaransicht wird mit den gespeicherten Daten aktualisiert.', percent: 92, count: 'Fortschritt 4 von 4' });
           setStatus(saved.imageSummary.uploadReadyJpeg === saved.imageSummary.discovered ? 'ready' : '', 'Anzeige erfasst', `„${saved.title || saved.adId || 'Anzeige'}“ wurde ins Inventar übernommen.`);
-          await refreshInventories();
+          await refreshInventories({ savedInventoryId: String(saved.inventoryId || '') });
           const persistedRecord = getCurrentRecords().find(record => String(record?.inventoryId || '') === String(saved.inventoryId || '') || String(record?.adId || '') === String(saved.adId || '')) || saved;
           setInventoryCaptureResult('success', 'Anzeige erfolgreich erfasst', `${saved.imageSummary.locallyStored} von ${saved.imageSummary.discovered} Bildern wurden lokal gespeichert.`, `${persistedRecord.title || selectedCandidate.title} · ${saved.adId ? `Anzeigen-ID ${saved.adId}` : 'Inventar wurde aktualisiert.'}`, persistedRecord);
           return { ok: true, saved, record: persistedRecord };
