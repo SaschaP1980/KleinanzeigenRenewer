@@ -2891,10 +2891,10 @@
       "file": "src/background/controllers/account-session-controller.js",
       "event": "ACCOUNT_BOUND_ACTION_ALLOWED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Authorization gate result is necessary evidence of permitted account-bound mutation.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fresh matching selected and live profile is an explicit account-bound action admission; not proof the subsequent mutation succeeded.",
+      "condition": "Info; retain purpose and profile ID individually, including repeated admissions; never suppress or aggregate.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/controllers/archive-insertion-controller.js",
@@ -3422,46 +3422,46 @@
       "file": "src/background/services/account-probe-service.js",
       "event": "ACCOUNT_PROBE_NAVIGATION_REQUESTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Per-attempt target-bound navigation intent is needed to reconstruct fresh account verification, timing and retry order.",
+      "condition": "Info; preserve operation ID, attempt/maxAttempts, worker tab, target path and navigation start; not a routine ready observation.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/services/account-probe-service.js",
       "event": "LIVE_ACCOUNT_NOT_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Definitive unconfirmed account identity is distinct from a transient probe failure.",
+      "condition": "Info; preserve not-logged-in, profile-name-missing and login-redirect variants, attempt, loggedIn and page type.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/services/account-probe-service.js",
       "event": "LIVE_ACCOUNT_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Positive identity evidence for each fresh probe must remain distinguishable across operation and worker IDs.",
+      "condition": "Info; retain profile ID, name length, attempt and operation; no raw display name or automatic mutation proof.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/services/account-probe-service.js",
       "event": "ACCOUNT_PROBE_ATTEMPT_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Individual failed probe attempts explain transient recovery or final failure.",
+      "condition": "Info for retryable earlier attempt, warning for final attempt; preserve both variants and operation/worker/error/navigation evidence.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/services/account-probe-service.js",
       "event": "LIVE_ACCOUNT_PROBE_TRANSIENT_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Account probe confirmation, unconfirmed identity and transient unavailable outcomes affect account safety; routine repetitions require separate identity-safe review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Terminal transient result distinguishes an unavailable probe from a definitive logout or mismatch.",
+      "condition": "Info; preserve operation ID, total attempts, reason and error code; not permission to perform an account-bound action.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/services/archive-insertion-recovery-service.js",
