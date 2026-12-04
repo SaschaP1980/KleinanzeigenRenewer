@@ -27,7 +27,8 @@
     "KAR-237: event-driven server-image confirmation with 250 ms fallback and unchanged authoritative predicate/deadline; one bounded next-image local prefetch, no parallel native upload, new IPC or weakening of final gates. Separate native comparison pending.",
     "KAR-250: shared exact roster readiness, observer-driven delete confirmation, controlled automatic Fast handover bound to durable candidate and fresh document; retain independent post-delete proof and fail-closed uncertainty. No upload change or new IPC boundary. W7: positive exact-ID search is independent of eventually consistent global counters; independent post-delete explicit status proof on the same fresh verifier is permitted only with exact source ID, bound account and unambiguous deleted state; inconclusive roster never proves absence. W8: account-bound targeted Renewal searches and no-action outcomes are independent of header values; independent post-delete exact deleted detail proof is required even if a roster-only reply reported absence. Inventory and checkout complete-roster contracts remain separate.",
     "KAR-250 R1: restore exact 150 ms polling reference and fresh Phase-4 preverify/delete worker, with unchanged independent retirement proof. Permit post-opener source-card unmount only with the same live context and unique new exact visible dialog; reject contradictory explicit IDs, preserve no-replay/reset/platform/account authority. Keep KAR-253 and W8.",
-    "KAR-233: Step 1 local persistent strict remaining-lifetime filter below 60 calendar days, combined with title search; shared validated calendar-day calculation; existing eligibility, global selections, order and exact batch identity unchanged. No new IPC, permissions or remote actions."
+    "KAR-233: Step 1 local persistent strict remaining-lifetime filter below 60 calendar days, combined with title search; shared validated calendar-day calculation; existing eligibility, global selections, order and exact batch identity unchanged. No new IPC, permissions or remote actions.",
+    "KAR-252: authenticated positive inventory capture despite stale header; persist uncertainty, defer local trash when completeness is unproven, retain normal and historical terminal-roster reconciliation. No new IPC, remote mutation or permission."
   ],
   "nextPlannedBuild": "TBD",
   "nextPlannedBuildGoal": "Determined by separately authorized open GitHub Issues.",
@@ -50,7 +51,7 @@
       "percent": null
     }
   },
-  "releaseSummary": "KAR-265: await exact modern category choices and terminal path evidence; skip image transfer when category confirmation fails. Native acceptance and formal publication remain pending.",
+  "releaseSummary": "KAR-252: decouple positive authenticated inventory capture from stale online header counts; retain reconciliation fences and historical verified terminal roster behavior. Native acceptance and publication pending.",
   "architectureHighlights": [
     "Historical product safeguards and runtime behavior are primary; only explicit path/layout and version metadata changes in this restore slice.",
     "Current development gates and test files retained; reconcile later feature/updater-dependent assertions without weakening retained product behavior.",
@@ -68,7 +69,8 @@
     "R1 2.0.11.4: single fresh Renewal only after backup and explicit native authorization; independently confirm source retirement before matched Fast-3. Preserve failed 2.0.11.3 witness and verification-only recovery of uncertain sessions.",
     "KAR-233: verify funnel states, strict 59/60/61-day boundary, unknown date, title search, hidden selections and Step 2 order, dialog/app/Chrome restart persistence on a logged-out or isolated profile; no real-account action without separate authorization.",
     "KAR-233 count: verify filtered/eligible total including search intersection, 0/N, 0/0, N/N, selection cap independence, and persistence.",
-    "KAR-265: verify successful first-attempt category selection, delayed root/child evidence, exact committed numeric ID, and no image upload on terminal category failure; observe bounded diagnostics and normal-path latency."
+    "KAR-265: verify successful first-attempt category selection, delayed root/child evidence, exact committed numeric ID, and no image upload on terminal category failure; observe bounded diagnostics and normal-path latency.",
+    "KAR-252: verify 12/7 and 6/7 mismatches, delayed and converging count, exact reserved card and no unproven local trash. Compare normal 7/7 and multi-page capture; native acceptance pending."
   ],
   "packageVersion": "2.0.14.0",
   "directBasisNativePending": false,
@@ -903,6 +905,61 @@
         "path": "src/content/template-filler.js",
         "before": "1281e2c514cc7a412bbd5f6fca45d0454cd2d445",
         "after": "ab373801313643a3b67b8adbe7325698a53d7041"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 0,
+    "domBindingDelta": 0
+  },
+  "kar252": {
+    "schemaVersion": 1,
+    "version": "2.0.15.0",
+    "issue": 252,
+    "directBasis": "2.0.14.0",
+    "sourceCommit": "dabcc04617a310f7dc2b80eca646910105a7aacc",
+    "archiveSha256": "33b14b9e06af25de95eb660823ec9f5507ae382a96310ee3fb47cf1103089356",
+    "implementationCommit": "904e53fe160731058c33a491bb3139c04e666922",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "566a86622165aafa183f2295e14c740d914b7cc7",
+        "after": "5d253defc7430774cb2cb89b95035c0789da0c7b"
+      },
+      {
+        "path": "src/app/inventory-capture-controller.js",
+        "before": "f901a3234ce5e7f8a539d06d3ff0a4de2562ab36",
+        "after": "58a806e2ca3463838e8a1523d648c469891e518a"
+      },
+      {
+        "path": "src/app/inventory-capture-view.js",
+        "before": "e315c6b991459d7dc678fe5cf10407764ea6cca2",
+        "after": "8a147194bd8d83f96713aef037129983c22438b5"
+      },
+      {
+        "path": "src/background/controllers/bulk-inventory-controller.js",
+        "before": "71e76db0be0b11a2d99d5a493a7d433b4fb9c8cc",
+        "after": "e1f00ed6ad1bd03584cc6160d9039e2849b87535"
+      },
+      {
+        "path": "src/background/services/bulk-reconciliation-service.js",
+        "before": "ac8d89df11c7b2df397a042c10b59784c04a3078",
+        "after": "d8aed82ad4a938614305476cb8b4e12fd1d15383"
+      },
+      {
+        "path": "src/content/inventory-readiness.js",
+        "before": "34c9e8b1550fbb7ae8055a0baf6c030f98f336cf",
+        "after": "4046579e7b26d901b12ba1c81a2c09722b44b0bd"
+      },
+      {
+        "path": "src/content/inventory-roster-parser.js",
+        "before": "d0e73a0bcb1f8f9b14113ccf89fb9f9b61d2a36e",
+        "after": "da31ad0005e8b3d93910002b9b6b6d783074b298"
+      },
+      {
+        "path": "src/content/inventory-run-loop.js",
+        "before": "10e34eb6d092873decb948d913bf9a32eade295e",
+        "after": "0b65b8aff88eb96eb4586ea87231ade9bed5935c"
       }
     ],
     "addedRuntime": [],
