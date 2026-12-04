@@ -1,0 +1,631 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "src/background/repositories/renewal-state-repository.js",
+      "blob": "7fd175fbbb813d18cdb569c40691566856b5c357",
+      "lines": 226,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/account-probe-service.js",
+      "blob": "df71371bf5f1659c18a288721f708664d5d8af6d",
+      "lines": 54,
+      "candidates": [
+        {
+          "line": 19,
+          "column": 27,
+          "callee": "logDiagnostic",
+          "names": [
+            "ACCOUNT_PROBE_NAVIGATION_REQUESTED"
+          ],
+          "prefix": "logDiagnostic('info', 'ACCOUNT_PROBE_NAVIGATION_REQUESTED', { operationId, attempt, maxAttempts, workerTabId, targetPath: '/m-meine-anzeigen.html', navigationStartedAt }, { module:"
+        },
+        {
+          "line": 27,
+          "column": 29,
+          "callee": "logDiagnostic",
+          "names": [
+            "LIVE_ACCOUNT_NOT_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'LIVE_ACCOUNT_NOT_CONFIRMED', { operationId, attempt, loggedIn: Boolean(page?.auth?.loggedIn), pageType: page?.pageType || null, reason: page?.auth?.loggedIn"
+        },
+        {
+          "line": 31,
+          "column": 27,
+          "callee": "logDiagnostic",
+          "names": [
+            "LIVE_ACCOUNT_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'LIVE_ACCOUNT_CONFIRMED', { operationId, attempt, profileId: profile.profileId, profileNameLength: profile.displayName.length }, { module: 'background', opera"
+        },
+        {
+          "line": 38,
+          "column": 29,
+          "callee": "logDiagnostic",
+          "names": [
+            "LIVE_ACCOUNT_NOT_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'LIVE_ACCOUNT_NOT_CONFIRMED', { operationId, attempt, loggedIn: false, pageType: 'redirect', reason: 'login-redirect' }, { module: 'background', operation: 'a"
+        },
+        {
+          "line": 42,
+          "column": 27,
+          "callee": "logDiagnostic",
+          "names": [
+            "ACCOUNT_PROBE_ATTEMPT_UNAVAILABLE"
+          ],
+          "prefix": "logDiagnostic(attempt < maxAttempts ? 'info' : 'warning', 'ACCOUNT_PROBE_ATTEMPT_UNAVAILABLE', { operationId, attempt, maxAttempts, workerTabId, ...lastTransient }, { module: 'back"
+        },
+        {
+          "line": 46,
+          "column": 23,
+          "callee": "logDiagnostic",
+          "names": [
+            "LIVE_ACCOUNT_PROBE_TRANSIENT_UNAVAILABLE"
+          ],
+          "prefix": "logDiagnostic('info', 'LIVE_ACCOUNT_PROBE_TRANSIENT_UNAVAILABLE', { operationId, attempts: maxAttempts, reason: lastTransient?.reason || 'probe-unavailable', errorCode: lastTransie"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/archive-insertion-recovery-service.js",
+      "blob": "234dbffe0d0f1c4586b15b08f01ac81359399657",
+      "lines": 122,
+      "candidates": [
+        {
+          "line": 35,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_RECOVERY_ALREADY_INVENTORIED"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_RECOVERY_ALREADY_INVENTORIED', {"
+        },
+        {
+          "line": 76,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_LEGACY_PROFILE_GATE_RECOVERY_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_LEGACY_PROFILE_GATE_RECOVERY_STARTED', {"
+        },
+        {
+          "line": 105,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_RESUME_DEFERRED"
+          ],
+          "prefix": "logDiagnostic('warning', 'ARCHIVE_INSERT_RESUME_DEFERRED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/archive-insertion-service.js",
+      "blob": "722ca752ed71870a44ad6ff99a7d8820fc51c885",
+      "lines": 131,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/archive-insertion-verification-service.js",
+      "blob": "a275b1dcf2dd55079524d6458854432f6031d733",
+      "lines": 507,
+      "candidates": [
+        {
+          "line": 112,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_TARGET_PROFILE_BOUND"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_TARGET_PROFILE_BOUND', {"
+        },
+        {
+          "line": 247,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_EDIT_MODE_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_EDIT_MODE_CONFIRMED', {"
+        },
+        {
+          "line": 285,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_TARGET_PROFILE_MISMATCH"
+          ],
+          "prefix": "logDiagnostic('error', 'ARCHIVE_INSERT_TARGET_PROFILE_MISMATCH', {"
+        },
+        {
+          "line": 291,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_PRESENCE_ATTEMPT"
+          ],
+          "prefix": "logDiagnostic(presence?.found ? 'info' : 'warning', 'ARCHIVE_INSERT_PRESENCE_ATTEMPT', {"
+        },
+        {
+          "line": 304,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_TARGET_PROFILE_ADOPTED_ON_RECOVERY"
+          ],
+          "prefix": "logDiagnostic('warning', 'ARCHIVE_INSERT_TARGET_PROFILE_ADOPTED_ON_RECOVERY', {"
+        },
+        {
+          "line": 442,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_COMPLETED"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_COMPLETED', {"
+        },
+        {
+          "line": 455,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'ARCHIVE_INSERT_FAILED', {"
+        },
+        {
+          "line": 478,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "ARCHIVE_INSERT_NEW_ID_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'ARCHIVE_INSERT_NEW_ID_CONFIRMED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/bulk-reconciliation-service.js",
+      "blob": "d8aed82ad4a938614305476cb8b4e12fd1d15383",
+      "lines": 355,
+      "candidates": [
+        {
+          "line": 49,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_SECOND_SCAN_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_SECOND_SCAN_STARTED', {"
+        },
+        {
+          "line": 84,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_CAPTURE_COUNT_UNCERTAIN"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_CAPTURE_COUNT_UNCERTAIN', {"
+        },
+        {
+          "line": 198,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_SKIPPED",
+            "BULK_RECONCILIATION_ROSTER_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_RECONCILIATION_SKIPPED', state.reconciliationSummary, { module: 'background', operation: 'bulk-reconciliation', context: sessionCorrelationContext(st"
+        },
+        {
+          "line": 200,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_ROSTER_CONFIRMED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_ROSTER_CONFIRMED', { expected, firstCount: firstRoster.ids.length, secondCount: secondRoster.ids.length }, { module: 'background', operat"
+        },
+        {
+          "line": 207,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_MOVED_TO_TRASH"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_MOVED_TO_TRASH', state.reconciliationSummary, { module: 'background', operation: 'bulk-reconciliation', context: sessionCorrelationContex"
+        },
+        {
+          "line": 211,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_FINISHED"
+          ],
+          "prefix": "logDiagnostic(state.status === 'complete' ? 'info' : 'warning', 'BULK_INVENTORY_FINISHED', {"
+        },
+        {
+          "line": 252,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_FRESH_SOURCE_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_FRESH_SOURCE_OPENED', {"
+        },
+        {
+          "line": 283,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_FRESH_SOURCE_READY"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_RECONCILIATION_FRESH_SOURCE_READY', {"
+        },
+        {
+          "line": 303,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_SOURCE_ATTEMPT_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_RECONCILIATION_SOURCE_ATTEMPT_FAILED', {"
+        },
+        {
+          "line": 330,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_RECONCILIATION_SOURCE_PREPARE_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_RECONCILIATION_SOURCE_PREPARE_FAILED', {"
+        },
+        {
+          "line": 334,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_INVENTORY_FINISHED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_INVENTORY_FINISHED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/bulk-worker-service.js",
+      "blob": "c9db19d30a2f3b396bfe1d026b5a5251eb7d7c10",
+      "lines": 362,
+      "candidates": [
+        {
+          "line": 51,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKER_TAB_CREATE_RECOVERED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_WORKER_TAB_CREATE_RECOVERED', {"
+        },
+        {
+          "line": 65,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKER_TAB_CREATE_RETRY"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_WORKER_TAB_CREATE_RETRY', {"
+        },
+        {
+          "line": 78,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKER_TAB_CREATE_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_WORKER_TAB_CREATE_FAILED', {"
+        },
+        {
+          "line": 113,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_METADATA_TAB_CREATE_FAILED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_METADATA_TAB_CREATE_FAILED', {"
+        },
+        {
+          "line": 133,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKERS_OPENED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_WORKERS_OPENED', {"
+        },
+        {
+          "line": 228,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_EDIT_WORKER_GONE",
+            "KR_TAB_GONE"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_EDIT_WORKER_GONE', {"
+        },
+        {
+          "line": 240,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_EDIT_WORKER_NOT_EDITABLE"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_EDIT_WORKER_NOT_EDITABLE', {"
+        },
+        {
+          "line": 279,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_READONLY_METADATA_UNAVAILABLE"
+          ],
+          "prefix": "logDiagnostic('warning', 'BULK_READONLY_METADATA_UNAVAILABLE', {"
+        },
+        {
+          "line": 293,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "LISTING_END_DATE_SOURCE_MISMATCH"
+          ],
+          "prefix": "logDiagnostic('warning', 'LISTING_END_DATE_SOURCE_MISMATCH', {"
+        },
+        {
+          "line": 323,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "BULK_WORKER_SAVED"
+          ],
+          "prefix": "logDiagnostic('info', 'BULK_WORKER_SAVED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/content-connection-manager.js",
+      "blob": "5c54343d64903a43701e03a01f938ad4b48c7280",
+      "lines": 148,
+      "candidates": [
+        {
+          "line": 73,
+          "column": 15,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE"
+          ],
+          "prefix": "log('info', 'CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE', { tabId, phase: String(phase || 'bootstrap'), durationMs: Math.max(0, Date.now() - Number(started || Date.now())), goneRe"
+        },
+        {
+          "line": 85,
+          "column": 17,
+          "callee": "log",
+          "names": [
+            "CONTENT_CONNECTION_READY"
+          ],
+          "prefix": "log('info', 'CONTENT_CONNECTION_READY', { ...kleinanzeigenTabMeta(tab), ...meta, durationMs, modules }, { module: 'background', operation: 'content-bootstrap', context: { tabId } }"
+        },
+        {
+          "line": 101,
+          "column": 17,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_DEFERRED_LOADING",
+            "KR_TAB_EXPECTED_CLOSED"
+          ],
+          "prefix": "log('info', 'CONTENT_SCRIPT_BOOTSTRAP_DEFERRED_LOADING', { ...kleinanzeigenTabMeta(tab), maxWaitMs: navigationWaitMs }, { module: 'background', operation: 'content-bootstrap', cont"
+        },
+        {
+          "line": 106,
+          "column": 21,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE",
+            "CONTENT_SCRIPT_BOOTSTRAP_TAB_GONE"
+          ],
+          "prefix": "log('info', 'CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE', { tabId, durationMs: Date.now() - started, goneReason: entry?.goneReason || error?.goneReason || null, role: entry?.role"
+        },
+        {
+          "line": 108,
+          "column": 55,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_TAB_GONE",
+            "CONTENT_SCRIPT_BOOTSTRAP_NAVIGATION_TIMEOUT"
+          ],
+          "prefix": "log('warning', 'CONTENT_SCRIPT_BOOTSTRAP_TAB_GONE', { tabId, durationMs: Date.now() - started }, { module: 'background', operation: 'content-bootstrap', context: { tabId } }).catch"
+        },
+        {
+          "line": 109,
+          "column": 19,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_NAVIGATION_TIMEOUT"
+          ],
+          "prefix": "log('warning', 'CONTENT_SCRIPT_BOOTSTRAP_NAVIGATION_TIMEOUT', { ...kleinanzeigenTabMeta(await chromeTabs.get(tabId).catch(() => tab)), durationMs: Date.now() - started, maxWaitMs:"
+        },
+        {
+          "line": 114,
+          "column": 15,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_STARTED"
+          ],
+          "prefix": "log('info', 'CONTENT_SCRIPT_BOOTSTRAP_STARTED', { ...kleinanzeigenTabMeta(tab) }, { module: 'background', operation: 'content-bootstrap', context: { tabId } }).catch(() => {});"
+        },
+        {
+          "line": 120,
+          "column": 19,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_DEFERRED_LOADING",
+            "KR_CONTENT_NAVIGATION_PENDING",
+            "CONTENT_SCRIPT_BOOTSTRAP_FAILED"
+          ],
+          "prefix": "log('info', 'CONTENT_SCRIPT_BOOTSTRAP_DEFERRED_LOADING', { ...kleinanzeigenTabMeta(latestTab), phase: 'inject-race' }, { module: 'background', operation: 'content-bootstrap', conte"
+        },
+        {
+          "line": 123,
+          "column": 17,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_FAILED"
+          ],
+          "prefix": "log('error', 'CONTENT_SCRIPT_BOOTSTRAP_FAILED', { ...kleinanzeigenTabMeta(latestTab), phase: 'inject', message: String(error.message || error).slice(0, 500) }, { module: 'backgroun"
+        },
+        {
+          "line": 132,
+          "column": 21,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_SUCCEEDED"
+          ],
+          "prefix": "log('info', 'CONTENT_SCRIPT_BOOTSTRAP_SUCCEEDED', { ...connected.tab, attempt: attempt + 1, durationMs: connected.durationMs, modules: connected.modules || {} }, { module: 'backgro"
+        },
+        {
+          "line": 139,
+          "column": 15,
+          "callee": "log",
+          "names": [
+            "CONTENT_SCRIPT_BOOTSTRAP_FAILED"
+          ],
+          "prefix": "log('error', 'CONTENT_SCRIPT_BOOTSTRAP_FAILED', { ...kleinanzeigenTabMeta(await chromeTabs.get(tabId).catch(() => tab)), phase: 'handshake', durationMs: Date.now() - started, messa"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/diagnostic-correlation-service.js",
+      "blob": "20d34540ce17244359310997b09ba12ad54881ce",
+      "lines": 81,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/diagnostic-export-service.js",
+      "blob": "513c3a8d43655227813999f6a41daf7072d5cc0b",
+      "lines": 366,
+      "candidates": [
+        {
+          "line": 16,
+          "column": 10,
+          "callee": "diagnosticInventorySummary",
+          "names": [],
+          "prefix": "diagnosticInventorySummary(record) {"
+        },
+        {
+          "line": 49,
+          "column": 10,
+          "callee": "diagnosticOperationScopeIds",
+          "names": [],
+          "prefix": "diagnosticOperationScopeIds(events, rootOperationId) {"
+        },
+        {
+          "line": 70,
+          "column": 5,
+          "callee": "readDiagnostics",
+          "names": [],
+          "prefix": "readDiagnostics(),"
+        },
+        {
+          "line": 76,
+          "column": 5,
+          "callee": "readRecentGalleryDiagnostics",
+          "names": [],
+          "prefix": "readRecentGalleryDiagnostics().catch(() => []),"
+        },
+        {
+          "line": 294,
+          "column": 32,
+          "callee": "diagnosticOperationScopeIds",
+          "names": [],
+          "prefix": "diagnosticOperationScopeIds(sessionEvents, latestOperationId);"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/diagnostics-service.js",
+      "blob": "e0fc91bba091d3de0fd60104fa327250b53a9c9c",
+      "lines": 410,
+      "candidates": [
+        {
+          "line": 15,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "diagnosticsKey: String(options.diagnosticsKey || 'diagnosticsV2'),"
+        },
+        {
+          "line": 17,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "galleryKey: String(options.galleryKey || 'galleryDiagnosticsV1'),"
+        },
+        {
+          "line": 281,
+          "column": 16,
+          "callee": "log",
+          "names": [],
+          "prefix": "log(level, event, details = {}, meta = {}) {"
+        },
+        {
+          "line": 332,
+          "column": 15,
+          "callee": "log",
+          "names": [
+            "IMAGE_GALLERY_DIAGNOSTIC_CAPTURED"
+          ],
+          "prefix": "log('error', 'IMAGE_GALLERY_DIAGNOSTIC_CAPTURED', {"
+        },
+        {
+          "line": 376,
+          "column": 15,
+          "callee": "log",
+          "names": [
+            "DIAGNOSTIC_SESSION_RESET"
+          ],
+          "prefix": "log('info', 'DIAGNOSTIC_SESSION_RESET', { diagnosticBoundaryId, diagnosticBoundaryStartedAt }, { module: 'background', operation: 'diagnostic-reset' });"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/insertion-lock-service.js",
+      "blob": "484a844e6174507feac39190e96596f397463d0c",
+      "lines": 148,
+      "candidates": [
+        {
+          "line": 128,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "INSERTION_START_BLOCKED_BY_GLOBAL_LOCK"
+          ],
+          "prefix": "logDiagnostic('warning', 'INSERTION_START_BLOCKED_BY_GLOBAL_LOCK', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/listing-url-evidence-service.js",
+      "blob": "f9af29aa563a2eec17a5453e73a5ee8a5e3273bc",
+      "lines": 77,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/managed-tab-worker-service.js",
+      "blob": "131956418875e8c21de6b2da9d86317fa298fa9b",
+      "lines": 240,
+      "candidates": []
+    }
+  ]
+}
