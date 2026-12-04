@@ -305,7 +305,12 @@ class BaselineRestore(unittest.TestCase):
             self.assertTrue(set(S08_CHANGES) <= ({row['path'] for row in TARGET['expected']} | set(S08['addedRuntime'])))
             for added in S08['addedRuntime']:
                 self.assertIsNone(S08_CHANGES[added]['before'])
-                self.assertEqual(blob(ROOT / added), S08_CHANGES[added]['after'])
+                expected = S08_CHANGES[added]['after']
+                if HAS_KAR269_CORRECTION and added in KAR269_CORRECTION_CHANGES:
+                    entry = KAR269_CORRECTION_CHANGES[added]
+                    self.assertEqual(entry['before'], expected)
+                    expected = entry['after']
+                self.assertEqual(blob(ROOT / added), expected)
 
         if HAS_S11:
             self.assertEqual(S11['version'], '2.0.9.0')
