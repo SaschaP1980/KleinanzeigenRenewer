@@ -32,6 +32,7 @@ core_tests=(
   tests/kar233-successor-contract.cjs
   tests/kar265-category-readiness.cjs
   tests/kar252-inventory-capture-readiness.cjs
+  tests/kar227-trash-capture-reveal.cjs
   tests/kar158-compact-category.cjs
   tests/kar185-startup-inventory-regression.cjs
   tests/kar188-loading-state.cjs

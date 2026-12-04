@@ -937,3 +937,10 @@ select:not([multiple]) { appearance:none; -webkit-appearance:none; background-im
 .list-load-retry { margin-left:5px; cursor:pointer; }
 @keyframes list-load-spin { to { transform:rotate(360deg); } }
 @media (prefers-reduced-motion:reduce) { .list-load-spinner { animation:none; } }
+
+/* KAR-227: brief, non-layout-changing cue for the exact newly captured listing. */
+.trash-capture-highlight { outline: 2px solid #65d6a5; outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .trash-capture-highlight { animation: trash-capture-highlight-fade 1.6s ease-out both; }
+  @keyframes trash-capture-highlight-fade { from { outline-color: #65d6a5; } to { outline-color: transparent; } }
+}

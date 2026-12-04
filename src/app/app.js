@@ -269,6 +269,15 @@ let fullInventoryTabId = null;
 let currentRecords = [];
 let currentTrashRecords = [];
 let currentView = 'inventory';
+
+const trashCaptureReveal = InventoryRenderController.createTrashCaptureReveal({
+  inventoryList, unassignedProfileId: UNASSIGNED_PROFILE_ID,
+  getContext: () => ({ profileId: selectedProfileId, view: currentView, records: currentRecords,
+    load: inventoryLoadState.snapshot('inventory'), dialogOpen: inventoryCaptureDialog?.open }),
+  switchToInventory: () => switchMainView('inventory', { preserveTrashCaptureReveal: true }),
+  capture: startKnownSingleInventoryCapture, schedule: (callback, delay) => setTimeout(callback, delay)
+});
+
 const inventoryLoadState = InventoryLoadingState.create({
   onChange(kind) {
     if (kind === 'inventory') renderInventories(currentRecords);
@@ -372,6 +381,7 @@ function profileTransferStatusText() { return requireProfileBackupController().s
 function syncProfileTransferUi() { return requireProfileBackupController().syncUi(); }
 
 function handleEmergencyWorkflowReset() {
+  trashCaptureReveal.cancel();
   bulkStartInFlight = false;
   requireProfileBackupController().handleEmergencyWorkflowReset();
   requireInventoryCaptureController().handleEmergencyWorkflowReset();
@@ -1359,7 +1369,9 @@ function scopedProfileMessage(type) {
 
 function renderProfileSwitcher(state = currentProfileState) {
   currentProfileState = state && typeof state === 'object' ? state : currentProfileState;
+  const previousProfileId = selectedProfileId;
   selectedProfileId = profileAccountUiController.renderProfileSwitcher(currentProfileState, accountGateState);
+  if (previousProfileId !== selectedProfileId) trashCaptureReveal.cancel();
   syncAccountGatePresentation({ source: 'profile-state-render', reason: 'selected-profile-state' });
 }
 
@@ -1386,6 +1398,7 @@ function beginProfileSwitchAccountCheck() {
 async function selectInventoryProfile(profileId) {
   const id = String(profileId || '');
   if (!id || id === String(selectedProfileId || '')) return;
+  trashCaptureReveal.cancel();
   inventoryLoadState.begin('__pending_profile_switch__');
   setProfileManagerStatus('Inventaransicht wird gewechselt …');
   try {
@@ -1853,7 +1866,7 @@ function requireArchiveTrashInsertionUiController() {
       if (insertionLockActive()) throw new Error(insertionLockUiText());
       return await runtimeMessage({ type: 'START_TRASH_TEMPLATE_FILL', inventoryId: record.inventoryId, supersedeFillId: supersedeFillId ? String(supersedeFillId) : null });
     },
-    onStartKnownSingleInventoryCapture: startKnownSingleInventoryCapture,
+    onStartKnownSingleInventoryCapture: trashCaptureReveal.capture,
     openInventoryReadOnly,
     openInventoryEdit,
     elements: {
@@ -1921,7 +1934,8 @@ function setStickyHeaderPinned(ctx, shouldPin) { return requireAppLayoutControll
 function syncListStickyHeaders() { return requireAppLayoutController().syncStickyHeaders(); }
 function scheduleListStickyHeaderSync() { return requireAppLayoutController().scheduleStickyHeaderSync(); }
 
-function switchMainView(view) {
+function switchMainView(view, { preserveTrashCaptureReveal = false } = {}) {
+  if (!preserveTrashCaptureReveal) trashCaptureReveal.cancel();
   currentView = view === 'trash' ? 'trash' : 'inventory';
   const trashActive = currentView === 'trash';
   inventorySection.classList.toggle('hidden', trashActive);
@@ -2029,6 +2043,7 @@ async function loadListViewModes() {
 async function setGlobalListViewMode(value) {
   const mode = normalizeListViewMode(value);
   if (globalListViewMode === mode) return;
+  trashCaptureReveal.cancel();
   globalListViewMode = mode;
   syncListViewModeControls();
   renderInventories(currentRecords);
@@ -2272,12 +2287,17 @@ function syncUnverifiedListHeaderCounts() {
 
 function renderInventories(records = currentRecords) {
   const state = inventoryLoadState.snapshot('inventory');
-  if (state.phase !== 'ready' || state.profileId !== String(selectedProfileId || '__no_profile_selected__')) return renderListLoadStatus('inventory');
+  if (state.phase !== 'ready' || state.profileId !== String(selectedProfileId || '__no_profile_selected__')) {
+    if (state.phase === 'error') trashCaptureReveal.cancel();
+    return renderListLoadStatus('inventory');
+  }
   currentRecords = Array.isArray(records) ? records : [];
   const controller = requireInventoryRenderController();
-  controller.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, selectedProfileId, globalListViewMode, inventoryViewState });
+  const revealTarget = trashCaptureReveal.getTarget();
+  controller.updateContext({ records: currentRecords, trashRecords: currentTrashRecords, selectedProfileId, globalListViewMode, inventoryViewState: { ...inventoryViewState, revealTarget } });
   const result = controller.renderInventories(currentRecords);
   syncUnverifiedListHeaderCounts();
+  try { trashCaptureReveal.advance(); } catch { trashCaptureReveal.cancel(); }
   return result;
 }
 
@@ -2999,6 +3019,7 @@ function syncInventorySortDirectionLabels() {
 }
 
 function setSortDirection(direction) {
+  trashCaptureReveal.cancel();
   inventoryViewState.direction = direction === 'asc' ? 'asc' : 'desc';
   inventorySortAsc.classList.toggle('active', inventoryViewState.direction === 'asc');
   inventorySortDesc.classList.toggle('active', inventoryViewState.direction === 'desc');
@@ -3286,10 +3307,12 @@ inventoryCaptureCancel?.addEventListener('click', () => requireInventoryCaptureC
 inventoryCaptureDone?.addEventListener('click', () => requireInventoryCaptureController().closeDone());
 inventoryCaptureClose?.addEventListener('click', () => requireInventoryCaptureController().closeOrHide());
 inventoryCaptureDialog?.addEventListener('cancel', event => { event.preventDefault(); requireInventoryCaptureController().closeOrHide(); });
+inventoryCaptureDialog?.addEventListener('close', () => { try { trashCaptureReveal.advance(); } catch { trashCaptureReveal.cancel(); } });
 
 inventoryCaptureProgressShortcut?.addEventListener('click', () => { requireInventoryCaptureController().reopenFromShortcut(); });
 
 inventorySearchInput.addEventListener('input', () => {
+  trashCaptureReveal.cancel();
   inventoryViewState.query = inventorySearchInput.value;
   if (inventorySearchTimer) clearTimeout(inventorySearchTimer);
   inventorySearchTimer = setTimeout(() => {
@@ -3300,6 +3323,7 @@ inventorySearchInput.addEventListener('input', () => {
 });
 
 inventorySortKey.addEventListener('change', () => {
+  trashCaptureReveal.cancel();
   inventoryViewState.sortKey = inventorySortKey.value;
   syncInventorySortDirectionLabels();
   void logAppEvent('USER_INVENTORY_SORT_CHANGED', { sortKey: inventoryViewState.sortKey, direction: inventoryViewState.direction });
