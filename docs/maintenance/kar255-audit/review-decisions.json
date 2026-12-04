@@ -2036,64 +2036,64 @@
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_DIAGNOSTIC_ZIP_CLICK",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit export intent; distinct repeated requests must remain observable.",
+      "condition": "All modes; info with empty details. Do not equate intent with ZIP delivery.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_DIAGNOSTIC_ZIP_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Local ZIP construction and download initiation outcome; not proof of completed disk delivery.",
+      "condition": "All modes; info with fileCount and bytes. May occur after capture of that same export.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_DIAGNOSTIC_ZIP_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit export failure, including malformed response, timeout or download initiation failure.",
+      "condition": "All modes; error with bounded code. Retain separately from the request and do not reset data.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_DIAGNOSTIC_RESET_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Confirmed diagnostic reset acknowledgement and new measurement boundary.",
+      "condition": "All modes; info after reset=true and nonempty boundary ID. Preserve alongside DIAGNOSTIC_SESSION_RESET.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_DIAGNOSTIC_RESET_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Blocked or unconfirmed diagnostic reset outcome; supports safe read-only reconciliation.",
+      "condition": "All modes; error with bounded code; no automatic replay.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_ACTIVE_WORKFLOWS_RESET_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Explicit local emergency-reset acknowledgement; not independent remote success evidence.",
+      "condition": "All modes; info with affected count; preserve confirmation and outcome semantics.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/diagnostics-controls-controller.js",
       "event": "USER_ACTIVE_WORKFLOWS_RESET_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Diagnostic export, reset and emergency reset are explicit operations; keep intent/outcome including failures.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Emergency-reset request or downstream callback failure must remain visible.",
+      "condition": "All modes; error with message; a later UI callback failure does not prove remote rollback.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/inventory-capture-controller.js",
@@ -2639,19 +2639,19 @@
       "file": "src/app/renewal-settings-controller.js",
       "event": "USER_RENEWAL_MODE_CHANGED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "User changes renewal behavior; retain the configuration decision.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User verification-mode decision after returned configuration, distinct from background persistence evidence.",
+      "condition": "All modes; info with renewalMode and fastModeAcknowledged; unchanged or declined selection emits no change.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/renewal-settings-controller.js",
       "event": "USER_RENEWAL_PHASE_ATTEMPTS_CHANGED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "User changes renewal behavior; retain the configuration decision.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "User retry-budget decision after returned configuration, distinct from background persistence evidence.",
+      "condition": "All modes; info with normalized maxPhaseAttempts; unchanged selection emits no change.",
+      "witness": "tests/kar255-view-verbosity.cjs"
     },
     {
       "file": "src/app/tab-page-inspection-controller.js",
