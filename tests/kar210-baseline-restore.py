@@ -473,7 +473,7 @@ class BaselineRestore(unittest.TestCase):
             self.assertEqual(KAR255_UX_HOTFIX['issue'], 255)
             self.assertEqual(KAR255_UX_HOTFIX['publicFunctionDelta'], 0)
             self.assertEqual(KAR255_UX_HOTFIX['domBindingDelta'], 1)
-            self.assertEqual(sorted(KAR255_UX_CHANGES), ['manifest.json','src/app/app.css','src/app/app.html','src/app/diagnostics-controls-controller.js'])
+            self.assertEqual(sorted(KAR255_UX_CHANGES), ['manifest.json','src/app/app.css','src/app/app.html','src/app/diagnostics-controls-controller.js','src/background/services/diagnostic-export-service.js'])
         else:
             self.assertNotIn('kar255UxHotfix', documents['release/release-spec.json'])
         if HAS_KAR255:

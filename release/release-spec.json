@@ -1160,7 +1160,7 @@
     "version": "2.0.19.1",
     "directBasis": "2.0.19.0",
     "sourceCommit": "60ac7a858d2cfb3cea886f950a85b6f3a4f924f4",
-    "implementationCommit": "9820044b047f216f8a9d156fe3ba431eb43ce54f",
+    "implementationCommit": "43f7398f55e5cfb0756247cfb5c158373350012f",
     "archiveSha256": "6314cec9af9caf65ec720c0b6ac2231bad18a0573f25877634579895582ff875",
     "runtimeChanges": [
       {
@@ -1182,6 +1182,11 @@
         "path": "src/app/diagnostics-controls-controller.js",
         "before": "142c56f4c5fefea41f9a08f6ba00367ea2a43d87",
         "after": "0398ae693492510311923095308ff47a8db17fef"
+      },
+      {
+        "path": "src/background/services/diagnostic-export-service.js",
+        "before": "513c3a8d43655227813999f6a41daf7072d5cc0b",
+        "after": "3234d94bed9dff2025d3ffc87ec485d79d1b3c06"
       }
     ],
     "addedRuntime": [],

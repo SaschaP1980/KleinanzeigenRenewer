@@ -1,9 +1,10 @@
 # Changelog
 
-## 2.0.19.1 — KAR-255 diagnostic selector UX hotfix (Work, pending acceptance)
+## 2.0.19.1 — KAR-255 diagnostic selector UX and complete error export hotfix (Work, pending acceptance)
 
 - Place diagnostic occupancy first, then two mode buttons and the unchanged action sequence.
-- Reuse the existing verification-mode design: Standard selected mint with recommendation badge; Extended selected gold; neutral inactive states. Mode-specific descriptions and confirmed persisted selection; unavailable preference remains unconfirmed and repairable. Diagnostic data, classification, public API and runtime boundaries unchanged.
+- Reuse the existing verification-mode design: Standard selected mint with recommendation badge; Extended selected gold; neutral inactive states. Mode-specific descriptions and confirmed persisted selection; unavailable preference remains unconfirmed and repairable. Diagnostic classification, public API and renewal/runtime safety boundaries unchanged.
+- Preserve all individually sanitized warning/error rows in `errors.json`; do not truncate the top-level projection to the generic 100-element nested-array cap. Preserve nested bounds and redaction. Source-level regression: 108/108 warning/error rows across all three verbosity states (previously 100/108).
 
 
 ## 2.0.19.0 — KAR-255 diagnostic verbosity (Work, pending acceptance)

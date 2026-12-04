@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHead": "9820044b047f216f8a9d156fe3ba431eb43ce54f",
+  "sourceHead": "43f7398f55e5cfb0756247cfb5c158373350012f",
   "reviewStatus": "partial-semantic-review",
   "sourceBlobs": {
     "manifest.json": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f",
@@ -68,7 +68,7 @@
     "src/background/services/bulk-worker-service.js": "c9db19d30a2f3b396bfe1d026b5a5251eb7d7c10",
     "src/background/services/content-connection-manager.js": "5c54343d64903a43701e03a01f938ad4b48c7280",
     "src/background/services/diagnostic-correlation-service.js": "20d34540ce17244359310997b09ba12ad54881ce",
-    "src/background/services/diagnostic-export-service.js": "513c3a8d43655227813999f6a41daf7072d5cc0b",
+    "src/background/services/diagnostic-export-service.js": "3234d94bed9dff2025d3ffc87ec485d79d1b3c06",
     "src/background/services/diagnostics-service.js": "e6240cb3db0985b9f1985313fe0196d21b561ddc",
     "src/background/services/insertion-lock-service.js": "484a844e6174507feac39190e96596f397463d0c",
     "src/background/services/listing-url-evidence-service.js": "f9af29aa563a2eec17a5453e73a5ee8a5e3273bc",
@@ -3790,289 +3790,774 @@
       "file": "src/background/controllers/archive-insertion-controller.js",
       "event": "ARCHIVE_INSERT_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Archive insertion lifecycle boundary.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive staging and start: Target navigation requested after staging and persistence; archive/fill/source/target profile IDs, images, mode/version; not publication proof.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 129,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_SOURCE_SNAPSHOT_CREATED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted roster/count/readiness, page fingerprint, scope and verification mode establish exact capture basis.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 103,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_CAPTURE_COUNT_UNCERTAIN",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Initial header/roster mismatch defers reconciliation; retain counts/page/reason.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 110,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_INVENTORY_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted run/operation identity, expected count/source tab, scope, existing inventory count and verification mode.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 114,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_STAGE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted stage patch with run/page/current Ad-ID/title; retain transitions pending separate proof of redundant repeats.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 138,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted stop request with processed/current item count; not final stop.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 157,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_INVENTORY_STOPPED_AFTER_CURRENT",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Terminal controlled stop with counts, unprocessed items and reconciliation state; source close scheduled.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 194,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_EXISTING_SKIPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: New-only scope skipped exact existing Ad-ID; distinct from failure or newly saved item.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 224,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_ITEM_FINISHED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted per-item outcome, info success/warning failure, Ad-ID/error.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 266,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_SOURCE_OPERATION_OPENED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Fresh source tab and attempt/maxAttempts establish ownership/retry chronology.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 348,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_AUTO_SOURCE_READY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Admitted source roster, profile, page/count/readiness, uncertainty and wait duration.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 374,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_SOURCE_OPERATION_ATTEMPT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Each failed source preparation attempt, code, readiness evidence and error; preserve retries.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 386,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_RECONCILIATION_FIRST_ROSTER_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Confirmed terminal roster and count-mismatch strategy before local Trash reconciliation.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 479,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_RECONCILIATION_MOVED_TO_TRASH",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted local reconciliation summary after move; not remote deletion.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 496,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_INVENTORY_FINISHED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Terminal counts/reconciliation result including complete and skipped/attention variant.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 500,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 558,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_RECONCILIATION_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Independent fresh-source strategy needed; retain run/count/last-page.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 529,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_RECONCILIATION_SKIPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Deferred/unsafe reconciliation summary; do not infer missing listings can be retired.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 557,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_EDIT_WORKER_NOT_EDITABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Terminal retry navigation failure, exact Ad-ID/tab/reason/final URL.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 620,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_INVENTORY_RETRY_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Local saved retry acknowledgement and metadata availability, run/Ad-ID.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 673,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/bulk-inventory-controller.js",
       "event": "BULK_INVENTORY_RETRY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Inventory run stages, source snapshot/roster/count evidence, item outcomes, reconciliation and stop/retry control are required for completeness reconstruction; repetition may need a later exact-shape aggregation review.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Bulk inventory admission, processing and reconciliation: Persisted retry failure, distinct from previous failure/skipped item.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 702,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-controller.js",
       "event": "MASS_RENEWAL_BATCH_MUTATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch mutation failure and terminal stop preserve lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Persistent batch mutation: Mutation chain failure with bounded message/stack and available batch correlation.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 189,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-controller.js",
       "event": "MASS_RENEWAL_BATCH_STOPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch mutation failure and terminal stop preserve lifecycle evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Persistent batch mutation: Persisted stopped batch counts; warning if attention. Dynamic finalize line 283 separately reviewed.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 262,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_BATCH_STOPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Stopped terminal counts; distinct from requested stop.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 166,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          },
+          {
+            "line": 436,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_BATCH_COMPLETED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Final batch counts at scheduling/final-state boundaries; attention warning, not full success.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 171,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          },
+          {
+            "line": 345,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_ITEM_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Returned operation/parent/renewal/source IDs and batch/index; not publication.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 203,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_ITEM_ATTENTION_REQUIRED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Start failure/terminal attention, item identity, status/stage/message/new ID when available.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 224,
+            "severities": [
+              "warning"
+            ]
+          },
+          {
+            "line": 288,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_PAID_INSERTION_STOPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Paid insertion guard stopped item, renewal/batch identity.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 283,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_ITEM_SUCCEEDED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Terminal local item state with new Ad-ID/inventory ID/public availability pending; proof remains independent.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 328,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_BATCH_STATUS_NORMALIZED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Changed batch status normalization, old/new state and counts; includes recovery trigger.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 334,
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "line": 459,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_BATCH_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Persisted batch, profile/mode/retry budget/item count.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 407,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_BATCH_STOP_REQUESTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Persisted stop request and current index.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 433,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/mass-renewal-workflow-controller.js",
       "event": "MASS_RENEWAL_RECOVERY_RENEWAL_REBOUND",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Batch/item lifecycle, payment safety stop, attention, recovery rebinding and status normalization are operation outcomes, not routine telemetry.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Batch scheduling and recovery: Recovery reattached exact renewal to running item; identity/no-blind-replay chronology.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 567,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/platform-safety-controller.js",
@@ -4141,172 +4626,442 @@
       "file": "src/background/controllers/tab-lifecycle-observer.js",
       "event": "TAB_REGISTRY_DISCARDED_WORKER_REACTIVATED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Discarded worker reactivation and failure are nonroutine recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Managed worker lifecycle: Reloaded registered discarded worker; owner/role/kind identity, not generic healthy ready.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 19,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/tab-lifecycle-observer.js",
       "event": "TAB_REGISTRY_DISCARDED_WORKER_REACTIVATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Discarded worker reactivation and failure are nonroutine recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Managed worker lifecycle: Reactivation failed; gone info/other warning, tab/role/owner/message.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 21,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TRASH_TEMPLATE_TARGET_CLEANUP_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Post-commit target cleanup exception, distinct from inventory commit.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 135,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TRASH_TEMPLATE_FILL_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Manual template fill/source/target IDs, autoPublishAllowed=false.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 291,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "RENEWAL_TAB_CREATE_RETRY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Specific local Chrome tab-strip busy rejection; attempt/max and renewal/source.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 310,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "RENEWAL_TAB_CREATE_FAILED_CLEAN",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Local skeleton cleanup and remoteActionAttempted=false after terminal create failure.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 354,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "RENEWAL_DRAFT_CREATED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Persisted skeleton and lock acquisition, operation/parent/renewal/source IDs.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 415,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TEMPLATE_FILL_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Target navigation requested, fill/renewal IDs, mode, phase attempt and explicit confirmation/auto-replacement fields.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 459,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TRASH_TEMPLATE_TARGET_LOSS_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Target loss confirmed before replacement fill; original fill/record/source/target.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 478,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TRASH_TEMPLATE_TARGET_LOSS_RESTART_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Restart failure, restoration attempted; preserve old fill/error without inferring restoration success.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 487,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TRASH_TEMPLATE_TARGET_LOST_RESTARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Superseded/new fill and old/new target tab; auto publication prohibited.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 495,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "MANUAL_STANDALONE_TEMPLATE_RELEASED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Manual detachment acknowledgement, autoPublishAllowed=false.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 561,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TEMPLATE_FILL_STALE_PUBLISH_STAGE_IGNORED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Rejected stale publish-stage regression; old/requested stages/status and target.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 579,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TEMPLATE_FILL_TERMINAL_UPDATE_IGNORED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Terminal state protected from conflicting update; requested/previous state.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 587,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TEMPLATE_FILL_STAGE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Actual changed status or stage, previous/new state, issue count and identity; error/needs-review/other severity; not identical routine progress.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 688,
+            "severities": [
+              "error",
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "TEMPLATE_FILL_FINISHED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Terminal complete/needs-review/error update and issue count; warning for non-complete.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 701,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/template-fill-controller.js",
       "event": "KLEINANZEIGEN_ERROR_PAGE_DETECTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Target cleanup/loss, retry, draft creation, fill lifecycle, manual release, ignored stale/terminal updates and error page are necessary operation or safety evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill, target ownership and publication boundary: Classified platform error page and affected operation/fill/renewal/archive IDs.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 741,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/workflow-emergency-reset-controller.js",
       "event": "RENEWAL_EMERGENCY_CANDIDATE_RECOVERY_DEFERRED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Emergency recovery deferral and explicit workflow reset establish why operations are no longer active.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Emergency reset: Candidate recovery exception after emergency action, old/new IDs; unresolved outcome.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 129,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/controllers/workflow-emergency-reset-controller.js",
       "event": "ACTIVE_WORKFLOWS_EMERGENCY_RESET",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Emergency recovery deferral and explicit workflow reset establish why operations are no longer active.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Emergency reset: Local reset boundary, affected work, closed managed tabs, generation, accountIndependent and remoteVerificationAttempted=false.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 137,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/account-probe-service.js",
@@ -4357,280 +5112,722 @@
       "file": "src/background/services/archive-insertion-recovery-service.js",
       "event": "ARCHIVE_INSERT_RECOVERY_ALREADY_INVENTORIED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Already-inventoried result, profile-gate recovery and deferred resume establish archive recovery decisions.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive recovery: Prior inventory evidence after staging cleanup; exact archive/new/inventory binding and semantic comparison.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 35,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-recovery-service.js",
       "event": "ARCHIVE_INSERT_LEGACY_PROFILE_GATE_RECOVERY_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Already-inventoried result, profile-gate recovery and deferred resume establish archive recovery decisions.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive recovery: Persisted legacy profile-gate recovery before post-publish verification resumes.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 76,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-recovery-service.js",
       "event": "ARCHIVE_INSERT_RESUME_DEFERRED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Already-inventoried result, profile-gate recovery and deferred resume establish archive recovery decisions.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive recovery: Per-session resume exception and status/stage; unresolved recovery.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 105,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_TARGET_PROFILE_BOUND",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Resolved target profile ID/name length and worker context.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 112,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_EDIT_MODE_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Exact edit context with target Ad-ID/tab/edit URL.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 247,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_TARGET_PROFILE_MISMATCH",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Expected/actual profile mismatch blocks verification; lengths and target/session context.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 285,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_PRESENCE_ATTEMPT",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Per-attempt roster presence, found/page/pagesScanned and retry budget.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 291,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_TARGET_PROFILE_ADOPTED_ON_RECOVERY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Explicit recovered target profile adoption, archive/new Ad-ID.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 304,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_COMPLETED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Persisted completed archive insertion with exact new ID/mode; proof remains separate.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 442,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Failure phase/new ID/message/stack; unresolved outcome.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 455,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/archive-insertion-verification-service.js",
       "event": "ARCHIVE_INSERT_NEW_ID_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Binding, profile mismatch/adoption, presence checks, new identity and terminal outcome are independent insertion evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Archive target account and presence: Persisted new Ad-ID and detection-source evidence; distinct from final verification.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 478,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_SECOND_SCAN_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Persisted second scan boundary, run/expected count/profile.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 49,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_CAPTURE_COUNT_UNCERTAIN",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Counter changed during scan; old/new header and unique observed counts, defer reconciliation.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 84,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_SKIPPED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Unsafe/deferred second-roster summary; no automatic retirement inferred.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 198,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_ROSTER_CONFIRMED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Matched first/second roster counts before local candidate retirement.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 200,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_MOVED_TO_TRASH",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Persisted local reconciliation summary after move; not remote deletion.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 207,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_INVENTORY_FINISHED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Terminal counts/moved-to-Trash state; warning on failed source prepare or attention.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 211,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          },
+          {
+            "line": 334,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_FRESH_SOURCE_OPENED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Persisted fresh source tab ownership/retry attempt.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 252,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_FRESH_SOURCE_READY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Verified fresh source state, expected/listing counts and timing.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 283,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_SOURCE_ATTEMPT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Each failed attempt/error before cleanup.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 303,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-reconciliation-service.js",
       "event": "BULK_RECONCILIATION_SOURCE_PREPARE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Source scan, roster/count proof, skipped/failed reconciliation and trash moves affect inventory integrity.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Independent roster reconciliation: Exhausted preparation with movedToTrash=0; retry budget/reason.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 330,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_WORKER_TAB_CREATE_RECOVERED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Successful worker creation after retry; attempt/max/tab/Ad-ID.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 51,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_WORKER_TAB_CREATE_RETRY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Rejected worker creation and scheduled backoff with identity/error.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 65,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_WORKER_TAB_CREATE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Exhausted worker creation and terminal cause.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 78,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_METADATA_TAB_CREATE_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Metadata worker unavailable despite edit worker; partial capture.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 113,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_WORKERS_OPENED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Persisted edit/metadata worker identities, parallel/skip/mode/public URL availability/end date.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 133,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_EDIT_WORKER_GONE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Terminal lost worker, lifecycle code/run/current Ad-ID/tab.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 228,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_EDIT_WORKER_NOT_EDITABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Terminal target navigation failure, reason/final URL.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 240,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_READONLY_METADATA_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Metadata unavailable at final save; duration/failure/timeout cause.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 279,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "LISTING_END_DATE_SOURCE_MISMATCH",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: My Ads/read-only end dates disagree; preserve both sources/Ad-ID.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 293,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/bulk-worker-service.js",
       "event": "BULK_WORKER_SAVED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Worker lifecycle, unavailable metadata, listing date mismatch and actual save outcome are required for completeness and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Inventory worker lifecycle and metadata: Saved acknowledgement with read-only/date provenance/derived metadata; local persistence.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 323,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/insertion-lock-service.js",
@@ -4663,199 +5860,520 @@
       "file": "src/background/services/paid-checkout-recovery-service.js",
       "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Checkout recovery proof: Missing expected profile or baseline source blocks proof before remote observation; dynamic proof result line 86 separately reviewed.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 61,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/paid-checkout-recovery-service.js",
       "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Checkout recovery proof: Verification admission, renewal/source/trigger/baseline/checkout evidence.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 68,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/paid-checkout-recovery-service.js",
       "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Checkout recovery proof: Proof query exception and worker context; not absence proof.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 94,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/paid-checkout-recovery-service.js",
       "event": "RENEWAL_CHECKOUT_ABORT_RECOVERED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Paid checkout abort verification and recovery must be independently reconstructable.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Checkout recovery proof: Persisted checkout-abort recovery with evidence and baseline/remote/online counts.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 134,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/published-inventory-resolver.js",
       "event": "KNOWN_PUBLISHED_INVENTORY_CONTEXT_READY",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Known published inventory context establishes identity binding for resolution.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Known published listing identity: Own/logged-in page and preview both confirmed exact expected Ad-ID before return; tab/Ad-ID/edit URL, not generic ready.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 37,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_REINVENTORY_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Full verification start, source/new IDs and ordered verification strategy.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 46,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_PHASE2_ATTEMPT_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Attempt wrapper persists phase-2 attempt ID/budget and fresh edit verification intent.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 66,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_EDIT_RECHECK_CAPTURED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Fresh edit capture of exact new Ad-ID/source context.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 105,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_PHASE2_ATTEMPT_COMPLETED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Persisted phase-2 attempt completion/identity.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 147,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_PHASE2_ATTEMPT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Attempt wrapper records failure/retry availability/worker even if later success.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 160,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_REINVENTORY_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Terminal phase 2/3 failure, phase/new ID/error, source preserved by workflow.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 176,
+            "severities": [
+              "error"
+            ]
+          },
+          {
+            "line": 362,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_PHASE3_ATTEMPT_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Persisted phase-3 attempt, safe semantic comparison/enrichment intent.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 201,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_VERIFICATION_FINISHED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Mismatch/uncertain and positive comparison, old/new identity; proof distinction literal.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 241,
+            "severities": [
+              "warning"
+            ]
+          },
+          {
+            "line": 327,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_PUBLIC_ENRICHMENT_UNAVAILABLE",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Public metadata enrichment failure despite other evidence; partial result.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 277,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-reinventory-flow.js",
       "event": "RENEWAL_PHASE3_ATTEMPT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Phase attempt boundaries, edit recheck, verification and enrichment failure establish outcome and recovery.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Full verification phase 2/3: Persisted phase-3 failure and retry availability via wrapper.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 349,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-verification-flow.js",
       "event": "RENEWAL_FAST_MODE_VERIFICATION_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fast verification phase 3: Fast-mode start and exact source/new identity, presence-only strategy.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 64,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-verification-flow.js",
       "event": "RENEWAL_PHASE3_ATTEMPT_STARTED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fast verification phase 3: Persisted phase-3 attempt via wrapper, fast-mode presence intent.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 77,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-verification-flow.js",
       "event": "RENEWAL_FAST_MODE_PRESENCE_ATTEMPT",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fast verification phase 3: Per-attempt expected-account roster result; warning for not found.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 108,
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-verification-flow.js",
       "event": "RENEWAL_FAST_MODE_PRESENCE_VERIFIED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fast verification phase 3: New listing confirmed in correct profile; not source-delete proof.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 173,
+            "severities": [
+              "info"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-verification-flow.js",
       "event": "RENEWAL_FAST_MODE_PRESENCE_ATTEMPT_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fast verification phase 3: Persisted attempt failure/retry availability, mode/worker context.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 206,
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/renewal-verification-flow.js",
       "event": "RENEWAL_FAST_MODE_VERIFICATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Fast-mode presence verification, retries and failure are independent renewal evidence.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fast verification phase 3: Terminal unresolved new listing presence, source untouched by verification failure path.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 223,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/background/services/template-fill-service.js",
       "event": "TEMPLATE_FILL_MUTATION_FAILED",
       "classification": "standard",
-      "reviewStatus": "provisional",
-      "reason": "Mutation failure must remain literal.",
-      "condition": "Retain literally until all call-site variants, payload semantics and consumers have been verified; no runtime suppression authorized.",
-      "witness": null
+      "reviewStatus": "reviewed",
+      "reason": "Fill-state persistence: Serialized fill mutation-chain exception with bounded message/stack; not success evidence.",
+      "condition": "Retain listed source/severity variants literally; unknown or changed shape stays detailed. No inferred remote success from local acknowledgement.",
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "sites": [
+          {
+            "line": 58,
+            "severities": [
+              "error"
+            ]
+          }
+        ],
+        "consumer": "diagnostics.jsonl operation chronology; warnings/errors also errors.json and summary; state snapshots/proof remain independent",
+        "retentionCost": "literal in all modes; no producer/IPC saving claimed",
+        "witnessScope": "Exact source-call inventory + synthetic event payload through actual background log port, store and JSONL export; not executed full producer workflow."
+      }
     },
     {
       "file": "src/content/content.js",
@@ -5099,6 +6617,72 @@
         "TAB_CONNECTION_RECOVERED"
       ],
       "witness": "tests/kar255-connection-verbosity.cjs"
+    },
+    {
+      "id": "src/background/controllers/mass-renewal-controller.js:8673b650ac3de24301c011ea3a3796b71864f099fa3df57fafa80e6b91e555e0:1",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Local const event selects stopped/completed, severity depends on attention; retain all combinations and counts.",
+      "condition": "Exact source-sealed local finite branch; future dynamic names remain pending.",
+      "forwardedEvents": [
+        "MASS_RENEWAL_BATCH_STOPPED",
+        "MASS_RENEWAL_BATCH_COMPLETED"
+      ],
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "file": "src/background/controllers/mass-renewal-controller.js",
+        "line": 283,
+        "variants": [
+          {
+            "event": "MASS_RENEWAL_BATCH_STOPPED",
+            "severities": [
+              "info",
+              "warning"
+            ]
+          },
+          {
+            "event": "MASS_RENEWAL_BATCH_COMPLETED",
+            "severities": [
+              "info",
+              "warning"
+            ]
+          }
+        ],
+        "witnessScope": "Actual source call branch executed with synthetic local inputs; no full workflow execution."
+      }
+    },
+    {
+      "id": "src/background/services/paid-checkout-recovery-service.js:0ffbde44c7c14e28afc4262d5c8ea41f5793fb655164f01066a62c1a24fa9a0a:1",
+      "classification": "standard",
+      "reviewStatus": "reviewed",
+      "reason": "Local const event and severity share proof.verified predicate; retain confirmed/blocked, roster/baseline/unknown-ID/source/profile evidence.",
+      "condition": "Exact source-sealed local finite branch; future dynamic names remain pending.",
+      "forwardedEvents": [
+        "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_CONFIRMED",
+        "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED"
+      ],
+      "witness": "tests/kar255-diagnostic-export.cjs",
+      "reviewEvidence": {
+        "wave": "backend-operation-retention-v1",
+        "file": "src/background/services/paid-checkout-recovery-service.js",
+        "line": 86,
+        "variants": [
+          {
+            "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_CONFIRMED",
+            "severities": [
+              "info"
+            ]
+          },
+          {
+            "event": "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED",
+            "severities": [
+              "warning"
+            ]
+          }
+        ],
+        "witnessScope": "Actual source call branch executed with synthetic local inputs; no full workflow execution."
+      }
     }
   ],
   "unresolvedPolicy": "All unclassified variants stay detailed. Strict audit must fail until every actual route and event variant is classified; source seal detects any new or changed JS/HTML/manifest until reviewed. Historical lexical shards are candidate evidence only.",
