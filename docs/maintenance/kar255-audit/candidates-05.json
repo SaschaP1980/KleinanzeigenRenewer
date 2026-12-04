@@ -1,0 +1,864 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "src/background/services/mass-renewal-watchdog-service.js",
+      "blob": "7dff4079f83092c23eb1bc63c5f5020a38a2668b",
+      "lines": 135,
+      "candidates": [
+        {
+          "line": 69,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "MASS_RENEWAL_WATCHDOG_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('error', 'MASS_RENEWAL_WATCHDOG_TIMEOUT', {"
+        },
+        {
+          "line": 94,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "MASS_RENEWAL_WATCHDOG_CHECK_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'MASS_RENEWAL_WATCHDOG_CHECK_FAILED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/paid-checkout-recovery-service.js",
+      "blob": "6f8c7b38b570669390c580d9550ccdbbf7b55cbf",
+      "lines": 156,
+      "candidates": [
+        {
+          "line": 24,
+          "column": 35,
+          "callee": "readDiagnostics",
+          "names": [],
+          "prefix": "readDiagnostics().catch(() => []);"
+        },
+        {
+          "line": 61,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED', {"
+        },
+        {
+          "line": 68,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_STARTED', {"
+        },
+        {
+          "line": 86,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic(proof.verified ? 'info' : 'warning', event, {"
+        },
+        {
+          "line": 94,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_FAILED', {"
+        },
+        {
+          "line": 134,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_CHECKOUT_ABORT_RECOVERED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_CHECKOUT_ABORT_RECOVERED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/public-listing-evidence-service.js",
+      "blob": "40fedc8c2c5b6787cbe144fccc4faec772ab3d2f",
+      "lines": 157,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/published-inventory-resolver.js",
+      "blob": "3303b36b09be46f1d34a432916486c86640d3ffd",
+      "lines": 46,
+      "candidates": [
+        {
+          "line": 38,
+          "column": 15,
+          "callee": "log",
+          "names": [
+            "KNOWN_PUBLISHED_INVENTORY_CONTEXT_READY"
+          ],
+          "prefix": "log('KNOWN_PUBLISHED_INVENTORY_CONTEXT_READY', { tabId: id, adId: expectedAdId, editUrl });"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/remote-delete-replacement-service.js",
+      "blob": "3b255134333ecc9e60fbc3f3ab712e8779d1f614",
+      "lines": 1506,
+      "candidates": [
+        {
+          "line": 283,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_ABANDONED_LOCAL"
+          ],
+          "prefix": "logDiagnostic('info','RENEWAL_ABANDONED_LOCAL',{renewalId,sourceAdId,newAdId,candidateInventoryId:candidateId},"
+        },
+        {
+          "line": 315,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_CANDIDATE_REMOVED_LOCAL"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_CANDIDATE_REMOVED_LOCAL', {"
+        },
+        {
+          "line": 468,
+          "column": 37,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_EMERGENCY_CANDIDATE_RECOVERED"
+          ],
+          "prefix": "logDiagnostic('warning','RENEWAL_EMERGENCY_CANDIDATE_RECOVERED',{"
+        },
+        {
+          "line": 607,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLISHED_TARGET_TAB_CLEANUP_SKIPPED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLISHED_TARGET_TAB_CLEANUP_SKIPPED', {"
+        },
+        {
+          "line": 616,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLISHED_TARGET_TAB_CLOSED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PUBLISHED_TARGET_TAB_CLOSED', {"
+        },
+        {
+          "line": 625,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLISHED_TARGET_TAB_CLEANUP_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLISHED_TARGET_TAB_CLEANUP_FAILED', {"
+        },
+        {
+          "line": 661,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_TARGET_TAB_CLEANUP_SKIPPED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_TARGET_TAB_CLEANUP_SKIPPED', { renewalId: session?.renewalId || null, targetTabId, url: tab?.url || null, reason: 'tab-no-longer-on-renewal-flow'"
+        },
+        {
+          "line": 665,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_TARGET_TAB_CLOSED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_TARGET_TAB_CLOSED', { renewalId: session?.renewalId || null, targetTabId }, { module: 'background', operation: 'renewal-target-cleanup', context: ses"
+        },
+        {
+          "line": 670,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_TARGET_TAB_CLEANUP_FAILED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_TARGET_TAB_CLEANUP_FAILED', { renewalId: session?.renewalId || null, targetTabId, message: text.slice(0, 500) }, { module: 'background', operation"
+        },
+        {
+          "line": 682,
+          "column": 41,
+          "callee": "logDiagnostic",
+          "names": [],
+          "prefix": "logDiagnostic('info', event, {"
+        },
+        {
+          "line": 689,
+          "column": 17,
+          "callee": "report",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED"
+          ],
+          "prefix": "report('RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED',{reason:'pending-read-unavailable'});return null; }"
+        },
+        {
+          "line": 697,
+          "column": 11,
+          "callee": "report",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED"
+          ],
+          "prefix": "report('RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED',{reason:'pending-binding-unconfirmed'});return null;"
+        },
+        {
+          "line": 706,
+          "column": 9,
+          "callee": "report",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW"
+          ],
+          "prefix": "report('RENEWAL_SOURCE_DELETE_HTTP_SHADOW', {...measurement,pendingToGetMs,transportInterrupted:Boolean(result.transportInterrupted),actionTriggered:result.deletion?.actionTriggere"
+        },
+        {
+          "line": 720,
+          "column": 16,
+          "callee": "logSourceDeleteShadowComparison",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON"
+          ],
+          "prefix": "logSourceDeleteShadowComparison(session,attemptState,shadow,proof,error) {"
+        },
+        {
+          "line": 722,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON"
+          ],
+          "prefix": "logDiagnostic('info','RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON',{"
+        },
+        {
+          "line": 784,
+          "column": 40,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION"
+          ],
+          "prefix": "logDiagnostic('info','RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION',{"
+        },
+        {
+          "line": 792,
+          "column": 11,
+          "callee": "report",
+          "names": [],
+          "prefix": "report('rejected','identity-or-status-conflict');"
+        },
+        {
+          "line": 795,
+          "column": 39,
+          "callee": "report",
+          "names": [],
+          "prefix": "report('fallback',reason);return null;};"
+        },
+        {
+          "line": 812,
+          "column": 9,
+          "callee": "report",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT"
+          ],
+          "prefix": "report('accepted','explicit-deleted-http-legacy');"
+        },
+        {
+          "line": 815,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT"
+          ],
+          "prefix": "logDiagnostic('info','RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT',{"
+        },
+        {
+          "line": 900,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE4_PREDELETE_VERIFICATION",
+            "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT"
+          ],
+          "prefix": "logDiagnostic(verification?.verified ? 'info' : 'warning', purpose === 'pre-delete' ? 'RENEWAL_PHASE4_PREDELETE_VERIFICATION' : 'RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT', {"
+        },
+        {
+          "line": 1077,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED', {"
+        },
+        {
+          "line": 1120,
+          "column": 10,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_FAST_WORKER_HANDOVER",
+            "RENEWAL_PHASE4_DELETE_WORKER_PREPARED"
+          ],
+          "prefix": "logDiagnostic('info', fastHandover ? 'RENEWAL_FAST_WORKER_HANDOVER' : 'RENEWAL_PHASE4_DELETE_WORKER_PREPARED', preparation,"
+        },
+        {
+          "line": 1135,
+          "column": 13,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTED', {"
+        },
+        {
+          "line": 1195,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE4_EXPLICIT_RETRY_RESET"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PHASE4_EXPLICIT_RETRY_RESET', {"
+        },
+        {
+          "line": 1245,
+          "column": 32,
+          "callee": "logRenewalPhaseAttemptStarted",
+          "names": [
+            "RENEWAL_PHASE4_ATTEMPT_STARTED"
+          ],
+          "prefix": "logRenewalPhaseAttemptStarted(session, 4, 'RENEWAL_PHASE4_ATTEMPT_STARTED', 'renewal-phase-4', {"
+        },
+        {
+          "line": 1266,
+          "column": 17,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_CONFIRMATION_NOT_TRIGGERED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_SOURCE_DELETE_CONFIRMATION_NOT_TRIGGERED', {"
+        },
+        {
+          "line": 1281,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_VERIFICATION_PENDING"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_SOURCE_DELETE_VERIFICATION_PENDING', {"
+        },
+        {
+          "line": 1304,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_READONLY_RECOVERY"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_SOURCE_DELETE_READONLY_RECOVERY', {"
+        },
+        {
+          "line": 1319,
+          "column": 17,
+          "callee": "logSourceDeleteShadowComparison",
+          "names": [],
+          "prefix": "logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, null, error);"
+        },
+        {
+          "line": 1322,
+          "column": 15,
+          "callee": "logSourceDeleteShadowComparison",
+          "names": [],
+          "prefix": "logSourceDeleteShadowComparison(session, attemptState, shadowMeasurement, proof, null);"
+        },
+        {
+          "line": 1342,
+          "column": 13,
+          "callee": "logRenewalPhaseAttemptFailed",
+          "names": [
+            "RENEWAL_PHASE4_ATTEMPT_FAILED"
+          ],
+          "prefix": "logRenewalPhaseAttemptFailed(session, 4, 'RENEWAL_PHASE4_ATTEMPT_FAILED', 'renewal-phase-4', error, {"
+        },
+        {
+          "line": 1360,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_REPLACEMENT_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'RENEWAL_REPLACEMENT_FAILED', {"
+        },
+        {
+          "line": 1389,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_VERIFIED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_SOURCE_DELETE_VERIFIED', {"
+        },
+        {
+          "line": 1406,
+          "column": 11,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTION_VERIFIED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTION_VERIFIED', {"
+        },
+        {
+          "line": 1451,
+          "column": 9,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_REPLACEMENT_COMPLETED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_REPLACEMENT_COMPLETED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/renewal-reinventory-flow.js",
+      "blob": "be5f4ddf729209d527caae3f4c7e0c86f8786a76",
+      "lines": 377,
+      "candidates": [
+        {
+          "line": 46,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_REINVENTORY_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_REINVENTORY_STARTED', {"
+        },
+        {
+          "line": 66,
+          "column": 40,
+          "callee": "logRenewalPhaseAttemptStarted",
+          "names": [
+            "RENEWAL_PHASE2_ATTEMPT_STARTED"
+          ],
+          "prefix": "logRenewalPhaseAttemptStarted(session, 2, 'RENEWAL_PHASE2_ATTEMPT_STARTED', 'renewal-phase-2', {"
+        },
+        {
+          "line": 105,
+          "column": 21,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_EDIT_RECHECK_CAPTURED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_EDIT_RECHECK_CAPTURED', {"
+        },
+        {
+          "line": 147,
+          "column": 21,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PHASE2_ATTEMPT_COMPLETED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_PHASE2_ATTEMPT_COMPLETED', {"
+        },
+        {
+          "line": 160,
+          "column": 21,
+          "callee": "logRenewalPhaseAttemptFailed",
+          "names": [
+            "RENEWAL_PHASE2_ATTEMPT_FAILED"
+          ],
+          "prefix": "logRenewalPhaseAttemptFailed(session, 2, 'RENEWAL_PHASE2_ATTEMPT_FAILED', 'renewal-phase-2', error, { workerTabId });"
+        },
+        {
+          "line": 176,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_REINVENTORY_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'RENEWAL_REINVENTORY_FAILED', {"
+        },
+        {
+          "line": 201,
+          "column": 38,
+          "callee": "logRenewalPhaseAttemptStarted",
+          "names": [
+            "RENEWAL_PHASE3_ATTEMPT_STARTED"
+          ],
+          "prefix": "logRenewalPhaseAttemptStarted(session, 3, 'RENEWAL_PHASE3_ATTEMPT_STARTED', 'renewal-phase-3', {"
+        },
+        {
+          "line": 241,
+          "column": 21,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_VERIFICATION_FINISHED"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_VERIFICATION_FINISHED', {"
+        },
+        {
+          "line": 277,
+          "column": 21,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_PUBLIC_ENRICHMENT_UNAVAILABLE"
+          ],
+          "prefix": "logDiagnostic('warning', 'RENEWAL_PUBLIC_ENRICHMENT_UNAVAILABLE', {"
+        },
+        {
+          "line": 327,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_VERIFICATION_FINISHED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_VERIFICATION_FINISHED', {"
+        },
+        {
+          "line": 349,
+          "column": 19,
+          "callee": "logRenewalPhaseAttemptFailed",
+          "names": [
+            "RENEWAL_PHASE3_ATTEMPT_FAILED"
+          ],
+          "prefix": "logRenewalPhaseAttemptFailed(session, 3, 'RENEWAL_PHASE3_ATTEMPT_FAILED', 'renewal-phase-3', error);"
+        },
+        {
+          "line": 362,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_REINVENTORY_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'RENEWAL_REINVENTORY_FAILED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/renewal-verification-flow.js",
+      "blob": "a703f3a9b031e995b027b605e33781a7cd30f0cf",
+      "lines": 238,
+      "candidates": [
+        {
+          "line": 64,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_FAST_MODE_VERIFICATION_STARTED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_FAST_MODE_VERIFICATION_STARTED', {"
+        },
+        {
+          "line": 77,
+          "column": 38,
+          "callee": "logRenewalPhaseAttemptStarted",
+          "names": [
+            "RENEWAL_PHASE3_ATTEMPT_STARTED"
+          ],
+          "prefix": "logRenewalPhaseAttemptStarted(session, 3, 'RENEWAL_PHASE3_ATTEMPT_STARTED', 'renewal-fast-verify', {"
+        },
+        {
+          "line": 108,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_FAST_MODE_PRESENCE_ATTEMPT"
+          ],
+          "prefix": "logDiagnostic(presence?.found ? 'info' : 'warning', 'RENEWAL_FAST_MODE_PRESENCE_ATTEMPT', {"
+        },
+        {
+          "line": 173,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_FAST_MODE_PRESENCE_VERIFIED"
+          ],
+          "prefix": "logDiagnostic('info', 'RENEWAL_FAST_MODE_PRESENCE_VERIFIED', {"
+        },
+        {
+          "line": 206,
+          "column": 19,
+          "callee": "logRenewalPhaseAttemptFailed",
+          "names": [
+            "RENEWAL_FAST_MODE_PRESENCE_ATTEMPT_FAILED"
+          ],
+          "prefix": "logRenewalPhaseAttemptFailed(session, 3, 'RENEWAL_FAST_MODE_PRESENCE_ATTEMPT_FAILED', 'renewal-fast-verify', error, {"
+        },
+        {
+          "line": 223,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "RENEWAL_FAST_MODE_VERIFICATION_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'RENEWAL_FAST_MODE_VERIFICATION_FAILED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/renewal-verification-service.js",
+      "blob": "562f25364f72d78a8582fad19f2839ae9215bf0a",
+      "lines": 228,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/tab-load-coordinator.js",
+      "blob": "a7a0061782b8ba5e656775c451a1ef20b788fd05",
+      "lines": 143,
+      "candidates": [
+        {
+          "line": 75,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "TAB_LOAD_TIMING"
+          ],
+          "prefix": "logDiagnostic('info', 'TAB_LOAD_TIMING', { tabId, purpose, durationMs, timeoutMs, readiness: 'event-driven', ...tabMeta(tab) }, { module: 'background', operation, context }).catch("
+        },
+        {
+          "line": 82,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "TAB_LOAD_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('warning', 'TAB_LOAD_TIMEOUT', { tabId, purpose, durationMs: Date.now() - started, timeoutMs, readiness: 'event-driven', ...(lastTab ? tabMeta(lastTab) : {}) }, { mod"
+        },
+        {
+          "line": 104,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "TAB_TARGET_LOAD_TIMING"
+          ],
+          "prefix": "logDiagnostic('info', 'TAB_TARGET_LOAD_TIMING', {"
+        },
+        {
+          "line": 115,
+          "column": 19,
+          "callee": "logDiagnostic",
+          "names": [
+            "TAB_TARGET_NAVIGATION_REJECTED"
+          ],
+          "prefix": "logDiagnostic('info', 'TAB_TARGET_NAVIGATION_REJECTED', {"
+        },
+        {
+          "line": 130,
+          "column": 15,
+          "callee": "logDiagnostic",
+          "names": [
+            "TAB_TARGET_LOAD_TIMEOUT"
+          ],
+          "prefix": "logDiagnostic('info', 'TAB_TARGET_LOAD_TIMEOUT', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/tab-registry.js",
+      "blob": "ea4cbd85fdd4bb4285f65fb35251dd4931e35bfe",
+      "lines": 508,
+      "candidates": []
+    },
+    {
+      "path": "src/background/services/template-fill-service.js",
+      "blob": "df41d6cb7837fe8153c22043233430580611f894",
+      "lines": 207,
+      "candidates": [
+        {
+          "line": 58,
+          "column": 16,
+          "callee": "logDiagnostic",
+          "names": [
+            "TEMPLATE_FILL_MUTATION_FAILED"
+          ],
+          "prefix": "logDiagnostic('error', 'TEMPLATE_FILL_MUTATION_FAILED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/background/services/trash-service.js",
+      "blob": "da9066b38325e1553104c84a502d77ec7e149ebc",
+      "lines": 382,
+      "candidates": []
+    },
+    {
+      "path": "src/content/content.js",
+      "blob": "34b422c69efc64a0b37dfe023aebbd7ce9eae18c",
+      "lines": 669,
+      "candidates": [
+        {
+          "line": 16,
+          "column": 12,
+          "callee": "diagnostic",
+          "names": [
+            "LOG_DIAGNOSTIC_EVENT"
+          ],
+          "prefix": "diagnostic(event, details = {}, severity = 'info') {"
+        },
+        {
+          "line": 18,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "chrome.runtime.sendMessage({ type: 'LOG_DIAGNOSTIC_EVENT', severity, event, module: 'content', operation: 'page-content', details }, () => void chrome.runtime.lastError);"
+        },
+        {
+          "line": 34,
+          "column": 12,
+          "callee": "reportPlatformAccessRestriction",
+          "names": [],
+          "prefix": "reportPlatformAccessRestriction(restriction = currentPlatformAccessRestriction()) {"
+        },
+        {
+          "line": 55,
+          "column": 12,
+          "callee": "storeGalleryDiagnostic",
+          "names": [
+            "STORE_GALLERY_DIAGNOSTIC"
+          ],
+          "prefix": "storeGalleryDiagnostic(reason, diagnostics) {"
+        },
+        {
+          "line": 58,
+          "column": 1,
+          "callee": "diagnostic-sink-reference",
+          "names": [],
+          "prefix": "type: 'STORE_GALLERY_DIAGNOSTIC',"
+        },
+        {
+          "line": 146,
+          "column": 12,
+          "callee": "loginAndOwnership",
+          "names": [],
+          "prefix": "loginAndOwnership() {"
+        },
+        {
+          "line": 240,
+          "column": 15,
+          "callee": "loginAndOwnership",
+          "names": [],
+          "prefix": "loginAndOwnership(), title: edit.title, description: edit.description, price: edit.price,"
+        },
+        {
+          "line": 266,
+          "column": 18,
+          "callee": "loginAndOwnership",
+          "names": [],
+          "prefix": "loginAndOwnership();"
+        },
+        {
+          "line": 284,
+          "column": 7,
+          "callee": "storeGalleryDiagnostic",
+          "names": [
+            "IMAGE_GALLERY_EXTRACTION_FAILED"
+          ],
+          "prefix": "storeGalleryDiagnostic('public-ad-gallery-unresolved', imageCapture.diagnostics);"
+        },
+        {
+          "line": 285,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "IMAGE_GALLERY_EXTRACTION_FAILED"
+          ],
+          "prefix": "diagnostic('IMAGE_GALLERY_EXTRACTION_FAILED', {"
+        },
+        {
+          "line": 469,
+          "column": 18,
+          "callee": "loginAndOwnership",
+          "names": [],
+          "prefix": "loginAndOwnership();"
+        },
+        {
+          "line": 538,
+          "column": 7,
+          "callee": "diagnostic",
+          "names": [
+            "MESSAGE_CONTRACT_REJECTED"
+          ],
+          "prefix": "diagnostic('MESSAGE_CONTRACT_REJECTED', {"
+        },
+        {
+          "line": 549,
+          "column": 48,
+          "callee": "reportPlatformAccessRestriction",
+          "names": [
+            "KR_CONTENT_READY"
+          ],
+          "prefix": "reportPlatformAccessRestriction(platformAccessRestriction);"
+        },
+        {
+          "line": 611,
+          "column": 20,
+          "callee": "loginAndOwnership",
+          "names": [],
+          "prefix": "loginAndOwnership();"
+        },
+        {
+          "line": 633,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "READONLY_METADATA_EXTRACTED",
+            "READONLY_METADATA_FAILED"
+          ],
+          "prefix": "diagnostic('READONLY_METADATA_EXTRACTED', { adId: result.adId, hasEndDate: Boolean(result.endDateDisplay), hasListingDate: Boolean(result.listingDateDisplay) });"
+        },
+        {
+          "line": 636,
+          "column": 46,
+          "callee": "diagnostic",
+          "names": [
+            "READONLY_METADATA_FAILED"
+          ],
+          "prefix": "diagnostic('READONLY_METADATA_FAILED', { message: String(error.message || error).slice(0, 500) }, 'warning');"
+        },
+        {
+          "line": 644,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "CONTENT_EXTRACTION_SUCCEEDED",
+            "CONTENT_EXTRACTION_FAILED"
+          ],
+          "prefix": "diagnostic('CONTENT_EXTRACTION_SUCCEEDED', { adId: result.adId || null, viewMode: result.auth?.viewMode || null, imageCount: result.images?.length || 0, templateComplete: result.ex"
+        },
+        {
+          "line": 647,
+          "column": 9,
+          "callee": "diagnostic",
+          "names": [
+            "CONTENT_EXTRACTION_FAILED"
+          ],
+          "prefix": "diagnostic('CONTENT_EXTRACTION_FAILED', { message: String(error.message || error).slice(0, 500), stack: String(error.stack || '').slice(0, 2000) }, 'error');"
+        },
+        {
+          "line": 653,
+          "column": 38,
+          "callee": "reportPlatformAccessRestriction",
+          "names": [],
+          "prefix": "reportPlatformAccessRestriction();"
+        }
+      ]
+    },
+    {
+      "path": "src/content/form-extractor.js",
+      "blob": "97e9a880b9f3a3e61038f89206c740fdee3eb0fe",
+      "lines": 610,
+      "candidates": []
+    }
+  ]
+}
