@@ -1,0 +1,662 @@
+{
+  "schemaVersion": 1,
+  "baseline": "987a15c801cfc05e5be0a4de2d22a6c96d6f6316",
+  "kind": "conservative lexical candidate inventory, not semantic acceptance",
+  "files": [
+    {
+      "path": "src/app/inventory-capture-controller.js",
+      "blob": "19a087608ce6f0d7a473704f7c0dc4bdb07af6fb",
+      "lines": 711,
+      "candidates": [
+        {
+          "line": 379,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_CANDIDATES_READY"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_CANDIDATES_READY', {"
+        },
+        {
+          "line": 396,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_CANDIDATES_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_CANDIDATES_FAILED', { message: String(error?.message || error) }, 'warning');"
+        },
+        {
+          "line": 508,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_CONFIRMED"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_CONFIRMED', { tabId: captureTabId, adId: selectedCandidate.adId, candidateTabIds: selectedCandidate.tabIds });"
+        },
+        {
+          "line": 517,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_PROFILE_BOUND"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_PROFILE_BOUND', {"
+        },
+        {
+          "line": 530,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_SUCCEEDED', { tabId: captureTabId, adId: saved.adId || '', inventoryId: saved.inventoryId });"
+        },
+        {
+          "line": 538,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_SINGLE_INVENTORY_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_SINGLE_INVENTORY_FAILED', { tabId: captureTabId, message: error.message }, 'error');"
+        },
+        {
+          "line": 550,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_BULK_INVENTORY_CONFIRMED"
+          ],
+          "prefix": "logAppEvent('USER_BULK_INVENTORY_CONFIRMED', { previousMyAdsTabId: getFullInventoryTabId() || null });"
+        },
+        {
+          "line": 570,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_BULK_INVENTORY_STARTED"
+          ],
+          "prefix": "logAppEvent('USER_BULK_INVENTORY_STARTED', { operationId: state?.operationId || '', bulkRunId: state?.bulkRunId || state?.runId || '', tabId: sourceTabId, runId: state?.runId || ''"
+        },
+        {
+          "line": 576,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_BULK_INVENTORY_FAILED_TO_START"
+          ],
+          "prefix": "logAppEvent('USER_BULK_INVENTORY_FAILED_TO_START', { tabId: sourceTabId, message: error.message }, 'error');"
+        },
+        {
+          "line": 604,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED"
+          ],
+          "prefix": "logAppEvent('USER_BULK_INVENTORY_STOP_AFTER_CURRENT_REQUESTED', { runId, bulkRunId: runId, currentAdId: state?.currentAdId || null });"
+        },
+        {
+          "line": 619,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_CAPTURE_REOPENED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_CAPTURE_REOPENED', {"
+        }
+      ]
+    },
+    {
+      "path": "src/app/inventory-capture-view.js",
+      "blob": "8a147194bd8d83f96713aef037129983c22438b5",
+      "lines": 294,
+      "candidates": []
+    },
+    {
+      "path": "src/app/inventory-card-renderer.js",
+      "blob": "b87c64d8ddacd20ee506cce05dfff53ddce78e82",
+      "lines": 960,
+      "candidates": [
+        {
+          "line": 121,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_EXPORT_CLICK",
+            "USER_INVENTORY_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_EXPORT_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: record.images?.length || 0 });"
+        },
+        {
+          "line": 124,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_EXPORT_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: result.manifest?.images?.length || 0, bytes: result.blob?.siz"
+        },
+        {
+          "line": 127,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_EXPORT_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_EXPORT_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: String(error?.message || error) }, 'error');"
+        },
+        {
+          "line": 146,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_EXPORT_CLICK",
+            "USER_INVENTORY_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_EXPORT_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: record.images?.length || 0, view: 'compact' });"
+        },
+        {
+          "line": 149,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_EXPORT_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_EXPORT_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '', imageCount: result.manifest?.images?.length || 0, bytes: result.blob?.siz"
+        },
+        {
+          "line": 152,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_INVENTORY_EXPORT_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_INVENTORY_EXPORT_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: String(error?.message || error), view: 'compact' }, 'error');"
+        },
+        {
+          "line": 550,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_REPLACEMENT_FINISH_CLICK",
+            "USER_RENEWAL_REPLACEMENT_FINISH_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_REPLACEMENT_FINISH_CLICK', { renewalId, sourceAdId, newAdId, inventoryId: record.inventoryId });"
+        },
+        {
+          "line": 552,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_REPLACEMENT_FINISH_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_REPLACEMENT_FINISH_CANCELLED', { renewalId, sourceAdId, newAdId });"
+        },
+        {
+          "line": 562,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_REPLACEMENT_FINISH_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_REPLACEMENT_FINISH_SUCCEEDED', { renewalId, sourceAdId, newAdId, inventoryId: result?.inventoryId || '' });"
+        },
+        {
+          "line": 567,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_REPLACEMENT_FINISH_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_REPLACEMENT_FINISH_FAILED', { renewalId, sourceAdId, newAdId, message: error.message }, 'error');"
+        },
+        {
+          "line": 581,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CHECK_RENEWAL_ONLINE_STATUS_CLICK",
+            "USER_REFRESH_RENEWAL_CANDIDATE_CLICK"
+          ],
+          "prefix": "logAppEvent(onlineStatusOnly ? 'USER_CHECK_RENEWAL_ONLINE_STATUS_CLICK' : 'USER_REFRESH_RENEWAL_CANDIDATE_CLICK', { inventoryId: record.inventoryId, adId, renewalId: record.renewal"
+        },
+        {
+          "line": 590,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CHECK_RENEWAL_ONLINE_STATUS_SUCCEEDED",
+            "REFRESH_INVENTORY"
+          ],
+          "prefix": "logAppEvent('USER_CHECK_RENEWAL_ONLINE_STATUS_SUCCEEDED', { inventoryId: record.inventoryId, adId, renewalId: record.renewal.renewalId || '', online: Boolean(result?.online) });"
+        },
+        {
+          "line": 594,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REFRESH_RENEWAL_CANDIDATE_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_REFRESH_RENEWAL_CANDIDATE_SUCCEEDED', { inventoryId: saved?.inventoryId || record.inventoryId, adId, imageCount: saved?.imageSummary?.discovered || 0 });"
+        },
+        {
+          "line": 599,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CHECK_RENEWAL_ONLINE_STATUS_FAILED",
+            "USER_REFRESH_RENEWAL_CANDIDATE_FAILED"
+          ],
+          "prefix": "logAppEvent(onlineStatusOnly ? 'USER_CHECK_RENEWAL_ONLINE_STATUS_FAILED' : 'USER_REFRESH_RENEWAL_CANDIDATE_FAILED', { inventoryId: record.inventoryId, adId, message: error.message"
+        },
+        {
+          "line": 614,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REMOVE_REPLACEMENT_READY_LOCAL_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_REMOVE_REPLACEMENT_READY_LOCAL_CLICK', { renewalId, inventoryId: record.inventoryId, sourceAdId: record.renewal.sourceAdId || '', newAdId: record.adId || '' });"
+        },
+        {
+          "line": 617,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REMOVE_REPLACEMENT_READY_LOCAL_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_REMOVE_REPLACEMENT_READY_LOCAL_CANCELLED', { renewalId, inventoryId: record.inventoryId });"
+        },
+        {
+          "line": 626,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REMOVE_REPLACEMENT_READY_LOCAL_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_REMOVE_REPLACEMENT_READY_LOCAL_SUCCEEDED', { renewalId, inventoryId: record.inventoryId });"
+        },
+        {
+          "line": 630,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REMOVE_REPLACEMENT_READY_LOCAL_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_REMOVE_REPLACEMENT_READY_LOCAL_FAILED', { renewalId, inventoryId: record.inventoryId, message: error.message }, 'error');"
+        },
+        {
+          "line": 662,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_VERIFICATION_RETRY_CLICK",
+            "RETRY_RENEWAL_VERIFICATION",
+            "USER_RENEWAL_VERIFICATION_RETRY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_VERIFICATION_RETRY_CLICK', { renewalId, inventoryId: record.inventoryId, status: record.renewal.status || '', newAdId: record.adId || record.renewal.newAd"
+        },
+        {
+          "line": 665,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_VERIFICATION_RETRY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_VERIFICATION_RETRY_SUCCEEDED', { renewalId, status: result?.status || '', stage: result?.stage || '' });"
+        },
+        {
+          "line": 675,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_VERIFICATION_RETRY_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_VERIFICATION_RETRY_FAILED', { renewalId, message: error.message }, 'error');"
+        },
+        {
+          "line": 693,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_DRAFT_DISCARD_CLICK",
+            "USER_RENEWAL_DRAFT_DISCARD_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_DRAFT_DISCARD_CLICK', { renewalId, inventoryId: record.inventoryId, sourceAdId: record.renewal.sourceAdId || '' });"
+        },
+        {
+          "line": 695,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_DRAFT_DISCARD_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_DRAFT_DISCARD_CANCELLED', { renewalId, inventoryId: record.inventoryId });"
+        },
+        {
+          "line": 701,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_DRAFT_DISCARD_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_DRAFT_DISCARD_SUCCEEDED', { renewalId, inventoryId: record.inventoryId });"
+        },
+        {
+          "line": 705,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_RENEWAL_DRAFT_DISCARD_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_RENEWAL_DRAFT_DISCARD_FAILED', { renewalId, inventoryId: record.inventoryId, message: error.message }, 'error');"
+        },
+        {
+          "line": 742,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_NEW_LISTING_CLICK",
+            "USER_FULL_RENEWAL_CONFIRMATION_SHOWN"
+          ],
+          "prefix": "logAppEvent('USER_NEW_LISTING_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 744,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_FULL_RENEWAL_CONFIRMATION_SHOWN",
+            "USER_FULL_RENEWAL_CONFIRMATION_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_FULL_RENEWAL_CONFIRMATION_SHOWN', { inventoryId: record.inventoryId, adId: record.adId || '', title: record.title || '' });"
+        },
+        {
+          "line": 747,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_FULL_RENEWAL_CONFIRMATION_CANCELLED",
+            "USER_FULL_RENEWAL_CONFIRMATION_ACCEPTED"
+          ],
+          "prefix": "logAppEvent('USER_FULL_RENEWAL_CONFIRMATION_CANCELLED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 750,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_FULL_RENEWAL_CONFIRMATION_ACCEPTED"
+          ],
+          "prefix": "logAppEvent('USER_FULL_RENEWAL_CONFIRMATION_ACCEPTED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 761,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_NEW_LISTING_STARTED"
+          ],
+          "prefix": "logAppEvent('USER_NEW_LISTING_STARTED', { operationId: started?.operationId || '', parentOperationId: started?.parentOperationId || '', inventoryId: record.inventoryId, adId: recor"
+        },
+        {
+          "line": 772,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_NEW_LISTING_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_NEW_LISTING_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');"
+        },
+        {
+          "line": 802,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CHECK_INVENTORY_ONLINE_STATUS_CLICK",
+            "USER_REFRESH_INVENTORY_CLICK"
+          ],
+          "prefix": "logAppEvent(onlineStatusOnly ? 'USER_CHECK_INVENTORY_ONLINE_STATUS_CLICK' : 'USER_REFRESH_INVENTORY_CLICK', { inventoryId: record.inventoryId, adId });"
+        },
+        {
+          "line": 812,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CHECK_INVENTORY_ONLINE_STATUS_SUCCEEDED",
+            "REFRESH_INVENTORY"
+          ],
+          "prefix": "logAppEvent('USER_CHECK_INVENTORY_ONLINE_STATUS_SUCCEEDED', { inventoryId: record.inventoryId, adId, online: Boolean(result?.online), pending: Boolean(result?.pending) });"
+        },
+        {
+          "line": 816,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_REFRESH_INVENTORY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_REFRESH_INVENTORY_SUCCEEDED', { inventoryId: saved?.inventoryId || record.inventoryId, adId, imageCount: saved?.imageSummary?.discovered || 0 });"
+        },
+        {
+          "line": 821,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_CHECK_INVENTORY_ONLINE_STATUS_FAILED",
+            "USER_REFRESH_INVENTORY_FAILED"
+          ],
+          "prefix": "logAppEvent(onlineStatusOnly ? 'USER_CHECK_INVENTORY_ONLINE_STATUS_FAILED' : 'USER_REFRESH_INVENTORY_FAILED', { inventoryId: record.inventoryId, adId, message: error.message }, 'er"
+        },
+        {
+          "line": 838,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_DELETE_INVENTORY_CLICK"
+          ],
+          "prefix": "logAppEvent('USER_DELETE_INVENTORY_CLICK', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 841,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_DELETE_INVENTORY_CANCELLED"
+          ],
+          "prefix": "logAppEvent('USER_DELETE_INVENTORY_CANCELLED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 848,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_DELETE_INVENTORY_SUCCEEDED"
+          ],
+          "prefix": "logAppEvent('USER_DELETE_INVENTORY_SUCCEEDED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        },
+        {
+          "line": 852,
+          "column": 14,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_DELETE_INVENTORY_FAILED"
+          ],
+          "prefix": "logAppEvent('USER_DELETE_INVENTORY_FAILED', { inventoryId: record.inventoryId, adId: record.adId || '', message: error.message }, 'error');"
+        },
+        {
+          "line": 869,
+          "column": 12,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_ARTICLE_DETAILS_OPENED",
+            "USER_ARTICLE_DETAILS_CLOSED"
+          ],
+          "prefix": "logAppEvent(details.open ? 'USER_ARTICLE_DETAILS_OPENED' : 'USER_ARTICLE_DETAILS_CLOSED', { inventoryId: record.inventoryId, adId: record.adId || '' });"
+        }
+      ]
+    },
+    {
+      "path": "src/app/inventory-export.js",
+      "blob": "73fe0cc9dcbc90d4563c88b4fbba7cad22a80b05",
+      "lines": 157,
+      "candidates": []
+    },
+    {
+      "path": "src/app/inventory-formatting.js",
+      "blob": "b82fa3c4e4f9504a065480ec270d42e4e0adf0d9",
+      "lines": 161,
+      "candidates": []
+    },
+    {
+      "path": "src/app/inventory-import.js",
+      "blob": "97dba22dc31b5f2c02605ad236808965643120b1",
+      "lines": 219,
+      "candidates": []
+    },
+    {
+      "path": "src/app/inventory-loading-state.js",
+      "blob": "c3b486f4506806ab0003bc230c6e8c99672bc481",
+      "lines": 58,
+      "candidates": []
+    },
+    {
+      "path": "src/app/inventory-render-controller.js",
+      "blob": "b1b8854532303799a205e5f4d106b65451fee66d",
+      "lines": 134,
+      "candidates": []
+    },
+    {
+      "path": "src/app/inventory-view.js",
+      "blob": "932da5bec1449715771a53221912e025ad001928",
+      "lines": 152,
+      "candidates": []
+    },
+    {
+      "path": "src/app/mass-renewal-ui-controller.js",
+      "blob": "1b18919ec954489ced74043ef31658f314251981",
+      "lines": 1012,
+      "candidates": [
+        {
+          "line": 877,
+          "column": 10,
+          "callee": "logAppEvent",
+          "names": [
+            "UI_MASS_RENEWAL_TERMINAL_REHYDRATION_IGNORED"
+          ],
+          "prefix": "logAppEvent('UI_MASS_RENEWAL_TERMINAL_REHYDRATION_IGNORED', {"
+        },
+        {
+          "line": 969,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_MASS_RENEWAL_OPENED"
+          ],
+          "prefix": "logAppEvent('USER_MASS_RENEWAL_OPENED', { existingBatchId: existing?.batchId || null, status: existing?.status || null, renewalMode: normalizeRenewalMode(existing?.renewalMode || c"
+        },
+        {
+          "line": 978,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_MASS_RENEWAL_ORDER_OPENED"
+          ],
+          "prefix": "logAppEvent('USER_MASS_RENEWAL_ORDER_OPENED', { itemCount: massRenewalOrderedIds.length, inventoryIds: [...massRenewalOrderedIds] });"
+        },
+        {
+          "line": 993,
+          "column": 349,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_MASS_RENEWAL_STARTED"
+          ],
+          "prefix": "logAppEvent('USER_MASS_RENEWAL_STARTED', { batchId: batch?.batchId || null, itemCount: inventoryIds.length, inventoryIds, renewalMode: batch?.renewalMode || null }); }"
+        },
+        {
+          "line": 1000,
+          "column": 359,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_MASS_RENEWAL_STOP_AFTER_CURRENT_REQUESTED"
+          ],
+          "prefix": "logAppEvent('USER_MASS_RENEWAL_STOP_AFTER_CURRENT_REQUESTED', { batchId: batch.batchId, currentIndex: batch.currentIndex ?? null }); }"
+        }
+      ]
+    },
+    {
+      "path": "src/app/profile-account-ui-controller.js",
+      "blob": "df960fbd2daa7ed17dbd4433059750ce869ef4e7",
+      "lines": 226,
+      "candidates": []
+    },
+    {
+      "path": "src/app/profile-backup-controller.js",
+      "blob": "e024019da9c321bcd778756ef4bfb842939d587d",
+      "lines": 247,
+      "candidates": [
+        {
+          "line": 144,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_BACKUP_EXPORTED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_BACKUP_EXPORTED', {"
+        },
+        {
+          "line": 179,
+          "column": 18,
+          "callee": "logAppEvent",
+          "names": [
+            "PROFILE_BACKUP_IMPORT_VALIDATION_FAILED",
+            "KR_INVALID_PROFILE_BACKUP"
+          ],
+          "prefix": "logAppEvent('PROFILE_BACKUP_IMPORT_VALIDATION_FAILED', { operationId, filename: String(file?.name || ''), message: technicalMessage }, 'warning');"
+        },
+        {
+          "line": 210,
+          "column": 20,
+          "callee": "logAppEvent",
+          "names": [
+            "PROFILE_BACKUP_IMPORT_ROLLBACK_FAILED"
+          ],
+          "prefix": "logAppEvent('PROFILE_BACKUP_IMPORT_ROLLBACK_FAILED', { operationId, profileId: targetProfileId, message: String(rollbackError?.message || rollbackError) }, 'error');"
+        },
+        {
+          "line": 217,
+          "column": 91,
+          "callee": "logAppEvent",
+          "names": [
+            "PROFILE_BACKUP_IMPORT_REFRESH_FAILED",
+            "USER_PROFILE_BACKUP_IMPORTED"
+          ],
+          "prefix": "logAppEvent('PROFILE_BACKUP_IMPORT_REFRESH_FAILED', { operationId, profileId: targetProfileId, message: String(error?.message || error) }, 'warning'));"
+        },
+        {
+          "line": 219,
+          "column": 16,
+          "callee": "logAppEvent",
+          "names": [
+            "USER_PROFILE_BACKUP_IMPORTED"
+          ],
+          "prefix": "logAppEvent('USER_PROFILE_BACKUP_IMPORTED', { operationId, profileId: targetProfileId, replacedExisting: Boolean(finalized.replacedExisting), ...counts });"
+        }
+      ]
+    },
+    {
+      "path": "src/app/profile-backup-storage-service.js",
+      "blob": "422a9dd271ee83be8fb817740a0746549872a1c0",
+      "lines": 176,
+      "candidates": []
+    },
+    {
+      "path": "src/app/profile-backup.js",
+      "blob": "31469c4d280b49f30567534b2d2fde3d1a090479",
+      "lines": 261,
+      "candidates": []
+    }
+  ]
+}
