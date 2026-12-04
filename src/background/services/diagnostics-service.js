@@ -280,9 +280,59 @@
         return true;
       }
 
+      function routineConnectionReady(entry) {
+        const d = entry.details;
+        if (entry.diagnosticVerbosity !== 'standard' || entry.level !== 'info' || entry.severity !== 'info'
+          || entry.event !== 'CONTENT_CONNECTION_READY' || entry.module !== 'background'
+          || entry.operation !== 'content-bootstrap' || !d
+          || Object.keys(d).sort().join(',') !== 'bootstrapped,discarded,durationMs,modules,path,status,tabId,windowId'
+          || d.bootstrapped !== false || d.discarded !== false || d.status !== 'complete'
+          || !Number.isSafeInteger(d.tabId) || d.tabId <= 0 || String(entry.context?.tabId) !== String(d.tabId)
+          || !Number.isSafeInteger(d.windowId) || d.windowId <= 0
+          || typeof d.path !== 'string' || !d.path.startsWith('/')
+          || !Number.isSafeInteger(d.durationMs) || d.durationMs < 0
+          || !d.modules || Object.keys(d.modules).sort().join(',') !== 'form,images,inventoryRun,templateFill') return false;
+        return Object.values(d.modules).every(value => value === true);
+      }
+
+      // Each timing observation is still individually available. This is a
+      // bounded group of repeated observations, not proof of document identity.
+      function appendConnectionReady(retained, entry) {
+        const d = entry.details;
+        const scope = imageScope(entry.context);
+        let index = -1;
+        for (let i = retained.length - 1; i >= 0; i--) {
+          const row = retained[i];
+          if (String(row.context?.tabId ?? row.details?.tabId ?? '') !== String(d.tabId)) continue;
+          // Do not cross any later evidence concerning the same tab.
+          if (row.event !== 'CONTENT_CONNECTION_READY_SUMMARY'
+            || row.sessionId !== entry.sessionId || row.verbosityEpoch !== entry.verbosityEpoch
+            || row.diagnosticVerbosity !== 'standard' || row.level !== 'info' || row.severity !== 'info'
+            || imageScope(row.context) !== scope || row.details?.path !== d.path
+            || row.details.windowId !== d.windowId
+            || !Array.isArray(row.details.timingSamples) || row.details.timingSamples.length < 1
+            || row.details.timingSamples.length >= 32 || row.occurrences !== row.details.timingSamples.length
+            || !Number.isFinite(Date.parse(row.firstTimestamp))
+            || Date.parse(entry.timestamp) - Date.parse(row.firstTimestamp) > 30000
+            || Date.parse(entry.timestamp) < Date.parse(row.lastTimestamp)) break;
+          index = i; break;
+        }
+        const prior = index < 0 ? null : retained.splice(index, 1)[0];
+        const timingSamples = [...(prior?.details.timingSamples || []), { timestamp: entry.timestamp, durationMs: d.durationMs }];
+        const firstTimestamp = prior?.firstTimestamp || entry.timestamp;
+        const previous = retained.at(-1);
+        retained.push({
+          ...entry, event: 'CONTENT_CONNECTION_READY_SUMMARY',
+          details: { ...d, evidence: 'repeated-ready-observations', timingSamples },
+          previousEvent: previous ? { timestamp: previous.timestamp || previous.time || null, event: previous.event || null, module: previous.module || null, operation: previous.operation || null } : null,
+          occurrences: timingSamples.length, firstTimestamp, lastTimestamp: entry.timestamp
+        });
+      }
+
       function appendEntry(retained, entry) {
         if (routineImageProgress(entry)) { appendImageProgress(retained, entry); return; }
         if (routineInventoryImage(entry) && appendInventoryImage(retained, entry)) return;
+        if (routineConnectionReady(entry)) { appendConnectionReady(retained, entry); return; }
         const eventName = String(entry?.event || 'UNKNOWN_EVENT');
         const aggregation = String(entry?.level || 'info') === 'info'
           ? aggregationRule(eventName, entry?.details || {}, { context: entry?.context || {} })

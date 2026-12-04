@@ -477,6 +477,26 @@ for (const dialog of document.querySelectorAll('dialog')) {
 syncModalScrollLock();
 
 function logAppEvent(event, details = {}, severity = 'info') {
+  // Explicit read-only presentation events, not user operation requests or
+  // outcomes. An unexpected payload or severity stays diagnostic in Standard.
+  let standard = false;
+  try { standard = diagnosticsControlsController?.diagnosticVerbosity?.() === 'standard'; } catch {}
+  if (standard && severity === 'info' && details && typeof details === 'object' && !Array.isArray(details)) {
+    const keys = Object.keys(details).sort().join(',');
+    const nonnegative = n => Number.isSafeInteger(n) && n >= 0;
+    const validDirection = ['asc', 'desc'].includes(details.direction);
+    const validSort = typeof details.sortKey === 'string' && details.sortKey.trim() !== '' && validDirection;
+    const validIdentity = typeof details.inventoryId === 'string' && details.inventoryId.trim() !== ''
+      && typeof details.adId === 'string' && details.adId.trim() !== '';
+    const routine =
+      (event === 'USER_MESSAGE_HISTORY_OPENED' && keys === 'count' && nonnegative(details.count))
+      || (event === 'USER_INVENTORY_SEARCH_CHANGED' && keys === 'queryLength' && nonnegative(details.queryLength))
+      || (['USER_INVENTORY_SORT_CHANGED', 'USER_INVENTORY_SORT_DIRECTION_CHANGED'].includes(event) && keys === 'direction,sortKey' && validSort)
+      || (event === 'USER_TRASH_SORT_DIRECTION_CHANGED' && keys === 'direction,sortKey' && details.sortKey === 'expiresAt' && validDirection)
+      || (['USER_ARTICLE_DETAILS_OPENED', 'USER_ARTICLE_DETAILS_CLOSED', 'USER_TRASH_DETAILS_OPENED', 'USER_TRASH_DETAILS_CLOSED'].includes(event)
+        && keys === 'adId,inventoryId' && validIdentity);
+    if (routine) return Promise.resolve(null);
+  }
   return runtimeMessage({ type: 'LOG_DIAGNOSTIC_EVENT', severity, event, module: 'app', operation: 'user-action', details }).catch(() => null);
 }
 
