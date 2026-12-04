@@ -10,7 +10,7 @@ const ownDelete = source('src/content/inventory-delete-operations.js');
 const ownDeleteFn = section(ownDelete, 'async function deleteOwnAdById(', 'async function ');
 ok(ownDeleteFn.includes('exactDeleteControls(listing.root)')
    && ownDeleteFn.includes('deleteControls.length !== 1')
-   && (['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0','2.0.16.0','2.0.17.0'].includes(require('../manifest.json').version)
+   && (['2.0.11.0','2.0.11.1','2.0.11.2','2.0.11.3','2.0.11.4','2.0.11.5','2.0.11.6','2.0.12.0','2.0.13.0','2.0.14.0','2.0.15.0','2.0.16.0','2.0.17.0','2.0.18.0'].includes(require('../manifest.json').version)
      ? ownDeleteFn.includes('confirmDeleteDialog(wanted, correlation, context, deleteControls[0]')
        && ownDeleteFn.includes("cardAdId && cardAdId !== wanted")
        && ownDeleteFn.includes('document.documentElement?.contains(listing.root)')
