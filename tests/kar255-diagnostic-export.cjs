@@ -102,15 +102,76 @@ async function runUIRetention(src,policy){
 }
 module.exports.runUIRetention=runUIRetention;
 module.exports.assertUIReview=assertUIReview;
+function reviewedBackend(policy){return policy.eventDecisions.filter(d=>d.reviewEvidence?.wave==='backend-operation-retention-v1')}
+
+function assertBackendReview(policy,sourceByFile,collect,blob,resolve){
+ const reviewed=reviewedBackend(policy),dynamic=policy.siteDecisions.filter(d=>d.reviewEvidence?.wave==='backend-operation-retention-v1');
+ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ if(reviewed.length!==104||dynamic.length!==2)throw Error('Backend review count drift');
+ const cache=new Map();
+ function sites(file){if(!cache.has(file)){const source=sourceByFile[file];if(typeof source!=='string'||blob(source)!==policy.sourceBlobs[file])throw Error('Backend source seal drift '+file);cache.set(file,collect(source,file));}return cache.get(file);}
+ for(const d of reviewed){if(d.reviewStatus!=='reviewed'||d.classification!=='standard'||d.witness!=='tests/kar255-diagnostic-export.cjs')throw Error('Backend classification '+d.event);if(!collect)continue;
+ const hits=sites(d.file).filter(s=>s.kind==='emission'&&s.event.values.includes(d.event));
+ const actual=hits.map(s=>({line:s.line,severities:s.severity.values}));
+ if(!same(actual,d.reviewEvidence.sites)||hits.some(s=>s.event.dynamic.length||s.severity.dynamic.length))throw Error('Backend source variant drift '+d.file+' '+d.event+' '+JSON.stringify(actual));}
+ for(const d of dynamic){if(!collect)continue;const s=sites(d.reviewEvidence.file).find(s=>s.id===d.id);if(!s||s.line!==d.reviewEvidence.line||s.event.dynamic.join(',')!=='event'||resolve(s,policy,policy.sourceBlobs[s.file]).status!=='reviewed')throw Error('Dynamic backend site drift '+d.id);}
+ return reviewed;
+}
+
+async function runBackendRetention(src,policy){
+ const check=(v,m)=>{if(!v)throw Error(m)};
+ const equal=(a,b,m)=>check(JSON.stringify(a)===JSON.stringify(b),m+' (actual '+(Array.isArray(a)?a.length:JSON.stringify(a))+' expected '+(Array.isArray(b)?b.length:JSON.stringify(b))+')');
+ function load(source,name){const module={exports:{}},registered={};new Function('module','exports','globalThis','setTimeout','clearTimeout',source)(module,module.exports,{KRDeps:{register(k,v){registered[k]=v}}},()=>1,()=>{});return registered[name]||module.exports;}
+ function slice(s,a,b){const x=s.indexOf(a),y=s.indexOf(b,x);check(x>=0&&y>x,'source anchor '+a);return s.slice(x,y)}
+ const Store=load(src.store,'KRDiagnosticsService'),Export=load(src.exporter,'KRDiagnosticExportService');
+ const portSrc=slice(src.bg,'function logDiagnostic(level, event, details = {}, meta = {})','function storeGalleryDiagnostic(');
+ const correlationSrc=slice(src.bg,'function correlationContext(...sources)','const { resolveClientDiagnosticCorrelation }');
+ const fieldMatch=src.bg.match(/const CORRELATION_CONTEXT_FIELDS = Object\.freeze\((\[[\s\S]*?\])\);/);
+ check(fieldMatch,'correlation field list');
+ const {sessionCorrelationContext}=new Function('const CORRELATION_CONTEXT_FIELDS = '+fieldMatch[1]+';'+correlationSrc+';return {sessionCorrelationContext}')();
+ const rows=assertBackendReview(policy),results=[];
+ for(const mode of ['standard','extended','unknown']){
+ const state={diagnosticVerbosityV1:mode},storage={get:async k=>({[k]:state[k]}),set:async p=>{Object.assign(state,p)}};
+ const store=Store.create({storageLocal:storage,randomUUID:()=> 'backend-retention-fixture',batchFlushMs:100000});await store.verbosity();
+ const log=new Function('requireDiagnosticsService',portSrc+';return logDiagnostic')(()=>store);
+ const expected=[];
+ for(const [i,d] of rows.entries())for(const [j,site] of d.reviewEvidence.sites.entries())for(const severity of site.severities){
+ const details={operationId:'fixture-'+i+'-'+j,inventoryId:'inventory-fixture',adId:'42',count:2,sourceLine:site.line};
+ for(let repeat=0;repeat<2;repeat++){await log(severity,d.event,details,{module:'background',operation:'audit-fixture',context:{operationId:details.operationId}});expected.push({event:d.event,severity,details});}}
+ const massCode=src.mass.split('\n').slice(281,286).join('\n'),mass=new Function('result','id','mutation','batch','sessionCorrelationContext','logDiagnostic','return (async()=>{'+massCode+'})()');
+ for(const stopped of [false,true])for(const attention of [0,1]){const counts={total:2,success:1,attention,cancelled:stopped?1:0};await mass({stopped,counts},'batch',{batch:{renewalMode:'fast'}},{operationId:'batch-op'},sessionCorrelationContext,log);expected.push({event:stopped?'MASS_RENEWAL_BATCH_STOPPED':'MASS_RENEWAL_BATCH_COMPLETED',severity:attention?'warning':'info',details:{batchId:'batch',renewalMode:'fast',total:2,success:1,attention,cancelled:counts.cancelled}});}
+ const checkoutCode=src.checkout.split('\n').slice(84,91).join('\n'),checkout=new Function('proof','session','trigger','baseline','roster','sessionCorrelationContext','workerTabId','logDiagnostic','return (async()=>{'+checkoutCode+'})()');
+ for(const verified of [false,true]){const proof={verified,reason:verified?'confirmed':'unknown-remote-id',remoteIds:verified?['42']:['42','43'],onlineCount:verified?1:2,unknownIds:verified?[]:['43'],sourceStillPresent:true,profileMatches:true,complete:true};await checkout(proof,{renewalId:'renewal',sourceAdId:'42',operationId:'checkout-op'},'fixture',{baselineIds:['42']},{pagesScanned:1},sessionCorrelationContext,7,log);expected.push({event:verified?'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_CONFIRMED':'RENEWAL_CHECKOUT_RECOVERY_VERIFICATION_BLOCKED',severity:verified?'info':'warning',details:{renewalId:'renewal',sourceAdId:'42',trigger:'fixture',reason:proof.reason,baselineCount:1,remoteCount:proof.remoteIds.length,onlineCount:proof.onlineCount,pagesScanned:1,unknownRemoteIds:proof.unknownIds,sourceStillPresent:true,profileMatches:true,rosterComplete:true}});}
+ const extra={operationId:'privacy-fixture',token:'not-exported',nested:Array.from({length:120},(_,i)=>i)};
+ await log('warning','KAR255_AUDIT_PRIVACY_FIXTURE',extra,{module:'background',operation:'audit-fixture'});
+ expected.push({event:'KAR255_AUDIT_PRIVACY_FIXTURE',severity:'warning',details:{operationId:'privacy-fixture',token:'[REDACTED]',nested:extra.nested.slice(0,100)}});
+ await store.flush();const stored=await store.read();
+ equal(stored.map(x=>({event:x.event,severity:x.severity,details:x.details})),expected,'backend retention '+mode);
+ check(stored.every(x=>x.diagnosticVerbosity===mode&&(x.occurrences||1)===1),'mode/occurrence');
+ const exporter=Export.create({chromeApi:{storage:{local:storage,session:{get:async()=>({})}},runtime:{id:'fixture',getManifest:()=>({name:'fixture',version:'2.0.19.0',manifest_version:3,permissions:[],host_permissions:[]})}},messageContractRegistry:{snapshot:()=>({})},maxDiagnostics:2500,diagnosticRetentionMs:14*86400000,readDiagnostics:store.read,getBulkRunState:async()=>null,listInventories:async()=>[],readFillSessions:async()=>({}),readRenewalSessions:async()=>({}),getProfileState:async()=>({profiles:[]}),readRecentGalleryDiagnostics:async()=>[],readMassRenewalBatch:async()=>null,sanitizeDiagnosticValue:store.sanitize,currentDiagnosticSessionId:store.sessionId,normalizeRenewalPhaseAttempts:v=>v,renewalPublicSnapshot:v=>v,massRenewalPublicSnapshot:v=>v,redactUrl:store.redactUrl,representedDiagnosticEventCount:store.representedEventCount,readDiagnosticVerbosity:store.verbosity});
+ const result=await exporter.buildDiagnosticExport(),files=Object.fromEntries(result.files.map(f=>[f.name,f.text])),events=files['diagnostics.jsonl'].trim().split('\n').map(JSON.parse),errors=JSON.parse(files['errors.json']);
+ equal(events,stored,'JSONL retention');
+ const expectedErrors=events.filter(x=>['warning','error'].includes(x.severity));check(expectedErrors.length>100,'fixture must exceed former limit');
+ equal(errors,expectedErrors,'warning/error export '+mode);
+ check(!files['errors.json'].includes('not-exported')&&errors.at(-1).details.nested.length===100,'nested privacy/array bound');
+ results.push({mode,events:rows.length,stored:stored.length,represented:store.representedEventCount(stored),warningErrorRows:errors.length});
+ }
+ return {pass:true,results};
+}
+module.exports.runBackendRetention=runBackendRetention;
+module.exports.assertBackendReview=assertBackendReview;
 if(require.main===module)(async()=>{
  const fs=require('node:fs'),path=require('node:path');
  const read=p=>fs.readFileSync(path.resolve(__dirname,'..',p),'utf8');
  const sources=Object.fromEntries(Object.entries({"app":"src/app/app.js","bg":"src/background/background.js","controls":"src/app/diagnostics-controls-controller.js","store":"src/background/services/diagnostics-service.js","exporter":"src/background/services/diagnostic-export-service.js"}).map(([k,p])=>[k,read(p)]));
  const original=await run(require('../src/background/services/diagnostic-export-service.js'),require('../src/background/services/diagnostics-service.js'));console.log(JSON.stringify(original));if(!original.pass)throw Error('export regression');
  const policy=JSON.parse(read('docs/maintenance/kar255-audit/review-decisions.json'));
- const {collect,blob}=require('../scripts/kar255-diagnostic-audit.cjs');
- const files=Object.fromEntries([...new Set(reviewedUI(policy).map(d=>d.file))].map(p=>[p,read(p)]));
+ const {collect,blob,resolve}=require('../scripts/kar255-diagnostic-audit.cjs');
+ const files=Object.fromEntries([...new Set([...reviewedUI(policy),...reviewedBackend(policy)].map(d=>d.file).concat(policy.siteDecisions.filter(d=>d.reviewEvidence?.wave==='backend-operation-retention-v1').map(d=>d.reviewEvidence.file)))].map(p=>[p,read(p)]));
  assertUIReview(policy,files,collect,blob);
+ assertBackendReview(policy,files,collect,blob,resolve);
+ sources.mass=read('src/background/controllers/mass-renewal-controller.js');sources.checkout=read('src/background/services/paid-checkout-recovery-service.js');
  const result=await runUIRetention(sources,policy);if(!result.pass)throw Error('UI retention witness failed');
  console.log('PASS KAR-255 source-sealed UI operation retention/export');console.log(JSON.stringify(result));
+ const backend=await runBackendRetention(sources,policy);console.log(JSON.stringify(backend));if(!backend.pass)throw Error('backend retention failed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

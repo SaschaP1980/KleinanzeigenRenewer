@@ -339,7 +339,9 @@ async function buildDiagnosticExport() {
   const files = [
     { name: 'summary.txt', text: summary },
     { name: 'diagnostics.jsonl', text: sessionEvents.map(event => JSON.stringify(event)).join('\n') + (sessionEvents.length ? '\n' : '') },
-    { name: 'errors.json', text: jsonText(errors) },
+    // Each session event has already passed individual sanitization above.
+    // Do not reapply the nested-array limit to the complete error projection.
+    { name: 'errors.json', text: JSON.stringify(errors, null, 2) + '\n' },
     { name: 'fill-sessions.json', text: jsonText(fillSessions) },
     { name: 'renewal-sessions.json', text: jsonText(renewalSessions) },
     { name: 'mass-renewal-batch.json', text: jsonText(massRenewalPublicSnapshot(massRenewalBatch)) },
