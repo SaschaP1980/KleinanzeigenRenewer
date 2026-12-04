@@ -106,6 +106,10 @@ try {
     const spec=read('release/release-spec.json');spec.kar227.runtimeChanges[0].after='0'.repeat(40);write('release/release-spec.json',spec);
     assert.throws(()=>assertRestoredBaselineVersion(fixture));n++;
   }
+  if(active==='2.0.18.0') {
+    const spec=read('release/release-spec.json');spec.kar269Correction.runtimeChanges[0].after='0'.repeat(40);write('release/release-spec.json',spec);
+    assert.throws(()=>assertRestoredBaselineVersion(fixture));spec.kar269Correction=JSON.parse(fs.readFileSync(path.join(root,'release/release-spec.json'),'utf8')).kar269Correction;write('release/release-spec.json',spec);
+  }
   if(['2.0.17.0','2.0.18.0'].includes(active)) {
     for(const f of metadata)fs.copyFileSync(path.join(root,f),path.join(fixture,f));
     const spec=read('release/release-spec.json');spec.kar269.runtimeChanges[0].after='0'.repeat(40);write('release/release-spec.json',spec);

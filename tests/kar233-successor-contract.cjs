@@ -62,9 +62,20 @@ if(policy.isKAR269Version(active)) {
  const fix=policy.KAR269_SCOPE;
  assert.deepEqual(j('release/release-spec.json').kar269,fix);
  assert.equal(crypto.createHash('sha256').update(read('release/kleinanzeigen-renewal-chrome-v2.0.16.0.zip')).digest('hex'),fix.archiveSha256);
- for(const row of fix.runtimeChanges){const original=target.expected.find(x=>x.path===row.path)?.sha;assert.equal(policy.expectedRestoredBlob(fix.directBasis,row.path,original),row.before);assert.equal(policy.expectedRestoredBlob(fix.version,row.path,original),row.after);assert.equal(blob(read(row.path)),row.after);}
+ for(const row of fix.runtimeChanges){const original=target.expected.find(x=>x.path===row.path)?.sha;assert.equal(policy.expectedRestoredBlob(fix.directBasis,row.path,original),row.before);assert.equal(policy.expectedRestoredBlob(fix.version,row.path,original),row.after);assert.equal(blob(read(row.path)),policy.expectedRestoredBlob(active,row.path,original));}
  assert.deepEqual(policy.expectedRestoredPackage(active,target),policy.expectedRestoredPackage(fix.directBasis,target));
  assert.deepEqual(policy.expectedRestoredAbsent(active,target),policy.expectedRestoredAbsent(fix.directBasis,target));
  assert.equal(fix.publicFunctionDelta,0);assert.equal(fix.domBindingDelta,0);
  console.log('PASS KAR-269 exact scroll restoration successor, two runtime pins, sealed 2.0.16.0 archive retained');
+}
+
+if(policy.isKAR269CorrectionVersion(active)) {
+ const fix=policy.KAR269_CORRECTION_SCOPE;
+ assert.deepEqual(j('release/release-spec.json').kar269Correction,fix);
+ assert.equal(crypto.createHash('sha256').update(read('release/kleinanzeigen-renewal-chrome-v2.0.17.0.zip')).digest('hex'),fix.archiveSha256);
+ for(const row of fix.runtimeChanges){const original=target.expected.find(x=>x.path===row.path)?.sha;assert.equal(policy.expectedRestoredBlob(fix.directBasis,row.path,original),row.before);assert.equal(policy.expectedRestoredBlob(active,row.path,original),row.after);assert.equal(blob(read(row.path)),row.after);}
+ assert.deepEqual(policy.expectedRestoredPackage(active,target),policy.expectedRestoredPackage(fix.directBasis,target));
+ assert.deepEqual(policy.expectedRestoredAbsent(active,target),policy.expectedRestoredAbsent(fix.directBasis,target));
+ assert.equal(fix.publicFunctionDelta,0);assert.equal(fix.domBindingDelta,0);
+ console.log('PASS KAR-269 correction: seven runtime pins, rejected 2.0.17.0 archive retained');
 }

@@ -230,7 +230,7 @@ class BaselineRestore(unittest.TestCase):
                     expected = entry['after']
                 if HAS_KAR269_CORRECTION and row['path'] in KAR269_CORRECTION_CHANGES:
                     entry = KAR269_CORRECTION_CHANGES[row['path']]
-                    self.assertEqual(expected, entry['before'])
+                    self.assertEqual(entry['before'], expected)
                     expected = entry['after']
                 self.assertEqual(blob(path), expected)
         if HAS_S09:
@@ -448,6 +448,15 @@ class BaselineRestore(unittest.TestCase):
             self.assertEqual(KAR233_COUNT['publicFunctionDelta'], 0)
         else:
             self.assertNotIn('kar233Count', documents['release/release-spec.json'])
+        if HAS_KAR269_CORRECTION:
+            self.assertEqual(KAR269_CORRECTION['version'], '2.0.18.0')
+            self.assertEqual(KAR269_CORRECTION['directBasis'], '2.0.17.0')
+            self.assertEqual(KAR269_CORRECTION['issue'], 269)
+            self.assertEqual(KAR269_CORRECTION['publicFunctionDelta'], 0)
+            self.assertEqual(KAR269_CORRECTION['domBindingDelta'], 0)
+            self.assertEqual(sorted(KAR269_CORRECTION_CHANGES), ["manifest.json","src/app/app.js","src/app/inventory-capture-controller.js","src/app/inventory-card-renderer.js","src/app/inventory-loading-state.js","src/app/inventory-render-controller.js","src/app/trash-card-renderer.js"])
+        else:
+            self.assertNotIn('kar269Correction', documents['release/release-spec.json'])
         if HAS_KAR269:
             self.assertEqual(KAR269['version'], '2.0.17.0')
             self.assertEqual(KAR269['directBasis'], '2.0.16.0')
