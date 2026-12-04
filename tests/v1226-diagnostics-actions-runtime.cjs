@@ -33,6 +33,10 @@ async function testDiagnostics() {
     batchMaxPending:99
   });
   assert.equal(service.sessionId(),'session-1');
+  // Aggregation is only allowed once the persisted preference resolves to Standard.
+  const preference = await service.verbosity();
+  assert.equal(preference.mode,'standard');
+  assert.equal(preference.effective,'standard');
   await service.log('info','PROFILE_RECOGNIZED',{profileId:'p1',unprofiledCount:0});
   await service.log('info','PROFILE_RECOGNIZED',{profileId:'p1',unprofiledCount:0});
   assert.equal(service.state().pendingCount,2);
