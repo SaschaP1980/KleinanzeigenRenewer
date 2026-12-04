@@ -1,0 +1,1966 @@
+{
+  "schemaVersion": 1,
+  "sourceHead": "1c01361f5825c3c28bd10d90f4ac88deb2774f55",
+  "reviewStatus": "partial; no project-wide semantic acceptance",
+  "sourceBlobs": {
+    "manifest.json": "7149e1524afa52e312ff2de893baabce646d96b1",
+    "src/app/account-gate.js": "445e2199531c949ab76c9c3d94293826984eedfc",
+    "src/app/actions-diagnostics-controller.js": "bdd71d60c358acbaf34aa187bade7b9ae1633fb5",
+    "src/app/app-activity-center.js": "4150186c38925e0546c7761861a6411e21d4f20b",
+    "src/app/app-elements.js": "2ae50b108a625e347597418d61ef9f873cd71151",
+    "src/app/app-layout-controller.js": "e3c814cc393f9936ae672a2f4155fb388255cb09",
+    "src/app/app.html": "27df9ff9466046f3893ca035d73382d16fc15d82",
+    "src/app/app.js": "df2f6433ee02817a2234ab6b5927cd9faf4c16e3",
+    "src/app/archive-insertion-ui-controller.js": "3c40e94a7763ccc0b6aa74da4ca116df5692163f",
+    "src/app/archive-trash-insertion-ui-controller.js": "773b14d8f4340f1332c9a11b630fa79c1ae1236c",
+    "src/app/control-accordion-controller.js": "0989d8f856402cae3824efd08f09a5f6d8296107",
+    "src/app/diagnostic-zip.js": "5e037faf402a1eff9a4c6381e088dbd4306784b2",
+    "src/app/diagnostics-controls-controller.js": "40e3ce9aba6a65442c0e97e306592e952ba8bb72",
+    "src/app/inventory-candidate-model.js": "ec74eb6c159b5000b92308f7573f19a7b33c9512",
+    "src/app/inventory-capture-controller.js": "19a087608ce6f0d7a473704f7c0dc4bdb07af6fb",
+    "src/app/inventory-capture-view.js": "8a147194bd8d83f96713aef037129983c22438b5",
+    "src/app/inventory-card-renderer.js": "b87c64d8ddacd20ee506cce05dfff53ddce78e82",
+    "src/app/inventory-export.js": "73fe0cc9dcbc90d4563c88b4fbba7cad22a80b05",
+    "src/app/inventory-formatting.js": "b82fa3c4e4f9504a065480ec270d42e4e0adf0d9",
+    "src/app/inventory-import.js": "97dba22dc31b5f2c02605ad236808965643120b1",
+    "src/app/inventory-loading-state.js": "c3b486f4506806ab0003bc230c6e8c99672bc481",
+    "src/app/inventory-render-controller.js": "b1b8854532303799a205e5f4d106b65451fee66d",
+    "src/app/inventory-view.js": "932da5bec1449715771a53221912e025ad001928",
+    "src/app/mass-renewal-ui-controller.js": "1b18919ec954489ced74043ef31658f314251981",
+    "src/app/profile-account-ui-controller.js": "df960fbd2daa7ed17dbd4433059750ce869ef4e7",
+    "src/app/profile-backup-controller.js": "e024019da9c321bcd778756ef4bfb842939d587d",
+    "src/app/profile-backup-storage-service.js": "422a9dd271ee83be8fb817740a0746549872a1c0",
+    "src/app/profile-backup.js": "31469c4d280b49f30567534b2d2fde3d1a090479",
+    "src/app/record-card-view.js": "2e9c7bce7209eefd9ed7efb568f5e331a8817ada",
+    "src/app/renewal-dialog-controller.js": "82ca6cc712df1322a9b24598685fdfd65da9f954",
+    "src/app/renewal-settings-controller.js": "eb22d0a76ccf34a18344ffc8a1dfe94df5883fc3",
+    "src/app/shared-ui-helpers.js": "3bafdef7262fa5ef98bf837ac3b41aac915d2143",
+    "src/app/tab-page-inspection-controller.js": "cceecb75c47c9bd61cfb9a8376a1184fcef1bdb4",
+    "src/app/trash-card-renderer.js": "327c76862ccff0723a936ba564114b261dd73135",
+    "src/app/trash-retention-settings-controller.js": "5cdb53c1fc402ff761c2f86bf2ed16336b1a7b81",
+    "src/app/trash-template-ui-controller.js": "74762e2da0069716883d084afb959518f6a808ad",
+    "src/background/background-message-router.js": "4c1c59c4d47129d149b2d932ff0d37d4ca290c22",
+    "src/background/background.js": "01bdc56e09fa97902195376bafa3ba0206c17365",
+    "src/background/controllers/account-session-controller.js": "53b6b7c5ca40bbbee57b85194d16276cf66b28a1",
+    "src/background/controllers/archive-insertion-controller.js": "7ad8ca1995f8a8ed9ebc1a4c3e4aca8e53000b0b",
+    "src/background/controllers/bulk-inventory-controller.js": "e1f00ed6ad1bd03584cc6160d9039e2849b87535",
+    "src/background/controllers/mass-renewal-controller.js": "460152b4585909d6dd4edd35e443b252957e5865",
+    "src/background/controllers/mass-renewal-workflow-controller.js": "47bdb5140575fff1ad861dd064b732e50cdb9c29",
+    "src/background/controllers/platform-safety-controller.js": "14daa11048835d36081eb6745338a7eb9b979f67",
+    "src/background/controllers/profile-management-controller.js": "e78f6d83f98a6cd16a2fda7088a09ed1c025b962",
+    "src/background/controllers/renewal-workflow-controller.js": "42d2ff83011b329b9aba21599b12fe109612231d",
+    "src/background/controllers/single-inventory-controller.js": "b3411cfff78fc2294c744e20be1965587dc04cd3",
+    "src/background/controllers/tab-lifecycle-observer.js": "465bf655c22067bf7fac942bacdfd15475a15a03",
+    "src/background/controllers/template-fill-controller.js": "9e6e08c7796e801f55b403c344007cbc13195149",
+    "src/background/controllers/workflow-emergency-reset-controller.js": "7bbddcb7cbfd18e3ca8b0bde260d28a65d2ebfd2",
+    "src/background/lib/bulk-run-guard.js": "6799d4af302ceee5771722abf41d87f16dafb3e5",
+    "src/background/lib/inventory-reconciliation.js": "cb52cb425d943b3383e1043126edb66f20b3f027",
+    "src/background/lib/inventory-scope.js": "91c14345f2f96319fb56964a03ac034b558a6783",
+    "src/background/repositories/inventory-image-store.js": "5884016b613489d321b1600a8e6e31d17b91e7a3",
+    "src/background/repositories/inventory-repository.js": "f8e7a11c15fc268b80ebf84481a24be822235f8a",
+    "src/background/repositories/profile-repository.js": "279258045b7e2c9fb4eee507663ad90b5e775652",
+    "src/background/repositories/renewal-state-repository.js": "7fd175fbbb813d18cdb569c40691566856b5c357",
+    "src/background/services/account-probe-service.js": "df71371bf5f1659c18a288721f708664d5d8af6d",
+    "src/background/services/archive-insertion-recovery-service.js": "234dbffe0d0f1c4586b15b08f01ac81359399657",
+    "src/background/services/archive-insertion-service.js": "722ca752ed71870a44ad6ff99a7d8820fc51c885",
+    "src/background/services/archive-insertion-verification-service.js": "a275b1dcf2dd55079524d6458854432f6031d733",
+    "src/background/services/bulk-reconciliation-service.js": "d8aed82ad4a938614305476cb8b4e12fd1d15383",
+    "src/background/services/bulk-worker-service.js": "c9db19d30a2f3b396bfe1d026b5a5251eb7d7c10",
+    "src/background/services/content-connection-manager.js": "5c54343d64903a43701e03a01f938ad4b48c7280",
+    "src/background/services/diagnostic-correlation-service.js": "20d34540ce17244359310997b09ba12ad54881ce",
+    "src/background/services/diagnostic-export-service.js": "513c3a8d43655227813999f6a41daf7072d5cc0b",
+    "src/background/services/diagnostics-service.js": "ff86817f977a0073cbcc2e87cdc27cee3632520b",
+    "src/background/services/insertion-lock-service.js": "484a844e6174507feac39190e96596f397463d0c",
+    "src/background/services/listing-url-evidence-service.js": "f9af29aa563a2eec17a5453e73a5ee8a5e3273bc",
+    "src/background/services/managed-tab-worker-service.js": "131956418875e8c21de6b2da9d86317fa298fa9b",
+    "src/background/services/mass-renewal-watchdog-service.js": "7dff4079f83092c23eb1bc63c5f5020a38a2668b",
+    "src/background/services/paid-checkout-recovery-service.js": "6f8c7b38b570669390c580d9550ccdbbf7b55cbf",
+    "src/background/services/public-listing-evidence-service.js": "40fedc8c2c5b6787cbe144fccc4faec772ab3d2f",
+    "src/background/services/published-inventory-resolver.js": "3303b36b09be46f1d34a432916486c86640d3ffd",
+    "src/background/services/remote-delete-replacement-service.js": "3b255134333ecc9e60fbc3f3ab712e8779d1f614",
+    "src/background/services/renewal-reinventory-flow.js": "be5f4ddf729209d527caae3f4c7e0c86f8786a76",
+    "src/background/services/renewal-verification-flow.js": "a703f3a9b031e995b027b605e33781a7cd30f0cf",
+    "src/background/services/renewal-verification-service.js": "562f25364f72d78a8582fad19f2839ae9215bf0a",
+    "src/background/services/tab-load-coordinator.js": "a7a0061782b8ba5e656775c451a1ef20b788fd05",
+    "src/background/services/tab-registry.js": "ea4cbd85fdd4bb4285f65fb35251dd4931e35bfe",
+    "src/background/services/template-fill-service.js": "df41d6cb7837fe8153c22043233430580611f894",
+    "src/background/services/trash-service.js": "da9066b38325e1553104c84a502d77ec7e149ebc",
+    "src/content/content.js": "34b422c69efc64a0b37dfe023aebbd7ce9eae18c",
+    "src/content/form-extractor.js": "97e9a880b9f3a3e61038f89206c740fdee3eb0fe",
+    "src/content/image-extractor.js": "babe3c0d6068a21027439ad3a9ade2d7bd62f5a3",
+    "src/content/inventory-delete-operations.js": "17b0cc58df8d547e0753af4adc3e74e374ed83cd",
+    "src/content/inventory-readiness.js": "4046579e7b26d901b12ba1c81a2c09722b44b0bd",
+    "src/content/inventory-roster-parser.js": "da31ad0005e8b3d93910002b9b6b6d783074b298",
+    "src/content/inventory-run-loop.js": "0b65b8aff88eb96eb4586ea87231ade9bed5935c",
+    "src/content/inventory-runner.js": "206dccf6564812c04e5c63b6b2c60b56ec6d8797",
+    "src/content/inventory-status-overlay.js": "62f31dfc05ce56d59e18b9bceb94c7e7647b8c88",
+    "src/content/paid-insertion-guard.js": "a0954cdc31d29ebc421af5cd5609a41c5e6a9e11",
+    "src/content/platform-guard-content.js": "fcbe1f7bb83526ae6fb3a21f14ea07cd2bd2d06c",
+    "src/content/template-category-flow.js": "6e8310cf46d2ac112283b164357db24227ff4f60",
+    "src/content/template-filler.js": "ab373801313643a3b67b8adbe7325698a53d7041",
+    "src/content/template-form-fields.js": "97b704f7c33cd9cd74832032f595230e4cc29bce",
+    "src/content/template-image-upload.js": "4351840a41040d4387d3d7d279dc8863b63b0fce",
+    "src/content/template-publish-flow.js": "4b0a100e546113624339c28f762f6d979e896825",
+    "src/content/template-verification.js": "cbbf86baac5d0e202b0c38b50d323f20a5d2b9e7",
+    "src/popup/popup.html": "45ef57f8c38d3bda12db01862440bcf2e2b790c9",
+    "src/popup/popup.js": "acd6160cfaf808897b9ba929fd29362c5218d38b",
+    "src/shared/managed-navigation.js": "76eaa5a2f34068e32d5e10e0262cc82b66993fcf",
+    "src/shared/message-contract-registry.js": "f57e256f7de15fcfcbcc990f12cf6e46d41a77d4",
+    "src/shared/my-ads-readiness.js": "b9520a478a274681f98103837e7f914def117c5e",
+    "src/shared/platform-hardening.js": "1205667cbff11740a210dce3dd8b6b72079635bf",
+    "src/shared/renewal-policy.js": "0795a3eaa498905c291ce7912842e9f09600fea1",
+    "src/shared/runtime-deps.js": "3f3305d64f5a969f006434d99d521e23114ce423"
+  },
+  "eventDecisions": [
+    {
+      "file": "src/app/app.js",
+      "event": "USER_MESSAGE_HISTORY_OPENED",
+      "classification": "extended",
+      "reason": "Read-only presentation interaction, no mutation or operation result; the ordinary exact shape is not necessary for standard reconstruction.",
+      "condition": "Only positively recognized info payloads; invalid/unexpected shapes, warning/error and unknown mode remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_INVENTORY_SEARCH_CHANGED",
+      "classification": "extended",
+      "reason": "Read-only presentation interaction, no mutation or operation result; the ordinary exact shape is not necessary for standard reconstruction.",
+      "condition": "Only positively recognized info payloads; invalid/unexpected shapes, warning/error and unknown mode remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_INVENTORY_SORT_CHANGED",
+      "classification": "extended",
+      "reason": "Read-only presentation interaction, no mutation or operation result; the ordinary exact shape is not necessary for standard reconstruction.",
+      "condition": "Only positively recognized info payloads; invalid/unexpected shapes, warning/error and unknown mode remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_INVENTORY_SORT_DIRECTION_CHANGED",
+      "classification": "extended",
+      "reason": "Read-only presentation interaction, no mutation or operation result; the ordinary exact shape is not necessary for standard reconstruction.",
+      "condition": "Only positively recognized info payloads; invalid/unexpected shapes, warning/error and unknown mode remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_TRASH_SORT_DIRECTION_CHANGED",
+      "classification": "extended",
+      "reason": "Read-only presentation interaction, no mutation or operation result; the ordinary exact shape is not necessary for standard reconstruction.",
+      "condition": "Only positively recognized info payloads; invalid/unexpected shapes, warning/error and unknown mode remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_ARTICLE_DETAILS_OPENED",
+      "classification": "extended",
+      "reason": "Read-only card details disclosure; no stored or remote mutation.",
+      "condition": "Only valid inventory/ad identity, exact payload keys and info; other variants remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/inventory-card-renderer.js",
+      "event": "USER_ARTICLE_DETAILS_CLOSED",
+      "classification": "extended",
+      "reason": "Read-only card details disclosure; no stored or remote mutation.",
+      "condition": "Only valid inventory/ad identity, exact payload keys and info; other variants remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_DETAILS_OPENED",
+      "classification": "extended",
+      "reason": "Read-only card details disclosure; no stored or remote mutation.",
+      "condition": "Only valid inventory/ad identity, exact payload keys and info; other variants remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/trash-card-renderer.js",
+      "event": "USER_TRASH_DETAILS_CLOSED",
+      "classification": "extended",
+      "reason": "Read-only card details disclosure; no stored or remote mutation.",
+      "condition": "Only valid inventory/ad identity, exact payload keys and info; other variants remain literal.",
+      "witness": "tests/kar255-view-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "PROFILE_BINDING_TRANSITION",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "ACCOUNT_GATE_TRANSITION",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "ACCOUNT_GATE_ACTION_BLOCKED",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROFILE_VIEW_SELECTED",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROFILE_DELETED",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROFILE_MIGRATION_DECLINED",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROFILE_MIGRATION_CONFIRMED",
+      "classification": "standard",
+      "reason": "Profile binding and account authority or blocked action; necessary to reconstruct the selected/live context.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_VIEW_INVENTORY",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_VIEW_TRASH",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_GLOBAL_LIST_VIEW_CHANGED",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "UI_GLOBAL_LIST_VIEW_MIGRATED",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_MESSAGE_HISTORY_CLEARED",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_APP_NOTICE_DISMISSED",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_STATUS_MESSAGE_DISMISSED",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_PROGRESS_MINIMIZED",
+      "classification": "standard",
+      "reason": "Explicit view/configuration transitions and migration; required context for layout/retention and operation reconstruction.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_DISCARDED_TABS_REACTIVATE_STARTED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_DISCARDED_TABS_REACTIVATE_FINISHED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_OPEN_EDIT_AD_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_OPEN_EDIT_AD_SUCCEEDED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_OPEN_EDIT_AD_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_OPEN_READONLY_AD_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_OPEN_READONLY_AD_SUCCEEDED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_OPEN_READONLY_AD_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_CHECK_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_MISSING",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_FOCUS_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_TRASH_TEMPLATE_TARGET_FOCUSED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_RETRY_INVENTORY_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_RETRY_INVENTORY_SUCCEEDED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_RETRY_INVENTORY_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "INVENTORY_LIST_LOAD_TIMING",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "INVENTORY_LIVE_REFRESH_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "UI_INVENTORY_CAPTURE_BULK_REENTRY_BOUND",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "MESSAGE_CONTRACT_REJECTED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "TAB_DISCARDED_BACKOFF_STARTED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "TAB_DISCARDED_BACKOFF_ENDED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_SINGLE_INVENTORY_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_BULK_INVENTORY_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_CLEAR_INVENTORY_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_CLEAR_INVENTORY_CANCELLED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_CLEAR_INVENTORY_SUCCEEDED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_CLEAR_INVENTORY_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_REFRESH_CLICK",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_REFRESH_SUCCEEDED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "USER_REFRESH_FAILED",
+      "classification": "standard",
+      "reason": "User-initiated operation, destructive confirmation, result, recovery or performance evidence; retain intent and terminal result.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app.js",
+      "event": "INVENTORY_LIVE_REFRESH_APPLIED",
+      "classification": "aggregate",
+      "reason": "Existing routine refresh coalescing; retained operation scope/reason/progress and represented count.",
+      "condition": "Existing aggregation window; exact consumer/field preservation still subject to product regression.",
+      "witness": "tests/v1226-diagnostics-actions-runtime.cjs"
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_STATE_SNAPSHOT",
+      "classification": "conditional",
+      "reason": "Full state snapshot is useful for forced, desynchronised or anomalous state; ordinary geometry snapshots are detail-only.",
+      "condition": "Forced/anomalous or Extended/unknown retained; ordinary nonforced Standard gated.",
+      "witness": "tests/kar255-diagnostic-ui-classification.cjs"
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTION_ATTEMPT",
+      "classification": "conditional",
+      "reason": "Healthy pointer probes duplicate the actual user action; blocked, occluded or uncertain hit evidence is required.",
+      "condition": "Only positively healthy Standard probes gated; animation sanitation unchanged; otherwise literal.",
+      "witness": "tests/kar255-diagnostic-ui-classification.cjs"
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_POINTER_CAPTURE",
+      "classification": "conditional",
+      "reason": "Healthy pointer probes duplicate the actual user action; blocked, occluded or uncertain hit evidence is required.",
+      "condition": "Only positively healthy Standard probes gated; animation sanitation unchanged; otherwise literal.",
+      "witness": "tests/kar255-diagnostic-ui-classification.cjs"
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTION_STATE_DESYNC_DETECTED",
+      "classification": "standard",
+      "reason": "Desync, background epoch and resync lifecycle identify actual stale-state and recovery outcomes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_BACKGROUND_EPOCH_CHANGED",
+      "classification": "standard",
+      "reason": "Desync, background epoch and resync lifecycle identify actual stale-state and recovery outcomes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_BACKGROUND_EPOCH_CHECK_FAILED",
+      "classification": "standard",
+      "reason": "Desync, background epoch and resync lifecycle identify actual stale-state and recovery outcomes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_RESYNC_STARTED",
+      "classification": "standard",
+      "reason": "Desync, background epoch and resync lifecycle identify actual stale-state and recovery outcomes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_RESYNC_COMPLETED",
+      "classification": "standard",
+      "reason": "Desync, background epoch and resync lifecycle identify actual stale-state and recovery outcomes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/actions-diagnostics-controller.js",
+      "event": "UI_ACTIONS_RESYNC_FAILED",
+      "classification": "standard",
+      "reason": "Desync, background epoch and resync lifecycle identify actual stale-state and recovery outcomes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/app/app-layout-controller.js",
+      "event": "UI_SIDEBAR_SCROLL_SAMPLE",
+      "classification": "extended",
+      "reason": "Normal scroll, sticky and layout measurements are deep UI geometry telemetry, not operation evidence.",
+      "condition": "Standard gates only log emission; anomaly tracking and layout control remain active.",
+      "witness": "tests/kar255-sidebar-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app-layout-controller.js",
+      "event": "UI_SIDEBAR_GEOMETRY_CHANGED",
+      "classification": "extended",
+      "reason": "Normal scroll, sticky and layout measurements are deep UI geometry telemetry, not operation evidence.",
+      "condition": "Standard gates only log emission; anomaly tracking and layout control remain active.",
+      "witness": "tests/kar255-sidebar-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app-layout-controller.js",
+      "event": "UI_SIDEBAR_STICKY_STATE_CHANGED",
+      "classification": "extended",
+      "reason": "Normal scroll, sticky and layout measurements are deep UI geometry telemetry, not operation evidence.",
+      "condition": "Standard gates only log emission; anomaly tracking and layout control remain active.",
+      "witness": "tests/kar255-sidebar-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app-layout-controller.js",
+      "event": "UI_SIDEBAR_BOTTOM_REACHED",
+      "classification": "extended",
+      "reason": "Normal scroll, sticky and layout measurements are deep UI geometry telemetry, not operation evidence.",
+      "condition": "Standard gates only log emission; anomaly tracking and layout control remain active.",
+      "witness": "tests/kar255-sidebar-verbosity.cjs"
+    },
+    {
+      "file": "src/app/app-layout-controller.js",
+      "event": "UI_SIDEBAR_BOTTOM_OSCILLATION_DETECTED",
+      "classification": "standard",
+      "reason": "Detected repeated geometry oscillation is an actual anomaly, with observed transition history.",
+      "condition": "Retain in every mode.",
+      "witness": "tests/kar255-sidebar-verbosity.cjs"
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_IMAGE_DOWNLOAD_STARTED",
+      "classification": "aggregate",
+      "reason": "Repeated per-image download progress; preserve per-save boundary, image identity, bytes, format and dimensions; not atomic commit proof.",
+      "condition": "Only known info shapes inside matching retained save start; conflicting/uncorrelated/failure variants remain literal.",
+      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_IMAGE_DOWNLOAD_SUCCEEDED",
+      "classification": "aggregate",
+      "reason": "Repeated per-image download progress; preserve per-save boundary, image identity, bytes, format and dimensions; not atomic commit proof.",
+      "condition": "Only known info shapes inside matching retained save start; conflicting/uncorrelated/failure variants remain literal.",
+      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_SAVE_STARTED",
+      "classification": "standard",
+      "reason": "Save boundary, independent atomic inventory commit, or individual download failure; required to interpret download summary.",
+      "condition": "Retain in both modes.",
+      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_SAVED",
+      "classification": "standard",
+      "reason": "Save boundary, independent atomic inventory commit, or individual download failure; required to interpret download summary.",
+      "condition": "Retain in both modes.",
+      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_IMAGE_DOWNLOAD_FAILED",
+      "classification": "standard",
+      "reason": "Save boundary, independent atomic inventory commit, or individual download failure; required to interpret download summary.",
+      "condition": "Retain in both modes.",
+      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TRASH_EXPIRED_PURGED",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TRASH_RETENTION_CONFIGURATION_CHANGED",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TRASH_RETENTION_RESET",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TRASH_ENTRY_PERMANENTLY_DELETED",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_MOVED_TO_TRASH",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_CLEARED_TO_TRASH",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_DRAFT_DISCARDED",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TAB_REGISTRY_OWNERSHIP_RELEASED",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "BULK_RUNTIME_SESSION_RECOVERED",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "BULK_WORKER_HARD_TIMEOUT",
+      "classification": "standard",
+      "reason": "Explicit local mutation/retention outcome or recovery/ownership evidence; required to account for stored and removed records.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "DIAGNOSTIC_SESSION_STARTED",
+      "classification": "standard",
+      "reason": "Startup/session and configuration lifecycle; relevant operation chronology and actual settings changes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "APP_WINDOW_FOCUSED",
+      "classification": "standard",
+      "reason": "Startup/session and configuration lifecycle; relevant operation chronology and actual settings changes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "APP_WINDOW_OPENED",
+      "classification": "standard",
+      "reason": "Startup/session and configuration lifecycle; relevant operation chronology and actual settings changes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "APP_WINDOW_OPEN_FAILED",
+      "classification": "standard",
+      "reason": "Startup/session and configuration lifecycle; relevant operation chronology and actual settings changes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_MODE_CHANGED",
+      "classification": "standard",
+      "reason": "Startup/session and configuration lifecycle; relevant operation chronology and actual settings changes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PHASE_ATTEMPTS_CHANGED",
+      "classification": "standard",
+      "reason": "Startup/session and configuration lifecycle; relevant operation chronology and actual settings changes.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TRASH_TEMPLATE_PUBLISHED_DETECTED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "EDIT_AD_OPENED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "READONLY_AD_OPENED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "READONLY_AD_NAVIGATION_PENDING",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "READONLY_AD_NAVIGATION_RESOLVED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_TARGET_LOAD_TIMING",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_TARGET_OFF_TARGET",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_TARGET_TIMEOUT",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_VERIFICATION_TAB_CREATED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_VERIFICATION_NAVIGATION_REQUESTED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_VERIFICATION_NAVIGATION_REJECTED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_VERIFICATION_TAB_CLOSED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_READONLY_READY",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_READONLY_TIMEOUT",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_VERIFICATION_UNRESOLVED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_VERIFICATION_CONFIRMED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_VERIFICATION_FAILED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_MY_ADS_FRESH_FOUND",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_MY_ADS_FRESH_NOT_FOUND",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_MY_ADS_FRESH_FAILED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PUBLIC_EVIDENCE_UNRESOLVED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_ONLINE_STATUS_CHECK_STARTED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_ONLINE_STATUS_CONFIRMED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_ONLINE_STATUS_STILL_PENDING",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_STARTED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_WORKERS_OPENED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_OWN_AD_END_DATE_CONFIRMED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_OWN_AD_END_DATE_UNAVAILABLE",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_READONLY_UNAVAILABLE",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_READONLY_SUCCEEDED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_REFRESH_REVERIFIED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_SUCCEEDED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "INVENTORY_REFRESH_FAILED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PHASE1_ATTEMPT_RESTARTED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_PHASE1_RETRY_START_FAILED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "KLEINANZEIGEN_ERROR_PAGE_TERMINALIZATION_FAILED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "ARCHIVE_INSERT_NEW_ID_DETECTION_PENDING",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_NEW_ID_DETECTION_PENDING",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "TRASH_TEMPLATE_PUBLISH_DETECTION_FAILED",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/background.js",
+      "event": "RENEWAL_FAST_HANDOVER_RECOVERY",
+      "classification": "standard",
+      "reason": "Public listing identity, navigation, independent verification, source/target correlation, attempt timing and unresolved/recovery evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_CONNECTION_READY",
+      "classification": "conditional",
+      "reason": "Ordinary already-ready repeated observations can be grouped while preserving each timestamp and duration; bootstrap or recovery is distinct evidence.",
+      "condition": "Known ready complete tab, bootstrapped false, exact module and payload shape, max 32 samples/30 s; otherwise literal.",
+      "witness": "tests/kar255-connection-verbosity.cjs"
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_EXPECTED_TAB_CLOSE",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_DEFERRED_LOADING",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_TAB_GONE",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_NAVIGATION_TIMEOUT",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_STARTED",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_FAILED",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/content-connection-manager.js",
+      "event": "CONTENT_SCRIPT_BOOTSTRAP_SUCCEEDED",
+      "classification": "standard",
+      "reason": "Bootstrap start/result, navigation deferral/race, expected retirement and failure evidence; preserve readiness and retry timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/diagnostics-service.js",
+      "event": "DIAGNOSTIC_SESSION_RESET",
+      "classification": "standard",
+      "reason": "Diagnostic session boundary or failed gallery capture; preserves explicit measurement/reset and failure evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/diagnostics-service.js",
+      "event": "IMAGE_GALLERY_DIAGNOSTIC_CAPTURED",
+      "classification": "standard",
+      "reason": "Diagnostic session boundary or failed gallery capture; preserves explicit measurement/reset and failure evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/diagnostics-service.js",
+      "event": "TEMPLATE_IMAGE_PROGRESS_SUMMARY",
+      "classification": "derived",
+      "reason": "Bounded retained summary; represented observation count is not a new event or independent verification.",
+      "condition": "Retain summary only for corresponding positively classified observations.",
+      "witness": "tests/kar255-diagnostic-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/services/diagnostics-service.js",
+      "event": "INVENTORY_IMAGE_DOWNLOAD_SUMMARY",
+      "classification": "derived",
+      "reason": "Bounded retained summary; represented observation count is not a new event or independent verification.",
+      "condition": "Retain summary only for corresponding positively classified observations.",
+      "witness": "tests/kar255-diagnostic-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/services/diagnostics-service.js",
+      "event": "CONTENT_CONNECTION_READY_SUMMARY",
+      "classification": "derived",
+      "reason": "Bounded retained summary; represented observation count is not a new event or independent verification.",
+      "condition": "Retain summary only for corresponding positively classified observations.",
+      "witness": "tests/kar255-diagnostic-image-verbosity.cjs"
+    },
+    {
+      "file": "src/content/template-image-upload.js",
+      "event": "TEMPLATE_IMAGE_PROGRESS",
+      "classification": "conditional",
+      "reason": "Repeated successful upload/check/CDN-stable observations can be compacted by complete fill context without claiming final verification.",
+      "condition": "Standard only known info phases/payloads; fallback, malformed, missing identity and warnings/errors remain literal.",
+      "witness": "tests/kar255-diagnostic-image-verbosity.cjs"
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "POST_FILL_PAGE_READY",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_TITLE_READBACK_MISMATCH",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_TITLE_READBACK_CONFIRMED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_FILL_EXECUTION_STARTED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_DYNAMIC_ATTRIBUTES_FINISHED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_SHIPPING_FINISHED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_BUY_NOW_FINISHED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_DESCRIPTION_FAILED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_PRICE_FAILED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_PRICE_TYPE_FINISHED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_LOCATION_FINISHED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_IMAGE_UPLOAD_SKIPPED_CATEGORY_UNCONFIRMED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_TITLE_STABILIZATION_FAILED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_FILL_VERIFIED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "KLEINANZEIGEN_ERROR_PAGE_DETECTED",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-filler.js",
+      "event": "TEMPLATE_FILL_EXCEPTION",
+      "classification": "standard",
+      "reason": "Final readback, verification, category-unconfirmed abort, execution/continuation and failed field evidence needed to establish publication prerequisites.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-form-fields.js",
+      "event": "TEMPLATE_ATTRIBUTE_SET",
+      "classification": "standard",
+      "reason": "Technical per-field selection proof, display-only recovery, local retry and failure; retain until equivalent compact field proof verified.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-form-fields.js",
+      "event": "TEMPLATE_ATTRIBUTE_LOCAL_RETRY",
+      "classification": "standard",
+      "reason": "Technical per-field selection proof, display-only recovery, local retry and failure; retain until equivalent compact field proof verified.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/template-form-fields.js",
+      "event": "TEMPLATE_ATTRIBUTE_FAILED",
+      "classification": "standard",
+      "reason": "Technical per-field selection proof, display-only recovery, local retry and failure; retain until equivalent compact field proof verified.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/profile-management-controller.js",
+      "event": "PROFILE_RECOGNIZED",
+      "classification": "aggregate",
+      "reason": "Existing recognition repeat aggregation retains profile identity and unassigned count.",
+      "condition": "Existing 60-second grouping; warning/error cannot be absorbed.",
+      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+    },
+    {
+      "file": "src/background/controllers/profile-management-controller.js",
+      "event": "PROFILE_VIEW_SELECTED",
+      "classification": "standard",
+      "reason": "Explicit profile mutation, selection or legacy inventory migration; necessary identity and data ownership evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/profile-management-controller.js",
+      "event": "PROFILE_BACKUP_IMPORTED",
+      "classification": "standard",
+      "reason": "Explicit profile mutation, selection or legacy inventory migration; necessary identity and data ownership evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/profile-management-controller.js",
+      "event": "PROFILE_DELETED",
+      "classification": "standard",
+      "reason": "Explicit profile mutation, selection or legacy inventory migration; necessary identity and data ownership evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/profile-management-controller.js",
+      "event": "PROFILE_LEGACY_INVENTORY_ASSIGNED",
+      "classification": "standard",
+      "reason": "Explicit profile mutation, selection or legacy inventory migration; necessary identity and data ownership evidence.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/tab-load-coordinator.js",
+      "event": "TAB_LOAD_TIMING",
+      "classification": "standard",
+      "reason": "Exact load/navigation timing and off-target/timeout outcomes required to compare performance and distinguish failed navigation.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/tab-load-coordinator.js",
+      "event": "TAB_LOAD_TIMEOUT",
+      "classification": "standard",
+      "reason": "Exact load/navigation timing and off-target/timeout outcomes required to compare performance and distinguish failed navigation.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/tab-load-coordinator.js",
+      "event": "TAB_TARGET_LOAD_TIMING",
+      "classification": "standard",
+      "reason": "Exact load/navigation timing and off-target/timeout outcomes required to compare performance and distinguish failed navigation.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/tab-load-coordinator.js",
+      "event": "TAB_TARGET_NAVIGATION_REJECTED",
+      "classification": "standard",
+      "reason": "Exact load/navigation timing and off-target/timeout outcomes required to compare performance and distinguish failed navigation.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/tab-load-coordinator.js",
+      "event": "TAB_TARGET_LOAD_TIMEOUT",
+      "classification": "standard",
+      "reason": "Exact load/navigation timing and off-target/timeout outcomes required to compare performance and distinguish failed navigation.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_FEEDBACK_EMITTED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_AUTO_REPLACEMENT_STARTED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_AUTO_REPLACEMENT_FAILED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_FAST_HANDOVER_RETIREMENT_FAILED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_VERIFICATION_RETRY_STARTED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_NEW_ID_CONFIRMED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_LEGACY_EMERGENCY_RESET_MIGRATED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_LEGACY_ONLINE_WAIT_MIGRATED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/controllers/renewal-workflow-controller.js",
+      "event": "RENEWAL_RESUME_DEFERRED",
+      "classification": "standard",
+      "reason": "Feedback delivery intent and stage context, replacement lifecycle, retry/migration, exact new identity and recovery. No duplicate suppression until complete equivalence is proven.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_SUCCESS_MODAL",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_SUCCESS_TOAST",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_NO_FEEDBACK",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_CONTEXT_REJECTED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_DIALOG_SHAPE",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_DIALOG_TIMEOUT",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_CONFIRMATION_RESOLVED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_CONFIRMED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_DIALOG_RECOGNITION",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_MY_ADS_ROSTER_PAGE_READY",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_CHECKOUT_RECOVERY_ROSTER_SCANNED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_ALREADY_ABSENT_CANDIDATE",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_TARGET_RESOLVED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_CLICKED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_LOCAL_OUTCOME",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_MY_ADS_FALLBACK_NOT_FOUND",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_MY_ADS_FALLBACK_FOUND",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_VERIFICATION_FAILED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/content/inventory-delete-operations.js",
+      "event": "RENEWAL_SOURCE_DELETE_VERIFIED",
+      "classification": "standard",
+      "reason": "Source identity, dialog shape/recognition, candidate uniqueness, click/confirmation, roster scan and independent verification; required to reconstruct fail-closed deletion and timing.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_ABANDONED_LOCAL",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_CANDIDATE_REMOVED_LOCAL",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_EMERGENCY_CANDIDATE_RECOVERED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PUBLISHED_TARGET_TAB_CLEANUP_SKIPPED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PUBLISHED_TARGET_TAB_CLOSED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PUBLISHED_TARGET_TAB_CLEANUP_FAILED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_TARGET_TAB_CLEANUP_SKIPPED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_TARGET_TAB_CLOSED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_TARGET_TAB_CLEANUP_FAILED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_SKIPPED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_HTTP_SHADOW",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_HTTP_SHADOW_COMPARISON",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_HTTP_PRIMARY_DECISION",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_VERIFICATION_ATTEMPT",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PHASE4_PREDELETE_VERIFICATION",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PHASE4_ATOMIC_PREVERIFY_DELETE_STARTED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_FAST_WORKER_HANDOVER",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PHASE4_DELETE_WORKER_PREPARED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PHASE4_EXPLICIT_RETRY_RESET",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PHASE4_ATTEMPT_STARTED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_CONFIRMATION_NOT_TRIGGERED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_VERIFICATION_PENDING",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_READONLY_RECOVERY",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_PHASE4_ATTEMPT_FAILED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_REPLACEMENT_FAILED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_VERIFIED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_SOURCE_DELETE_TRANSPORT_INTERRUPTION_VERIFIED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    },
+    {
+      "file": "src/background/services/remote-delete-replacement-service.js",
+      "event": "RENEWAL_REPLACEMENT_COMPLETED",
+      "classification": "standard",
+      "reason": "Exact identity-bound replacement, explicit user discard/retry, transport interruption, cleanup, HTTP proof/decision and independent delete verification; never treat successful terminal result as reason to omit uncertainty.",
+      "condition": "All observed variants remain literal.",
+      "witness": null
+    }
+  ],
+  "siteDecisions": [],
+  "unresolvedPolicy": "All unclassified variants stay detailed. Strict audit must fail until every actual route and event variant is classified; source seal detects any new or changed JS/HTML/manifest until reviewed. Historical lexical shards are candidate evidence only."
+}
