@@ -1087,5 +1087,71 @@
     "removedRuntime": [],
     "publicFunctionDelta": 0,
     "domBindingDelta": 0
+  },
+  "kar255": {
+    "schemaVersion": 1,
+    "version": "2.0.19.0",
+    "issue": 255,
+    "directBasis": "2.0.18.0",
+    "sourceCommit": "e47e72ee8681d8d5b40a3917ecafb8932ab9e83a",
+    "archiveSha256": "dd3a1892955491eed7d413da02ea63c413820cfa4f61ea6e7b6037f308440f10",
+    "implementationCommit": "aae69cf1574b7735f38d5cc85596decd51d6c393",
+    "runtimeChanges": [
+      {
+        "path": "manifest.json",
+        "before": "7149e1524afa52e312ff2de893baabce646d96b1",
+        "after": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f"
+      },
+      {
+        "path": "src/app/actions-diagnostics-controller.js",
+        "before": "17c8702ed828e21bbe29dd73acb7f15986788515",
+        "after": "bdd71d60c358acbaf34aa187bade7b9ae1633fb5"
+      },
+      {
+        "path": "src/app/app-layout-controller.js",
+        "before": "d92a3cdcbce91c71b546266d65f20551e8e04d97",
+        "after": "e3c814cc393f9936ae672a2f4155fb388255cb09"
+      },
+      {
+        "path": "src/app/app.html",
+        "before": "85001c89cd17d8685d70b98852d5cf2847c0a1ca",
+        "after": "27df9ff9466046f3893ca035d73382d16fc15d82"
+      },
+      {
+        "path": "src/app/app.js",
+        "before": "26916b638534c3dc3a85f6e06fcf84dfd4284229",
+        "after": "42b23d6d080f83b52d3e0ba94fa7899842a6dee4"
+      },
+      {
+        "path": "src/app/diagnostics-controls-controller.js",
+        "before": "735e49f9e50999045bd1a16ade8b23033eb403e9",
+        "after": "142c56f4c5fefea41f9a08f6ba00367ea2a43d87"
+      },
+      {
+        "path": "src/background/background.js",
+        "before": "f9bfb3659dfa3c850fd22ab1bb9470f184cb71be",
+        "after": "01bdc56e09fa97902195376bafa3ba0206c17365"
+      },
+      {
+        "path": "src/background/services/diagnostic-export-service.js",
+        "before": "9895c405bbc2e466cd07b9e07986be47056df24b",
+        "after": "513c3a8d43655227813999f6a41daf7072d5cc0b"
+      },
+      {
+        "path": "src/background/services/diagnostics-service.js",
+        "before": "1094a660ab964047fe6f043e6d32c9caae757f6d",
+        "after": "e6240cb3db0985b9f1985313fe0196d21b561ddc"
+      }
+    ],
+    "addedRuntime": [],
+    "removedRuntime": [],
+    "publicFunctionDelta": 4,
+    "domBindingDelta": 3,
+    "backgroundBudget": {
+      "chars": 191961,
+      "bytes": 192089,
+      "lines": 3207
+    },
+    "appLines": 3639
   }
 }

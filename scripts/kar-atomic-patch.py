@@ -70,7 +70,7 @@ def metadata_plan(meta, change_class="patch"):
         next_version = successor(current)
     spec = meta["release/release-spec.json"]
     expected_next_minor = "1.24.0" if current.startswith("1.23.") else "TBD"
-    expected_basis = "2.0.17.0" if current == "2.0.18.0" else "2.0.16.0" if current == "2.0.17.0" else "2.0.15.0" if current == "2.0.16.0" else "2.0.14.0" if current == "2.0.15.0" else "2.0.13.0" if current == "2.0.14.0" else "2.0.11.6" if current in ("2.0.12.0", "2.0.13.0") else "2.0.10.0" if current in ("2.0.11.0", "2.0.11.1", "2.0.11.2", "2.0.11.3", "2.0.11.4", "2.0.11.5", "2.0.11.6") else "2.0.9.0" if current == "2.0.10.0" else "2.0.8.0" if current == "2.0.9.0" else "2.0.7.0" if current == "2.0.8.0" else "2.0.6.2" if current == "2.0.7.0" else "2.0.6.1" if current == "2.0.6.2" else "2.0.6.0" if current == "2.0.6.1" else "2.0.5.1" if current == "2.0.6.0" else "2.0.5.0" if current == "2.0.5.1" else "2.0.4.0" if current == "2.0.5.0" else "2.0.3.0" if current == "2.0.4.0" else "2.0.2.0" if current == "2.0.3.0" else "2.0.1.0" if current == "2.0.2.0" else "2.0.0.1" if current == "2.0.1.0" else ("1.23.48" if current.startswith("2.") else "1.23.20_c1")
+    expected_basis = "2.0.18.0" if current == "2.0.19.0" else "2.0.17.0" if current == "2.0.18.0" else "2.0.16.0" if current == "2.0.17.0" else "2.0.15.0" if current == "2.0.16.0" else "2.0.14.0" if current == "2.0.15.0" else "2.0.13.0" if current == "2.0.14.0" else "2.0.11.6" if current in ("2.0.12.0", "2.0.13.0") else "2.0.10.0" if current in ("2.0.11.0", "2.0.11.1", "2.0.11.2", "2.0.11.3", "2.0.11.4", "2.0.11.5", "2.0.11.6") else "2.0.9.0" if current == "2.0.10.0" else "2.0.8.0" if current == "2.0.9.0" else "2.0.7.0" if current == "2.0.8.0" else "2.0.6.2" if current == "2.0.7.0" else "2.0.6.1" if current == "2.0.6.2" else "2.0.6.0" if current == "2.0.6.1" else "2.0.5.1" if current == "2.0.6.0" else "2.0.5.0" if current == "2.0.5.1" else "2.0.4.0" if current == "2.0.5.0" else "2.0.3.0" if current == "2.0.4.0" else "2.0.2.0" if current == "2.0.3.0" else "2.0.1.0" if current == "2.0.2.0" else "2.0.0.1" if current == "2.0.1.0" else ("1.23.48" if current.startswith("2.") else "1.23.20_c1")
     require(spec.get("directBasis") == expected_basis and
             spec.get("nextPlannedBuild") == expected_next_minor,
             "basis/next-minor policy drift")
@@ -129,6 +129,10 @@ def metadata_plan(meta, change_class="patch"):
         review = spec.get("kar269Correction")
         require(isinstance(review, dict) and review.get("issue") == 269 and review.get("version") == next_version and review.get("directBasis") == current, "KAR-269 correction review missing")
         future["release/release-spec.json"].update(directBasis=current, directBasisNativeGreen=False, directBasisNativeRed=True, directBasisNativePending=False, directBasisObservation="Exact KAR-269 Work 2.0.17.0: PR #270 exact-head CI 47320856244 GREEN; native RED 4/5 (refresh-induced Trash offset collapse), not integrated. 2.0.18.0 correction native acceptance pending.", validationStatus="KAR269_GATES_PENDING")
+    if current == "2.0.18.0" and next_version == "2.0.19.0":
+        review = spec.get("kar255")
+        require(isinstance(review, dict) and review.get("issue") == 255 and review.get("version") == next_version and review.get("directBasis") == current, "KAR-255 exact successor review missing")
+        future["release/release-spec.json"].update(directBasis=current, directBasisNativeGreen=True, directBasisNativeRed=False, directBasisNativePending=False, directBasisObservation="Owner accepted exact KAR-269 Work 2.0.18.0; PR #270 and exact-main CI 47336280927 GREEN, closed Done. KAR-255 native acceptance pending.", validationStatus="KAR255_GATES_PENDING")
     require(product_version.validate_metadata(future) == next_version,
             "next metadata version mismatch")
     require({p for p in META if meta[p] != future[p]} == set(expected),

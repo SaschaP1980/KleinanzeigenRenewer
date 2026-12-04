@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "sourceHead": "4bca4e11b8aaa7973e8101927a8d2603a07e9a1a",
+  "sourceHead": "aae69cf1574b7735f38d5cc85596decd51d6c393",
   "reviewStatus": "partial-semantic-review",
   "sourceBlobs": {
     "manifest.json": "7149e1524afa52e312ff2de893baabce646d96b1",
@@ -10,12 +10,12 @@
     "src/app/app-elements.js": "2ae50b108a625e347597418d61ef9f873cd71151",
     "src/app/app-layout-controller.js": "e3c814cc393f9936ae672a2f4155fb388255cb09",
     "src/app/app.html": "27df9ff9466046f3893ca035d73382d16fc15d82",
-    "src/app/app.js": "df2f6433ee02817a2234ab6b5927cd9faf4c16e3",
+    "src/app/app.js": "42b23d6d080f83b52d3e0ba94fa7899842a6dee4",
     "src/app/archive-insertion-ui-controller.js": "3c40e94a7763ccc0b6aa74da4ca116df5692163f",
     "src/app/archive-trash-insertion-ui-controller.js": "773b14d8f4340f1332c9a11b630fa79c1ae1236c",
     "src/app/control-accordion-controller.js": "0989d8f856402cae3824efd08f09a5f6d8296107",
     "src/app/diagnostic-zip.js": "5e037faf402a1eff9a4c6381e088dbd4306784b2",
-    "src/app/diagnostics-controls-controller.js": "40e3ce9aba6a65442c0e97e306592e952ba8bb72",
+    "src/app/diagnostics-controls-controller.js": "142c56f4c5fefea41f9a08f6ba00367ea2a43d87",
     "src/app/inventory-candidate-model.js": "ec74eb6c159b5000b92308f7573f19a7b33c9512",
     "src/app/inventory-capture-controller.js": "19a087608ce6f0d7a473704f7c0dc4bdb07af6fb",
     "src/app/inventory-capture-view.js": "8a147194bd8d83f96713aef037129983c22438b5",
@@ -69,7 +69,7 @@
     "src/background/services/content-connection-manager.js": "5c54343d64903a43701e03a01f938ad4b48c7280",
     "src/background/services/diagnostic-correlation-service.js": "20d34540ce17244359310997b09ba12ad54881ce",
     "src/background/services/diagnostic-export-service.js": "513c3a8d43655227813999f6a41daf7072d5cc0b",
-    "src/background/services/diagnostics-service.js": "deed044f2151565425b4f37421ee12ab87371792",
+    "src/background/services/diagnostics-service.js": "e6240cb3db0985b9f1985313fe0196d21b561ddc",
     "src/background/services/insertion-lock-service.js": "484a844e6174507feac39190e96596f397463d0c",
     "src/background/services/listing-url-evidence-service.js": "f9af29aa563a2eec17a5453e73a5ee8a5e3273bc",
     "src/background/services/managed-tab-worker-service.js": "131956418875e8c21de6b2da9d86317fa298fa9b",
@@ -549,8 +549,8 @@
       "event": "INVENTORY_LIVE_REFRESH_APPLIED",
       "classification": "aggregate",
       "reason": "Existing routine refresh coalescing; retained operation scope/reason/progress and represented count.",
-      "condition": "Existing aggregation window; exact consumer/field preservation still subject to product regression.",
-      "witness": "tests/v1226-diagnostics-actions-runtime.cjs"
+      "condition": "Standard only: identical producer, operation, full sanitized context and payload within existing window; Extended/unknown, changed observations and warning/error stay literal.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/app/actions-diagnostics-controller.js",
@@ -1429,8 +1429,8 @@
       "event": "PROFILE_RECOGNIZED",
       "classification": "aggregate",
       "reason": "Existing recognition repeat aggregation retains profile identity and unassigned count.",
-      "condition": "Existing 60-second grouping; warning/error cannot be absorbed.",
-      "witness": "tests/kar255-inventory-image-verbosity.cjs"
+      "condition": "Standard only: identical producer, operation, full sanitized context and payload within existing window; Extended/unknown, changed observations and warning/error stay literal.",
+      "witness": "tests/kar255-existing-aggregation-verbosity.cjs"
     },
     {
       "file": "src/background/controllers/profile-management-controller.js",
@@ -4194,5 +4194,6 @@
     }
   ],
   "siteDecisions": [],
-  "unresolvedPolicy": "All unclassified variants stay detailed. Strict audit must fail until every actual route and event variant is classified; source seal detects any new or changed JS/HTML/manifest until reviewed. Historical lexical shards are candidate evidence only."
+  "unresolvedPolicy": "All unclassified variants stay detailed. Strict audit must fail until every actual route and event variant is classified; source seal detects any new or changed JS/HTML/manifest until reviewed. Historical lexical shards are candidate evidence only.",
+  "prospectiveManifestBlob": "bc7dbde1ef424a3eae804d9f1444572f9a7dee6f"
 }

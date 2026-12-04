@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.19.0 — KAR-255 diagnostic verbosity (Work, pending acceptance)
+
+- Introduce persistent Standard and Extended diagnostic verbosity, with detail-preserving fallback on unknown preference.
+- Compact positively identified routine template upload, inventory download and healthy connection evidence in Standard; retain represented observations, identity, warnings/errors and final independent proof.
+- Gate positively identified read-only UI telemetry; keep forced/anomalous state, blocked actions and recovery evidence. Preserve changed legacy aggregate payloads and producer context.
+- Add diagnostic mode export metadata, generic token redaction, malformed-retained-row isolation, source-derived audit tooling and focused regression fixtures. Project-wide semantic review and native performance acceptance remain pending. No change to renewal safety gates, extension identity, or retention capacity.
+
+
 This is the canonical version-specific history for Kleinanzeigen Manager. Entries are sorted numerically by version identifier; `_c1`, `_c2` etc. follow their base version and do not establish a publication date. A source or correction version below does **not** imply a published GitHub Release. Verify [published assets](https://github.com/SaschaP1980/KleinanzeigenRenewer/releases) separately.
 
 All distinct historical section bodies from the former root README and CHANGELOG are preserved with source labels and line numbers. The [KAR-170 migration ledger](docs/maintenance/KAR170_CHANGELOG_MIGRATION.json) identifies their original Git blobs and body checksums. Overlapping versions retain distinct factual notes; older references to planned builds or native/CI acceptance are **historical**, not live status.

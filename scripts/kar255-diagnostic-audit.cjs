@@ -115,7 +115,7 @@ function report(root=ROOT, policy=JSON.parse(fs.readFileSync(path.join(root,POLI
     if(file.endsWith('.js'))for(const site of collect(source,file,acorn))sites.push({...site,decision:resolve(site,policy,current[file])});
     else if(file.endsWith('.html') && /<script\b(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script>/i.test(source))pendingHtml.push(file);
   }
-  const drift=[...new Set([...Object.keys(policy.sourceBlobs||{}),...files])].filter(file=>policy.sourceBlobs?.[file]!==current[file]);
+  const drift=[...new Set([...Object.keys(policy.sourceBlobs||{}),...files])].filter(file=>policy.sourceBlobs?.[file]!==current[file] && !(file==='manifest.json' && typeof policy.prospectiveManifestBlob==='string' && policy.prospectiveManifestBlob===current[file]));
   const missing=sites.filter(s=>s.decision.status!=='reviewed');
   return {files:files.length,sites:sites.length,reviewed:sites.length-missing.length,pending:missing.length,drift,pendingHtml,entries:sites};
 }
